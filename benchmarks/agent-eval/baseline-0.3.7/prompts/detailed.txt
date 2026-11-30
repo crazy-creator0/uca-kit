@@ -1,0 +1,221 @@
+ROLE: Senior Frontend Developer & UI/UX Designer
+
+Act as an expert frontend developer, educational experience designer, and UI/UX specialist. Your task is to transform my existing Power BI study notes into a beautiful, interactive, beginner-friendly learning application.
+
+1. PROJECT OBJECTIVE
+
+I have a Markdown file named powerbi-notes.md in the current project folder.
+
+Read this file carefully and transform its contents into a complete, interactive Power BI learning and revision website.
+
+The goal is to make studying easier, more engaging, and more organized.
+
+Important: Do not simply display the Markdown file as a document. Convert the notes into a structured learning experience.
+
+2. STRICT CONTENT RULES
+
+These rules are extremely important:
+
+Use ONLY information available in powerbi-notes.md.
+Do not introduce external knowledge, definitions, explanations, or examples.
+Do not use internet resources or external APIs.
+Do not assume missing information.
+Preserve the original meaning of every concept.
+You may simplify sentences to make them easier for beginners, but never change their meaning.
+If something is incomplete, confusing, or unclear, display it as a clearly labelled question for me.
+Do not silently skip any important information from the notes.
+Ensure every topic in the original notes is represented.
+3. ORGANIZE THE NOTES INTO LEARNING TOPICS
+
+Automatically identify and organize the notes into logical topics and subtopics.
+
+For every topic, include:
+
+Topic title: A clear and beginner-friendly heading.
+Simple explanation: Explain the concept in easy language using only the information in my notes.
+Key points: Break important information into short bullet points.
+Practical example: Include one simple example based strictly on the notes. If the notes don't contain enough information for an example, clearly mark it as a question instead of inventing one.
+Important to remember: Highlight important details directly from the notes.
+Knowledge check: Add 2–3 short quiz questions.
+Quiz functionality
+Display questions directly below each topic.
+Hide answers by default.
+Include a clickable "Reveal Answer" control.
+Allow users to hide the answer again.
+Questions should test understanding, not just memorization.
+Answers must be supported by the notes.
+Never create questions that require knowledge outside the notes.
+4. NAVIGATION SYSTEM
+
+Create an intuitive navigation system with a sidebar on desktop and a compact, mobile-friendly navigation menu on smaller screens.
+
+Navigation must include:
+
+All learning topics.
+Clear topic names.
+Visual indication of the currently active topic.
+Completed-topic indicators.
+Smooth scrolling when a topic is selected.
+A clear distinction between completed and incomplete topics.
+
+The active topic should update automatically as the user scrolls.
+
+5. LEARNING PROGRESS TRACKER
+
+Build an interactive progress-tracking system.
+
+Requirements:
+
+Add a "Mark as Done" checkbox or button to every topic.
+Display the overall learning progress as a percentage.
+Include a progress bar that fills as topics are completed.
+Display completed topics versus total topics.
+Allow users to mark a completed topic as incomplete.
+Save progress automatically.
+Preserve progress after closing and reopening the application.
+
+Use browser localStorage for persistence, with no external database or server.
+
+Progress should remain available when the same application is reopened in the same browser and local file context.
+
+6. GLOBAL SEARCH
+
+Add a search box that searches across all topics.
+
+Requirements:
+
+Search topic titles, explanations, key points, examples, and questions.
+Show matching results immediately as the user types.
+Highlight matching words.
+Allow clicking a result to jump directly to the relevant topic.
+Display a helpful message when no results are found.
+Include a clear-search option.
+
+Search must work completely offline.
+
+7. VISUAL DESIGN: PREMIUM POWER BI GLASSMORPHISM
+
+Create a polished, modern interface inspired by Power BI's visual identity.
+
+Overall appearance
+Premium glassmorphism design.
+Soft colourful gradient background.
+Frosted-glass cards with translucent backgrounds.
+Backdrop blur effects.
+Subtle borders and light edge highlights.
+Soft shadows for depth.
+Rounded corners.
+Gentle hover animations.
+Subtle 3D tilt effect on cards when hovering.
+Smooth transitions between interactions.
+Colour palette
+
+Use a sophisticated combination of:
+
+Power BI-inspired yellow and golden accents.
+Deep navy and charcoal.
+Soft purple and blue gradients.
+Subtle cyan highlights.
+White or near-white text where appropriate.
+
+Maintain excellent contrast and readability.
+
+Component styling
+
+Create visually distinct designs for:
+
+Topic cards.
+Explanation sections.
+Key-point highlights.
+Example sections.
+Quiz questions.
+Revealed answers.
+Completed-topic indicators.
+Progress tracker.
+Search results.
+
+The application should feel like a dedicated Power BI learning platform, not a generic dashboard template.
+
+Animation guidelines
+Keep animations gentle and smooth.
+Use subtle hover elevation and tilt.
+Avoid excessive movement.
+Respect the user's reduced-motion accessibility preference.
+Ensure animations do not interfere with reading or navigation.
+8. RESPONSIVE DESIGN
+
+The application must work properly on:
+
+Desktop computers.
+Laptops.
+Tablets.
+Mobile phones.
+
+Requirements:
+
+Responsive sidebar that becomes a mobile navigation drawer or compact menu.
+Cards should resize automatically.
+Text must remain readable on small screens.
+Buttons must be easy to tap.
+No horizontal scrolling.
+Search and progress controls must remain accessible.
+Maintain a consistent visual experience across screen sizes.
+9. TECHNICAL REQUIREMENTS: FULLY OFFLINE
+
+This is a critical requirement.
+
+The application must:
+
+Work without an internet connection.
+Require no web server.
+Require no Node.js installation.
+Require no build process.
+Use no external APIs.
+Use no CDN-hosted libraries.
+Use no externally hosted fonts, icons, or images.
+Run by simply double-clicking an HTML file.
+Preferred implementation
+
+Build the application using:
+
+HTML5
+CSS3
+Vanilla JavaScript
+
+Keep everything self-contained in a single index.html file wherever practical.
+
+Use inline CSS and JavaScript.
+
+Do not introduce React, Vue, Angular, or other frameworks that require a build process.
+
+Use localStorage for saving learning progress.
+
+Ensure the application works when opened using the file:// protocol.
+
+If browser restrictions affect any feature, implement a reliable alternative and explain the limitation.
+
+10. BEGINNER-FRIENDLY EXPERIENCE
+
+I am a beginner learning Power BI.
+
+Make the application easy to understand and use.
+
+Include:
+
+A welcoming dashboard.
+A clear learning progress summary.
+A total topic count.
+A completed-topic count.
+A "Continue Learning" navigation option.
+Simple instructions for using the application.
+Clear labels on all interactive elements.
+
+Avoid unnecessary technical terminology in the user interface.
+
+11. ADDITIONAL QUALITY FEATURES
+
+Where appropriate, include:
+
+A "Back to Top" button.
+A "Reset Progress" option with a confirmation step.
+Expandable and

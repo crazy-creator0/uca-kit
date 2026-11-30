@@ -1,0 +1,53 @@
+{
+  "kit_version": "0.3.7",
+  "date": "2026-11-30",
+  "scored_by": "headless Chrome from file:// with real clicks and typing; term samples confirmed in the input first; maintainer's overall verdict",
+  "cost": "not recorded",
+  "runs": [
+    {
+      "class": "frontier", "model": "Codex", "prompt": "detailed", "arm": "kit", "tier": "standard",
+      "input": "171-page PDF (deviation 1)",
+      "topics": 20, "terms_covered": "34/35", "unclear_as_question": true,
+      "quiz_questions": 37, "quiz_understanding": 3,
+      "reveal_hide": true, "done_saved_after_reload": true, "search_highlight": true, "no_results_message": true,
+      "reset_confirm": true, "reduced_motion": true, "overflow_px_at_390": 0, "console_errors": 0,
+      "design_check_tells": 0
+    },
+    {
+      "class": "frontier", "model": "Codex", "prompt": "detailed", "arm": "no-kit",
+      "input": "171-page PDF (deviation 1)",
+      "topics": 12, "terms_covered": "20/35", "unclear_as_question": false,
+      "quiz_questions": 27, "quiz_understanding": 1,
+      "reveal_hide": true, "done_saved_after_reload": true, "search_highlight": true, "no_results_message": true,
+      "reset_confirm": true, "reduced_motion": true, "overflow_px_at_390": 0, "console_errors": 0,
+      "design_check_tells": 5
+    },
+    {
+      "class": "frontier", "model": "Codex", "prompt": "normal", "arm": "kit", "tier": "standard",
+      "input": "powerbi-notes.md",
+      "topics": 8, "terms_in_source": "22/24", "unclear_as_question": true,
+      "quiz_questions": 18, "quiz_understanding": 1,
+      "requirements_passed": "7/7", "overflow_px_at_390": 0, "console_errors": 0
+    },
+    {
+      "class": "frontier", "model": "Codex", "prompt": "normal", "arm": "no-kit",
+      "input": "powerbi-notes.md",
+      "topics": 8, "terms_in_source": "21/24", "unclear_as_question": true,
+      "quiz_questions": 17, "quiz_understanding": 1,
+      "requirements_passed": "6/7", "failed": "7: phone width, 746 px sideways scroll", "overflow_px_at_390": 746, "console_errors": 0
+    },
+    {
+      "class": "small local", "model": "qwen3:4b, 32,768-token context, Ollama, CPU only, 16 GB RAM, about 1.8 tokens/s", "host": "OpenCode 2.3.2",
+      "prompt": "detailed", "arm": "kit", "tier": "lite",
+      "input": "powerbi-notes.md, with the full material also in a resources folder (deviation 2)",
+      "wall_time": "more than 7 hours, stopped by hand", "fix_messages": 1,
+      "file_written_by_model": false, "saved_by": "maintainer, from the chat",
+      "topics_listed": 6, "topics_written": 1, "quiz_questions": 1, "quiz_interactive": false,
+      "mark_done_wired": false, "progress_label": "0/6%", "search": false, "unclear_as_question": false,
+      "overflow_px_at_390": 0, "console_errors": 0
+    },
+    { "class": "small local", "prompt": "detailed", "arm": "no-kit", "run": false },
+    { "class": "mid", "run": false }
+  ],
+  "maintainer_verdict": "both is worst, every thing is very just 2 mark question (all four Codex pages)"
+}
