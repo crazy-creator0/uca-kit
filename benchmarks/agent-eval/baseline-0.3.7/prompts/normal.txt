@@ -1,0 +1,19 @@
+I'm learning Power BI and I have my study notes in powerbi-notes.md in this folder.
+Build me a learning page from those notes so I can study and revise.
+
+What I need:
+1. Use only what is in my notes. Don't add facts that are not there. If something is unclear, show it as a question for me.
+2. Split the notes into topics. Each topic gets a short explanation in simple words and one example.
+3. A side menu or top menu to jump between topics, and it should show which topic I'm on.
+4. After each topic, 2 or 3 quick quiz questions with answers I can reveal by clicking.
+5. A progress bar that fills as I mark topics "done", and it should still be there when I reopen the page.
+6. A search box that finds a word across all topics.
+7. It must work on my phone and laptop, and open by double-clicking the file (no server, no internet).
+
+Look and feel:
+- Glassmorphism: frosted glass panels (blurred, see-through) over a soft colourful background.
+- 3D edges: cards with depth, a light edge highlight and soft shadow, that tilt slightly when I hover.
+- Keep text easy to read on the glass (good contrast), and keep the motion gentle.
+- Make it feel like a Power BI study app, not a generic template.
+
+I'm a beginner, so tell me in simple words how to open it and what each part does.
