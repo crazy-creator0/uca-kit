@@ -187,7 +187,25 @@ test("checks cover the request's requirements first, and an unchecked requiremen
   assert.match(read(".agents/skills/testing-and-code-review/parts/user-check.md"), /result PASS, FAIL or NOT CHECKED/);
   const finish = read(".agents/workflows/new-project/finish.md");
   assert.match(finish, /Each requirement \(R1…\) first, then each main-task step, checked with/);
-  assert.match(finish, /Mark each requirement Done only if its check passed, else Left/);
+  assert.match(finish, /Mark each requirement Done only if its check passed, a quality requirement only by its criterion on three samples, else Left/);
+});
+
+test("quality is checked by a criterion on samples, and thin user material is enriched only with a yes", () => {
+  const read = (file) => readKitFile(path.join(root, file));
+  for (const file of [".agents/workflows/new-project/plan.md", ".agents/workflows/new-project/small.md"]) {
+    assert.match(read(file), /the quality bar \(how an expert in this field would judge it; a countable criterion for each quality word/, file);
+  }
+  assert.match(read(".agents/workflows/new-project/small.md"), /material the user gave you is read first, per "Material the user provides"/);
+  const check = read(".agents/skills/testing-and-code-review/parts/user-check.md");
+  assert.match(check, /A quality requirement passes only by its criterion from the plan, read on three samples of the output/);
+  assert.match(check, /A feature existing is not a pass\./);
+  assert.match(read(".agents/workflows/new-project/finish.md"), /a quality requirement only by its criterion on three samples/);
+  const intake = read(".agents/workflows/new-project/intake.md");
+  assert.match(intake, /\*\*Material the user provides\*\*/);
+  assert.match(intake, /May I add concepts beyond it\?" No: stay strictly within it\. Yes:/);
+  assert.match(intake, /mark every added part "added, not from your file" with its source/);
+  assert.match(intake, /If they said to use only their material, do not ask\./);
+  assert.match(intake, /two files that could be the input \(same name, or a file and its copy\): say so and ask which to use; never guess/);
 });
 
 test("the project card notes a missing main task without failing the check", () => {

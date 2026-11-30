@@ -12,8 +12,8 @@
     "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
   },
   "small build standard": {
-    "tokens": 4515,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 4636,
+    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
   },
   "task bug standard": {
     "tokens": 2281,
@@ -24,24 +24,24 @@
     "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
   },
   "task newApp standard": {
-    "tokens": 8000,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 8106,
+    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
   },
   "task smallBuild standard": {
-    "tokens": 4515,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 4636,
+    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
   },
   "task audit standard": {
-    "tokens": 5025,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 5077,
+    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
   },
   "always-on full": {
     "tokens": 2216,
     "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
   },
   "small build full": {
-    "tokens": 4668,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 4789,
+    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
   },
   "task bug full": {
     "tokens": 2434,
@@ -52,16 +52,16 @@
     "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
   },
   "task newApp full": {
-    "tokens": 8153,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 8259,
+    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
   },
   "task smallBuild full": {
-    "tokens": 4668,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 4789,
+    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
   },
   "task audit full": {
-    "tokens": 5178,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 5230,
+    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
   },
   "chain audit > debugging": {
     "tokens": 463
