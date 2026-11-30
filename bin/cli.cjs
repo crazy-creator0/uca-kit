@@ -265,6 +265,10 @@ Options:
   --yes, -y                      Skip prompts; default to generic and keep conflicts
   --force                        Overwrite existing files without prompting (use carefully)
   --dry-run                      Preview changes without writing files
+  --hide-from-git                In a git repository, add a marked block to .gitignore that hides
+                                 the kit's files (only this computer has the kit)
+  --keep-in-git                  In a git repository, keep the kit's files visible to git
+                                 (asked in a terminal when neither is given; default: keep)
   --help, -h                     Show this help
   --version                      Show package version
 
@@ -280,6 +284,7 @@ Examples:
 After installing, these commands use the manifest in .uca/manifest.json (run each with --help):
   doctor [dir]       check the install      diff [dir]       show what an update would change
   update [dir]       refresh unedited files uninstall [dir]  remove only what the installer wrote
+  gitignore [dir]    hide the kit's files from git (--remove shows them again)
 
 Existing files are preserved by default. In an interactive terminal, detected
 conflicts prompt you to keep existing files, override them, or cancel the install.
@@ -301,6 +306,7 @@ function parseArgs(argv) {
     yes: false,
     force: false,
     dryRun: false,
+    gitMode: null,
     help: false,
     version: false
   };
@@ -327,6 +333,12 @@ function parseArgs(argv) {
     }
     if (arg === "--dry-run") {
       options.dryRun = true;
+      continue;
+    }
+    if (arg === "--hide-from-git" || arg === "--keep-in-git") {
+      const mode = arg === "--hide-from-git" ? "hide" : "keep";
+      if (options.gitMode && options.gitMode !== mode) throw new Error("Use --hide-from-git or --keep-in-git, not both.");
+      options.gitMode = mode;
       continue;
     }
     if (arg === "--dir" || arg === "--project-root") {
@@ -748,8 +760,47 @@ async function chooseTier(platform) {
   }
 }
 
+// In a git repository: keep the kit's files in the repository (the team gets the kit) or hide them
+// with a marked .gitignore block (only this machine has it). Asked once in a terminal; otherwise
+// --hide-from-git / --keep-in-git, and without either the files are kept and one line says how to hide them.
+async function gitChoice(projectRoot, options) {
+  const gitignore = require("./gitignore.cjs");
+  if (!gitignore.isGitRepo(projectRoot)) return;
+  let mode = options.gitMode;
+  const command = "npx --yes github:crazy-creator0/uca-kit gitignore .";
+  if (!mode && process.stdin.isTTY && process.stdout.isTTY && !options.yes) {
+    console.log("\nThis folder is a git repository. The kit's files can be:");
+    console.log("  1) kept in the repository: anyone who clones it gets the kit (default)");
+    console.log("  2) hidden from git with a marked .gitignore block: only this computer has the kit");
+    const terminal = readline.createInterface({ input: process.stdin, output: process.stdout });
+    try {
+      const answer = (await terminal.question("Choose 1 or 2 [1]: ")).trim();
+      mode = answer === "2" ? "hide" : "keep";
+    } finally {
+      terminal.close();
+    }
+  }
+  if (mode !== "hide") {
+    console.log(mode === "keep" ? "\nThe kit's files stay visible to git." : `\nThis is a git repository: the kit's files will be committed with your code. To hide them from git: ${command}`);
+    return;
+  }
+  const lifecycle = require("./lifecycle.cjs");
+  const read = lifecycle.readManifest(projectRoot);
+  if (read.status !== "ok") {
+    console.error("Could not hide the kit's files: the install has no manifest. Run \"doctor\".");
+    return;
+  }
+  try {
+    const result = gitignore.addBlock(projectRoot, Object.keys(read.manifest.files));
+    console.log(`\nHid the kit's files from git: ${result.lines.length} line(s) in a marked block in .gitignore${result.created ? " (new file)" : ""}. Remove the block, or run "${command} --remove", to share the kit again.`);
+    console.log(gitignore.untrackHint(result.lines));
+  } catch (error) {
+    console.error(`Could not hide the kit's files: ${error.message}`);
+  }
+}
+
 async function main(argv = process.argv.slice(2)) {
-  if (["doctor", "diff", "update", "uninstall"].includes(argv[0])) {
+  if (["doctor", "diff", "update", "uninstall", "gitignore"].includes(argv[0])) {
     return require("./lifecycle.cjs").run(argv, { packageRoot: path.resolve(__dirname, "..") });
   }
   let options;
@@ -900,6 +951,7 @@ async function main(argv = process.argv.slice(2)) {
     }
   }
   if (summary.errors > 0) return 1;
+  if (!options.dryRun) await gitChoice(projectRoot, options);
   if (options.profile && options.profile !== "all") {
     console.log("\nSkill routing: the agent loads at most one task-matching skill (see .agents/router-rule.md).");
   }

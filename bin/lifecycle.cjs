@@ -16,10 +16,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const readline = require("node:readline/promises");
 const cli = require("./cli.cjs");
+const gitignore = require("./gitignore.cjs");
 
 const MANIFEST_PATH = ".uca/manifest.json";
 const BACKUP_DIR = ".uca/backup";
-const COMMANDS = ["doctor", "diff", "update", "uninstall"];
+const COMMANDS = ["doctor", "diff", "update", "uninstall", "gitignore"];
 
 const sha256 = (buffer) => crypto.createHash("sha256").update(buffer).digest("hex");
 const toPosix = (value) => value.split(path.sep).join("/");
@@ -244,6 +245,12 @@ function doctor(projectRoot, packageRoot) {
       report.problems.push(`${cli.CONFIG_PATH} is not valid JSON.`);
     }
   }
+  if (gitignore.isGitRepo(projectRoot)) {
+    report.notes.push(gitignore.hasBlock(projectRoot) ? "Git: the kit's files are hidden by a marked block in .gitignore." : 'Git: the kit\'s files are visible to git and will be committed; "gitignore" hides them.');
+  }
+  if (fs.existsSync(path.join(projectRoot, ".env")) && !gitignore.envIgnored(projectRoot)) {
+    report.notes.push("Warning: .env exists and no line in .gitignore covers it (a plain check of the file, not git's own); add .env before committing.");
+  }
   const version = packageVersion(packageRoot);
   if (manifest.kitVersion !== version) report.notes.push(`Installed with kit ${manifest.kitVersion}; this is ${version}.`);
   report.ok = report.problems.length === 0;
@@ -409,6 +416,11 @@ function uninstall(projectRoot, { dryRun = false, packageRoot = path.join(__dirn
       cli.assertNoSymlinkParents(root, manifestFile);
       if (!fs.lstatSync(manifestFile).isFile()) throw new Error("the manifest is not a regular file");
       fs.unlinkSync(manifestFile);
+      try {
+        result.gitignoreBlockRemoved = gitignore.removeBlock(root).removed;
+      } catch (error) {
+        result.errors.push(`.gitignore: ${error.message}`);
+      }
       for (const dir of [path.join(root, ".uca")]) {
         try {
           fs.rmdirSync(dir);
@@ -433,6 +445,7 @@ Usage:
   npx create-universal-coding-agent-kit diff      [directory] [--json]
   npx create-universal-coding-agent-kit update    [directory] [--dry-run] [--force] [--prune]
   npx create-universal-coding-agent-kit uninstall [directory] [--dry-run] [--yes]
+  npx create-universal-coding-agent-kit gitignore [directory] [--remove] [--dry-run]
 
 doctor     Check the install against its manifest (.uca/manifest.json). Exit 1 if files are missing or unsafe.
 diff       List what this version of the kit would change, without changing anything.
@@ -440,7 +453,9 @@ update     Refresh files you have not edited. Files you edited are kept.
              --force  also overwrite files you edited (your version is saved under .uca/backup/ first)
              --prune  also delete files the kit no longer ships (only if you have not edited them)
 uninstall  Remove only the files the installer wrote and you have not edited, then empty folders it left.
-             Needs --yes (or a typed confirmation in a terminal).
+             Needs --yes (or a typed confirmation in a terminal). Also removes the kit's .gitignore block.
+gitignore  Add a marked block to .gitignore that hides the installed files from git; --remove takes it out.
+             Lines outside the block are never changed, and git itself is never run.
 
 Only files recorded in the manifest are ever changed or removed. Your own files are never touched.
 Projects installed before the manifest existed: run "init" again (it keeps your files) to create one.
@@ -449,9 +464,9 @@ Projects installed before the manifest existed: run "init" again (it keeps your 
 
 function parseLifecycleArgs(argv) {
   const [command, ...rest] = argv;
-  const options = { command, dir: ".", json: false, dryRun: false, force: false, prune: false, yes: false, help: false };
+  const options = { command, dir: ".", json: false, dryRun: false, force: false, prune: false, yes: false, remove: false, help: false };
   let dirSeen = false;
-  const allowed = { doctor: ["--json"], diff: ["--json"], update: ["--dry-run", "--force", "--prune"], uninstall: ["--dry-run", "--yes", "-y"] }[command] || [];
+  const allowed = { doctor: ["--json"], diff: ["--json"], update: ["--dry-run", "--force", "--prune"], uninstall: ["--dry-run", "--yes", "-y"], gitignore: ["--remove", "--dry-run"] }[command] || [];
   for (let index = 0; index < rest.length; index += 1) {
     const arg = rest[index];
     if (arg === "--help" || arg === "-h") options.help = true;
@@ -467,6 +482,7 @@ function parseLifecycleArgs(argv) {
       else if (arg === "--dry-run") options.dryRun = true;
       else if (arg === "--force") options.force = true;
       else if (arg === "--prune") options.prune = true;
+      else if (arg === "--remove") options.remove = true;
       else options.yes = true;
     } else if (!dirSeen) {
       options.dir = arg;
@@ -551,6 +567,24 @@ async function run(argv, { packageRoot = path.resolve(__dirname, ".."), out = co
       printList("Errors", result.errors, out);
       return result.errors.length || result.unsafe.length ? 1 : 0;
     }
+    if (options.command === "gitignore") {
+      if (!gitignore.isGitRepo(projectRoot)) out("Note: no .git here; the block only matters once this folder is a git repository.");
+      if (options.remove) {
+        const result = gitignore.removeBlock(projectRoot, { dryRun: options.dryRun });
+        if (result.broken) {
+          err(".gitignore has the kit's start marker without its end marker; fix it by hand. Nothing was changed.");
+          return 1;
+        }
+        out(result.removed ? `${options.dryRun ? "Would remove" : "Removed"} the kit's block from .gitignore${result.deletedFile ? " (the file held nothing else and was deleted)" : ""}. The kit's files are visible to git again.` : "No kit block in .gitignore; nothing to remove.");
+        return 0;
+      }
+      const manifest = loadForCommand(projectRoot, "gitignore");
+      const result = gitignore.addBlock(projectRoot, Object.keys(manifest.files), { dryRun: options.dryRun });
+      out(`${options.dryRun ? "Would write" : result.changed ? "Wrote" : "Already present:"} the kit's block in .gitignore (${result.lines.length} line(s)):`);
+      for (const line of result.lines) out(`  ${line}`);
+      out(gitignore.untrackHint(result.lines));
+      return 0;
+    }
     // uninstall
     const preview = uninstall(projectRoot, { dryRun: true, packageRoot });
     if (options.dryRun || !options.yes) {
@@ -573,7 +607,7 @@ async function run(argv, { packageRoot = path.resolve(__dirname, ".."), out = co
       }
     }
     const result = uninstall(projectRoot, { packageRoot });
-    out(`Removed ${result.removed.length} file(s) and ${result.removedDirs.length} empty folder(s).`);
+    out(`Removed ${result.removed.length} file(s) and ${result.removedDirs.length} empty folder(s).${result.gitignoreBlockRemoved ? " Removed the kit's block from .gitignore." : ""}`);
     printList("Kept: edited by you", result.keptEdited, out);
     printList("Unsafe, skipped", result.unsafe, out);
     printList("Errors", result.errors, out);
