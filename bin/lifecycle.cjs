@@ -41,6 +41,7 @@ function validateManifest(data) {
   if (!Object.hasOwn(cli.PLATFORM_ENTRIES, data.platform)) return `unknown platform ${JSON.stringify(data.platform)}`;
   if (data.tier !== null && !cli.TIER_NAMES.includes(data.tier)) return `unknown tier ${JSON.stringify(data.tier)}`;
   if (data.profile !== null && typeof data.profile !== "string") return "profile must be a string or null";
+  if (data.plugins !== undefined && typeof data.plugins !== "boolean") return "plugins must be true or false";
   if (!data.files || typeof data.files !== "object" || Array.isArray(data.files)) return "files must be an object";
   for (const [relative, hash] of Object.entries(data.files)) {
     const parts = relative.split("/");
@@ -86,13 +87,13 @@ function writeManifest(projectRoot, manifest) {
 
 // Called by the installer after a real (not dry-run) install. `written` maps a relative path to the hash of the
 // content the kit put there (or that was already there and identical).
-function recordInstall({ packageRoot, projectRoot, platform, profile, tier, written, log = () => {} }) {
+function recordInstall({ packageRoot, projectRoot, platform, profile, tier, plugins = true, written, log = () => {} }) {
   const existing = readManifest(projectRoot);
   let files = {};
   if (existing.status === "ok") files = { ...existing.manifest.files };
   else if (existing.status === "invalid") log(`The old manifest was unreadable (${existing.error}); starting a new one. Files it listed are no longer tracked.`);
   Object.assign(files, written);
-  writeManifest(projectRoot, { schema: 1, kitVersion: packageVersion(packageRoot), platform, tier: tier || null, profile: profile || null, files });
+  writeManifest(projectRoot, { schema: 1, kitVersion: packageVersion(packageRoot), platform, tier: tier || null, profile: profile || null, plugins: plugins !== false, files });
 }
 
 // ---------- which paths the kit may delete ----------
@@ -132,7 +133,8 @@ const notKitPath = (relative) => `${relative}: not a path this kit installs, so 
 // ---------- inspecting an install ----------
 
 function plannedFiles(packageRoot, manifest) {
-  const entries = cli.buildEntries({ platform: manifest.platform, profile: manifest.profile, tier: manifest.tier });
+  // A manifest from before extras could be left out has no "plugins" field: it installed them.
+  const entries = cli.buildEntries({ platform: manifest.platform, profile: manifest.profile, tier: manifest.tier, plugins: manifest.plugins !== false });
   const plan = new Map();
   for (const item of cli.collectFiles(packageRoot, entries)) {
     plan.set(toPosix(item.destination), { hash: sha256(fs.readFileSync(item.source)), source: item.source });
@@ -254,16 +256,16 @@ function doctor(projectRoot, packageRoot) {
   const version = packageVersion(packageRoot);
   if (manifest.kitVersion !== version) report.notes.push(`Installed with kit ${manifest.kitVersion}; this is ${version}.`);
   report.ok = report.problems.length === 0;
-  report.summary = { platform: manifest.platform, tier: manifest.tier, profile: manifest.profile, tracked: Object.keys(manifest.files).length };
+  report.summary = { platform: manifest.platform, tier: manifest.tier, profile: manifest.profile, plugins: manifest.plugins !== false, tracked: Object.keys(manifest.files).length };
   return report;
 }
 
 // ---------- checking an install right after it was made ----------
 
 // Hashes of the files an install is about to write that already exist, taken before anything is copied.
-function snapshotBefore({ packageRoot, projectRoot, platform, profile, tier }) {
+function snapshotBefore({ packageRoot, projectRoot, platform, profile, tier, plugins = true }) {
   const before = {};
-  const entries = cli.buildEntries({ platform, profile, tier });
+  const entries = cli.buildEntries({ platform, profile, tier, plugins });
   for (const item of cli.collectFiles(packageRoot, entries)) {
     const relative = toPosix(item.destination);
     try {
@@ -527,7 +529,7 @@ async function run(argv, { packageRoot = path.resolve(__dirname, ".."), out = co
       if (options.json) out(JSON.stringify(report, null, 2));
       else {
         out(report.ok ? "UCA Kit install looks healthy." : "UCA Kit install has problems.");
-        if (report.summary) out(`Platform ${report.summary.platform}, tier ${report.summary.tier ? `${cli.tierLabel(report.summary.tier)}${report.summary.tier === "full" ? " (full is now called max)" : ""}` : "none"}, profile ${report.summary.profile || "all"}, ${report.summary.tracked} tracked file(s).`);
+        if (report.summary) out(`Platform ${report.summary.platform}, tier ${report.summary.tier ? `${cli.tierLabel(report.summary.tier)}${report.summary.tier === "full" ? " (full is now called max)" : ""}` : "none"}, profile ${report.summary.profile || "all"}, extras ${report.summary.plugins ? "on" : "off"}, ${report.summary.tracked} tracked file(s).`);
         printList("Problems", report.problems, out);
         printList("Notes", report.notes, out);
       }
