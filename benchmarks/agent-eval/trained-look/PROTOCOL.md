@@ -24,4 +24,4 @@ On 27 Nov one prompt (`prompt-company-site.txt`) gave nearly the same page with 
 - If the kit's build still shows the trained look, the default-look step is not enough on its own; the next change aims at what the plan block shows the model skipped.
 
 ## Deviations
-None yet.
+- 30 Nov, before any run: this run moves to release 0.3.8 and is widened from one model to one model per class (small local, mid, frontier), so the default-look step is not judged on one model's habits. Cost comes from each host's own usage numbers, every fix turn included (cost to done), not from the step log; the step log stays optional on OpenCode and is never a gate. 0.3.8's protocol supersedes the host, model and cost lines above; the design check, plan-block and blind-preference measures stand.

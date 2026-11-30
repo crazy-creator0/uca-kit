@@ -39,6 +39,8 @@ OpenCode may report token usage and a cost value; the plugin keeps token counter
 
 ### Step log: what each request cost
 
+Optional. Nothing in the kit, and no comparison with or without it, depends on the step log; OpenCode's own usage numbers are enough.
+
 To see where a run's requests go, turn on the opt-in step log before you start OpenCode, one file per run:
 
 ```powershell
