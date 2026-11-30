@@ -122,6 +122,8 @@ npx --yes github:crazy-creator0/uca-kit uninstall --yes
 
 Files you edited are kept. `update --force` overwrites them after saving your version under `.uca/backup/`; `update --prune` deletes files the kit no longer ships (only if you have not edited them); `uninstall` needs `--yes` and never removes an edited file. Use `--dry-run` to preview. A project installed before the manifest existed has none yet: run `init` again, which keeps your files and creates it. Commit `.uca/manifest.json` with the rest of the kit so teammates share it.
 
+**In a git repository**, `init` asks once whether to keep the kit's files in the repository (anyone who clones it gets the kit; the default) or hide them with a marked block in `.gitignore` (only your computer has the kit). `--hide-from-git` and `--keep-in-git` answer without asking. Later, `gitignore .` adds the block and `gitignore . --remove` takes it out; `uninstall` removes it too. Only lines between the block's markers are ever changed, git itself is never run, and files you already committed stay in git until you run the `git rm --cached` command it prints. `doctor` also warns when a `.env` file exists and no line in `.gitignore` covers it.
+
 > **npm registry note:** The source and license are in this repository, but a public npm release is not yet confirmed. Verify the package name is available and the packed files are correct before publishing. Until then, use the GitHub-based commands above. After the public release is verified, the intended short command will be `npx create-universal-coding-agent-kit@latest init .`.
 
 ### Handoff guard (several models, one task)

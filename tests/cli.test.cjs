@@ -128,9 +128,13 @@ test("parses platform, directory, and safety flags", () => {
     yes: false,
     force: false,
     dryRun: true,
+    gitMode: null,
     help: false,
     version: false
   });
+  assert.equal(parseArgs(["init", ".", "--hide-from-git"]).gitMode, "hide");
+  assert.equal(parseArgs(["init", ".", "--keep-in-git"]).gitMode, "keep");
+  assert.throws(() => parseArgs(["init", ".", "--keep-in-git", "--hide-from-git"]), /not both/);
 });
 
 test("rejects unknown platform names", () => {
