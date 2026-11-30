@@ -215,10 +215,18 @@ const PLATFORM_ENTRIES = {
   ]
 };
 
+// Extras: files a tool can use but the kit does not need. The skill (rules, skills, workflows) always installs;
+// an extra is added only where the tool supports it, and --no-extras leaves it out. Inside the code they are called
+// plugins, because tiers.json already uses "extras" for the shared workflow files.
+const PLUGIN_SOURCES = new Set([".opencode/plugins/uca-usage.js"]);
+const PLUGIN_NAMES = { ".opencode/plugins/uca-usage.js": "the OpenCode usage plugin (counts tokens and tool calls on this computer)" };
+const platformPlugins = (platform) => (PLATFORM_ENTRIES[platform] || []).filter((entry) => PLUGIN_SOURCES.has(entry.source));
+
 // Files to install for a platform, profile, and optional tier. A null tier keeps the pre-tier behavior.
-function buildEntries({ platform, profile = null, tier = null }) {
+function buildEntries({ platform, profile = null, tier = null, plugins = true }) {
+  const platformEntries = plugins === false ? PLATFORM_ENTRIES[platform].filter((entry) => !PLUGIN_SOURCES.has(entry.source)) : PLATFORM_ENTRIES[platform];
   if (!tier) {
-    return resolveEntries([...CORE_ENTRIES, ...LICENSE_ENTRIES, ...PLATFORM_ENTRIES[platform]], profileSkillNames(profile));
+    return resolveEntries([...CORE_ENTRIES, ...LICENSE_ENTRIES, ...platformEntries], profileSkillNames(profile));
   }
   assertTierName(tier);
   const definition = loadTiers()[tier];
@@ -231,7 +239,7 @@ function buildEntries({ platform, profile = null, tier = null }) {
     : [{ source: SKILLS_ROOT, destination: SKILLS_ROOT }];
   const included = (definition.include || []).map((file) => ({ source: file, destination: file }));
   return resolveEntries(
-    [...tierRoot, ...LICENSE_ENTRIES, ...shared, ...included, ...PLATFORM_ENTRIES[platform]],
+    [...tierRoot, ...LICENSE_ENTRIES, ...shared, ...included, ...platformEntries],
     tierSkillNames(tier, profile),
     definition.skillsRoot
   );
@@ -272,6 +280,9 @@ Options:
   --yes, -y                      Skip prompts; default to generic and keep conflicts
   --force                        Overwrite existing files without prompting (use carefully)
   --dry-run                      Preview changes without writing files
+  --extras / --no-extras         Add or leave out a tool's optional extras (today: the OpenCode
+                                 usage plugin). The skill always installs. Default: added where
+                                 the tool supports it
   --hide-from-git                In a git repository, add a marked block to .gitignore that hides
                                  the kit's files (only this computer has the kit)
   --keep-in-git                  In a git repository, keep the kit's files visible to git
@@ -314,6 +325,7 @@ function parseArgs(argv) {
     force: false,
     dryRun: false,
     gitMode: null,
+    plugins: null,
     help: false,
     version: false
   };
@@ -340,6 +352,12 @@ function parseArgs(argv) {
     }
     if (arg === "--dry-run") {
       options.dryRun = true;
+      continue;
+    }
+    if (arg === "--extras" || arg === "--no-extras") {
+      const value = arg === "--extras";
+      if (options.plugins !== null && options.plugins !== value) throw new Error("Use --extras or --no-extras, not both.");
+      options.plugins = value;
       continue;
     }
     if (arg === "--hide-from-git" || arg === "--keep-in-git") {
@@ -567,6 +585,7 @@ function installKit({
   platform = "generic",
   profile = null,
   tier = null,
+  plugins = true,
   force = false,
   dryRun = false,
   conflictMode = null,
@@ -578,7 +597,7 @@ function installKit({
 
   const resolvedPackageRoot = path.resolve(packageRoot);
   const resolvedProjectRoot = path.resolve(projectRoot);
-  const entries = buildEntries({ platform, profile, tier });
+  const entries = buildEntries({ platform, profile, tier, plugins });
   const files = collectFiles(resolvedPackageRoot, entries);
   const summary = { copied: 0, overwritten: 0, skipped: 0, errors: 0, cancelled: false };
   const written = {};
@@ -655,7 +674,7 @@ function installKit({
 
   if (!dryRun && summary.errors === 0) {
     try {
-      require("./lifecycle.cjs").recordInstall({ packageRoot: resolvedPackageRoot, projectRoot: resolvedProjectRoot, platform, profile, tier, written, log });
+      require("./lifecycle.cjs").recordInstall({ packageRoot: resolvedPackageRoot, projectRoot: resolvedProjectRoot, platform, profile, tier, plugins, written, log });
     } catch (error) {
       summary.errors += 1;
       log(`ERROR: could not write the install manifest: ${error.message}`);
@@ -765,6 +784,18 @@ async function chooseTier(platform) {
   } finally {
     terminal.close();
   }
+}
+
+// One line saying which extras this tool got, or that it has none; the skill itself is never optional.
+function extrasLine(options) {
+  const plugins = platformPlugins(options.platform);
+  if (plugins.length === 0) {
+    if (options.plugins === true) console.log(`\nExtras: ${options.platform} has none; the skill is all it needs.`);
+    return;
+  }
+  const names = plugins.map((entry) => PLUGIN_NAMES[entry.source] || entry.destination).join("; ");
+  if (options.plugins === false) console.log(`\nExtras left out (--no-extras): ${names}. The skill works fully without it.`);
+  else console.log(`\nExtras added: ${names}. Optional; the skill works fully without it. Leave it out with --no-extras.`);
 }
 
 // In a git repository: keep the kit's files in the repository (the team gets the kit) or hide them
@@ -878,7 +909,8 @@ async function main(argv = process.argv.slice(2)) {
       const plannedEntries = buildEntries({
         platform: options.platform,
         profile: options.profile,
-        tier: options.tier
+        tier: options.tier,
+        plugins: options.plugins !== false
       });
       const plannedFiles = collectFiles(packageRoot, plannedEntries);
       const conflicts = findExistingConflicts(projectRoot, plannedFiles);
@@ -914,7 +946,7 @@ async function main(argv = process.argv.slice(2)) {
   let before = {};
   if (!options.dryRun) {
     try {
-      before = lifecycle.snapshotBefore({ packageRoot, projectRoot, platform: options.platform, profile: options.profile, tier: options.tier });
+      before = lifecycle.snapshotBefore({ packageRoot, projectRoot, platform: options.platform, profile: options.profile, tier: options.tier, plugins: options.plugins !== false });
     } catch (error) {
       console.error(`Cannot safely check the existing files: ${error.message}`);
       return 1;
@@ -928,6 +960,7 @@ async function main(argv = process.argv.slice(2)) {
       platform: options.platform,
       profile: options.profile,
       tier: options.tier,
+      plugins: options.plugins !== false,
       force: options.force,
       dryRun: options.dryRun,
       conflictMode,
@@ -958,6 +991,7 @@ async function main(argv = process.argv.slice(2)) {
     }
   }
   if (summary.errors > 0) return 1;
+  extrasLine(options);
   if (!options.dryRun) await gitChoice(projectRoot, options);
   if (options.profile && options.profile !== "all") {
     console.log("\nSkill routing: the agent loads at most one task-matching skill (see .agents/router-rule.md).");
@@ -974,6 +1008,7 @@ async function main(argv = process.argv.slice(2)) {
 module.exports = {
   CORE_ENTRIES,
   PLATFORM_ENTRIES,
+  PLUGIN_SOURCES,
   TIER_ALIASES,
   TIER_NAMES,
   normalizeTier,

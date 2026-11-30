@@ -129,6 +129,7 @@ test("parses platform, directory, and safety flags", () => {
     force: false,
     dryRun: true,
     gitMode: null,
+    plugins: null,
     help: false,
     version: false
   });
@@ -573,4 +574,48 @@ test('"max" names the largest tier; "full" stays the same tier forever, and inst
   const doctor = spawnSync(process.execPath, [bin, "doctor", dir], { encoding: "utf8" });
   assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);
   assert.match(doctor.stdout, /tier max \(full is now called max\)/);
+});
+
+test("extras: the skill always installs; --no-extras leaves a tool's plugin out and update keeps it out", () => {
+  const cli = require("../bin/cli.cjs");
+  const { spawnSync } = require("node:child_process");
+  const bin = path.join(__dirname, "..", "bin", "cli.cjs");
+  const runCli = (...args) => spawnSync(process.execPath, [bin, ...args], { encoding: "utf8" });
+  assert.equal(cli.parseArgs(["init", "."]).plugins, null);
+  assert.equal(cli.parseArgs(["init", ".", "--no-extras"]).plugins, false);
+  assert.equal(cli.parseArgs(["init", ".", "--extras"]).plugins, true);
+  assert.throws(() => cli.parseArgs(["init", ".", "--extras", "--no-extras"]), /not both/);
+  const destinations = (plugins) => cli.collectFiles(path.join(__dirname, ".."), cli.buildEntries({ platform: "opencode", tier: "lite", plugins })).map((file) => file.destination.split(path.sep).join("/"));
+  assert.ok(destinations(true).includes(".opencode/plugins/uca-usage.js"));
+  assert.ok(!destinations(false).includes(".opencode/plugins/uca-usage.js"));
+  assert.ok(destinations(false).includes(".agents/CORE.md"), "the skill is never an extra");
+  assert.ok(destinations(false).includes(".opencode/agents/planner.md"), "the tool's agent files are part of the skill, not extras");
+
+  const withPlugin = fs.mkdtempSync(path.join(os.tmpdir(), "uca-extras-"));
+  let result = runCli("init", withPlugin, "--platform", "opencode", "--tier", "lite", "--yes");
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Extras added: the OpenCode usage plugin[^\n]*Leave it out with --no-extras/);
+  assert.ok(fs.existsSync(path.join(withPlugin, ".opencode", "plugins", "uca-usage.js")));
+
+  const without = fs.mkdtempSync(path.join(os.tmpdir(), "uca-extras-"));
+  result = runCli("init", without, "--platform", "opencode", "--tier", "lite", "--yes", "--no-extras");
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Extras left out \(--no-extras\)/);
+  assert.ok(!fs.existsSync(path.join(without, ".opencode", "plugins", "uca-usage.js")));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(without, ".uca", "manifest.json"), "utf8")).plugins, false);
+  assert.match(runCli("doctor", without).stdout, /extras off/);
+  assert.equal(runCli("update", without).status, 0);
+  assert.ok(!fs.existsSync(path.join(without, ".opencode", "plugins", "uca-usage.js")), "update does not add a left-out extra back");
+
+  const none = fs.mkdtempSync(path.join(os.tmpdir(), "uca-extras-"));
+  result = runCli("init", none, "--platform", "codex", "--tier", "lite", "--yes", "--extras");
+  assert.match(result.stdout, /Extras: codex has none; the skill is all it needs\./);
+});
+
+test("a manifest written before extras could be left out still means the plugin was installed", () => {
+  const lifecycle = require("../bin/lifecycle.cjs");
+  const planned = (manifest) => [...lifecycle.plannedFiles(path.join(__dirname, ".."), manifest).keys()];
+  const old = { schema: 1, platform: "opencode", tier: "lite", profile: null, files: {} };
+  assert.ok(planned(old).includes(".opencode/plugins/uca-usage.js"), "no field: the plugin is part of the install");
+  assert.ok(!planned({ ...old, plugins: false }).includes(".opencode/plugins/uca-usage.js"));
 });
