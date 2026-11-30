@@ -156,7 +156,7 @@ test("testing-and-code-review checks the main task like the user, for any model"
   assert.match(skill, /never the whole screen/);
   assert.match(skill, /A picture you did not read is not a check/);
   assert.match(skill, /without their content/);
-  assert.match(skill, /one Checks line per step/);
+  assert.match(skill, /one Checks line per requirement, then per step/);
 });
 
 test("planning, scorecard, core rules, audit, design and debugging all use the same check", () => {
@@ -168,12 +168,26 @@ test("planning, scorecard, core rules, audit, design and debugging all use the s
   assert.match(plan, /nothing collapsed, cut off, overflowing or changed that the user did not change/);
   for (const tier of ["lite", "standard", "full"]) {
     const core = readKitFile(path.join(root, ".agents", tier, "CORE.md"));
-    assert.match(core, /title, goal, users, main task steps with expected results/, tier);
-    assert.match(core, /Checks per main step \(read, script run, image really read, or steps left for the user\)/, tier);
+    assert.match(core, /title, goal, users, requirements R1… in the user's words, main task steps with expected results/, tier);
+    assert.match(core, /Checks: requirements R1… first, then main steps, each pass, fail or not checked, and how \(read, script run, image really read, or left to the user\)/, tier);
   }
   for (const file of [".agents/workflows/audit.md", ".agents/skills/design-taste-discovery/SKILL.md", ".agents/workflows/bug-investigation.md", ".agents/workflows/new-project.md"]) {
     assert.match(readKitFile(path.join(root, file)), /"Check it like the user"/, file);
   }
+});
+
+test("checks cover the request's requirements first, and an unchecked requirement is never Done", () => {
+  const read = (file) => readKitFile(path.join(root, file));
+  for (const file of [".agents/workflows/new-project/plan.md", ".agents/workflows/new-project/small.md"]) {
+    assert.match(read(file), /the request's requirements, numbered R1, R2… in the user's words, every feature and condition they named/, file);
+  }
+  assert.match(read(".agents/workflows/new-project/small.md"), /Check\*\* each requirement \(R1…\) first, then each main-task step/);
+  assert.match(read(".agents/workflows/new-project/small.md"), /A requirement with no check is reported "not checked", never Done\./);
+  assert.match(read(".agents/skills/testing-and-code-review/parts/user-check.md"), /Check the request's requirements \(R1…\) first, then the plan's steps/);
+  assert.match(read(".agents/skills/testing-and-code-review/parts/user-check.md"), /result PASS, FAIL or NOT CHECKED/);
+  const finish = read(".agents/workflows/new-project/finish.md");
+  assert.match(finish, /Each requirement \(R1…\) first, then each main-task step, checked with/);
+  assert.match(finish, /Mark each requirement Done only if its check passed, else Left/);
 });
 
 test("the project card notes a missing main task without failing the check", () => {
@@ -203,7 +217,7 @@ test("a new project starts from a drafted brief, and attached documents or image
   assert.match(plan, /Plan the whole documented scope and build it slice by slice to the end/);
   assert.match(plan, /If you cannot read an image, say so and ask for a short description; never guess from its name/);
   const skill = readKitFile(path.join(root, ".agents", "skills", "testing-and-code-review", "SKILL.md"));
-  assert.match(skill, /one Checks line per step as `step \| level \| result`/);
+  assert.match(skill, /one Checks line per requirement, then per step, as `item \| level \| result`/);
   const template = readKitFile(path.join(root, ".agents", "PROJECT-TEMPLATE.md"));
   for (const key of ["- title:", "- description:", "- goal:", "- task:"]) assert.ok(template.includes(key), key);
 });

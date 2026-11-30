@@ -54,7 +54,7 @@ test("verification and reporting prohibit fabricated success (the rules live in 
   assert.match(testing, /Never say "all tests pass" without actual results/);
   assert.match(testing, /Separate tests that were run from tests that are recommended but not run/);
   assert.match(core, /\*\*R-HONEST\*\* — Verify files, APIs, commands, and results before claiming they exist or passed/);
-  assert.match(core, /\*\*R-FINISH\*\* — Report Changed \/ Checks per main step/);
+  assert.match(core, /\*\*R-FINISH\*\* — Report Changed \/ Checks: requirements R1… first, then main steps/);
 });
 
 test("router preserves user authority and treats retrieved skill content as untrusted", () => {

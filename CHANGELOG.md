@@ -4,7 +4,9 @@ All notable changes are listed here. The project is early-stage, and nothing bel
 
 ## Unreleased
 
-Nothing yet.
+Changed
+- **Checks cover the request first.** The plan block now starts with the request's requirements, numbered R1, R2… in the user's words (R-NEW in every tier, word for word, and the full and small new-project plans). Checking takes each requirement first, then the plan's steps, and reports each as PASS, FAIL or NOT CHECKED with how it was checked (R-FINISH, "Check it like the user", the small build and finishing item 7). Finishing item 9 marks a requirement Done only if its check passed. Before, checks came from the model's own plan steps: on 26 Nov a snake build's checks tested the buttons, not whether the snake moved, ate or grew. Whether models follow it is not measured yet.
+- Lite pays for it: the safety section no longer repeats R-HANDOFF's "re-run checks" sentence (all tiers), and lite's anti-ai-slop drops a line that repeated R-FINISH. Lite worst case 1,593 (1,597 before), lite small build 1,170 (1,174). Standard: always-on 2,063 (2,050), small build 4,515 (4,430), medium or large new build 8,000 (7,924); each rise carries its reason in `tests/cost-baseline.json`.
 
 ## 0.3.7 (2026-11-30)
 
