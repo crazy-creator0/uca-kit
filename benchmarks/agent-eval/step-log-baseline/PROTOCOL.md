@@ -44,3 +44,4 @@ A sanity check, not a score: the same eight items on both builds, each pass or f
 
 ## Deviations
 - 27 Nov, first attempt: neither arm wrote a step log. The plugin was named `uca-usage.mjs`, and OpenCode's docs list only `.js` and `.ts` plugins. Fixed in 0.3.7 before the tag; the run is repeated with the start-line check above. The builds from that attempt are not used.
+- 30 Nov: not run for 0.3.7. Measuring one model on one host through a host-specific plugin had turned every run into a debugging run. Real runs move to 0.3.8, one model per class (small local, mid, frontier), with cost taken from each host's own usage numbers and every fix turn counted. On OpenCode the step log may still be turned on for detail; no result depends on it.
