@@ -559,3 +559,16 @@ test("Stripe secret and webhook keys are redacted", () => {
     assert.ok(!out.includes(secret), `${secret} was not redacted: ${out}`);
   }
 });
+
+test('"max" is accepted wherever a tier is named, and means the same tier as "full"', () => {
+  withProject((root) => {
+    const status = guardCli(root, ["status"]);
+    assert.equal(status.status, 0, status.stderr);
+    assert.match(status.stdout, /Model: 1 of 2: big \(tier: max\)/);
+  }, { tier: "max", models: [{ name: "big", tier: "max" }, { name: "other" }] });
+  withProject((root) => {
+    const status = guardCli(root, ["status"]);
+    assert.equal(status.status, 2);
+    assert.match(status.stderr, /tier must be one of lite, standard, max \(or full\)/);
+  }, { tier: "huge", models: [{ name: "a" }] });
+});

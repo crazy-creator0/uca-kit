@@ -542,7 +542,7 @@ test("--profile without --tier installs standard, and init prints what each tier
     const result = spawnSync(process.execPath, [cliPath, "init", dir, "--platform", "opencode", "--profile", "minimal", "--yes"], { encoding: "utf8" });
     assert.equal(result.status, 0, result.stderr);
     assert.equal(JSON.parse(fs.readFileSync(path.join(dir, ".uca", "config.json"), "utf8")).tier, "standard");
-    assert.match(result.stdout, /Every request on opencode carries about \d+ estimated tokens of kit text with standard \(lite \d+, full \d+\)\. full adds the subagent rule; each subagent it starts is a whole extra run\./);
+    assert.match(result.stdout, /Every request on opencode carries about \d+ estimated tokens of kit text with standard \(lite \d+, max \d+\)\. max adds the subagent rule; each subagent it starts is a whole extra run\./);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -552,4 +552,25 @@ test("the per-tier cost line uses the same numbers as the host cost report", () 
   const { measureHost } = require("../scripts/uca-host-cost.cjs");
   const line = require("../bin/cli.cjs").tierCostLine("claude", "lite");
   for (const tier of ["lite", "standard", "full"]) assert.ok(line.includes(String(measureHost("claude", tier).fixed)), tier);
+});
+
+test('"max" names the largest tier; "full" stays the same tier forever, and installs store "full"', () => {
+  const cli = require("../bin/cli.cjs");
+  const { spawnSync } = require("node:child_process");
+  assert.equal(cli.parseArgs(["init", ".", "--tier", "max"]).tier, "full");
+  assert.equal(cli.parseArgs(["init", ".", "--tier", "full"]).tier, "full");
+  assert.throws(() => cli.parseArgs(["--tier", "huge"]), /Choose: lite, standard, max \(full is the same as max\)/);
+  assert.equal(cli.tierLabel("full"), "max");
+  assert.equal(cli.tierLabel("standard"), "standard");
+  assert.match(cli.printHelp(), /lite, standard, max \(full is the same as max\)/);
+  assert.doesNotMatch(cli.printHelp(), /lite, standard, full\b/);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-max-"));
+  const bin = path.join(__dirname, "..", "bin", "cli.cjs");
+  const install = spawnSync(process.execPath, [bin, "init", dir, "--platform", "generic", "--tier", "max", "--yes"], { encoding: "utf8" });
+  assert.equal(install.status, 0, install.stderr);
+  assert.match(install.stdout, /^Tier: max$/m);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, ".uca", "config.json"), "utf8")).tier, "full");
+  const doctor = spawnSync(process.execPath, [bin, "doctor", dir], { encoding: "utf8" });
+  assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);
+  assert.match(doctor.stdout, /tier max \(full is now called max\)/);
 });

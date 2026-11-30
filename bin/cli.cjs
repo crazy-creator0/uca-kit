@@ -100,9 +100,16 @@ function loadTiers() {
   return data;
 }
 
+// "max" is the name users see for the largest tier; "full" is the same tier and is accepted forever. Inside the kit
+// (folders, tiers.json, the manifest and .uca/config.json) the tier keeps its id "full", so no install has to change.
+const TIER_ALIASES = { max: "full" };
+const tierLabel = (tier) => (tier === "full" ? "max" : tier);
+function normalizeTier(value) {
+  return Object.hasOwn(TIER_ALIASES, value) ? TIER_ALIASES[value] : value;
+}
 function assertTierName(value) {
-  if (!TIER_NAMES.includes(value)) {
-    throw new Error(`Unknown tier "${value}". Choose: ${TIER_NAMES.join(", ")}.`);
+  if (!TIER_NAMES.includes(normalizeTier(value))) {
+    throw new Error(`Unknown tier "${value}". Choose: lite, standard, max (full is the same as max).`);
   }
 }
 
@@ -125,9 +132,9 @@ function tierCosts(platform) {
 function tierCostLine(platform, chosen) {
   const costs = tierCosts(platform);
   if (!costs) return null;
-  const others = TIER_NAMES.filter((tier) => tier !== chosen).map((tier) => `${tier} ${costs[tier]}`).join(", ");
-  return `Every request on ${platform} carries about ${costs[chosen]} estimated tokens of kit text with ${chosen} (${others}). ` +
-    "full adds the subagent rule; each subagent it starts is a whole extra run.";
+  const others = TIER_NAMES.filter((tier) => tier !== chosen).map((tier) => `${tierLabel(tier)} ${costs[tier]}`).join(", ");
+  return `Every request on ${platform} carries about ${costs[chosen]} estimated tokens of kit text with ${tierLabel(chosen)} (${others}). ` +
+    "max adds the subagent rule; each subagent it starts is a whole extra run.";
 }
 
 // Skill names a tier installs, narrowed by an optional profile. null means every skill in the tier's root.
@@ -241,11 +248,11 @@ Options:
   --dir, --project-root <path>   Destination project (default: current directory)
   --platform <name>              generic, codex, cursor, claude, gemini, copilot,
                                  opencode, devin, windsurf, junie, jetbrains
-  --tier <name>                  lite, standard, full
+  --tier <name>                  lite, standard, max (full is the same as max)
                                  Controls how much guidance is installed. Without
                                  --tier you are asked in a terminal; non-interactive
                                  runs use standard. Small local model: lite. Mid,
-                                 free-tier or large model: standard. full adds only
+                                 free-tier or large model: standard. max adds only
                                  the rule for starting subagents, and each subagent
                                  is a whole extra run, so choose it on purpose.
   --context <tokens>             Print a suggested tier for your model's context
@@ -379,7 +386,7 @@ function parseArgs(argv) {
         throw new Error("Option --tier requires a tier name.");
       }
       assertTierName(value);
-      options.tier = value;
+      options.tier = normalizeTier(value);
       index += 1;
       continue;
     }
@@ -747,7 +754,7 @@ async function chooseTier(platform) {
     console.log("\nHow much guidance should the agent load?");
     console.log(`  1. lite     - smallest; for small local models (about 8k tokens of context)${cost("lite")}`);
     console.log(`  2. standard - for mid, free-tier and large models${cost("standard")}`);
-    console.log(`  3. full     - standard plus the rule for starting subagents; each subagent is a whole extra run${cost("full")}`);
+    console.log(`  3. max      - standard plus the rule for starting subagents; each subagent is a whole extra run${cost("full")}`);
     while (true) {
       const answer = (await terminal.question("Choose 1, 2, or 3 [2]: ")).trim();
       if (!answer || answer === "2") return "standard";
@@ -856,7 +863,7 @@ async function main(argv = process.argv.slice(2)) {
         const recommendation = detect.recommendTier({ context: options.context });
         options.tier = recommendation.tier;
         console.log(`Recommended tier: ${recommendation.tier} (${recommendation.basis} context). ${recommendation.reason}`);
-        console.log("Choose another tier with --tier <lite|standard|full>.");
+        console.log("Choose another tier with --tier <lite|standard|max>.");
       }
     } else if (process.stdin.isTTY && process.stdout.isTTY && !options.yes) {
       options.tier = await chooseTier(options.platform);
@@ -889,7 +896,7 @@ async function main(argv = process.argv.slice(2)) {
   }
   console.log(`\nInstalling UCA Kit (Universal Coding Agent Kit) into: ${projectRoot}`);
   console.log(`Platform profile: ${options.platform}`);
-  console.log(`Tier: ${options.tier}`);
+  console.log(`Tier: ${tierLabel(options.tier)}`);
   const costLine = tierCostLine(options.platform, options.tier);
   if (costLine) console.log(costLine);
   console.log(`Skill profile: ${options.profile || "all (default)"}`);
@@ -967,7 +974,10 @@ async function main(argv = process.argv.slice(2)) {
 module.exports = {
   CORE_ENTRIES,
   PLATFORM_ENTRIES,
+  TIER_ALIASES,
   TIER_NAMES,
+  normalizeTier,
+  tierLabel,
   buildEntries,
   CONFIG_PATH,
   MODEL_CONTEXT,
