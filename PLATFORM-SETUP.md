@@ -47,8 +47,8 @@ Add `--profile minimal|fullstack|frontend|security-focused` to install only that
 |---|---|---|
 | Small local model (about 8k tokens of context) | `lite` | Shortest text on every request; four condensed skills |
 | Mid or free-tier model | `standard` | Every skill, opened one at a time |
-| Large model | `standard` | The same; `full` only when you want subagents |
-| Any model, when you want the agent to start subagents | `full` | Standard plus the subagent rule; each subagent is a whole extra run of requests |
+| Large model | `standard` | The same; `max` only when you want subagents |
+| Any model, when you want the agent to start subagents | `max` | Standard plus the subagent rule; each subagent is a whole extra run of requests |
 
 `init` prints what each tier puts on every request for your tool. `--model small|mid|large` suggests a tier (`--auto-tier` applies it), and an explicit `--tier` always wins.
 
@@ -97,7 +97,7 @@ To copy only a subset, pass a profile defined in `.agents/profiles/profiles.json
 python scripts/sync_skills.py --target claude --profile minimal --project-root /path/to/your/project
 ```
 
-To copy the skills of a tier (`lite` uses the condensed skill files, `standard` and `full` every skill), pass `--tier`. Combined with `--profile`, only skills in both lists are copied:
+To copy the skills of a tier (`lite` uses the condensed skill files, `standard` and `max` every skill), pass `--tier`. Combined with `--profile`, only skills in both lists are copied:
 
 ```bash
 python scripts/sync_skills.py --target claude --tier lite --project-root /path/to/your/project

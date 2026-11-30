@@ -36,7 +36,7 @@ function runCli(args, cwd) {
 test("parses valid tiers and rejects invalid or missing tier values", () => {
   for (const tier of TIER_NAMES) assert.equal(parseArgs(["--tier", tier]).tier, tier);
   assert.equal(parseArgs([]).tier, null);
-  assert.throws(() => parseArgs(["--tier", "huge"]), /Unknown tier "huge"\. Choose: lite, standard, full\./);
+  assert.throws(() => parseArgs(["--tier", "huge"]), /Unknown tier "huge"\. Choose: lite, standard, max \(full is the same as max\)\./);
   assert.throws(() => parseArgs(["--tier"]), /requires a tier name/);
   assert.throws(() => parseArgs(["--tier", "--force"]), /requires a tier name/);
 });

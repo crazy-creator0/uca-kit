@@ -12,8 +12,8 @@ This guide is the fallback for an IDE, editor, extension, terminal agent, or hos
 |---|---|---|
 | Small local model (about 8k tokens of context) | `lite` | Shortest text on every request; four condensed skills |
 | Mid or free-tier model | `standard` | Every skill, opened one at a time |
-| Large model | `standard` | The same; `full` only when you want subagents |
-| Any model, when you want the agent to start subagents | `full` | Standard plus the subagent rule; each subagent is a whole extra run of requests |
+| Large model | `standard` | The same; `max` only when you want subagents |
+| Any model, when you want the agent to start subagents | `max` | Standard plus the subagent rule; each subagent is a whole extra run of requests |
 
 `init` prints what each tier puts on every request for your tool. `--model small|mid|large` suggests a tier (`--auto-tier` applies it), and an explicit `--tier` always wins.
 

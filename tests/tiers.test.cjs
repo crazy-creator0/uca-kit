@@ -175,7 +175,7 @@ test("R-MODE keeps its parts in every tier: user override, safe default, drop or
   for (const tier of ["lite", "standard", "full"]) {
     const core = fs.readFileSync(path.join(__dirname, "..", ".agents", tier, "CORE.md"), "utf8");
     const rule = core.split("\n").find((line) => line.includes("**R-MODE**")) || "";
-    assert.match(rule, /LITE \/ BALANCED \/ FULL win/, tier);
+    assert.match(rule, /LITE \/ BALANCED \/ MAX\/FULL win/, tier);
     assert.match(rule, /lite if unsure/, tier);
     assert.match(rule, /drop references, then the companion skill, then shorten steps/, tier);
     assert.match(rule, /never safety, checks or the stated task/, tier);
@@ -198,6 +198,6 @@ test("slow or small models: the plan is shown once, then a working file is writt
     const lines = ruleLines(readCore(tier));
     assert.match(lines.get("R-NEW"), /Show it once; then "go ahead" or "save it" means write a working file, then add one part at a time\./, tier);
     assert.match(lines.get("R-LOOP"), /or replies too slow to finish the task/, tier);
-    assert.match(lines.get("R-LOOP"), /suggest a smaller first version, a stronger model or a manual step/, tier);
+    assert.match(lines.get("R-LOOP"), /suggest a smaller first version, a bigger model or manual step/, tier);
   }
 });

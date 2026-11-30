@@ -19,6 +19,9 @@ const { spawnSync } = require("node:child_process");
 
 const STATE_VERSION = 1;
 const TIERS = ["lite", "standard", "full"];
+// "max" is the name users see for "full"; both are accepted and stored as "full".
+const tierId = (value) => (value === "max" ? "full" : value);
+const tierLabel = (value) => (value === "full" ? "max" : value);
 const EXIT = { pass: 0, fail: 1, usage: 2, switch: 3, stop: 4 };
 const CONFIG_PATH = path.join(".uca", "config.json");
 const STATE_PATH = path.join(".uca", "state.json");
@@ -382,15 +385,15 @@ function loadConfig(root) {
   }
   if (!data || typeof data !== "object" || Array.isArray(data)) throw usageError(`${toPosix(CONFIG_PATH)} must be a JSON object.`);
   if (data.tier !== undefined) {
-    if (!TIERS.includes(data.tier)) throw usageError(`${toPosix(CONFIG_PATH)}: tier must be one of ${TIERS.join(", ")}.`);
-    config.tier = data.tier;
+    if (!TIERS.includes(tierId(data.tier))) throw usageError(`${toPosix(CONFIG_PATH)}: tier must be one of lite, standard, max (or full).`);
+    config.tier = tierId(data.tier);
   }
   if (data.models !== undefined) {
     if (!Array.isArray(data.models)) throw usageError(`${toPosix(CONFIG_PATH)}: models must be a list of { "name", "tier" }.`);
     config.models = data.models.map((model, index) => {
       if (!model || typeof model.name !== "string" || model.name.trim() === "") throw usageError(`${toPosix(CONFIG_PATH)}: models[${index}] needs a name.`);
-      if (model.tier !== undefined && !TIERS.includes(model.tier)) throw usageError(`${toPosix(CONFIG_PATH)}: models[${index}].tier must be one of ${TIERS.join(", ")}.`);
-      return { name: model.name, tier: model.tier || config.tier };
+      if (model.tier !== undefined && !TIERS.includes(tierId(model.tier))) throw usageError(`${toPosix(CONFIG_PATH)}: models[${index}].tier must be one of lite, standard, max (or full).`);
+      return { name: model.name, tier: tierId(model.tier) || config.tier };
     });
   }
   if (data.checks !== undefined) {
@@ -521,7 +524,7 @@ function buildHandoff({ state, reasons, backup, restore, from, to, stopped, chan
   if (state.lastPass) lines.push(`- Recorded: ${state.lastPass.at}`, `- Command: \`${redact(state.lastPass.command)}\``, `- Files tracked: ${state.lastPass.fileCount}`);
   else lines.push("- No check has passed yet, so there is no passing state to return to.");
   lines.push("");
-  lines.push("## Why the guard handed off", "", ...reasons.map((reason) => `- ${reason}`), `- Model that was working: ${from ? `${from.name} (tier: ${from.tier})` : "not named in .uca/config.json"}`, "");
+  lines.push("## Why the guard handed off", "", ...reasons.map((reason) => `- ${reason}`), `- Model that was working: ${from ? `${from.name} (tier: ${tierLabel(from.tier)})` : "not named in .uca/config.json"}`, "");
   lines.push("## Real commands and output (most recent last)", "");
   for (const run of state.runs.slice(-HANDOFF_RUNS)) {
     lines.push(`### ${run.at}`, "", `- Command: \`${run.command}\``, `- Exit code: ${run.exitCode === null ? "none (timed out)" : run.exitCode}; result: ${run.status}${Number.isFinite(run.failCount) ? `; failures reported: ${run.failCount}` : ""}`, "", fence(run.output.slice(-HANDOFF_OUTPUT) || "(no output)"), "");
@@ -535,7 +538,7 @@ function buildHandoff({ state, reasons, backup, restore, from, to, stopped, chan
   if (restore.attempted) lines.push(`- Restored the last passing state: ${restore.restored.length} file(s) put back, ${restore.removed.length} added file(s) removed${restore.skipped.length ? `, ${restore.skipped.length} skipped (${restore.skipped.slice(0, 10).join(", ")})` : ""}.`);
   else lines.push(`- Nothing was restored: ${restore.reason}`);
   lines.push("");
-  lines.push("## Not verified", "", "- The guard did not judge whether any claim made by an earlier model was true.", "- Nothing here is confirmed until the next model re-runs the check itself.", stopped ? "- No model is left on the list. A person must take over." : `- Next: ${to ? `${to.name} (tier: ${to.tier})` : "not configured"}.`, "");
+  lines.push("## Not verified", "", "- The guard did not judge whether any claim made by an earlier model was true.", "- Nothing here is confirmed until the next model re-runs the check itself.", stopped ? "- No model is left on the list. A person must take over." : `- Next: ${to ? `${to.name} (tier: ${tierLabel(to.tier)})` : "not configured"}.`, "");
   return lines.join("\n");
 }
 
@@ -698,7 +701,7 @@ function runLocked(root, options, tokens, log, config, timeoutMs) {
     log("STOP: no model is left in .uca/config.json. Do not return to an earlier model. A person must take over.");
     return EXIT.stop;
   }
-  log(`Switch to model ${state.modelIndex + 1}: ${to.name} (tier: ${to.tier})`);
+  log(`Switch to model ${state.modelIndex + 1}: ${to.name} (tier: ${tierLabel(to.tier)})`);
   log("The guard does not switch models. You or your host must do it, and the next model must re-run the checks before trusting HANDOFF.md.");
   return EXIT.switch;
 }
@@ -718,7 +721,7 @@ function cmdStatus(root, options, log) {
   };
   if (options.json) log(JSON.stringify(summary, null, 2));
   else {
-    log(`Model: ${current ? `${state.modelIndex + 1} of ${config.models.length}: ${current.name} (tier: ${current.tier})` : "none configured"}`);
+    log(`Model: ${current ? `${state.modelIndex + 1} of ${config.models.length}: ${current.name} (tier: ${tierLabel(current.tier)})` : "none configured"}`);
     log(`Stopped: ${state.stopped ? "yes" : "no"}`);
     log(summary.lastPass ? `Last passing state: ${summary.lastPass.at} (${summary.lastPass.files} files, ${summary.lastPass.restorable ? "restorable" : "not restorable"})` : "Last passing state: none yet");
     log(`Runs since the last handoff: ${summary.runsSinceLastHandoff}; handoffs so far: ${summary.handoffs}`);

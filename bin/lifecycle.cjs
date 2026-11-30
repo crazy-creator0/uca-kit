@@ -240,7 +240,7 @@ function doctor(projectRoot, packageRoot) {
   if (configRow && configRow.local) {
     try {
       const configured = JSON.parse(fs.readFileSync(configRow.destination, "utf8")).tier;
-      if (manifest.tier && configured !== manifest.tier) report.problems.push(`${cli.CONFIG_PATH} says tier "${configured}" but the install was made with "${manifest.tier}".`);
+      if (manifest.tier && cli.normalizeTier(configured) !== manifest.tier) report.problems.push(`${cli.CONFIG_PATH} says tier "${configured}" but the install was made with "${manifest.tier}".`);
     } catch {
       report.problems.push(`${cli.CONFIG_PATH} is not valid JSON.`);
     }
@@ -527,7 +527,7 @@ async function run(argv, { packageRoot = path.resolve(__dirname, ".."), out = co
       if (options.json) out(JSON.stringify(report, null, 2));
       else {
         out(report.ok ? "UCA Kit install looks healthy." : "UCA Kit install has problems.");
-        if (report.summary) out(`Platform ${report.summary.platform}, tier ${report.summary.tier || "none"}, profile ${report.summary.profile || "all"}, ${report.summary.tracked} tracked file(s).`);
+        if (report.summary) out(`Platform ${report.summary.platform}, tier ${report.summary.tier ? `${cli.tierLabel(report.summary.tier)}${report.summary.tier === "full" ? " (full is now called max)" : ""}` : "none"}, profile ${report.summary.profile || "all"}, ${report.summary.tracked} tracked file(s).`);
         printList("Problems", report.problems, out);
         printList("Notes", report.notes, out);
       }

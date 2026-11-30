@@ -245,8 +245,8 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
   <p class="narrow">The tier decides how much guidance is installed, so it fits in your model's context.</p>
   <div class="grid">
     <div class="box"><p class="k">Small models</p><code>lite</code><p class="ctx">about 8k tokens of context</p><p>A short core and four condensed skills: avoiding guesses, debugging, avoiding needless code, and clean imports.</p></div>
-    <div class="box"><p class="k">The default</p><code>standard</code><p class="ctx">most models</p><p>The standard core, every skill (the router loads one at a time), the workflows and the checks.</p></div>
-    <div class="box"><p class="k">Large models</p><code>full</code><p class="ctx">large context</p><p>Every skill, the workflows and notes on when to hand work to a subagent.</p></div>
+    <div class="box"><p class="k">The default</p><code>standard</code><p class="ctx">mid, free-tier and large models</p><p>The standard core, every skill (the router loads one at a time), the workflows and the checks.</p></div>
+    <div class="box"><p class="k">When you want subagents</p><code>max</code><p class="ctx">any model (was <code>full</code>)</p><p>Standard plus the rule for starting subagents. Each subagent is a whole extra run, so choose it on purpose.</p></div>
   </div>
   <div class="cmd" style="margin-top:16px"><pre><code>npx --yes github:crazy-creator0/uca-kit init . --platform claude --tier standard</code></pre><button type="button" hidden data-copy>Copy</button></div>
 </section>
