@@ -12,8 +12,8 @@
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "small build standard": {
-    "tokens": 4658,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 4687,
+    "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
   },
   "task bug standard": {
     "tokens": 2303,
@@ -24,12 +24,12 @@
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task newApp standard": {
-    "tokens": 8128,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 8156,
+    "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
   },
   "task smallBuild standard": {
-    "tokens": 4658,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 4687,
+    "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
   },
   "task audit standard": {
     "tokens": 5099,
@@ -40,8 +40,8 @@
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "small build full": {
-    "tokens": 4812,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 4841,
+    "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
   },
   "task bug full": {
     "tokens": 2457,
@@ -52,12 +52,12 @@
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task newApp full": {
-    "tokens": 8282,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 8310,
+    "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
   },
   "task smallBuild full": {
-    "tokens": 4812,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 4841,
+    "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
   },
   "task audit full": {
     "tokens": 5253,
