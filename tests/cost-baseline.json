@@ -1,67 +1,67 @@
 {
   "always-on lite": {
-    "tokens": 876,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 899,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "small build lite": {
-    "tokens": 1170,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 1176,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "always-on standard": {
-    "tokens": 2063,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2085,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "small build standard": {
-    "tokens": 4636,
-    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
+    "tokens": 4658,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task bug standard": {
-    "tokens": 2281,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2303,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task feature standard": {
-    "tokens": 2538,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2560,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task newApp standard": {
-    "tokens": 8106,
-    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
+    "tokens": 8128,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task smallBuild standard": {
-    "tokens": 4636,
-    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
+    "tokens": 4658,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task audit standard": {
-    "tokens": 5077,
-    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
+    "tokens": 5099,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "always-on full": {
-    "tokens": 2216,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2239,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "small build full": {
-    "tokens": 4789,
-    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
+    "tokens": 4812,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task bug full": {
-    "tokens": 2434,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2457,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task feature full": {
-    "tokens": 2691,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2714,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task newApp full": {
-    "tokens": 8259,
-    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
+    "tokens": 8282,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task smallBuild full": {
-    "tokens": 4789,
-    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
+    "tokens": 4812,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task audit full": {
-    "tokens": 5230,
-    "reason": "0.3.8: quality, not presence. The plan names the domain's quality bar with a countable criterion per quality word, and a quality requirement passes only on three samples of the output; user material is read first, its gaps named, and enrichment offered once (Intake, read only when material is given). On 30 Nov all four Power BI pages, with and without the kit, passed every presence check while 1 to 3 of 17 to 37 quiz questions tested understanding. Lite unchanged"
+    "tokens": 5253,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "chain audit > debugging": {
     "tokens": 463
@@ -94,92 +94,92 @@
     "tokens": 460
   },
   "host generic lite": {
-    "tokens": 876,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 899,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host codex lite": {
-    "tokens": 993,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 1016,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host cursor lite": {
-    "tokens": 1024,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 1047,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host claude lite": {
-    "tokens": 1084,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 1107,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host gemini lite": {
-    "tokens": 1089,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 1112,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host copilot lite": {
-    "tokens": 1075,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 1098,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host opencode lite": {
-    "tokens": 993,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 1016,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host devin lite": {
-    "tokens": 978,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 1001,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host windsurf lite": {
-    "tokens": 1102,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 1125,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host junie lite": {
-    "tokens": 957,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 980,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host jetbrains lite": {
-    "tokens": 987,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 1010,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host generic standard": {
-    "tokens": 2063,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2085,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host codex standard": {
-    "tokens": 2582,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2604,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host cursor standard": {
-    "tokens": 2211,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2233,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host claude standard": {
-    "tokens": 2673,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2695,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host gemini standard": {
-    "tokens": 2678,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2700,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host copilot standard": {
-    "tokens": 2664,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2686,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host opencode standard": {
-    "tokens": 2582,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2604,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host devin standard": {
-    "tokens": 2165,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2187,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host windsurf standard": {
-    "tokens": 2691,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2713,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host junie standard": {
-    "tokens": 2144,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2166,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host jetbrains standard": {
-    "tokens": 2174,
-    "reason": "0.3.8: requirements first. R-NEW lists the request's requirements as R1… and R-FINISH reports each one pass, fail or not checked before the main steps (all tiers, word for word); a real run's checks tested buttons, not the snake moving, eating or growing (26 Nov). Partly paid by removing a sentence the safety section repeated from R-HANDOFF"
+    "tokens": 2196,
+    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "read first anti-ai-slop": {
     "tokens": 167

@@ -10,7 +10,7 @@ const LITE_ROOT = path.join(__dirname, "..", ".agents", "lite");
 // Token figures are estimates (characters / 4), not tokenizer measurements.
 const estimateTokens = (text) => Math.ceil(text.length / 4);
 
-const CORE_BUDGET = 770; // was 600, then 670 for R-NEW (new-product trigger, about 60 tokens); 710 for the handoff-guard sentence in R-HANDOFF (about 40); 740 for R-SCRATCH (about 30); 760 for "uca-notes" in R-PROJECT (about 20); 770 for requirements first in R-NEW and R-FINISH (about 12 net, after removing a repeated handoff sentence; the worst case stays under 1,600)
+const CORE_BUDGET = 790; // was 600, then 670 for R-NEW (new-product trigger, about 60 tokens); 710 for the handoff-guard sentence in R-HANDOFF (about 40); 740 for R-SCRATCH (about 30); 760 for "uca-notes" in R-PROJECT (about 20); 770 for requirements first in R-NEW and R-FINISH (about 12 net, after removing a repeated handoff sentence); 790 for slow models: plan once then write a working file in R-NEW, slow replies as a stop in R-LOOP (paid for by two lite skill lines that repeated R-LOOP and R-HONEST and a safety sentence that repeated R-HANDOFF; the worst case falls to 1,578, under 1,600)
 const SKILL_BUDGET = 250;
 const TOTAL_BUDGET = 1600;
 const RULE_IDS = [
