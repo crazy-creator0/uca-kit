@@ -208,6 +208,20 @@ test("quality is checked by a criterion on samples, and thin user material is en
   assert.match(intake, /two files that could be the input \(same name, or a file and its copy\): say so and ask which to use; never guess/);
 });
 
+test("content that teaches or explains starts with an approved outline: map, learner order, running example, links", () => {
+  const read = (file) => readKitFile(path.join(root, file));
+  const intake = read(".agents/workflows/new-project/intake.md");
+  assert.match(intake, /\*\*Content that teaches or explains\*\* \(a study page, docs, a tutorial, onboarding, help screens\): before any code, show an outline and wait for "go ahead" or a correction\./);
+  assert.match(intake, /the map \(the whole journey in one line, every part placed on it\)/);
+  assert.match(intake, /parts in the order a beginner learns them, not the source's headings, with small details folded into the step they belong to/);
+  assert.match(intake, /one running example, from the user's material when it has one, used in every part/);
+  assert.match(intake, /why it is needed, the key idea in plain words, and what comes next and why/);
+  assert.match(intake, /Build from the approved outline, not from the raw material\./);
+  assert.match(intake, /at least half ask why, how or what happens if, and each part has one that links it to an earlier part/);
+  assert.match(read(".agents/workflows/new-project/small.md"), /content that teaches or explains starts with an approved outline, per "Content that teaches or explains" there/);
+  assert.match(read(".agents/workflows/new-project/plan.md"), /content that teaches or explains starts with an approved outline \("Content that teaches or explains" in Intake\)/);
+});
+
 test("the project card notes a missing main task without failing the check", () => {
   const { mainTaskNote } = require(path.join(root, "scripts", "uca-project-check.cjs"));
   assert.match(mainTaskNote("# PROJECT.md\n## Stack\n- Node\n"), /^NOTE: no "## Project brief" section/);
