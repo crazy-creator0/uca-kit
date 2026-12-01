@@ -619,3 +619,38 @@ test("a manifest written before extras could be left out still means the plugin 
   assert.ok(planned(old).includes(".opencode/plugins/uca-usage.js"), "no field: the plugin is part of the install");
   assert.ok(!planned({ ...old, plugins: false }).includes(".opencode/plugins/uca-usage.js"));
 });
+
+test("--no-extras on an install that has the plugin removes it if unedited and keeps it if edited", () => {
+  const { spawnSync } = require("node:child_process");
+  const bin = path.join(__dirname, "..", "bin", "cli.cjs");
+  const runCli = (...args) => spawnSync(process.execPath, [bin, ...args], { encoding: "utf8" });
+  const plugin = (dir) => path.join(dir, ".opencode", "plugins", "uca-usage.js");
+  const manifest = (dir) => JSON.parse(fs.readFileSync(path.join(dir, ".uca", "manifest.json"), "utf8"));
+
+  const clean = fs.mkdtempSync(path.join(os.tmpdir(), "uca-extras-off-"));
+  assert.equal(runCli("init", clean, "--platform", "opencode", "--tier", "lite", "--yes").status, 0);
+  let result = runCli("init", clean, "--platform", "opencode", "--tier", "lite", "--yes", "--no-extras");
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /removed \.opencode\/plugins\/uca-usage\.js \(an extra installed earlier; --no-extras leaves it out\)/);
+  assert.ok(!fs.existsSync(plugin(clean)));
+  assert.ok(!fs.existsSync(path.dirname(plugin(clean))), "the empty plugins folder goes too");
+  assert.ok(fs.existsSync(path.join(clean, ".opencode", "agents")), "the tool's agent files stay");
+  assert.ok(!Object.hasOwn(manifest(clean).files, ".opencode/plugins/uca-usage.js"));
+  assert.equal(runCli("doctor", clean).status, 0);
+
+  const edited = fs.mkdtempSync(path.join(os.tmpdir(), "uca-extras-off-"));
+  assert.equal(runCli("init", edited, "--platform", "opencode", "--tier", "lite", "--yes").status, 0);
+  fs.appendFileSync(plugin(edited), "// my change\n");
+  result = runCli("init", edited, "--platform", "opencode", "--tier", "lite", "--yes", "--no-extras");
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /kept \.opencode\/plugins\/uca-usage\.js: you edited it/);
+  assert.match(fs.readFileSync(plugin(edited), "utf8"), /my change/);
+});
+
+test("the tier question and help tell a slow computer to pick lite", () => {
+  const cli = require("../bin/cli.cjs");
+  assert.match(cli.printHelp(), /Small local model or a slow\s+computer \(minutes to answer "hi"\): lite/);
+  const source = fs.readFileSync(path.join(__dirname, "..", "bin", "cli.cjs"), "utf8");
+  assert.match(source, /lite {5}- smallest; for small local models and slow computers \(a model that takes minutes to answer "hi"\)/);
+  assert.match(source, /standard - for mid, free-tier and large models that answer in seconds/);
+});

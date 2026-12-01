@@ -437,6 +437,42 @@ function uninstall(projectRoot, { dryRun = false, packageRoot = path.join(__dirn
   return result;
 }
 
+// ---------- extras left out after they were installed ----------
+
+// After "init --no-extras" on a project that already has a tool's plugin: remove the plugin if the installer wrote it
+// and it is unedited, and stop tracking it. An edited plugin is the user's now: it is kept and reported.
+function dropLeftOutPlugins(projectRoot, { dryRun = false } = {}) {
+  const result = { removed: [], keptEdited: [] };
+  const read = readManifest(projectRoot);
+  if (read.status !== "ok" || read.manifest.plugins !== false) return result;
+  const manifest = read.manifest;
+  let changed = false;
+  for (const relative of Object.keys(manifest.files)) {
+    if (!cli.PLUGIN_SOURCES.has(relative)) continue;
+    const local = localState(projectRoot, relative);
+    if (!local.present) {
+      delete manifest.files[relative];
+      changed = true;
+    } else if (local.hash === manifest.files[relative]) {
+      if (!dryRun) {
+        fs.unlinkSync(local.destination);
+        try {
+          fs.rmdirSync(path.dirname(local.destination));
+        } catch {
+          /* not empty: the user's own files stay */
+        }
+      }
+      delete manifest.files[relative];
+      result.removed.push(relative);
+      changed = true;
+    } else {
+      result.keptEdited.push(relative);
+    }
+  }
+  if (changed && !dryRun) writeManifest(projectRoot, manifest);
+  return result;
+}
+
 // ---------- command line ----------
 
 function printHelp() {
@@ -620,4 +656,4 @@ async function run(argv, { packageRoot = path.resolve(__dirname, ".."), out = co
   }
 }
 
-module.exports = { BACKUP_DIR, COMMANDS, MANIFEST_PATH, analyze, doctor, parseLifecycleArgs, plannedFiles, readManifest, recordInstall, run, sha256, snapshotBefore, uninstall, update, verifyInstall, writeManifest };
+module.exports = { BACKUP_DIR, COMMANDS, MANIFEST_PATH, analyze, doctor, dropLeftOutPlugins, parseLifecycleArgs, plannedFiles, readManifest, recordInstall, run, sha256, snapshotBefore, uninstall, update, verifyInstall, writeManifest };
