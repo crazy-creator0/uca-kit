@@ -2,10 +2,8 @@
 
 Read `.agents/CORE.md` before every task and obey it.
 
-Skills live in `.agents/skills/<name>/SKILL.md`. Read the one that fits first:
-- `debugging` for bugs and errors
-- `import-hygiene` for import errors and circular imports
-- `anti-hallucination` before claiming a file, API, command, or result exists or passed
-- `anti-ai-slop` for diff size and reply wording
+Skills: `.agents/skills/<name>/SKILL.md`; read the one that fits first: `debugging` (bugs, errors), `import-hygiene` (import errors, cycles), `anti-hallucination` (before claiming something exists or passed), `anti-ai-slop` (diff size, wording).
+
+Builds: save a plan (R1…, parts, Done so far) to `.uca/chain/plan.md` first; write one part at a time, saving and updating Done so far; after a restart, read it and continue.
 
 UCA Kit by Crazy Creators, Apache-2.0 (`.agents/NOTICE`).

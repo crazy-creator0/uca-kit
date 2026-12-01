@@ -1,11 +1,11 @@
 {
   "always-on lite": {
-    "tokens": 899,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 927,
+    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
   },
   "small build lite": {
-    "tokens": 1176,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 1190,
+    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
   },
   "always-on standard": {
     "tokens": 2085,
@@ -94,48 +94,48 @@
     "tokens": 460
   },
   "host generic lite": {
-    "tokens": 899,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 927,
+    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
   },
   "host codex lite": {
-    "tokens": 1016,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 1044,
+    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
   },
   "host cursor lite": {
-    "tokens": 1047,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 1075,
+    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
   },
   "host claude lite": {
-    "tokens": 1107,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 1135,
+    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
   },
   "host gemini lite": {
-    "tokens": 1112,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 1140,
+    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
   },
   "host copilot lite": {
-    "tokens": 1098,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 1126,
+    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
   },
   "host opencode lite": {
-    "tokens": 1016,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 1044,
+    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
   },
   "host devin lite": {
-    "tokens": 1001,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 1029,
+    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
   },
   "host windsurf lite": {
-    "tokens": 1125,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 1153,
+    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
   },
   "host junie lite": {
-    "tokens": 980,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 1008,
+    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
   },
   "host jetbrains lite": {
-    "tokens": 1010,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 1038,
+    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
   },
   "host generic standard": {
     "tokens": 2085,
@@ -182,7 +182,8 @@
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "read first anti-ai-slop": {
-    "tokens": 167
+    "tokens": 169,
+    "reason": "0.3.8: the banned openers and words moved here from the lite skill (they existed only in lite); this skill's Read first block is two estimated tokens longer from the file's new length"
   },
   "read first anti-hallucination": {
     "tokens": 188

@@ -81,12 +81,17 @@ test("each lite skill has matching frontmatter and stays within its estimated to
   assert.ok(total <= TOTAL_BUDGET, `core plus lite skills is about ${total} tokens (estimate); budget is ${TOTAL_BUDGET}`);
 });
 
-test("lite anti-ai-slop bans the planned openers, words, and filler", () => {
+test("lite anti-ai-slop bans the openers; the banned-word list lives in the standard and max skill", () => {
   const text = read("anti-ai-slop", "SKILL.md");
+  for (const phrase of ["Certainly!", "Great question", "I'd be happy to"]) {
+    assert.ok(text.includes(phrase), `lite anti-ai-slop is missing banned opener: ${phrase}`);
+  }
+  assert.doesNotMatch(text, /seamless/, "the word list moved out of lite (1 Dec) to pay for the plan file within 1,600 tokens");
+  assert.match(text, /restate the question/);
+  assert.match(text, /closing summary/);
+  const full = fs.readFileSync(path.join(__dirname, "..", ".agents", "skills", "anti-ai-slop", "SKILL.md"), "utf8");
   for (const phrase of [
     "Certainly!",
-    "Great question",
-    "I'd be happy to",
     "delve",
     "seamless",
     "robust",
@@ -96,10 +101,15 @@ test("lite anti-ai-slop bans the planned openers, words, and filler", () => {
     "unlock",
     "comprehensive"
   ]) {
-    assert.ok(text.includes(phrase), `anti-ai-slop is missing banned phrase: ${phrase}`);
+    assert.ok(full.includes(phrase), `standard anti-ai-slop is missing banned phrase: ${phrase}`);
   }
-  assert.match(text, /restate the question/);
-  assert.match(text, /closing summary/);
+});
+
+test("lite builds keep a plan file so a restart continues instead of planning again", () => {
+  const agents = read("AGENTS.md");
+  assert.match(agents, /Builds: save a plan \(R1…, parts, Done so far\) to `\.uca\/chain\/plan\.md` first; write one part at a time, saving and updating Done so far; after a restart, read it and continue\./);
+  for (const skill of ["debugging", "import-hygiene", "anti-hallucination", "anti-ai-slop"]) assert.match(agents, new RegExp("`" + skill + "`"), skill);
+  assert.match(read("anti-hallucination", "SKILL.md"), /Never type base64, binary or keys from memory\./);
 });
 
 test("lite import-hygiene covers the cycle-check fallback order and never installing tools", () => {
