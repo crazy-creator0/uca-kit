@@ -1,14 +1,14 @@
 {
   "always-on lite": {
-    "tokens": 927,
-    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
+    "tokens": 930,
+    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "small build lite": {
-    "tokens": 1190,
-    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
+    "tokens": 1193,
+    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "always-on standard": {
-    "tokens": 2085,
+    "tokens": 2084,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "small build standard": {
@@ -16,27 +16,27 @@
     "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
   },
   "task bug standard": {
-    "tokens": 2303,
+    "tokens": 2302,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task feature standard": {
-    "tokens": 2560,
+    "tokens": 2559,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task newApp standard": {
-    "tokens": 8156,
-    "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
+    "tokens": 8157,
+    "reason": "0.3.8, cold-read fixes: the new-project Read first now says a small build reads the Intake parts Small build points to (it said to skip Intake while Small build pointed into it); four more words"
   },
   "task smallBuild standard": {
     "tokens": 4687,
     "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
   },
   "task audit standard": {
-    "tokens": 5099,
+    "tokens": 5098,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "always-on full": {
-    "tokens": 2239,
+    "tokens": 2238,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "small build full": {
@@ -44,23 +44,23 @@
     "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
   },
   "task bug full": {
-    "tokens": 2457,
+    "tokens": 2456,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task feature full": {
-    "tokens": 2714,
+    "tokens": 2713,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task newApp full": {
-    "tokens": 8310,
-    "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
+    "tokens": 8311,
+    "reason": "0.3.8, cold-read fixes: the new-project Read first now says a small build reads the Intake parts Small build points to (it said to skip Intake while Small build pointed into it); four more words"
   },
   "task smallBuild full": {
     "tokens": 4841,
     "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
   },
   "task audit full": {
-    "tokens": 5253,
+    "tokens": 5252,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "chain audit > debugging": {
@@ -94,91 +94,91 @@
     "tokens": 460
   },
   "host generic lite": {
-    "tokens": 927,
-    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
+    "tokens": 930,
+    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host codex lite": {
-    "tokens": 1044,
-    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
+    "tokens": 1047,
+    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host cursor lite": {
-    "tokens": 1075,
-    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
+    "tokens": 1078,
+    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host claude lite": {
-    "tokens": 1135,
-    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
+    "tokens": 1138,
+    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host gemini lite": {
-    "tokens": 1140,
-    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
+    "tokens": 1143,
+    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host copilot lite": {
-    "tokens": 1126,
-    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
+    "tokens": 1129,
+    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host opencode lite": {
-    "tokens": 1044,
-    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
+    "tokens": 1047,
+    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host devin lite": {
-    "tokens": 1029,
-    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
+    "tokens": 1032,
+    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host windsurf lite": {
-    "tokens": 1153,
-    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
+    "tokens": 1156,
+    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host junie lite": {
-    "tokens": 1008,
-    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
+    "tokens": 1011,
+    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host jetbrains lite": {
-    "tokens": 1038,
-    "reason": "0.3.8, lite only: builds keep a plan file (.uca/chain/plan.md: R1…, parts, Done so far) and continue from it after a restart, and the anti-hallucination skill says never to type base64, binary or keys from memory. On 30 Nov qwen3:4b on CPU lost all its work at every request timeout and started over, and ended in a loop inventing base64 audio. Paid for in part by a one-line skill list and by moving the banned-word list to the standard and max skill; lite worst case 1,592, under 1,600"
+    "tokens": 1039,
+    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host generic standard": {
-    "tokens": 2085,
+    "tokens": 2084,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host codex standard": {
-    "tokens": 2604,
+    "tokens": 2603,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host cursor standard": {
-    "tokens": 2233,
+    "tokens": 2232,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host claude standard": {
-    "tokens": 2695,
+    "tokens": 2694,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host gemini standard": {
-    "tokens": 2700,
+    "tokens": 2699,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host copilot standard": {
-    "tokens": 2686,
+    "tokens": 2685,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host opencode standard": {
-    "tokens": 2604,
+    "tokens": 2603,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host devin standard": {
-    "tokens": 2187,
+    "tokens": 2186,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host windsurf standard": {
-    "tokens": 2713,
+    "tokens": 2712,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host junie standard": {
-    "tokens": 2166,
+    "tokens": 2165,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host jetbrains standard": {
-    "tokens": 2196,
+    "tokens": 2193,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "read first anti-ai-slop": {
@@ -237,7 +237,8 @@
     "tokens": 188
   },
   "read first new-project": {
-    "tokens": 339
+    "tokens": 343,
+    "reason": "0.3.8, cold-read fixes: the new-project Read first now says a small build reads the Intake parts Small build points to (it said to skip Intake while Small build pointed into it); four more words"
   },
   "read first performance-engineering": {
     "tokens": 212
