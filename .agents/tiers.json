@@ -15,7 +15,9 @@
       ".agents/PROJECT-TEMPLATE.md",
       "scripts/uca-project-check.cjs",
       "scripts/uca-project-discover.cjs",
-      "scripts/uca-guard.cjs"
+      "scripts/uca-guard.cjs",
+      ".agents/cards/planner.md",
+      ".agents/cards/tester.md"
     ]
   },
   "standard": {
@@ -41,7 +43,9 @@
       "scripts/uca-audit-check.cjs",
       "scripts/uca-page-check.cjs",
       "scripts/uca-readiness.cjs",
-      "scripts/uca-wiring-check.cjs"
+      "scripts/uca-wiring-check.cjs",
+      ".agents/cards",
+      "scripts/uca-chain-check.cjs"
     ]
   },
   "full": {
@@ -67,7 +71,9 @@
       "scripts/uca-audit-check.cjs",
       "scripts/uca-page-check.cjs",
       "scripts/uca-readiness.cjs",
-      "scripts/uca-wiring-check.cjs"
+      "scripts/uca-wiring-check.cjs",
+      ".agents/cards",
+      "scripts/uca-chain-check.cjs"
     ]
   }
 }

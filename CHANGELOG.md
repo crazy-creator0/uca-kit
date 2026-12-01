@@ -4,7 +4,11 @@ All notable changes are listed here. The project is early-stage, and nothing bel
 
 ## Unreleased
 
-Nothing yet.
+Added (v0.4, stage 1: the chain's foundation; not yet wired into any workflow)
+- **Cards** in `.agents/cards/`: one agent's role each, loaded one at a time: Job, Reads, Writes, Asks, Done when, then Rules and More. A card stays near 250 tokens (300 at most) and points to longer rules instead of copying them. Four for the thin slice, built from what 0.3.8 showed: Conductor (order, the user's approval, stops: two failed tries, too slow, 3 Tester rounds), Planner (requirements R1…, quality bar, material first, outline for teaching content, at most 3 questions each with a recommended option), Builder (a working file first, part by part, never plan again), Tester (PASS, FAIL or NOT CHECKED with how, quality on three samples, blunt with agents and kind to the user).
+- **Handoffs** in `.uca/chain/<step>.md` with four sections in order: Decided, Open, Evidence, Next. Each agent reads only the latest one; a model taking over continues from it and re-runs checks before trusting it (`.agents/cards/FORMAT.md`). Lite's `plan.md` is the first handoff.
+- **`scripts/uca-chain-check.cjs`** (standard and max): checks every card's fields and size and every handoff's sections and order; reads only.
+- Lite installs the Planner and Tester cards, its first access to the outline and quality-bar rules; standard and max install all four and the format. Always-on text is unchanged: lite 930, standard 2,084. A test keeps lite's always-on text plus its largest card and largest skill within 1,600 (now about 1,425).
 
 ## 0.3.8 (2026-12-01)
 
