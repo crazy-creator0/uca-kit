@@ -20,8 +20,12 @@ test("the page is a well-formed, self-contained document", () => {
   assert.match(page, /<title>[^<]+<\/title>/);
   assert.ok(!/<script[^>]+src=/i.test(page), "no external scripts");
   assert.ok(!/<link[^>]+href=/i.test(page), "no external stylesheets or fonts");
-  const external = [...page.matchAll(/https?:\/\/[^\s"'<)]+/g)].map((m) => m[0]).filter((url) => !url.startsWith("https://github.com/crazy-creator0/uca-kit"));
+  // Plain links load nothing. The only outside pages are the official pages behind the dated free-model note
+  // ("Slow computer?"), so a reader checks the current terms there instead of trusting a copy on this page.
+  const allowed = new Set(["https://opencode.ai/docs/zen", "https://geminicli.com/docs/resources/quota-and-pricing"]);
+  const external = [...page.matchAll(/https?:\/\/[^\s"'<)]+/g)].map((m) => m[0]).filter((url) => !url.startsWith("https://github.com/crazy-creator0/uca-kit") && !allowed.has(url));
   assert.deepEqual(external, []);
+  assert.match(page, /Last checked \d{1,2} [A-Z][a-z]+ \d{4}\./, "the free-model note carries the date it was checked");
 });
 
 test("it respects reduced motion, can be paused, and hides decoration from screen readers", () => {
