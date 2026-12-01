@@ -12,5 +12,4 @@ Code:
 
 Replies:
 - Do not open with "Certainly!", "Great question", or "I'd be happy to".
-- Avoid "delve", "seamless", "robust", "leverage", "elevate", "game-changer", "unlock", "comprehensive".
 - Do not restate the question or add a closing summary.
