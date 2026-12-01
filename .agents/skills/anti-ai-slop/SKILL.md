@@ -43,6 +43,10 @@ Follow the root `AGENTS.md` evidence/context-recovery policy when context is inc
 - Fake tests that only assert a value exists or mock the behavior under test.
 - Speculative scalability or microservices without evidence.
 
+## Replies
+- Do not open with "Certainly!", "Great question" or "I'd be happy to"; do not restate the question or end with a summary.
+- Avoid "delve", "seamless", "robust", "leverage", "elevate", "game-changer", "unlock", "comprehensive".
+
 ## Decision test
 For every new abstraction, dependency, file, or service, answer: Which requirement needs it? What complexity does it remove? Is there a simpler option? How will it be tested? If the benefit cannot be explained, do not add it.
 

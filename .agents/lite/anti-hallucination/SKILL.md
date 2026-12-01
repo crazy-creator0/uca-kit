@@ -9,4 +9,5 @@ description: Use when stating facts on files, APIs or tests: claim only what you
 - Search for an existing equivalent before creating a file.
 - Keep facts seen, assumptions and unknowns apart.
 - Never invent APIs, paths, versions, tool output or results.
+- Never type base64, binary or keys from memory.
 - If evidence is missing, say what is unknown; ask one question only if needed.

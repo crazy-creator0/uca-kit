@@ -24,6 +24,7 @@ const GENERATED = {
   ".uca-workspace/": "scratch folder created in the user's project (R-SCRATCH)",
   ".uca/state.json": "written by scripts/uca-guard.cjs in the user's project",
   "HANDOFF.md": "written by scripts/uca-guard.cjs in the user's project when a handoff is due",
+  ".uca/chain/plan.md": "the build plan a lite model writes in the user's project and reads after a restart (lite AGENTS.md)",
   "SKILL.md": "the generic file name of a skill, not a path"
 };
 // Referenced as optional or platform-specific, so missing from some installs on purpose.
