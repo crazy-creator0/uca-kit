@@ -81,3 +81,11 @@ test("lite: always-on text plus its largest card and its largest skill stays wit
   const skill = Math.max(...fs.readdirSync(path.join(root, ".agents", "lite"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => estimate(read(".agents", "lite", entry.name, "SKILL.md"))));
   assert.ok(alwaysOn + card + skill <= 1600, `lite always-on ${alwaysOn} + card ${card} + skill ${skill} = ${alwaysOn + card + skill}`);
 });
+
+// 1 Dec 2026, OpenCode + Big Pickle: with only "Run R-NEW via the Conductor card" in AGENTS.md, the model never
+// opened the card, showed no plan and built straight away. The plan-first words must stay in the always-on text.
+test("the always-on entry keeps plan-first in its own words, not only behind the Conductor card", () => {
+  const agents = read("AGENTS.md");
+  assert.match(agents, /do not start coding until you show the plan block and get "go ahead"/);
+  assert.match(agents, /`\.agents\/cards\/conductor\.md`/);
+});
