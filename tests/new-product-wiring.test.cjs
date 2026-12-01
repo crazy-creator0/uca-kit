@@ -169,7 +169,7 @@ test("planning, scorecard, core rules, audit, design and debugging all use the s
   for (const tier of ["lite", "standard", "full"]) {
     const core = readKitFile(path.join(root, ".agents", tier, "CORE.md"));
     assert.match(core, /title, goal, users, requirements R1… in the user's words, main task steps with expected results/, tier);
-    assert.match(core, /Checks: requirements R1… first, then main steps, each pass, fail or not checked, and how \(read, script run, image really read, or left to the user\)/, tier);
+    assert.match(core, /Checks: requirements R1… first, then main steps, each pass, fail or not checked, and how \(read, run, image really read, or left to the user\)/, tier);
   }
   for (const file of [".agents/workflows/audit.md", ".agents/skills/design-taste-discovery/SKILL.md", ".agents/workflows/bug-investigation.md", ".agents/workflows/new-project.md"]) {
     assert.match(readKitFile(path.join(root, file)), /"Check it like the user"/, file);
@@ -216,7 +216,7 @@ test("content that teaches or explains starts with an approved outline: map, lea
   assert.match(intake, /parts in the order a beginner learns them, not the source's headings, with small details folded into the step they belong to/);
   assert.match(intake, /one running example, from the user's material when it has one, used in every part/);
   assert.match(intake, /why it is needed, the key idea in plain words, and what comes next and why/);
-  assert.match(intake, /Build from the approved outline, not from the raw material\./);
+  assert.match(intake, /The approved outline is the plan block: one "go ahead" covers both\. Build from it, not from the raw material\./);
   assert.match(intake, /at least half ask why, how or what happens if, and each part has one that links it to an earlier part/);
   assert.match(read(".agents/workflows/new-project/small.md"), /content that teaches or explains starts with an approved outline, per "Content that teaches or explains" there/);
   assert.match(read(".agents/workflows/new-project/plan.md"), /content that teaches or explains starts with an approved outline \("Content that teaches or explains" in Intake\)/);
@@ -274,4 +274,16 @@ test("anti-slop cuts code, not the extras users expect, and new projects list th
   assert.match(plan, /3 to 5 small extras a user of this kind of product would expect/);
   assert.match(plan, /each marked in or out/);
   assert.match(plan, /In an empty folder, skip R-PROJECT's discovery script/);
+});
+
+test("cold-read fixes: the small build reads the Intake parts it points to, the plan is short, and every host reads AGENTS.md before every task", () => {
+  const read = (file) => readKitFile(path.join(root, file));
+  assert.match(read(".agents/workflows/new-project.md"), /not for a small build, except the parts "Small build" points to/);
+  assert.match(read(".agents/workflows/new-project/small.md"), /1\. \*\*A short plan block, before any code:\*\*/);
+  assert.doesNotMatch(read(".agents/workflows/new-project/small.md") + read(".agents/workflows/new-project/plan.md"), /about six lines/);
+  for (const file of [".aiassistant/rules/universal-coding-agent-kit.md", ".cursor/rules/universal-coding-agent-kit.mdc", ".github/copilot-instructions.md", ".devin/rules/universal-coding-agent-kit.md", ".windsurf/rules/universal-coding-agent-kit.md", ".junie/rules/universal-coding-agent-kit.md"]) {
+    const text = fs.readFileSync(path.join(root, file), "utf8");
+    assert.doesNotMatch(text, /AGENTS\.md` before substantial/, file);
+    assert.match(text, /(Follow root `AGENTS\.md`|Read root `AGENTS\.md` before every task)/, file);
+  }
 });

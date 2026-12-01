@@ -188,9 +188,9 @@ test("every section a workflow or skill points to exists, so a --section read fi
   }
 });
 
-test("R-PROJECT applies to existing or ongoing projects, in the same words in every tier", () => {
+test("R-PROJECT applies to an existing project, not to one built this session, in the same words in every tier", () => {
   for (const tier of ["lite", "standard", "full"]) {
-    assert.match(read(`.agents/${tier}/CORE.md`), /^- \*\*R-PROJECT\*\* — Existing or ongoing project: read PROJECT\.md/m, tier);
+    assert.match(read(`.agents/${tier}/CORE.md`), /^- \*\*R-PROJECT\*\* — Existing project \(not built this session\): read PROJECT\.md/m, tier);
   }
 });
 
