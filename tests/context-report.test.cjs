@@ -3,6 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
+const fs = require("node:fs");
 const { spawnSync } = require("node:child_process");
 
 const SCRIPT = path.join(__dirname, "..", "scripts", "uca-context-report.cjs");
@@ -74,8 +75,12 @@ test("standard and full report four task paths, each lighter than reading the sa
     assert.equal(rows[tier].newAppTask, rows[tier].taskPaths.newApp.readFirst);
     assert.equal(rows[tier].smallBuildTask, rows[tier].taskPaths.smallBuild.readFirst);
     // A small build reads far less than the full new-app path; 4,000 is the plan's target, not yet reached.
-    assert.ok(rows[tier].taskPaths.smallBuild.readFirst < 0.6 * rows[tier].taskPaths.newApp.readFirst, `${tier}: small build`);
-    if (tier === "standard") assert.ok(rows[tier].taskPaths.smallBuild.readFirst <= 4700, `standard small build: ${rows[tier].taskPaths.smallBuild.readFirst}`);
+    // Both paths read the four chain cards; compare what each reads beyond them.
+    const cards = ["conductor", "planner", "builder", "tester"].reduce((total, name) => total + Math.ceil(fs.readFileSync(path.join(__dirname, "..", ".agents", "cards", `${name}.md`), "utf8").length / 4), 0);
+    assert.ok(rows[tier].taskPaths.smallBuild.readFirst - cards < 0.6 * (rows[tier].taskPaths.newApp.readFirst - cards), `${tier}: small build`);
+    // v0.4: the build reads the chain cards (Conductor, Planner, Builder, Tester); after trimming what they repeat,
+    // they add about 580 tokens of new rules (order, stops, handoffs, restart). The cap rose from 4,700 to 5,300.
+    if (tier === "standard") assert.ok(rows[tier].taskPaths.smallBuild.readFirst <= 5300, `standard small build: ${rows[tier].taskPaths.smallBuild.readFirst}`);
     // Split files: without Node, the new-app path opens only the parts that hold its sections.
     assert.ok(rows[tier].taskPaths.newApp.noNode < 0.8 * rows[tier].taskPaths.newApp.wholeFiles, `${tier}: new app without Node`);
   }
@@ -92,7 +97,9 @@ test("a task path fails loudly when a section it measures is renamed", () => {
 
 test("lite reports its small-build path, and it stays within lite's 1,600-token limit", () => {
   const lite = rows.lite;
-  assert.equal(lite.smallBuildTask, lite.alwaysOnTokens + lite.guardrailTokens);
+  // A lite build also reads the Planner and Tester cards its AGENTS.md names.
+  const cards = ["planner", "tester"].reduce((total, name) => total + Math.ceil(fs.readFileSync(path.join(__dirname, "..", ".agents", "cards", `${name}.md`), "utf8").length / 4), 0);
+  assert.equal(lite.smallBuildTask, lite.alwaysOnTokens + lite.guardrailTokens + cards);
   assert.ok(lite.smallBuildTask <= 1600, `lite small build: ${lite.smallBuildTask}`);
   assert.ok(lite.smallBuildTask <= lite.worstCaseTask);
 });

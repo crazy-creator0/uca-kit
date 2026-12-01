@@ -21,7 +21,9 @@ const GUARDRAILS = ["anti-ai-slop", "anti-hallucination"];
 const TASK_PATHS = {
   bug: [["debugging", "read-first"]],
   feature: [["feature-development", "full"], ["backend-api", "read-first"]],
+  // New builds run the chain (v0.4): the Conductor card, then the Planner, Builder and Tester cards, once each.
   newApp: [
+    ["cards/conductor", "full"], ["cards/planner", "full"], ["cards/builder", "full"], ["cards/tester", "full"],
     ["new-project", "read-first"], ["new-project", "Size the plan first"], ["new-project", "Steps"], ["new-project", "Senior finish"],
     ["design-taste-discovery", "read-first"], ["design-taste-discovery", "Step 1"], ["design-taste-discovery", "Step 3"], ["design-taste-discovery", "Step 7"],
     ["design-taste-discovery/directions", "list"], ["design-taste-discovery/directions", "Ledger"], ["design-taste-discovery/directions", "Chalkboard"],
@@ -32,6 +34,7 @@ const TASK_PATHS = {
   // A small build (one file or screen, one person): new-project's "Small build", which names the exact sections it
   // needs, so the design and testing skills' Read first blocks are not read; the one direction picked.
   smallBuild: [
+    ["cards/conductor", "full"], ["cards/planner", "full"], ["cards/builder", "full"], ["cards/tester", "full"],
     ["new-project", "read-first"], ["new-project", "Small build"],
     ["design-taste-discovery", "Small build"],
     ["design-taste-discovery/directions", "list"], ["design-taste-discovery/directions", "Ledger"],
@@ -97,8 +100,11 @@ function flowChains() {
 
 // Tokens for one part, measured with the same code the read helper uses. Throws when a part no longer exists,
 // so a renamed section cannot silently drop out of the measurement.
+// Cards (".agents/cards/<name>.md") are read whole by the chain; "cards/<name>" names one in a task path.
+const findFile = (name, agentsDir) => (name.startsWith("cards/") ? path.join(agentsDir, `${name}.md`) : resolve(name, agentsDir));
+
 function partTokens([name, how]) {
-  const file = resolve(name, path.join(ROOT, ".agents"));
+  const file = findFile(name, path.join(ROOT, ".agents"));
   if (!file) throw new Error(`context report: no skill or workflow named ${name}`);
   const body = readWhole(file, path.join(ROOT, ".agents"));
   const options = how === "full" ? { full: true } : how === "list" ? { list: true } : how === "read-first" ? {} : { section: how };
@@ -116,7 +122,7 @@ function wholeFileTokens(parts) {
 // The same task for a model without Node: it opens files, not sections. A Read first block costs the main file;
 // a section costs the file that holds it (the main file, or the part its Parts list names). Each file counts once.
 function fileFor([name, how]) {
-  const main = resolve(name, path.join(ROOT, ".agents"));
+  const main = findFile(name, path.join(ROOT, ".agents"));
   if (how === "read-first" || how === "full" || how === "list") return how === "full" ? [main, ...partFiles(withoutFrontmatter(fs.readFileSync(main, "utf8")), path.join(ROOT, ".agents"))] : [main];
   const wanted = how.trim().toLowerCase();
   const holder = [main, ...partFiles(withoutFrontmatter(fs.readFileSync(main, "utf8")), path.join(ROOT, ".agents"))]
@@ -136,6 +142,10 @@ function taskPaths(alwaysOn) {
     noNode: alwaysOn + noNodeTokens(parts),
     wholeFiles: alwaysOn + wholeFileTokens(parts)
   }]));
+}
+// The cards lite installs (planner and tester), read whole when it builds.
+function liteCards() {
+  return ["planner", "tester"].filter((name) => exists(`.agents/cards/${name}.md`)).reduce((total, name) => total + estimateTokens(readText(`.agents/cards/${name}.md`)), 0);
 }
 const MIN_DUPLICATE_LENGTH = 25;
 
@@ -218,6 +228,7 @@ function measureTier(name, tier) {
   const typicalTask = tier.extras ? sum(alwaysOn) + partTokens([medianSkill.skill, "read-first"]) : base + median;
   const newAppTask = paths ? paths.newApp.readFirst : null;
   const auditTask = paths ? paths.audit.readFirst : null;
+  const smallBuildTask = paths ? paths.smallBuild.readFirst : sum(alwaysOn) + sum(guardrails) + liteCards();
   return {
     tier: name,
     alwaysOnTokens: sum(alwaysOn),
@@ -227,11 +238,12 @@ function measureTier(name, tier) {
     taskSkills: tasks.map(({ skill, tokens }) => ({ skill, tokens })),
     guardrailSkills: guardrails.map(({ skill, tokens }) => ({ skill, tokens })),
     typicalTask,
-    // Lite installs no workflow or design skill: R-NEW's plan in CORE is its whole new-build path, so a small build
-    // reads always-on text and the guardrail skills. Standard and full use the "Small build" sections.
-    smallBuildTask: paths ? paths.smallBuild.readFirst : sum(alwaysOn) + sum(guardrails),
+    // Lite installs no workflow or design skill: a small build reads always-on text, the guardrail skills and the
+    // Planner and Tester cards its AGENTS.md names. Standard and full use the chain and the "Small build" sections.
+    smallBuildTask,
     typicalTaskWholeFiles: tier.extras ? sum(alwaysOn) + median : base + median,
-    worstCaseTask: base + router + (tasks[0] ? tasks[0].tokens : 0) + (tasks[1] ? tasks[1].tokens : 0),
+    // The two largest skills, or a lite build with its cards, whichever reads more.
+    worstCaseTask: Math.max(base + router + (tasks[0] ? tasks[0].tokens : 0) + (tasks[1] ? tasks[1].tokens : 0), tier.extras ? 0 : smallBuildTask),
     newAppTask,
     auditTask,
     taskPaths: paths,

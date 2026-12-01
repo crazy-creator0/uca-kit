@@ -1,66 +1,66 @@
 {
   "always-on lite": {
-    "tokens": 930,
+    "tokens": 929,
     "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "small build lite": {
-    "tokens": 1193,
-    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
+    "tokens": 1597,
+    "reason": "v0.4 stage 2: new builds run the chain, so a build reads the Conductor, Planner, Builder and Tester cards (lite: Planner and Tester). Paid for in part by cutting what the cards repeat: card lines that restated R-LOOP, R-FINISH and the Safe Vibe Loop, and Small build steps 1, 5 and 7 now point to the cards. Net new rules: the chain order and stops, the handoff format and the Builder's restart rule. Always-on fell in every tier; lite worst case 1,597; standard small-build cap 4,700 to 5,300"
   },
   "always-on standard": {
-    "tokens": 2084,
+    "tokens": 2078,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "small build standard": {
-    "tokens": 4687,
-    "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
+    "tokens": 5271,
+    "reason": "v0.4 stage 2: new builds run the chain, so a build reads the Conductor, Planner, Builder and Tester cards (lite: Planner and Tester). Paid for in part by cutting what the cards repeat: card lines that restated R-LOOP, R-FINISH and the Safe Vibe Loop, and Small build steps 1, 5 and 7 now point to the cards. Net new rules: the chain order and stops, the handoff format and the Builder's restart rule. Always-on fell in every tier; lite worst case 1,597; standard small-build cap 4,700 to 5,300"
   },
   "task bug standard": {
-    "tokens": 2302,
+    "tokens": 2296,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task feature standard": {
-    "tokens": 2559,
+    "tokens": 2553,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task newApp standard": {
-    "tokens": 8157,
-    "reason": "0.3.8, cold-read fixes: the new-project Read first now says a small build reads the Intake parts Small build points to (it said to skip Intake while Small build pointed into it); four more words"
+    "tokens": 8859,
+    "reason": "v0.4 stage 2: new builds run the chain, so a build reads the Conductor, Planner, Builder and Tester cards (lite: Planner and Tester). Paid for in part by cutting what the cards repeat: card lines that restated R-LOOP, R-FINISH and the Safe Vibe Loop, and Small build steps 1, 5 and 7 now point to the cards. Net new rules: the chain order and stops, the handoff format and the Builder's restart rule. Always-on fell in every tier; lite worst case 1,597; standard small-build cap 4,700 to 5,300"
   },
   "task smallBuild standard": {
-    "tokens": 4687,
-    "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
+    "tokens": 5271,
+    "reason": "v0.4 stage 2: new builds run the chain, so a build reads the Conductor, Planner, Builder and Tester cards (lite: Planner and Tester). Paid for in part by cutting what the cards repeat: card lines that restated R-LOOP, R-FINISH and the Safe Vibe Loop, and Small build steps 1, 5 and 7 now point to the cards. Net new rules: the chain order and stops, the handoff format and the Builder's restart rule. Always-on fell in every tier; lite worst case 1,597; standard small-build cap 4,700 to 5,300"
   },
   "task audit standard": {
-    "tokens": 5098,
+    "tokens": 5092,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "always-on full": {
-    "tokens": 2238,
+    "tokens": 2232,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "small build full": {
-    "tokens": 4841,
-    "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
+    "tokens": 5425,
+    "reason": "v0.4 stage 2: new builds run the chain, so a build reads the Conductor, Planner, Builder and Tester cards (lite: Planner and Tester). Paid for in part by cutting what the cards repeat: card lines that restated R-LOOP, R-FINISH and the Safe Vibe Loop, and Small build steps 1, 5 and 7 now point to the cards. Net new rules: the chain order and stops, the handoff format and the Builder's restart rule. Always-on fell in every tier; lite worst case 1,597; standard small-build cap 4,700 to 5,300"
   },
   "task bug full": {
-    "tokens": 2456,
+    "tokens": 2450,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task feature full": {
-    "tokens": 2713,
+    "tokens": 2707,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "task newApp full": {
-    "tokens": 8311,
-    "reason": "0.3.8, cold-read fixes: the new-project Read first now says a small build reads the Intake parts Small build points to (it said to skip Intake while Small build pointed into it); four more words"
+    "tokens": 9013,
+    "reason": "v0.4 stage 2: new builds run the chain, so a build reads the Conductor, Planner, Builder and Tester cards (lite: Planner and Tester). Paid for in part by cutting what the cards repeat: card lines that restated R-LOOP, R-FINISH and the Safe Vibe Loop, and Small build steps 1, 5 and 7 now point to the cards. Net new rules: the chain order and stops, the handoff format and the Builder's restart rule. Always-on fell in every tier; lite worst case 1,597; standard small-build cap 4,700 to 5,300"
   },
   "task smallBuild full": {
-    "tokens": 4841,
-    "reason": "0.3.8: outline first for content that teaches or explains. The small build and the full plan point to \"Content that teaches or explains\" in Intake (read only when it applies): an approved outline with a map, the learner's order, one running example and links between parts, before any code. On 30 Nov the same Codex model's Power BI page went from 1 of 33 understanding questions and 1 mention of the notes' running example to 13 of 14 and 8 once it wrote an outline first; the no-kit arm improved the same way, so the step is what helped"
+    "tokens": 5425,
+    "reason": "v0.4 stage 2: new builds run the chain, so a build reads the Conductor, Planner, Builder and Tester cards (lite: Planner and Tester). Paid for in part by cutting what the cards repeat: card lines that restated R-LOOP, R-FINISH and the Safe Vibe Loop, and Small build steps 1, 5 and 7 now point to the cards. Net new rules: the chain order and stops, the handoff format and the Builder's restart rule. Always-on fell in every tier; lite worst case 1,597; standard small-build cap 4,700 to 5,300"
   },
   "task audit full": {
-    "tokens": 5252,
+    "tokens": 5246,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "chain audit > debugging": {
@@ -94,91 +94,91 @@
     "tokens": 460
   },
   "host generic lite": {
-    "tokens": 930,
+    "tokens": 929,
     "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host codex lite": {
-    "tokens": 1047,
+    "tokens": 1046,
     "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host cursor lite": {
-    "tokens": 1078,
+    "tokens": 1077,
     "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host claude lite": {
-    "tokens": 1138,
+    "tokens": 1137,
     "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host gemini lite": {
-    "tokens": 1143,
+    "tokens": 1142,
     "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host copilot lite": {
-    "tokens": 1129,
+    "tokens": 1128,
     "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host opencode lite": {
-    "tokens": 1047,
+    "tokens": 1046,
     "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host devin lite": {
-    "tokens": 1032,
+    "tokens": 1031,
     "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host windsurf lite": {
-    "tokens": 1156,
+    "tokens": 1155,
     "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host junie lite": {
-    "tokens": 1011,
+    "tokens": 1010,
     "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host jetbrains lite": {
-    "tokens": 1039,
+    "tokens": 1038,
     "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host generic standard": {
-    "tokens": 2084,
+    "tokens": 2078,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host codex standard": {
-    "tokens": 2603,
+    "tokens": 2597,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host cursor standard": {
-    "tokens": 2232,
+    "tokens": 2226,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host claude standard": {
-    "tokens": 2694,
+    "tokens": 2688,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host gemini standard": {
-    "tokens": 2699,
+    "tokens": 2693,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host copilot standard": {
-    "tokens": 2685,
+    "tokens": 2679,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host opencode standard": {
-    "tokens": 2603,
+    "tokens": 2597,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host devin standard": {
-    "tokens": 2186,
+    "tokens": 2180,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host windsurf standard": {
-    "tokens": 2712,
+    "tokens": 2706,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host junie standard": {
-    "tokens": 2165,
+    "tokens": 2159,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "host jetbrains standard": {
-    "tokens": 2193,
+    "tokens": 2187,
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "read first anti-ai-slop": {

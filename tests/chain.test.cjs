@@ -26,9 +26,9 @@ test("the cards carry what 0.3.8 proved, and point to longer rules instead of co
   const planner = read(".agents", "cards", "planner.md");
   assert.match(planner, /requirements R1, R2… in the user's words/);
   assert.match(planner, /a countable criterion for each quality word/);
-  assert.match(planner, /material the user gave \(read it first, say in one line what it lacks, and ask once before adding beyond it\)/);
+  assert.match(planner, /the user's material first \(say what it lacks; ask once before adding beyond it\)/);
   assert.match(planner, /the plan is an outline: the whole journey first, parts in the order a beginner learns them, one running example/);
-  assert.match(planner, /at most 3 questions per stop, each with options and a recommended one/);
+  assert.match(planner, /at most 3 questions, each with options and a recommended one/);
   const tester = read(".agents", "cards", "tester.md");
   assert.match(tester, /PASS, FAIL or NOT CHECKED, and how/);
   assert.match(tester, /read on three samples of the result/);
