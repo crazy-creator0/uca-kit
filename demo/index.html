@@ -244,34 +244,53 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
   <h2><span class="n">04</span>Pick a tier for your model</h2>
   <p class="narrow">The tier decides how much guidance is installed, so it fits in your model's context.</p>
   <div class="grid">
-    <div class="box"><p class="k">Small models</p><code>lite</code><p class="ctx">about 8k tokens of context</p><p>A short core and four condensed skills: avoiding guesses, debugging, avoiding needless code, and clean imports.</p></div>
+    <div class="box"><p class="k">Small models, slow computers</p><code>lite</code><p class="ctx">about 8k tokens of context, or minutes to answer "hi"</p><p>A short core and four condensed skills: avoiding guesses, debugging, avoiding needless code, and clean imports.</p></div>
     <div class="box"><p class="k">The default</p><code>standard</code><p class="ctx">mid, free-tier and large models</p><p>The standard core, every skill (the router loads one at a time), the workflows and the checks.</p></div>
     <div class="box"><p class="k">When you want subagents</p><code>max</code><p class="ctx">any model (was <code>full</code>)</p><p>Standard plus the rule for starting subagents. Each subagent is a whole extra run, so choose it on purpose.</p></div>
   </div>
   <div class="cmd" style="margin-top:16px"><pre><code>npx --yes github:crazy-creator0/uca-kit init . --platform claude --tier standard</code></pre><button type="button" hidden data-copy>Copy</button></div>
+  <h3 id="slow">Slow computer?</h3>
+  <p class="narrow">If your model takes minutes to answer "hi", pick <code>lite</code>. On one test computer (CPU only, 16 GB of memory), a 4-billion-parameter local model took almost 8 minutes to answer "hi" and could not finish a small game in two hours. What helps:</p>
+  <ul class="narrow">
+    <li><strong>Turn off thinking.</strong> If your model has a thinking or reasoning mode, switch it off for building: on a slow computer it often costs more time than the work itself.</li>
+    <li><strong>Ask for less at once.</strong> One screen or one feature first; the kit adds the rest part by part.</li>
+    <li><strong>Use a free hosted model.</strong> Some coding tools include free models, for example the free models in <a href="https://opencode.ai/docs/zen">OpenCode Zen</a>, and Gemini CLI lists a free tier on its <a href="https://geminicli.com/docs/resources/quota-and-pricing">quotas page</a>. They change often; check the tool's own page. Hosted means your code is sent to that service; OpenCode says it stores your data when you use its free models.</li>
+  </ul>
+  <p class="cap">Last checked 1 December 2026.</p>
+</section>
+
+<section id="extras">
+  <h2><span class="n">05</span>The skill, and extras</h2>
+  <p class="narrow">Your tool decides where the files go; your model decides the tier. The skill (the rules, skills and workflows) always installs and works on every tool, with or without Node. An extra is something a tool can use but the kit does not need.</p>
+  <div class="grid">
+    <div class="box"><p class="k">Always</p><code>the skill</code><p>Rules, skills and workflows for every tool on the list above. Nothing else is needed.</p></div>
+    <div class="box"><p class="k">OpenCode only</p><code>usage plugin</code><p>Counts tokens and tool calls on your computer. Added by default; leave it out with <code>--no-extras</code>.</p></div>
+    <div class="box"><p class="k">Every other tool</p><code>none yet</code><p><code>--extras</code> says so and installs the skill alone.</p></div>
+  </div>
+  <div class="cmd" style="margin-top:16px"><pre><code>npx --yes github:crazy-creator0/uca-kit init . --platform opencode --tier lite --no-extras</code></pre><button type="button" hidden data-copy>Copy</button></div>
 </section>
 
 <section id="flow">
-  <h2><span class="n">05</span>A task, step by step</h2>
-  <p>For a new app, the assistant is told to follow the new-project workflow in <code>.agents/workflows/new-project.md</code>. This is the order it follows.</p>
+  <h2><span class="n">06</span>A task, step by step</h2>
+  <p>For anything new, the agent is told to follow this order (the new-project workflow in <code>.agents/workflows/new-project.md</code>). Standard and max follow it in full; lite follows the same order from its core rules, without the quality bar and outline step.</p>
   <div class="fig anim" id="fig-flow">
     <div class="row">
       <svg viewBox="0 0 240 400" aria-hidden="true" focusable="false">
         <line class="line" x1="28" y1="30" x2="28" y2="350" stroke-width="2"/>
         <g class="st" style="--i:0"><circle class="dot" cx="28" cy="30" r="9"/><text class="lbl" x="48" y="34">Read</text></g>
-        <g class="st" style="--i:1"><circle class="dot" cx="28" cy="94" r="9"/><text class="lbl" x="48" y="98">Ask (max 3)</text></g>
-        <g class="st" style="--i:2"><circle class="dot" cx="28" cy="158" r="9"/><text class="lbl" x="48" y="162">Plan</text></g>
-        <g class="st" style="--i:3"><circle class="dot" cx="28" cy="222" r="9"/><text class="lbl" x="48" y="226">Build one slice</text></g>
-        <g class="st" style="--i:4"><circle class="dot" cx="28" cy="286" r="9"/><text class="lbl" x="48" y="290">Check</text></g>
-        <g class="st hot" style="--i:5"><circle class="dot" cx="28" cy="350" r="9"/><text class="lbl" x="48" y="354">Scorecard</text></g>
+        <g class="st" style="--i:1"><circle class="dot" cx="28" cy="94" r="9"/><text class="lbl" x="48" y="98">List what you asked for</text></g>
+        <g class="st" style="--i:2"><circle class="dot" cx="28" cy="158" r="9"/><text class="lbl" x="48" y="162">Plan once</text></g>
+        <g class="st" style="--i:3"><circle class="dot" cx="28" cy="222" r="9"/><text class="lbl" x="48" y="226">Build part by part</text></g>
+        <g class="st" style="--i:4"><circle class="dot" cx="28" cy="286" r="9"/><text class="lbl" x="48" y="290">Check each one</text></g>
+        <g class="st hot" style="--i:5"><circle class="dot" cx="28" cy="350" r="9"/><text class="lbl" x="48" y="354">Tell you the truth</text></g>
       </svg>
       <ol>
-        <li><strong>Read.</strong> The request, attached files and the folder come first. Nothing already answered is asked again.</li>
-        <li><strong>Ask.</strong> At most three questions that change the build, each with a default so "go ahead" works.</li>
-        <li><strong>Plan.</strong> Who uses it, the main objects, the stack and why, the files, the first slice, and how it will be checked.</li>
-        <li><strong>Build one slice.</strong> One small working piece, not the whole app in one go.</li>
-        <li><strong>Check.</strong> Run the project's tests, then the Senior Bar check when installed.</li>
-        <li><strong>Scorecard.</strong> At most 12 lines: what is Done, what is Left, what was not checked.</li>
+        <li><strong>Read.</strong> The request, attached files and the folder come first. Notes or a document you give are read before anything else; the agent says what they lack and asks once whether it may add more. Nothing already answered is asked again.</li>
+        <li><strong>List what you asked for.</strong> Your requirements, numbered R1, R2… in your words, and a quality bar you can count, such as "at least half the quiz questions ask why or how".</li>
+        <li><strong>Plan once.</strong> The plan is shown once; after "go ahead" it builds and never plans again. Anything that teaches or explains starts with an outline you approve: the whole journey first, topics in the order a beginner learns them, one example carried through.</li>
+        <li><strong>Build part by part.</strong> A working file early, then one part at a time. Small models keep the plan in a file, so a timeout or restart continues instead of starting over.</li>
+        <li><strong>Check each one.</strong> Every requirement is marked pass, fail or not checked, with how it was checked; a quality requirement is read on three samples of the result.</li>
+        <li><strong>Tell you the truth.</strong> What changed, what each check showed, and what is still unknown. A requirement is Done only if its check passed.</li>
       </ol>
     </div>
     <button type="button" class="pause" hidden data-pause="fig-flow">Pause animation</button>
@@ -280,7 +299,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="team">
-  <h2><span class="n">06</span>What gets installed</h2>
+  <h2><span class="n">07</span>What gets installed</h2>
   <div class="grid">
     <div class="box"><p class="k">Rulebook</p><p><code>AGENTS.md</code> and a short core in <code>.agents/</code>. Your tool's own file (for example <code>CLAUDE.md</code> or a Cursor rule) points to it.</p></div>
     <div class="box"><p class="k">Skills and workflows</p><p>Debugging, security review, design taste, databases, APIs and more, in <code>.agents/skills/</code>. Workflows for a new project, a feature, a bug, a deployment and a stack change.</p></div>
@@ -289,7 +308,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="guard">
-  <h2><span class="n">07</span>Handoff guard</h2>
+  <h2><span class="n">08</span>Handoff guard</h2>
   <p>When you list several models in <code>.uca/config.json</code>, the assistant runs its checks through <code>scripts/uca-guard.cjs</code>. If it fails the same way twice, gets worse, or changes too much at once, the script prepares a handoff instead of letting the assistant keep guessing.</p>
   <div class="fig anim" id="fig-guard">
     <div class="row">
@@ -318,7 +337,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="bar">
-  <h2><span class="n">08</span>Senior Bar check</h2>
+  <h2><span class="n">09</span>Senior Bar check</h2>
   <p><code>node scripts/uca-senior-check.cjs .</code> looks at a project and reports the basics that are present or missing. It reads files only. It never runs your code, never writes, never opens <code>.env</code> or key files, and never prints a secret.</p>
   <div class="fig anim" id="fig-bar">
     <div class="row">
@@ -354,7 +373,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="trust">
-  <h2><span class="n">09</span>What it does not do</h2>
+  <h2><span class="n">10</span>What it does not do</h2>
   <div class="grid">
     <div class="box"><p class="k">No network</p><p>The installer and scripts send nothing anywhere. A test runs them with network calls blocked and fails if one is tried.</p></div>
     <div class="box"><p class="k">No hidden programs</p><p>No install-time scripts and no dependencies. The scripts call only read-only <code>git</code>; the guard and the scanner's <code>--verify</code> run only the command you name.</p></div>
@@ -364,7 +383,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="limits">
-  <h2><span class="n">10</span>Limits</h2>
+  <h2><span class="n">11</span>Limits</h2>
   <ul class="narrow">
     <li><strong>Not benchmarked.</strong> No scored runs against real models have been published yet. The benchmark kit is in the repository for anyone to run.</li>
     <li><strong>Host support is untested.</strong> The compatibility table in <code>docs/TOOL-COMPATIBILITY.md</code> marks every tool as untested until someone records a versioned test.</li>
@@ -375,7 +394,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="faq" class="faq">
-  <h2><span class="n">11</span>Questions</h2>
+  <h2><span class="n">12</span>Questions</h2>
   <details><summary>Does it work with my tool?</summary><p>The installer writes the files each of the 11 listed tools reads, and a generic setup for any other tool. Whether a tool follows them has not been tested end to end yet, so treat support as untested.</p></details>
   <details><summary>Will it make my results better?</summary><p>Unknown until real runs are published. In the samples, the with-kit runs left more of the basics, such as READMEs and design notes, and in one sample tests. Both sides were honest about what they had not checked. That is a few runs, not a measurement.</p></details>
   <details><summary>Does it send my code anywhere?</summary><p>No. Everything is local files. The optional usage meter only stores counts that you, or a supported tool such as OpenCode, give it, on your own computer.</p></details>
