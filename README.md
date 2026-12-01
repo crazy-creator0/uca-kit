@@ -88,7 +88,7 @@ npx --yes github:crazy-creator0/uca-kit init . --auto-tier --model small    # th
 
 | Tier | For | Installs |
 |---|---|---|
-| `lite` | Small local models (about 8k tokens of context) | A short core and four condensed skills: anti-hallucination, debugging, anti-ai-slop, import-hygiene |
+| `lite` | Small local models (about 8k tokens of context), or any model on a slow computer that takes minutes to answer "hi" | A short core and four condensed skills: anti-hallucination, debugging, anti-ai-slop, import-hygiene |
 | `standard` (default) | Mid, free-tier and large models | The standard core with its Route table and guardrail lines, every skill (opened one at a time, Read first block first, with `scripts/uca-read.cjs`), the full router for unclear tasks, and workflows |
 | `max` (was `full`) | When you want the agent to start subagents | The same files as `standard`, plus the rule for starting subagents in the core. Each subagent is a whole extra run of model requests, so choose it on purpose |
 
