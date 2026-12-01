@@ -8,60 +8,60 @@
     "reason": "v0.4 stage 2: new builds run the chain, so a build reads the Conductor, Planner, Builder and Tester cards (lite: Planner and Tester). Paid for in part by cutting what the cards repeat: card lines that restated R-LOOP, R-FINISH and the Safe Vibe Loop, and Small build steps 1, 5 and 7 now point to the cards. Net new rules: the chain order and stops, the handoff format and the Builder's restart rule. Always-on fell in every tier; lite worst case 1,597; standard small-build cap 4,700 to 5,300"
   },
   "always-on standard": {
-    "tokens": 2078,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2087,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "small build standard": {
-    "tokens": 5271,
-    "reason": "v0.4 stage 2: new builds run the chain, so a build reads the Conductor, Planner, Builder and Tester cards (lite: Planner and Tester). Paid for in part by cutting what the cards repeat: card lines that restated R-LOOP, R-FINISH and the Safe Vibe Loop, and Small build steps 1, 5 and 7 now point to the cards. Net new rules: the chain order and stops, the handoff format and the Builder's restart rule. Always-on fell in every tier; lite worst case 1,597; standard small-build cap 4,700 to 5,300"
+    "tokens": 5280,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "task bug standard": {
-    "tokens": 2296,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2305,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "task feature standard": {
-    "tokens": 2553,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2562,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "task newApp standard": {
-    "tokens": 8859,
-    "reason": "v0.4 stage 2: new builds run the chain, so a build reads the Conductor, Planner, Builder and Tester cards (lite: Planner and Tester). Paid for in part by cutting what the cards repeat: card lines that restated R-LOOP, R-FINISH and the Safe Vibe Loop, and Small build steps 1, 5 and 7 now point to the cards. Net new rules: the chain order and stops, the handoff format and the Builder's restart rule. Always-on fell in every tier; lite worst case 1,597; standard small-build cap 4,700 to 5,300"
+    "tokens": 8868,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "task smallBuild standard": {
-    "tokens": 5271,
-    "reason": "v0.4 stage 2: new builds run the chain, so a build reads the Conductor, Planner, Builder and Tester cards (lite: Planner and Tester). Paid for in part by cutting what the cards repeat: card lines that restated R-LOOP, R-FINISH and the Safe Vibe Loop, and Small build steps 1, 5 and 7 now point to the cards. Net new rules: the chain order and stops, the handoff format and the Builder's restart rule. Always-on fell in every tier; lite worst case 1,597; standard small-build cap 4,700 to 5,300"
+    "tokens": 5280,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "task audit standard": {
-    "tokens": 5092,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 5101,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "always-on full": {
-    "tokens": 2232,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2241,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "small build full": {
-    "tokens": 5425,
-    "reason": "v0.4 stage 2: new builds run the chain, so a build reads the Conductor, Planner, Builder and Tester cards (lite: Planner and Tester). Paid for in part by cutting what the cards repeat: card lines that restated R-LOOP, R-FINISH and the Safe Vibe Loop, and Small build steps 1, 5 and 7 now point to the cards. Net new rules: the chain order and stops, the handoff format and the Builder's restart rule. Always-on fell in every tier; lite worst case 1,597; standard small-build cap 4,700 to 5,300"
+    "tokens": 5434,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "task bug full": {
-    "tokens": 2450,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2459,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "task feature full": {
-    "tokens": 2707,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2716,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "task newApp full": {
-    "tokens": 9013,
-    "reason": "v0.4 stage 2: new builds run the chain, so a build reads the Conductor, Planner, Builder and Tester cards (lite: Planner and Tester). Paid for in part by cutting what the cards repeat: card lines that restated R-LOOP, R-FINISH and the Safe Vibe Loop, and Small build steps 1, 5 and 7 now point to the cards. Net new rules: the chain order and stops, the handoff format and the Builder's restart rule. Always-on fell in every tier; lite worst case 1,597; standard small-build cap 4,700 to 5,300"
+    "tokens": 9022,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "task smallBuild full": {
-    "tokens": 5425,
-    "reason": "v0.4 stage 2: new builds run the chain, so a build reads the Conductor, Planner, Builder and Tester cards (lite: Planner and Tester). Paid for in part by cutting what the cards repeat: card lines that restated R-LOOP, R-FINISH and the Safe Vibe Loop, and Small build steps 1, 5 and 7 now point to the cards. Net new rules: the chain order and stops, the handoff format and the Builder's restart rule. Always-on fell in every tier; lite worst case 1,597; standard small-build cap 4,700 to 5,300"
+    "tokens": 5434,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "task audit full": {
-    "tokens": 5246,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 5255,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "chain audit > debugging": {
     "tokens": 463
@@ -138,48 +138,48 @@
     "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
   },
   "host generic standard": {
-    "tokens": 2078,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2087,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "host codex standard": {
-    "tokens": 2597,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2606,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "host cursor standard": {
-    "tokens": 2226,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2235,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "host claude standard": {
-    "tokens": 2688,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2697,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "host gemini standard": {
-    "tokens": 2693,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2702,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "host copilot standard": {
-    "tokens": 2679,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2688,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "host opencode standard": {
-    "tokens": 2597,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2606,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "host devin standard": {
-    "tokens": 2180,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2189,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "host windsurf standard": {
-    "tokens": 2706,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2715,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "host junie standard": {
-    "tokens": 2159,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2168,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "host jetbrains standard": {
-    "tokens": 2187,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2196,
+    "reason": "v0.4 plan-first fix: on 1 Dec 2026 OpenCode with Big Pickle never opened the Conductor card, showed no plan and built straight away (no .uca/chain/plan.md). The always-on entry again says, in its own words, do not start coding until you show the plan block and get \"go ahead\", then follow the Conductor card. Shorter Read first wording pays for most of it; always-on standard 2,087, 3 above its level before stage 2, kept for a plain pointer to the card"
   },
   "read first anti-ai-slop": {
     "tokens": 169,
