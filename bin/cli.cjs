@@ -259,7 +259,8 @@ Options:
   --tier <name>                  lite, standard, max (full is the same as max)
                                  Controls how much guidance is installed. Without
                                  --tier you are asked in a terminal; non-interactive
-                                 runs use standard. Small local model: lite. Mid,
+                                 runs use standard. Small local model or a slow
+                                 computer (minutes to answer "hi"): lite. Mid,
                                  free-tier or large model: standard. max adds only
                                  the rule for starting subagents, and each subagent
                                  is a whole extra run, so choose it on purpose.
@@ -771,8 +772,8 @@ async function chooseTier(platform) {
   });
   try {
     console.log("\nHow much guidance should the agent load?");
-    console.log(`  1. lite     - smallest; for small local models (about 8k tokens of context)${cost("lite")}`);
-    console.log(`  2. standard - for mid, free-tier and large models${cost("standard")}`);
+    console.log(`  1. lite     - smallest; for small local models and slow computers (a model that takes minutes to answer "hi")${cost("lite")}`);
+    console.log(`  2. standard - for mid, free-tier and large models that answer in seconds${cost("standard")}`);
     console.log(`  3. max      - standard plus the rule for starting subagents; each subagent is a whole extra run${cost("full")}`);
     while (true) {
       const answer = (await terminal.question("Choose 1, 2, or 3 [2]: ")).trim();
@@ -979,6 +980,15 @@ async function main(argv = process.argv.slice(2)) {
     `\nSummary: ${summary.copied} copied, ${summary.overwritten} overwritten, ${summary.skipped} skipped, ${summary.errors} errors.`
   );
   if (!options.dryRun) {
+    if (options.plugins === false) {
+      try {
+        const dropped = lifecycle.dropLeftOutPlugins(projectRoot);
+        for (const file of dropped.removed) console.log(`  removed ${file} (an extra installed earlier; --no-extras leaves it out)`);
+        for (const file of dropped.keptEdited) console.log(`  kept ${file}: you edited it, so it is yours now; delete it yourself if you do not want it`);
+      } catch (error) {
+        console.error(`Could not remove extras installed earlier: ${error.message}`);
+      }
+    }
     const verdict = lifecycle.verifyInstall(projectRoot, packageRoot, before);
     if (verdict.ok && summary.errors === 0) {
       console.log(`Verification: PASS. ${verdict.checked} planned files present, manifest valid${verdict.kept.length ? `, ${verdict.kept.length} of your own file(s) kept untouched` : ""}.`);
