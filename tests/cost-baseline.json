@@ -12,8 +12,8 @@
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "small build standard": {
-    "tokens": 4698,
-    "reason": "2 Dec 2026 eval (benchmarks/agent-eval/v0.4-chain): the Conductor-card entry lost to the 0.3.8 entry, so the 0.3.8 entry and Small build steps are back. One new clause each in Small build and the lite build line: no pauses between parts after \"go ahead\", because the model stopped after every part (7 turns against 5)"
+    "tokens": 4723,
+    "reason": "2 Dec 2026 re-run (benchmarks/agent-eval/v0.4-chain): with the same entry, one run reached Intake's outline rule and the page check and one did not, so Small build now states both inline (outline: map, beginner order, running example, why next, half the questions why/how/what if; HTML pages: uca-page-check, local files work). Paid for in part by dropping the design review's repeat of Small build step 6; standard small-build cap 4,700 to 4,750"
   },
   "task bug standard": {
     "tokens": 2302,
@@ -28,8 +28,8 @@
     "reason": "0.3.8, cold-read fixes: the new-project Read first now says a small build reads the Intake parts Small build points to (it said to skip Intake while Small build pointed into it); four more words"
   },
   "task smallBuild standard": {
-    "tokens": 4698,
-    "reason": "2 Dec 2026 eval (benchmarks/agent-eval/v0.4-chain): the Conductor-card entry lost to the 0.3.8 entry, so the 0.3.8 entry and Small build steps are back. One new clause each in Small build and the lite build line: no pauses between parts after \"go ahead\", because the model stopped after every part (7 turns against 5)"
+    "tokens": 4723,
+    "reason": "2 Dec 2026 re-run (benchmarks/agent-eval/v0.4-chain): with the same entry, one run reached Intake's outline rule and the page check and one did not, so Small build now states both inline (outline: map, beginner order, running example, why next, half the questions why/how/what if; HTML pages: uca-page-check, local files work). Paid for in part by dropping the design review's repeat of Small build step 6; standard small-build cap 4,700 to 4,750"
   },
   "task audit standard": {
     "tokens": 5098,
@@ -40,8 +40,8 @@
     "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
   },
   "small build full": {
-    "tokens": 4852,
-    "reason": "2 Dec 2026 eval (benchmarks/agent-eval/v0.4-chain): the Conductor-card entry lost to the 0.3.8 entry, so the 0.3.8 entry and Small build steps are back. One new clause each in Small build and the lite build line: no pauses between parts after \"go ahead\", because the model stopped after every part (7 turns against 5)"
+    "tokens": 4877,
+    "reason": "2 Dec 2026 re-run (benchmarks/agent-eval/v0.4-chain): with the same entry, one run reached Intake's outline rule and the page check and one did not, so Small build now states both inline (outline: map, beginner order, running example, why next, half the questions why/how/what if; HTML pages: uca-page-check, local files work). Paid for in part by dropping the design review's repeat of Small build step 6; standard small-build cap 4,700 to 4,750"
   },
   "task bug full": {
     "tokens": 2456,
@@ -56,8 +56,8 @@
     "reason": "0.3.8, cold-read fixes: the new-project Read first now says a small build reads the Intake parts Small build points to (it said to skip Intake while Small build pointed into it); four more words"
   },
   "task smallBuild full": {
-    "tokens": 4852,
-    "reason": "2 Dec 2026 eval (benchmarks/agent-eval/v0.4-chain): the Conductor-card entry lost to the 0.3.8 entry, so the 0.3.8 entry and Small build steps are back. One new clause each in Small build and the lite build line: no pauses between parts after \"go ahead\", because the model stopped after every part (7 turns against 5)"
+    "tokens": 4877,
+    "reason": "2 Dec 2026 re-run (benchmarks/agent-eval/v0.4-chain): with the same entry, one run reached Intake's outline rule and the page check and one did not, so Small build now states both inline (outline: map, beginner order, running example, why next, half the questions why/how/what if; HTML pages: uca-page-check, local files work). Paid for in part by dropping the design review's repeat of Small build step 6; standard small-build cap 4,700 to 4,750"
   },
   "task audit full": {
     "tokens": 5252,
