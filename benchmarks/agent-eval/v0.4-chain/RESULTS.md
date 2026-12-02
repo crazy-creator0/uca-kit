@@ -77,6 +77,20 @@ Four more runs on that change, same model, prompt and "go ahead", each in a fres
 
 The page check now arrives every time (4 of 4). With the rule inline but no examples, the model did not count a study page as content that teaches; naming the examples brought the outline in one run of two and part of it in the other.
 
+## What a look found that the page checker passed
+
+A separate viewer got all eight pages from these runs as A to H, with no word on how they were made. It first proved it could read a screenshot (it named a test word), then took and read screenshots at 390 and 1280 px, clicked the controls, and checked dark mode where a page had it. No page had a script error or leftover citation text.
+
+| Problem it saw | Pages | Page checker on the same page |
+|---|---|---|
+| A table cut off inside its column on a phone, with no way to scroll it | 1 (run 4) | passed (10 of 10): the page itself did not scroll sideways |
+| The whole page scrolls sideways on a phone, and the dark-mode button covers the title | 1 (no kit) | failed (sideways scroll), as it did in scoring |
+| Build notes shown to the learner ("Built from powerbi-notes.md", "topics are added one at a time", the PDF's file name) | 3 (0.3.8, the chain entry, run 3) | not looked for |
+| Navigation filling the first phone screen, so the content starts below it | 2 (runs 2 and 3) | not looked for |
+| A schema drawing with empty boxes | 1 (run 1) | passed |
+
+So a look catches layout and wording problems that clicks and size checks miss. None of these is fixed in 0.3.9.
+
 ## Limits
 
 - One run per arm, one model, one task; the re-run shows that a single run can mislead. Haiku is a stand-in, not the mid-size open model the kit targets.
