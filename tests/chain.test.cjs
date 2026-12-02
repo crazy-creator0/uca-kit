@@ -26,9 +26,9 @@ test("the cards carry what 0.3.8 proved, and point to longer rules instead of co
   const planner = read(".agents", "cards", "planner.md");
   assert.match(planner, /requirements R1, R2… in the user's words/);
   assert.match(planner, /a countable criterion for each quality word/);
-  assert.match(planner, /the user's material first \(say what it lacks; ask once before adding beyond it\)/);
+  assert.match(planner, /material the user gave \(read it first, say in one line what it lacks, and ask once before adding beyond it\)/);
   assert.match(planner, /the plan is an outline: the whole journey first, parts in the order a beginner learns them, one running example/);
-  assert.match(planner, /at most 3 questions, each with options and a recommended one/);
+  assert.match(planner, /at most 3 questions per stop, each with options and a recommended one/);
   const tester = read(".agents", "cards", "tester.md");
   assert.match(tester, /PASS, FAIL or NOT CHECKED, and how/);
   assert.match(tester, /read on three samples of the result/);
@@ -82,10 +82,12 @@ test("lite: always-on text plus its largest card and its largest skill stays wit
   assert.ok(alwaysOn + card + skill <= 1600, `lite always-on ${alwaysOn} + card ${card} + skill ${skill} = ${alwaysOn + card + skill}`);
 });
 
-// 1 Dec 2026, OpenCode + Big Pickle: with only "Run R-NEW via the Conductor card" in AGENTS.md, the model never
-// opened the card, showed no plan and built straight away. The plan-first words must stay in the always-on text.
-test("the always-on entry keeps plan-first in its own words, not only behind the Conductor card", () => {
+// 2 Dec 2026, Haiku in place of a mid-size model: with the Conductor card as the entry, the model never opened it, lost the
+// outline rules and stopped after every part (7 turns against 5 for 0.3.8). The 0.3.8 entry stays; builds keep going.
+test("new builds keep the 0.3.8 entry and do not pause between parts", () => {
   const agents = read("AGENTS.md");
-  assert.match(agents, /do not start coding until you show the plan block and get "go ahead"/);
-  assert.match(agents, /`\.agents\/cards\/conductor\.md`/);
+  assert.match(agents, /do not start coding\. Follow R-NEW in `\.agents\/CORE\.md`: open `\.agents\/workflows\/new-project\.md`/);
+  assert.doesNotMatch(agents, /cards\/conductor\.md/);
+  assert.match(read(".agents/workflows/new-project/small.md"), /After "go ahead", no pauses between parts\./);
+  assert.match(read(".agents/lite/AGENTS.md"), /write one part at a time, no pauses/);
 });
