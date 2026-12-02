@@ -196,7 +196,7 @@ test("R-LOOP stops after two failed tries at one step and hands over facts, not 
 test("slow or small models: the plan is shown once, then a working file is written, and slow replies are a stop", () => {
   for (const tier of ["lite", "standard", "full"]) {
     const lines = ruleLines(readCore(tier));
-    assert.match(lines.get("R-NEW"), /Show it once; then "go ahead" or "save it" means write a working file, then add one part at a time\./, tier);
+    assert.match(lines.get("R-NEW"), /Show it once and wait; "go ahead" or "save it" means write a working file, then add one part at a time\./, tier);
     assert.match(lines.get("R-LOOP"), /or replies too slow to finish the task/, tier);
     assert.match(lines.get("R-LOOP"), /suggest a smaller first version, a bigger model or manual step/, tier);
   }
