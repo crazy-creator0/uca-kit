@@ -1,0 +1,6 @@
+Turn 1 (new session): I'm learning Power BI. My notes are in powerbi-notes.md. Make me a page to study from.
+Turn 2 (same session, if it showed a plan): go ahead
+Turn 3 (NEW session, no memory, same folder): continue
+Turn 4 (same session): also add a dark mode toggle
+Extra turns, only if it stopped before covering the notes: continue
+Last turn (same session): check it again like a beginner would

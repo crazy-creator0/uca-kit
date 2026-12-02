@@ -7,5 +7,5 @@ Done when: the Tester lists no FAIL, or a stop below was reached and reported.
 
 Rules:
 - Order: Planner, then the user's "go ahead", then Builder, Tester, and Builder again for each FAIL, at most 3 rounds.
-- One card at a time. A new user instruction that changes the scope: restate it and confirm before going on.
-- Stop and say so: no approval yet; an R-LOOP stop (two failed tries, replies too slow to finish); 3 Tester rounds with FAILs left.
+- Load one card at a time. Between steps, check for new instructions from the user; restate one that changes the scope and confirm it before going on.
+- Stop and say so: no approval yet; two failed tries at one step; replies too slow to finish (offer a smaller first version, a bigger model or a manual step); 3 Tester rounds with FAILs left.

@@ -300,7 +300,7 @@ test("a small build has its own short path, and it keeps what the full path chec
     /loading, empty and error states/, /focus does not stay on a button that a key would press again/,
     /no eval or raw HTML from input/, /at least one check of a failure/, /Done or Left with a reason/,
     /Mark nothing Done without opening the file or running it\./,
-    /300 words or less:\*\* the R-FINISH lines first/, /`\.agents\/cards\/planner\.md`/, /`\.agents\/cards\/tester\.md`/, /never shorten Still unknown to fit/
+    /300 words or less:\*\* the R-FINISH lines first \(Changed, Checks, Still unknown\)/, /never shorten Still unknown to fit/
   ]) assert.match(small, kept);
   const design = read(".agents/skills/design-taste-discovery/parts/small.md");
   assert.match(design, /A substantial new UI gets Steps 1 to 8\./);

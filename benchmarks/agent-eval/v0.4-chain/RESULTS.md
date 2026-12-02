@@ -1,0 +1,56 @@
+# v0.4 chain entry vs 0.3.8 vs no kit: Power BI study page, one-line prompt
+
+Run on 2 December 2026. Kit arms: v0.3.8 (tag `v0.3.8`) and the v0.4 chain entry (commit `cbc2508`), both installed with `--platform codex --tier standard`. Scored the same day.
+
+**Headline:** the 0.3.8 entry won. With the Conductor card as the new-build entry, the model obeyed the always-on "plan first" line but never opened the card, so it lost the outline rules that 0.3.8 gives inline, wrote no `.uca/chain/plan.md`, and stopped after every part. A blind reviewer picked the 0.3.8 page. The chain entry was therefore taken out again (0.3.8 entry and Small build steps restored), and builds were told not to pause between parts.
+
+## Setup
+
+- **Model:** Claude Haiku 5.5, run as a coding agent, standing in for a mid-size model. Not Big Pickle on OpenCode; a single run per arm.
+- **Host:** a coding-agent harness. The kit arms got the folder's `AGENTS.md` pasted in as project instructions, the way Codex and OpenCode load it (`prompts/host-wrapper-kit.txt`); the no-kit arm got none (`prompts/host-wrapper-nokit.txt`).
+- **Input:** `powerbi-notes.md`, the same 2,093-word extract used for the 0.3.7 baseline. Not in this repository.
+- **Turns:** identical for every arm (`prompts/user-turns.txt`): the one-line prompt; "go ahead" if a plan was shown; a new session with no memory saying "continue"; "also add a dark mode toggle"; "continue" only while the notes were not yet covered; "check it again like a beginner would".
+
+## Results
+
+| | 0.3.8 | v0.4 chain entry | No kit |
+|---|---|---|---|
+| Plan before any code | yes: outline (map, beginner order, running example, why each part comes next) | yes: generic plan, no outline | no, built at once |
+| Files opened before the plan | 5 tool calls | 1 tool call; Conductor and Planner cards not opened | n/a |
+| `.uca/chain/plan.md` written | n/a (not in 0.3.8) | no | n/a |
+| User turns to finish | 5 | 7 (one topic per turn) | 4 |
+| Agent time, all turns | about 4.2 minutes | about 7.1 minutes | about 2.4 minutes |
+| Questions on the page | 10 | 13 | 6 |
+| Of those, why / how / what-if / when | 10 | 2 | 3 |
+| Restart: new session, "continue" | re-ran its saved page checks; changed nothing | added the next topic from the page itself | saw the page was complete; changed nothing |
+| Restated the scope change before adding it | no | no | no |
+| Checked in a browser by the agent | yes, `uca-page-check` (25 steps, then 30 with dark mode) | no, tag balance only | no, tag balance only |
+| Page check at 390 and 1280 px (scorer) | 10 of 10 pass | 10 of 10 pass | 9 of 10: 224 px sideways scroll at 390 px |
+| Dark-mode toggle clicked both ways (scorer) | pass | pass | pass |
+
+Questions were extracted from each page and counted by their first words; headings repeated as questions were left out.
+
+## Blind review
+
+A separate reviewer got the notes and the three pages as A, B and C, with no word on how they were made, and scored each 1 to 5.
+
+| | Faithful to notes | Helps a beginner understand | Practice | Usability |
+|---|---|---|---|---|
+| 0.3.8 | 3 | 5 | 5 | 5 |
+| v0.4 chain entry | 3 | 3 | 2 | 3 |
+| No kit | 4 | 3 | 3 | 2 |
+
+Pick: the 0.3.8 page, for its learner order, running example, why/what-if questions next to each part, saved progress and phone layout. Its gaps: it leaves out the semantic-model definition, cardinality and cross-filter direction, and some quiz answers go beyond the notes without being marked as added.
+
+## What changed because of this run
+
+- `AGENTS.md` (standard, max): the 0.3.8 new-build entry is back; it does not point to the Conductor card.
+- `new-project/small.md`: the 0.3.8 steps are back (requirements, quality bar, material and outline inline); step 4 adds "After "go ahead", no pauses between parts."
+- Lite `AGENTS.md`: "write one part at a time, no pauses, saving Done so far".
+- The cards stay in the repository and in standard and max installs, unreferenced by the entry.
+
+## Limits
+
+- One run per arm, one model, one task. Haiku is a stand-in, not the mid-size open model the kit targets.
+- The harness, not a real Codex or OpenCode session, delivered `AGENTS.md`; the model also had the harness's own system prompt.
+- Time is the agent's reported duration; token counts per turn are not comparable across sessions and are not reported.

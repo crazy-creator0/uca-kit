@@ -107,7 +107,7 @@ test("lite anti-ai-slop bans the openers; the banned-word list lives in the stan
 
 test("lite builds keep a plan file so a restart continues instead of planning again", () => {
   const agents = read("AGENTS.md");
-  assert.match(agents, /Builds: plan with `\.agents\/cards\/planner\.md`; build one part at a time, updating `\.uca\/chain\/plan\.md`; check with `\.agents\/cards\/tester\.md`; after a restart, read plan\.md and continue\./);
+  assert.match(agents, /Builds: after showing the plan, save it \(R1…, parts, Done so far\) to `\.uca\/chain\/plan\.md`; write one part at a time, no pauses, saving Done so far; after a restart, read it and continue\./);
   for (const skill of ["debugging", "import-hygiene", "anti-hallucination", "anti-ai-slop"]) assert.match(agents, new RegExp("`" + skill + "`"), skill);
   assert.match(read("anti-hallucination", "SKILL.md"), /Never type base64, binary or keys from memory\./);
 });
