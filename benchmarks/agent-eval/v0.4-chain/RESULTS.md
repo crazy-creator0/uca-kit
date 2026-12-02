@@ -49,8 +49,25 @@ Pick: the 0.3.8 page, for its learner order, running example, why/what-if questi
 - Lite `AGENTS.md`: "write one part at a time, no pauses, saving Done so far".
 - The cards stay in the repository and in standard and max installs, unreferenced by the entry.
 
+## Re-run on the merged result (same day)
+
+The same model, prompt and turns, on main after the changes above (0.3.8 entry plus "no pauses"), in a fresh folder.
+
+| | 0.3.8 (run above) | Main re-run |
+|---|---|---|
+| User turns to finish | 5 | 5 (whole page in one turn after "go ahead") |
+| Agent time, all turns | about 4.2 minutes | about 4.3 minutes |
+| Outline in the plan | yes | no: the notes' order, no running example |
+| Files opened before the plan | 5 tool calls | 3 tool calls |
+| Questions, and of those why / how / what-if / when | 10, 10 | 11, 0 (2 scenario questions) |
+| Checked in a browser by the agent | yes, `uca-page-check` | no; it said a local file could not be opened |
+| Restart: new session, "continue" | recovered | recovered, changed nothing |
+| Page check and dark toggle (scorer) | pass | pass |
+
+"No pauses" removed the extra turns. The outline and the browser check came from rules one pointer away (Intake, and "Check it like the user"); one run followed the pointers and one did not. Small build now states both inline: the outline (map, beginner order, one running example, why each part comes next; half the questions ask why, how or what if) and, for an HTML page, `node scripts/uca-page-check.cjs <page> --steps <file>`, noting that local files work. The standard small-build path rose from 4,698 to 4,723 tokens.
+
 ## Limits
 
-- One run per arm, one model, one task. Haiku is a stand-in, not the mid-size open model the kit targets.
+- One run per arm, one model, one task; the re-run shows that a single run can mislead. Haiku is a stand-in, not the mid-size open model the kit targets.
 - The harness, not a real Codex or OpenCode session, delivered `AGENTS.md`; the model also had the harness's own system prompt.
 - Time is the agent's reported duration; token counts per turn are not comparable across sessions and are not reported.

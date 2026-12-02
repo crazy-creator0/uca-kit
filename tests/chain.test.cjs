@@ -91,3 +91,11 @@ test("new builds keep the 0.3.8 entry and do not pause between parts", () => {
   assert.match(read(".agents/workflows/new-project/small.md"), /After "go ahead", no pauses between parts\./);
   assert.match(read(".agents/lite/AGENTS.md"), /write one part at a time, no pauses/);
 });
+
+// 2 Dec 2026 re-run: with the same entry, one run reached the outline rule and the page check and one did not. Both now
+// sit in Small build itself, not behind a pointer.
+test("Small build carries the outline rule and the page-check command inline", () => {
+  const small = read(".agents/workflows/new-project/small.md");
+  assert.match(small, /approved outline \(map, beginner order, one running example, why each part comes next; half the questions ask why, how or what if\)/);
+  assert.match(small, /an HTML page: `node scripts\/uca-page-check\.cjs <page> --steps <file>` \(local files work\)/);
+});

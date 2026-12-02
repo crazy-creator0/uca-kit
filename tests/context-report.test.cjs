@@ -75,7 +75,9 @@ test("standard and full report four task paths, each lighter than reading the sa
     assert.equal(rows[tier].smallBuildTask, rows[tier].taskPaths.smallBuild.readFirst);
     // A small build reads far less than the full new-app path; 4,000 is the plan's target, not yet reached.
     assert.ok(rows[tier].taskPaths.smallBuild.readFirst < 0.6 * rows[tier].taskPaths.newApp.readFirst, `${tier}: small build`);
-    if (tier === "standard") assert.ok(rows[tier].taskPaths.smallBuild.readFirst <= 4700, `standard small build: ${rows[tier].taskPaths.smallBuild.readFirst}`);
+    // 2 Dec 2026: Small build carries the outline rule and the page-check command inline, because a mid-size model
+    // did not follow the pointers to them in one of two runs (benchmarks/agent-eval/v0.4-chain). Cap 4,700 to 4,750.
+    if (tier === "standard") assert.ok(rows[tier].taskPaths.smallBuild.readFirst <= 4750, `standard small build: ${rows[tier].taskPaths.smallBuild.readFirst}`);
     // Split files: without Node, the new-app path opens only the parts that hold its sections.
     assert.ok(rows[tier].taskPaths.newApp.noNode < 0.8 * rows[tier].taskPaths.newApp.wholeFiles, `${tier}: new app without Node`);
   }
