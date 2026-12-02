@@ -99,3 +99,15 @@ test("Small build carries the outline rule and the page-check command inline", (
   assert.match(small, /approved outline \(map, beginner order, one running example, why each part comes next; half the questions ask why, how or what if\)/);
   assert.match(small, /an HTML page: `node scripts\/uca-page-check\.cjs <page> --steps <file>` \(local files work\)/);
 });
+
+// 2 Dec 2026, OpenCode with Big Pickle on 0.3.9: "show the plan block, then build" and Small build's "then build" were read
+// literally; the model showed a plan and built at once, so the user never weighed in. Every new-build path now waits.
+test("every new-build path waits for go ahead after the plan", () => {
+  assert.match(read("AGENTS.md"), /show the plan block and wait for "go ahead", then build\./);
+  assert.match(read(".agents/workflows/new-project/small.md"), /then stop and wait for "go ahead" or a correction\./);
+  assert.match(read(".agents/workflows/new-project/plan.md"), /Either way, no code before the plan is approved\./);
+  for (const tier of ["lite", "standard", "full"]) assert.match(read(`.agents/${tier}/CORE.md`), /Show it once and wait; "go ahead"/, tier);
+  for (const file of ["AGENTS.md", ".agents/workflows/new-project/small.md", ".agents/workflows/new-project/plan.md"]) {
+    assert.doesNotMatch(read(file), /costly, then build|plan block, then build/, file);
+  }
+});

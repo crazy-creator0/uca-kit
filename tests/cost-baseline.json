@@ -1,67 +1,67 @@
 {
   "always-on lite": {
-    "tokens": 929,
-    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
+    "tokens": 930,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "small build lite": {
-    "tokens": 1192,
-    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
+    "tokens": 1193,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "always-on standard": {
-    "tokens": 2084,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2091,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "small build standard": {
-    "tokens": 4731,
-    "reason": "2 Dec 2026 runs (benchmarks/agent-eval/v0.4-chain): the inline outline rule alone did not fire on a study page in 2 runs of 2; naming Intake's trigger examples \"(a study page, docs, a tutorial)\" brought the outline in 1 run and part of it in 1. Within the 4,750 cap"
+    "tokens": 4748,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "task bug standard": {
-    "tokens": 2302,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2309,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "task feature standard": {
-    "tokens": 2559,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2566,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "task newApp standard": {
-    "tokens": 8157,
-    "reason": "0.3.8, cold-read fixes: the new-project Read first now says a small build reads the Intake parts Small build points to (it said to skip Intake while Small build pointed into it); four more words"
+    "tokens": 8169,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "task smallBuild standard": {
-    "tokens": 4731,
-    "reason": "2 Dec 2026 runs (benchmarks/agent-eval/v0.4-chain): the inline outline rule alone did not fire on a study page in 2 runs of 2; naming Intake's trigger examples \"(a study page, docs, a tutorial)\" brought the outline in 1 run and part of it in 1. Within the 4,750 cap"
+    "tokens": 4748,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "task audit standard": {
-    "tokens": 5098,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 5105,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "always-on full": {
-    "tokens": 2238,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2245,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "small build full": {
-    "tokens": 4885,
-    "reason": "2 Dec 2026 runs (benchmarks/agent-eval/v0.4-chain): the inline outline rule alone did not fire on a study page in 2 runs of 2; naming Intake's trigger examples \"(a study page, docs, a tutorial)\" brought the outline in 1 run and part of it in 1. Within the 4,750 cap"
+    "tokens": 4902,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "task bug full": {
-    "tokens": 2456,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2463,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "task feature full": {
-    "tokens": 2713,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2720,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "task newApp full": {
-    "tokens": 8311,
-    "reason": "0.3.8, cold-read fixes: the new-project Read first now says a small build reads the Intake parts Small build points to (it said to skip Intake while Small build pointed into it); four more words"
+    "tokens": 8323,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "task smallBuild full": {
-    "tokens": 4885,
-    "reason": "2 Dec 2026 runs (benchmarks/agent-eval/v0.4-chain): the inline outline rule alone did not fire on a study page in 2 runs of 2; naming Intake's trigger examples \"(a study page, docs, a tutorial)\" brought the outline in 1 run and part of it in 1. Within the 4,750 cap"
+    "tokens": 4902,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "task audit full": {
-    "tokens": 5252,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 5259,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "chain audit > debugging": {
     "tokens": 463
@@ -94,92 +94,92 @@
     "tokens": 460
   },
   "host generic lite": {
-    "tokens": 929,
-    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
+    "tokens": 930,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host codex lite": {
-    "tokens": 1046,
-    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
+    "tokens": 1047,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host cursor lite": {
-    "tokens": 1077,
-    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
+    "tokens": 1078,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host claude lite": {
-    "tokens": 1137,
-    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
+    "tokens": 1138,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host gemini lite": {
-    "tokens": 1142,
-    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
+    "tokens": 1143,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host copilot lite": {
-    "tokens": 1128,
-    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
+    "tokens": 1129,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host opencode lite": {
-    "tokens": 1046,
-    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
+    "tokens": 1047,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host devin lite": {
-    "tokens": 1031,
-    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
+    "tokens": 1032,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host windsurf lite": {
-    "tokens": 1155,
-    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
+    "tokens": 1156,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host junie lite": {
-    "tokens": 1010,
-    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
+    "tokens": 1011,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host jetbrains lite": {
-    "tokens": 1038,
-    "reason": "0.3.8, cold-read fixes (all tiers): R-PROJECT applies to an existing project, not one built this session (it fired in the middle of a new build and wrote PROJECT.md), and lite saves its plan after showing it (two instructions disagreed on the order). Paid for in part by shorter wording in R-PROJECT, R-FINISH and R-TOKENS; lite worst case 1,595"
+    "tokens": 1039,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host generic standard": {
-    "tokens": 2084,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2091,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host codex standard": {
-    "tokens": 2603,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2610,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host cursor standard": {
-    "tokens": 2232,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2239,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host claude standard": {
-    "tokens": 2694,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2701,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host gemini standard": {
-    "tokens": 2699,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2706,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host copilot standard": {
-    "tokens": 2685,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2692,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host opencode standard": {
-    "tokens": 2603,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2610,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host devin standard": {
-    "tokens": 2186,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2193,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host windsurf standard": {
-    "tokens": 2712,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2719,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host junie standard": {
-    "tokens": 2165,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2172,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host jetbrains standard": {
-    "tokens": 2193,
-    "reason": "0.3.8: slow models. R-NEW: the plan is shown once, then \"go ahead\" or \"save it\" means write a working file and add one part at a time; R-LOOP: replies too slow to finish the task are a stop, with a smaller first version, a stronger model or a manual step suggested (all tiers, word for word). On 30 Nov qwen3:4b on CPU (lite) planned again when asked to save, wrote no file itself and gave one topic of six after more than 7 hours. Paid for in part by a safety sentence that repeated R-HANDOFF and two lite skill lines that repeated R-LOOP and R-HONEST"
+    "tokens": 2200,
+    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "read first anti-ai-slop": {
     "tokens": 169,
