@@ -64,7 +64,18 @@ The same model, prompt and turns, on main after the changes above (0.3.8 entry p
 | Restart: new session, "continue" | recovered | recovered, changed nothing |
 | Page check and dark toggle (scorer) | pass | pass |
 
-"No pauses" removed the extra turns. The outline and the browser check came from rules one pointer away (Intake, and "Check it like the user"); one run followed the pointers and one did not. Small build now states both inline: the outline (map, beginner order, one running example, why each part comes next; half the questions ask why, how or what if) and, for an HTML page, `node scripts/uca-page-check.cjs <page> --steps <file>`, noting that local files work. The standard small-build path rose from 4,698 to 4,723 tokens.
+"No pauses" removed the extra turns. The outline and the browser check came from rules one pointer away (Intake, and "Check it like the user"); one run followed the pointers and one did not. Small build now states both inline: the outline (map, beginner order, one running example, why each part comes next; half the questions ask why, how or what if) and, for an HTML page, `node scripts/uca-page-check.cjs <page> --steps <file>`, noting that local files work. The standard small-build path rose from 4,698 to 4,731 tokens.
+
+Four more runs on that change, same model, prompt and "go ahead", each in a fresh folder:
+
+| Run | Small build wording | Outline in the plan | Why / how / what-if questions | Agent ran `uca-page-check` |
+|---|---|---|---|---|
+| 1 | outline rule inline | no | 0 of 7 | yes, 23 steps |
+| 2 | outline rule inline | no | 0 of 8 | yes, 24 steps |
+| 3 | plus the trigger examples "(a study page, docs, a tutorial)" | yes: map, learner order, running example, why each part | 13 of 14 | yes, 21 steps |
+| 4 | plus the trigger examples | partly: running example, but the notes' order and no map | 2 of 7 | yes, 10 checks |
+
+The page check now arrives every time (4 of 4). With the rule inline but no examples, the model did not count a study page as content that teaches; naming the examples brought the outline in one run of two and part of it in the other.
 
 ## Limits
 
