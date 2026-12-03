@@ -295,7 +295,7 @@ test("a small build has its own short path, and it keeps what the full path chec
   const small = read(".agents/workflows/new-project/small.md");
   assert.match(small, /Anything larger, or any doubt about the size, follows "Size the plan first" and the full Steps\./);
   for (const kept of [
-    /one input hard/, /each in or out/, /ask at most one question/, /Never drop a feature the user named\./,
+    /one input hard/, /each in or out/, /End with "Is this plan OK\?" and at most 3 questions, each with options and your recommended answer first/, /Never drop a feature the user named\./,
     /--section "Check it like the user"/, /the hard input included/,
     /loading, empty and error states/, /focus does not stay on a button that a key would press again/,
     /no eval or raw HTML from input/, /at least one check of a failure/, /Done or Left with a reason/,
