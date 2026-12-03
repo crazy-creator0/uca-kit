@@ -96,7 +96,7 @@ test("new builds keep the 0.3.8 entry and do not pause between parts", () => {
 // sit in Small build itself, not behind a pointer.
 test("Small build carries the outline rule and the page-check command inline", () => {
   const small = read(".agents/workflows/new-project/small.md");
-  assert.match(small, /approved outline \(map, beginner order, one running example, why each part comes next; half the questions ask why, how or what if\)/);
+  assert.match(small, /approved outline \(map, beginner order, one running example, why each part comes next; the topics a learner of the subject expects, each in or out; half the questions ask why, how or what if, the right option in varied places\)/);
   assert.match(small, /an HTML page: `node scripts\/uca-page-check\.cjs <page> --steps <file>` \(local files work\)/);
 });
 
@@ -110,4 +110,19 @@ test("every new-build path waits for go ahead after the plan", () => {
   for (const file of ["AGENTS.md", ".agents/workflows/new-project/small.md", ".agents/workflows/new-project/plan.md"]) {
     assert.doesNotMatch(read(file), /costly, then build|plan block, then build/, file);
   }
+});
+
+// 3 Dec 2026, OpenCode with Big Pickle on the wait fix: it asked one question but never showed the plan for approval,
+// chose the stack alone, left a local server running, and put every quiz answer in the first option.
+test("the plan asks for approval with stack options; servers are stopped; answers vary", () => {
+  const small = read(".agents/workflows/new-project/small.md");
+  assert.match(small, /the stack: 2 or 3 that fit, one line each on the trade-off, your pick first/);
+  assert.match(small, /End with "Is this plan OK\?" and at most 3 questions, each with options and your recommended answer first \(in the tool's question popup if it has one, else numbered\)/);
+  assert.match(small, /Stop any server or watcher you started before you report\./);
+  assert.match(small, /the right option in varied places/);
+  const plan = read(".agents/workflows/new-project/plan.md");
+  assert.match(plan, /the stack: 2 or 3 that fit, each with its trade-off and cost, your pick first/);
+  assert.match(plan, /End with "Is this plan OK\?"/);
+  assert.match(read(".agents/workflows/new-project/intake.md"), /A complete spec \(goal, features, stack, data\) gets one plan approval/);
+  for (const tier of ["lite", "standard", "full"]) assert.match(read(`.agents/${tier}/CORE.md`), /files, build order, check\)/, tier);
 });

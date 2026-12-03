@@ -213,11 +213,11 @@ test("content that teaches or explains starts with an approved outline: map, lea
   const intake = read(".agents/workflows/new-project/intake.md");
   assert.match(intake, /\*\*Content that teaches or explains\*\* \(a study page, docs, a tutorial, onboarding, help screens\): before any code, show an outline and wait for "go ahead" or a correction\./);
   assert.match(intake, /the map \(the whole journey in one line, every part placed on it\)/);
-  assert.match(intake, /parts in the order a beginner learns them, not the source's headings, with small details folded into the step they belong to/);
+  assert.match(intake, /parts in the order a beginner learns them, not the source's headings, covering the topics a learner of the subject expects \(each in or out\), with small details folded into the step they belong to/);
   assert.match(intake, /one running example, from the user's material when it has one, used in every part/);
   assert.match(intake, /why it is needed, the key idea in plain words, and what comes next and why/);
   assert.match(intake, /The approved outline is the plan block: one "go ahead" covers both\. Build from it, not from the raw material\./);
-  assert.match(intake, /at least half ask why, how or what happens if, and each part has one that links it to an earlier part/);
+  assert.match(intake, /at least half ask why, how or what happens if, the right option is not always in the same place, and each part has one that links it to an earlier part/);
   assert.match(read(".agents/workflows/new-project/small.md"), /content that teaches or explains \(a study page, docs, a tutorial\) starts with an approved outline \(map, beginner order, one running example, why each part comes next;/);
   assert.match(read(".agents/workflows/new-project/plan.md"), /content that teaches or explains starts with an approved outline \("Content that teaches or explains" in Intake\)/);
 });

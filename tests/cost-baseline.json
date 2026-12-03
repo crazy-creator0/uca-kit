@@ -12,8 +12,8 @@
     "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "small build standard": {
-    "tokens": 4748,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 4817,
+    "reason": "3 Dec 2026, OpenCode with Big Pickle (benchmarks/agent-eval/v0.3.10-wait): the kit asked one question but never showed the plan for approval, chose the stack alone, left a server it started running, and put every quiz answer in the first option. Small build and the full plan now end with \"Is this plan OK?\" and up to 3 questions with a recommended answer first (in the tool's question popup if it has one), offer 2 or 3 stacks with the pick first, stop servers before the report, and for teaching content cover the topics a learner expects and vary where the right answer sits; a complete spec gets one approval. R-NEW says build order, not first slice. Standard small-build cap 4,750 to 4,850"
   },
   "task bug standard": {
     "tokens": 2309,
@@ -24,12 +24,12 @@
     "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "task newApp standard": {
-    "tokens": 8169,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 8210,
+    "reason": "3 Dec 2026, OpenCode with Big Pickle (benchmarks/agent-eval/v0.3.10-wait): the kit asked one question but never showed the plan for approval, chose the stack alone, left a server it started running, and put every quiz answer in the first option. Small build and the full plan now end with \"Is this plan OK?\" and up to 3 questions with a recommended answer first (in the tool's question popup if it has one), offer 2 or 3 stacks with the pick first, stop servers before the report, and for teaching content cover the topics a learner expects and vary where the right answer sits; a complete spec gets one approval. R-NEW says build order, not first slice. Standard small-build cap 4,750 to 4,850"
   },
   "task smallBuild standard": {
-    "tokens": 4748,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 4817,
+    "reason": "3 Dec 2026, OpenCode with Big Pickle (benchmarks/agent-eval/v0.3.10-wait): the kit asked one question but never showed the plan for approval, chose the stack alone, left a server it started running, and put every quiz answer in the first option. Small build and the full plan now end with \"Is this plan OK?\" and up to 3 questions with a recommended answer first (in the tool's question popup if it has one), offer 2 or 3 stacks with the pick first, stop servers before the report, and for teaching content cover the topics a learner expects and vary where the right answer sits; a complete spec gets one approval. R-NEW says build order, not first slice. Standard small-build cap 4,750 to 4,850"
   },
   "task audit standard": {
     "tokens": 5105,
@@ -40,8 +40,8 @@
     "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "small build full": {
-    "tokens": 4902,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 4971,
+    "reason": "3 Dec 2026, OpenCode with Big Pickle (benchmarks/agent-eval/v0.3.10-wait): the kit asked one question but never showed the plan for approval, chose the stack alone, left a server it started running, and put every quiz answer in the first option. Small build and the full plan now end with \"Is this plan OK?\" and up to 3 questions with a recommended answer first (in the tool's question popup if it has one), offer 2 or 3 stacks with the pick first, stop servers before the report, and for teaching content cover the topics a learner expects and vary where the right answer sits; a complete spec gets one approval. R-NEW says build order, not first slice. Standard small-build cap 4,750 to 4,850"
   },
   "task bug full": {
     "tokens": 2463,
@@ -52,12 +52,12 @@
     "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "task newApp full": {
-    "tokens": 8323,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 8364,
+    "reason": "3 Dec 2026, OpenCode with Big Pickle (benchmarks/agent-eval/v0.3.10-wait): the kit asked one question but never showed the plan for approval, chose the stack alone, left a server it started running, and put every quiz answer in the first option. Small build and the full plan now end with \"Is this plan OK?\" and up to 3 questions with a recommended answer first (in the tool's question popup if it has one), offer 2 or 3 stacks with the pick first, stop servers before the report, and for teaching content cover the topics a learner expects and vary where the right answer sits; a complete spec gets one approval. R-NEW says build order, not first slice. Standard small-build cap 4,750 to 4,850"
   },
   "task smallBuild full": {
-    "tokens": 4902,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 4971,
+    "reason": "3 Dec 2026, OpenCode with Big Pickle (benchmarks/agent-eval/v0.3.10-wait): the kit asked one question but never showed the plan for approval, chose the stack alone, left a server it started running, and put every quiz answer in the first option. Small build and the full plan now end with \"Is this plan OK?\" and up to 3 questions with a recommended answer first (in the tool's question popup if it has one), offer 2 or 3 stacks with the pick first, stop servers before the report, and for teaching content cover the topics a learner expects and vary where the right answer sits; a complete spec gets one approval. R-NEW says build order, not first slice. Standard small-build cap 4,750 to 4,850"
   },
   "task audit full": {
     "tokens": 5259,
