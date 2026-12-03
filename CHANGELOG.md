@@ -2,6 +2,28 @@
 
 All notable changes are listed here. The project is early-stage, and nothing below has been benchmarked against real models.
 
+## 0.3.10 (2026-12-03)
+
+A new build waits for "go ahead" after its plan. On 0.3.9, OpenCode with Big Pickle showed a plan and built at once, because the kit itself said "show the plan block, then build".
+
+Release contract
+- **Claim:** every new-build path (the always-on entry, Small build, the full plan and R-NEW in every tier) stops after the plan until the user says "go ahead" or corrects it; small requests are no longer exempt.
+- **Boundaries:** all 11 platforms, three tiers and all profiles install and are tested in CI. No rule names a model or a host. Runs: OpenCode with Big Pickle (one run per arm) and a stand-in model (Claude Haiku 5.5, four runs).
+- **Evidence:** `benchmarks/agent-eval/v0.3.10-wait/`. Big Pickle, prompt "Build me a visualised Power BI learning platform. I'm tired of reading walls of text. Use only HTML, CSS and JS, no external dependencies.": the kit asked one question in the host's question popup, with a recommended answer, before any code; without the kit, the model built at once. A blind reviewer picked the kit's app (7 working labs, 15 of 18 questions asking why, how or what if) over the no-kit app (1 lab, 1 of 28), scoring it 4 against 3 for teaching and 5 against 3 for working interactivity, and 4 against 5 for Power BI correctness. Stand-in model: 4 of 4 runs stopped at the plan, two with the stack named in the prompt and two without.
+- **Limits:** one Big Pickle run per arm. The kit did not show its plan for approval: its one question carried the plan's shape. It left a local server it had started running until the user stopped it. Its app was narrower (no DAX formula on the DAX stop; no Import vs DirectQuery, date tables or row-level security) and had small errors (a share-of-total denominator, a caption that contradicts its chart, every check answered by the first option). The stand-in runs chose the stack alone, with no options offered. None of these is fixed here. An earlier no-kit run on the same machine was dropped: OpenCode had loaded a kit copy from the home folder (`~/.agents/skills`) in every project.
+- **Cost:** always-on standard 2,091 (2,084), max 2,245 (2,238), lite 930 (929); lite worst case 1,595; standard small build 4,748, within its 4,750 cap. Reasons in `tests/cost-baseline.json`.
+- **Rollback:** if waiting adds a turn with no gain in what the user gets, the wait is kept only in the full plan and the always-on line goes back to 0.3.9's.
+
+Changed
+- `AGENTS.md` (standard, max): "show the plan block and wait for "go ahead", then build".
+- Small build step 1: after the plan, "stop and wait for "go ahead" or a correction" (was "then build").
+- `new-project/plan.md`: a small request also waits for "go ahead"; "Either way, no code before the plan is approved."
+- R-NEW, every tier: "Show it once and wait; "go ahead" or "save it" means write a working file".
+- A test fails if any new-build path says "then build" without a wait.
+
+uca-audit and checks
+- What ran, on this commit: `node tests/verify.cjs` (exit code checked), `npm run check` and `npm run check:bench`, the cost ratchet (71 of 71, every rise with its reason), `npm pack --dry-run` (132 files, version 0.3.10), and uca-audit: `node scripts/uca-readiness.cjs .` (Gold, 25 of 26, with 1 item for a person to confirm, as in 0.3.9), `node scripts/uca-audit-check.cjs .` (0 findings in 202 files), `node scripts/uca-wiring-check.cjs .` (one item for a person: the redirect page `demo/docs/index.html` has no link to it, by design), `node scripts/uca-chain-check.cjs` (pass) and the design check on the demo page (no template tells).
+
 ## 0.3.9 (2026-12-02)
 
 Fixes from the first test of the v0.4 chain. The chain lost to 0.3.8's own way of starting a build, so 0.3.9 keeps that start and fixes what the tests found: builds no longer stop after every part, Small build states the outline rule for teaching content itself, and an HTML page is checked with the page checker every time.
