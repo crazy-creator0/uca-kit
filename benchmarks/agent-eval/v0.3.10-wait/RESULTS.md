@@ -49,6 +49,17 @@ Pick: the kit's app, because every stop is "do something, then be told exactly w
 
 Problems found in the kit's app: no DAX formula on the DAX stop, and no Import vs DirectQuery, date tables or row-level security; about 75 words before each lab; "share of total" divides by the full-year total when a period is selected; a caption says "select two regions" on a single-select chart; two labels run together; all 7 end-of-stop answers are the first option. In the no-kit app: lessons are static apart from one multiple-choice check, a wrong first answer cannot be retried, 100% progress is possible without answering, the phone lab hides three tables off-screen, and every lesson check shows its option letter glued to the text.
 
+## Stand-in model runs on the plan fixes
+
+Claude Haiku 5.5 as a coding agent, the folder's `AGENTS.md` loaded as a host does, prompt "Build me a visualised Power BI learning platform. I'm tired of reading walls of text." (no stack named), "go ahead" after the plan.
+
+| Run | Kit text | Stacks offered | Ends "Is this plan OK?" with recommended answers | After "go ahead" | Right-answer place | Server left running |
+|---|---|---|---|---|---|---|
+| 1 | plan fixes, "vary where the right option sits" | 2 with trade-offs | yes, 3 questions | whole build in one turn | first 7, second 11, third 0 | no |
+| 2 | same | pick plus one alternative | yes, 3 questions | whole build in one turn | first 19, second 5, third 0 | no (it had started one) |
+| 3 | "options shuffled each time they are shown" | pick only, with Chart.js from a CDN not called out | yes | stopped after each slice (full path, step 8) | not reached | no |
+| 4 | plus full-path step 8 without waiting, and the stack naming anything from the internet | asked as a question, nothing from the internet | yes, 3 questions | whole build in one turn; 36 of 36 page-check steps | shuffled in code | no |
+
 ## Limits
 
 - One run per arm, one model, one task.
