@@ -106,7 +106,7 @@ test("new-project hands off to the design and front-end skills, and each hand-of
   assert.match(workflow, /`design-taste-discovery` Step 7/);
   assert.match(workflow, /scripts\/uca-design-check\.cjs/);
   assert.match(frontend, /## Stack decision/);
-  for (const phrase of ["One file, a single page", "Small interactive tool", "Several views sharing state", "Mostly content, SEO", "Needs accounts, shared data"]) assert.ok(frontend.includes(phrase), phrase);
+  for (const phrase of ["Accounts, shared data, other users or more than one device", "One person on one device, one file or a single page", "Small interactive tool", "Several views sharing state", "Mostly content, SEO"]) assert.ok(frontend.includes(phrase), phrase);
   assert.match(design, /## Step 1 — learn the domain/);
   assert.match(design, /## Step 3 — commit to a design brief/);
   assert.match(design, /## Step 7 — review like a product designer/);

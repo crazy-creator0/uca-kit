@@ -133,3 +133,19 @@ test("the full build path does not wait between slices, and the stack names what
   assert.match(read(".agents/workflows/new-project/steps.md"), /then the next slices in the build order without waiting between them/);
   assert.match(read(".agents/workflows/new-project/plan.md"), /naming anything loaded from the internet \(a CDN, web fonts\)/);
 });
+
+// 4 Dec 2026, bakery pre-orders on Big Pickle: the kit stored orders in one browser (the baker never sees them) while the
+// no-kit run built a server and database; the kit also never used the tool's browser to check. The stack follows who must
+// see the data; "smallest change" is for existing code; a tool's browser snapshot counts as a check.
+test("the stack follows who must see the data, and a tool's browser is used to check", () => {
+  const stack = read(".agents/skills/frontend-engineering/parts/stack.md");
+  assert.match(stack, /Pick the stack that fits who uses it and where the data must be seen/);
+  assert.ok(stack.indexOf("Accounts, shared data, other users or more than one device") < stack.indexOf("One person on one device"), "backend line first");
+  assert.match(stack, /never data kept only in one browser/);
+  assert.doesNotMatch(stack, /Pick the smallest stack/);
+  for (const file of [".agents/workflows/new-project/small.md", ".agents/workflows/new-project/plan.md"]) assert.match(read(file), /who must see the data on which devices/, file);
+  assert.match(read(".agents/workflows/new-project/small.md"), /Customers and an owner, a team, or data seen on another device is not small\./);
+  assert.match(read(".agents/workflows/new-project/plan.md"), /and the packages it needs, so "go ahead" approves them/);
+  for (const tier of ["standard", "full"]) assert.match(read(`.agents/${tier}/CORE.md`), /In existing code, make the smallest change that meets the request[^;]*; a new build gets what its users need\./, tier);
+  assert.match(read(".agents/skills/testing-and-code-review/parts/user-check.md"), /do the main task in your tool's browser if it has one \(its page snapshot is text any model can read\)/);
+});
