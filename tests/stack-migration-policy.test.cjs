@@ -30,7 +30,7 @@ test("broad or destructive migration requires explicit approval and rollback pla
 });
 
 test("shared rules route existing stack changes through migration workflow", () => {
-  for (const file of ["AGENTS.md", ".agents/AGENTS.md", "AGENT-SKILL-MAP.md", ".agents/workflows/feature-development.md"]) {
+  for (const file of ["AGENTS.md", ".agents/AGENTS.md", ".agents/docs/AGENT-SKILL-MAP.md", ".agents/workflows/feature-development.md"]) {
     assert.match(read(file), /stack-migration\.md/, `${file} should reference the migration workflow`);
   }
 });

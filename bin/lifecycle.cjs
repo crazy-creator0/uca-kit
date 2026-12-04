@@ -100,11 +100,13 @@ function recordInstall({ packageRoot, projectRoot, platform, profile, tier, plug
 
 // Every path any platform, tier or profile of this kit version can install, plus the kit-only .agents/ folder. The
 // manifest is a file anyone can edit, so uninstall and prune delete only paths in this set; anything else is kept and reported.
+// Paths earlier kit versions installed and this one moved; update --prune may remove them when unedited.
+const FORMER_PATHS = ["AGENT-SKILL-MAP.md", "HOST-CAPABILITY-FALLBACK.md", "PLATFORM-SETUP.md", "UI-EFFECTS-GUIDE.md", "USAGE-PRIVACY.md"];
 const kitPathCache = new Map();
 function kitPaths(packageRoot) {
   const key = path.resolve(packageRoot);
   if (kitPathCache.has(key)) return kitPathCache.get(key);
-  const paths = new Set([cli.CONFIG_PATH]);
+  const paths = new Set([cli.CONFIG_PATH, ...FORMER_PATHS]);
   let profiles = [];
   try {
     profiles = Object.keys(JSON.parse(fs.readFileSync(path.join(key, ".agents", "profiles", "profiles.json"), "utf8")));

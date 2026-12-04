@@ -142,7 +142,7 @@ test("the attacker mindset is written only in the audit workflow, and the workfl
     }
   };
   for (const dir of [".agents", ".opencode", ".claude", ".cursor", ".github", "adapters"]) if (fs.existsSync(path.join(root, dir))) visit(path.join(root, dir));
-  for (const file of ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "AGENT-SKILL-MAP.md", "HOST-CAPABILITY-FALLBACK.md"]) if (fs.existsSync(path.join(root, file))) files.push(path.join(root, file));
+  for (const file of ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/docs/AGENT-SKILL-MAP.md", ".agents/docs/HOST-CAPABILITY-FALLBACK.md"]) if (fs.existsSync(path.join(root, file))) files.push(path.join(root, file));
   const holders = files.filter((file) => words.test(fs.readFileSync(file, "utf8"))).map((file) => path.relative(root, file).split(path.sep).join("/"));
   assert.deepEqual(holders, [".agents/workflows/audit.md"]);
   const workflow = fs.readFileSync(path.join(root, ".agents", "workflows", "audit.md"), "utf8");

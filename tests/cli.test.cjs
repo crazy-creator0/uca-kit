@@ -52,12 +52,12 @@ function makeKit(root) {
     ...CANONICAL_SKILLS.map((skill) => `.agents/skills/${skill}/SKILL.md`),
     ".agents/workflows/new-project.md",
     ".agents/workflows/stack-migration.md",
-    "AGENT-SKILL-MAP.md",
-    "HOST-CAPABILITY-FALLBACK.md",
-    "USAGE-PRIVACY.md",
+    ".agents/docs/AGENT-SKILL-MAP.md",
+    ".agents/docs/HOST-CAPABILITY-FALLBACK.md",
+    ".agents/docs/USAGE-PRIVACY.md",
     "scripts/uca-usage.cjs",
     "GENERIC-IDE-SETUP.md",
-    "PLATFORM-SETUP.md",
+    ".agents/docs/PLATFORM-SETUP.md",
     ".cursor/rules/universal-coding-agent-kit.mdc",
     ".cursor/agents/designer.md",
     ".cursor/agents/service-strategist.md",
@@ -104,7 +104,7 @@ test("documents Git as optional and preserves local-first project workflow", () 
   const instructions = readKitFile(path.join(root, "AGENTS.md"));
   const readme = readKitFile(path.join(root, "README.md"));
   const workflow = readKitFile(path.join(root, ".agents/workflows/new-project.md"));
-  const map = readKitFile(path.join(root, "AGENT-SKILL-MAP.md"));
+  const map = readKitFile(path.join(root, ".agents/docs/AGENT-SKILL-MAP.md"));
 
   assert.match(instructions, /Git is recommended, not mandatory for local work/i);
   assert.match(instructions, /ask before initializing a repository/i);
@@ -254,7 +254,7 @@ test("generic profile installs only the generic fallback guide from setup docs",
     const summary = installKit({ packageRoot: kitRoot, projectRoot, platform: "generic" });
     assert.equal(summary.errors, 0);
     assert.ok(fs.existsSync(path.join(projectRoot, "GENERIC-IDE-SETUP.md")));
-    assert.equal(fs.existsSync(path.join(projectRoot, "PLATFORM-SETUP.md")), false);
+    assert.equal(fs.existsSync(path.join(projectRoot, ".agents/docs/PLATFORM-SETUP.md")), false);
     assert.equal(fs.existsSync(path.join(projectRoot, ".agents/README.md")), false);
   });
 });
@@ -279,7 +279,7 @@ test("installs shared core and selected Cursor adapter", () => {
       readKitFile(path.join(projectRoot, ".agents/skills/language-engineering/SKILL.md")),
       "template:.agents/skills/language-engineering/SKILL.md\n"
     );
-    for (const relative of ["AGENT-SKILL-MAP.md", "HOST-CAPABILITY-FALLBACK.md", ".agents/workflows/stack-migration.md", "USAGE-PRIVACY.md", "scripts/uca-usage.cjs", ".cursor/agents/designer.md", ".cursor/agents/service-strategist.md"]) {
+    for (const relative of [".agents/docs/AGENT-SKILL-MAP.md", ".agents/docs/HOST-CAPABILITY-FALLBACK.md", ".agents/workflows/stack-migration.md", ".agents/docs/USAGE-PRIVACY.md", "scripts/uca-usage.cjs", ".cursor/agents/designer.md", ".cursor/agents/service-strategist.md"]) {
       assert.ok(fs.existsSync(path.join(projectRoot, relative)), `Expected routing/usage file missing: ${relative}`);
     }
   });
@@ -481,8 +481,8 @@ test("OpenCode profile installs specialist agents and local usage plugin", () =>
       ".opencode/agents/planner.md",
       ".opencode/plugins/uca-usage.js",
       "scripts/uca-usage.cjs",
-      "AGENT-SKILL-MAP.md",
-      "USAGE-PRIVACY.md"
+      ".agents/docs/AGENT-SKILL-MAP.md",
+      ".agents/docs/USAGE-PRIVACY.md"
     ]) {
       assert.ok(fs.existsSync(path.join(projectRoot, relative)), `Expected OpenCode/routing/usage file missing: ${relative}`);
     }

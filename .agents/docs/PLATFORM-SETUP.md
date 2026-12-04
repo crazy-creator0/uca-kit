@@ -156,13 +156,13 @@ Junie supports root `AGENTS.md` and can combine it with `.junie/rules/*.md`; thi
 
 ### Unknown / unlisted IDEs
 
-**Don't see your IDE listed? It can still use this kit.** Follow the generic fallback in [GENERIC-IDE-SETUP.md](GENERIC-IDE-SETUP.md). It gives you copy-paste instructions for any coding assistant that can read Markdown, project files, or reusable prompts. If the host supports custom skill folders, use the `custom` target in the sync script; otherwise, attach the relevant `SKILL.md` file manually.
+**Don't see your IDE listed? It can still use this kit.** Follow the generic fallback in [GENERIC-IDE-SETUP.md](../../GENERIC-IDE-SETUP.md). It gives you copy-paste instructions for any coding assistant that can read Markdown, project files, or reusable prompts. If the host supports custom skill folders, use the `custom` target in the sync script; otherwise, attach the relevant `SKILL.md` file manually.
 
 The workflow files in `.agents/workflows/` are plain Markdown and can be used as prompts or adapted to host-native commands. This fallback does not force an IDE to support automatic discovery or subagents; it gives you a manual route when it does not.
 
 ## Universal fallback for an unlisted tool
 
-Open [GENERIC-IDE-SETUP.md](GENERIC-IDE-SETUP.md) and follow its copy-paste prompt. Also follow [HOST-CAPABILITY-FALLBACK.md](HOST-CAPABILITY-FALLBACK.md) to decide what the host actually supports and how to fall back when native skills, subagents, hooks or usage metadata are absent. This manual integration path works for IDEs/agents that can accept project instructions or read attached Markdown files, even when the product has no native skill system.
+Open [GENERIC-IDE-SETUP.md](../../GENERIC-IDE-SETUP.md) and follow its copy-paste prompt. Also follow [HOST-CAPABILITY-FALLBACK.md](HOST-CAPABILITY-FALLBACK.md) to decide what the host actually supports and how to fall back when native skills, subagents, hooks or usage metadata are absent. This manual integration path works for IDEs/agents that can accept project instructions or read attached Markdown files, even when the product has no native skill system.
 
 ## Verify installation
 

@@ -69,7 +69,7 @@ test("router keeps tags optional and is the declared source of truth", () => {
   assert.match(router, /never a requirement/i);
   assert.match(router, /single source of truth/i);
   assert.match(read("AGENTS.md"), /router-rule\.md/);
-  assert.match(read("AGENT-SKILL-MAP.md"), /single source of truth/i);
+  assert.match(read(".agents/docs/AGENT-SKILL-MAP.md"), /single source of truth/i);
 });
 
 test("catalog lists every skill", () => {

@@ -15,9 +15,9 @@ const CORE_ENTRIES = [
   { source: ".agents/catalog/skill-catalog.md", destination: ".agents/catalog/skill-catalog.md" },
   { source: ".agents/profiles", destination: ".agents/profiles" },
   { source: ".agents/router-rule.md", destination: ".agents/router-rule.md" },
-  { source: "AGENT-SKILL-MAP.md", destination: "AGENT-SKILL-MAP.md" },
-  { source: "HOST-CAPABILITY-FALLBACK.md", destination: "HOST-CAPABILITY-FALLBACK.md" },
-  { source: "USAGE-PRIVACY.md", destination: "USAGE-PRIVACY.md" },
+  { source: ".agents/docs/AGENT-SKILL-MAP.md", destination: ".agents/docs/AGENT-SKILL-MAP.md" },
+  { source: ".agents/docs/HOST-CAPABILITY-FALLBACK.md", destination: ".agents/docs/HOST-CAPABILITY-FALLBACK.md" },
+  { source: ".agents/docs/USAGE-PRIVACY.md", destination: ".agents/docs/USAGE-PRIVACY.md" },
   { source: "scripts/uca-usage.cjs", destination: "scripts/uca-usage.cjs" },
 ];
 

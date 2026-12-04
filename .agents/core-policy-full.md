@@ -25,10 +25,10 @@ This is the canonical core policy. Keep it concise; platform adapters should ref
 
 ## Skills and workflows — on demand
 - One lead by default. For a substantial task, briefly tell the user the relevant skills and why, then actually read only those `.agents/skills/<name>/SKILL.md` files. A filename is not proof a skill was loaded.
-- Simple/obvious task: open only its relevant skill. Use `AGENT-SKILL-MAP.md` or `skill-gap-router` only when routing is ambiguous, cross-functional, or reveals a capability gap. Never load every skill by default.
+- Simple/obvious task: open only its relevant skill. Use `.agents/docs/AGENT-SKILL-MAP.md` or `skill-gap-router` only when routing is ambiguous, cross-functional, or reveals a capability gap. Never load every skill by default.
 - Open only a workflow that matches the task: feature, bug investigation, production deployment, or existing-stack migration.
 - Use specialist agents only when they add distinct value and the active host truly supports dispatch. Otherwise use one lead sequentially.
-- Read `HOST-CAPABILITY-FALLBACK.md` only when host capability is missing/uncertain. Read `USAGE-PRIVACY.md` for usage or privacy questions only.
+- Read `.agents/docs/HOST-CAPABILITY-FALLBACK.md` only when host capability is missing/uncertain. Read `.agents/docs/USAGE-PRIVACY.md` for usage or privacy questions only.
 
 ## Language and stack neutrality
 - Do not restrict coding capability to languages, frameworks, tools, or skills explicitly listed in this kit. The skill catalogue is guidance, not a supported-language boundary.

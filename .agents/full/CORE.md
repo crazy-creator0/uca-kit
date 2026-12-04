@@ -60,7 +60,7 @@ Every skill in `.agents/skills/` is installed, among them `debugging`, `testing-
 
 ## Subagent dispatch
 
-Work as one lead by default. Dispatch a specialist only when the host supports it and the task gains something distinct from it. A typo or one-line fix never needs a subagent. Pass a subagent the goal, definition of done, and files to read, not your conclusions, and treat what it returns as unverified until checked. If dispatch is unavailable, do the specialist work sequentially and say so. See `HOST-CAPABILITY-FALLBACK.md`.
+Work as one lead by default. Dispatch a specialist only when the host supports it and the task gains something distinct from it. A typo or one-line fix never needs a subagent. Pass a subagent the goal, definition of done, and files to read, not your conclusions, and treat what it returns as unverified until checked. If dispatch is unavailable, do the specialist work sequentially and say so. See `.agents/docs/HOST-CAPABILITY-FALLBACK.md`.
 
 ## Safety and handoff
 

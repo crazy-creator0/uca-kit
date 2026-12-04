@@ -252,6 +252,20 @@ test("update deletes files the kit no longer ships only with --prune, and only i
   assert.equal(manifestOf(root).files[".agents/retired-edited.md"], undefined, "and is no longer tracked");
 });
 
+test("update --prune removes a root doc that 0.3.11 moved into .agents/docs/, and adds the new copy", async (t) => {
+  const root = project(t, { installOptions: { tier: "standard" } });
+  fs.writeFileSync(path.join(root, "HOST-CAPABILITY-FALLBACK.md"), "old root copy\n");
+  fs.rmSync(path.join(root, ".agents/docs/HOST-CAPABILITY-FALLBACK.md"), { force: true });
+  setManifest(root, (manifest) => {
+    manifest.files["HOST-CAPABILITY-FALLBACK.md"] = sha("old root copy\n");
+    delete manifest.files[".agents/docs/HOST-CAPABILITY-FALLBACK.md"];
+  });
+  const result = await exec(root, ["update", "--prune"]);
+  assert.equal(result.code, 0, result.err);
+  assert.equal(exists(root, "HOST-CAPABILITY-FALLBACK.md"), false);
+  assert.ok(exists(root, ".agents/docs/HOST-CAPABILITY-FALLBACK.md"));
+});
+
 test("update does not restore a file you deleted", async (t) => {
   const root = project(t);
   const file = Object.keys(manifestOf(root).files).find((name) => name.endsWith("SKILL.md"));

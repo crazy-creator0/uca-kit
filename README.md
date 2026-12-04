@@ -14,7 +14,7 @@
 
 It is designed to help developers plan before coding, understand unfamiliar code, make focused changes, test carefully, protect existing behavior, and learn the reasoning behind engineering decisions.
 
-[Quick start](#quick-start) · [Workflow](#scope-first-workflow) · [Features](#what-is-included) · [Tool compatibility](docs/TOOL-COMPATIBILITY.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Platform guide](PLATFORM-SETUP.md)
+[Quick start](#quick-start) · [Workflow](#scope-first-workflow) · [Features](#what-is-included) · [Tool compatibility](docs/TOOL-COMPATIBILITY.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Platform guide](.agents/docs/PLATFORM-SETUP.md)
 
 ## Read this first
 
@@ -228,12 +228,12 @@ Effort scales with task size. A small fix gets a light pass; a module change get
 - **Skill sync utility** — optional Python script to copy canonical skills into supported native locations.
 - **Role-to-skill routing** — a shared map for selecting the relevant specialist roles, canonical skills, optional tools, and verification steps without loading everything.
 - **Host capability fallback** — platform-agnostic rules to detect supported features and fall back to direct skill reading or sequential specialist work when an IDE lacks native agents/hooks.
-- **Local usage meter and budget guard** — an opt-in local ledger for aggregate usage counters, warning thresholds, and pre-call budget checks; see `USAGE-PRIVACY.md` for accuracy and privacy limits.
+- **Local usage meter and budget guard** — an opt-in local ledger for aggregate usage counters, warning thresholds, and pre-call budget checks; see `.agents/docs/USAGE-PRIVACY.md` for accuracy and privacy limits.
 - **Quality checks** — Node.js tests and GitHub Actions checks, including a check that maintainer-only files and test source do not leak into the npm package.
 
 ## Supported coding tools
 
-The kit aims for broad compatibility, not identical behavior in every tool. The file paths below are setup guidance, **not proof that a specific tool/version loads them**. See the [tool compatibility matrix](docs/TOOL-COMPATIBILITY.md); combinations without recorded tests are marked untested. Follow the [platform setup guide](PLATFORM-SETUP.md), and use the [generic IDE guide](GENERIC-IDE-SETUP.md) when your assistant is not listed.
+The kit aims for broad compatibility, not identical behavior in every tool. The file paths below are setup guidance, **not proof that a specific tool/version loads them**. See the [tool compatibility matrix](docs/TOOL-COMPATIBILITY.md); combinations without recorded tests are marked untested. Follow the [platform setup guide](.agents/docs/PLATFORM-SETUP.md), and use the [generic IDE guide](GENERIC-IDE-SETUP.md) when your assistant is not listed.
 
 | Tool | Getting started |
 |---|---|
@@ -265,7 +265,7 @@ node scripts/uca-usage.cjs guard --planned-tokens 900 --planned-agent-calls 1
 node scripts/uca-usage.cjs reset
 ```
 
-The ledger is local by default at `~/.uca-kit/usage.json`; set `UCA_USAGE_FILE` to use another path. The utility has no telemetry/network client and stores aggregate counters only—not prompts, source code, credentials, or chat transcripts. The OpenCode profile includes a host plugin for supported completed-message usage metadata and pre-checks for optional task/subagent calls; other IDEs still require a separate integration or manual recording. Budget checks use explicit per-call reservations when token/cost limits are enabled. Without host support, the ledger may undercount usage. Provider-reported cost is not necessarily an invoice amount. See [USAGE-PRIVACY.md](USAGE-PRIVACY.md).
+The ledger is local by default at `~/.uca-kit/usage.json`; set `UCA_USAGE_FILE` to use another path. The utility has no telemetry/network client and stores aggregate counters only—not prompts, source code, credentials, or chat transcripts. The OpenCode profile includes a host plugin for supported completed-message usage metadata and pre-checks for optional task/subagent calls; other IDEs still require a separate integration or manual recording. Budget checks use explicit per-call reservations when token/cost limits are enabled. Without host support, the ledger may undercount usage. Provider-reported cost is not necessarily an invoice amount. See [.agents/docs/USAGE-PRIVACY.md](.agents/docs/USAGE-PRIVACY.md).
 
 ## How it works
 
@@ -274,7 +274,7 @@ The ledger is local by default at `~/.uca-kit/usage.json`; set `UCA_USAGE_FILE` 
 3. Ask it to load only the relevant skills for the task.
 4. Work in small, verifiable steps and review the actual diff before accepting changes.
 5. Verify behavior in your own IDE and environment; host capabilities vary.
-6. For substantial tasks, consult [the agent/skill routing map](AGENT-SKILL-MAP.md), suggest relevant skills up front, read only those skill files, and activate specialists only where the host supports them and the task benefits.
+6. For substantial tasks, consult [the agent/skill routing map](.agents/docs/AGENT-SKILL-MAP.md), suggest relevant skills up front, read only those skill files, and activate specialists only where the host supports them and the task benefits.
 7. Follow the compact risk-based policy in `AGENTS.md`; open only the specific workflow and skills required by the task.
 8. When the local usage script is installed, use its budget guard before optional specialist calls when the host integration supports it; never skip essential safety checks to save tokens.
 
