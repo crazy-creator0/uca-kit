@@ -41,7 +41,7 @@ test("a pack sends no read for a section it already holds", () => {
 });
 
 test("the new-build entry and the Route table point to the packs", () => {
-  assert.match(read("AGENTS.md"), /`\.agents\/packs\/small-build\.md`.*`\.agents\/packs\/new-app\.md`; show the plan block and wait for "go ahead"/);
+  assert.match(read("AGENTS.md"), /`\.agents\/packs\/new-app\.md`, or `\.agents\/packs\/small-build\.md` when one person uses it on one device; show the plan block and wait for "go ahead"/);
   for (const tier of ["standard", "full"]) assert.match(read(`.agents/${tier}/CORE.md`), /\| A new app, site, page or tool \|[^\n]*`\.agents\/packs\/`/);
   const tiers = JSON.parse(read(".agents/tiers.json"));
   for (const tier of ["standard", "full"]) assert.ok(tiers[tier].include.includes(".agents/packs"), tier);
@@ -69,4 +69,13 @@ test("a hosted pick still works on first run, and the plan asks whether to try i
   assert.match(read(".agents/skills/frontend-engineering/parts/stack.md"), /Works on first run: a hosted service \(database, sign-in, payments\) gets a local stand-in that really saves, used until its keys are in `\.env`/);
   assert.match(read(".agents/workflows/new-project/plan.md"), /"Try it on this computer first, or set up <service> now\?"/);
   assert.match(build("new-app"), /Works on first run/);
+});
+
+// 4 Dec 2026, Codex run 3: the model read both packs, reopened pack parts and read five whole skills it was pointed to.
+test("a pack tells the model to open nothing else and carries no read-on lists", () => {
+  for (const name of Object.keys(PACKS)) {
+    const text = build(name);
+    assert.match(text, /do not open them again, or any other skill, profile or workflow file/);
+    assert.doesNotMatch(text, /^Read on only for/m, name);
+  }
 });

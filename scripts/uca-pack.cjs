@@ -47,7 +47,7 @@ function partText([name, how], agentsDir) {
   if (!result.ok) throw new Error(`pack: ${name} has no section "${how}"`);
   // The list of other sections after a Read first block is for choosing what to read next; a pack has chosen.
   // A pointer to the pack inside a part is dropped: the model is already reading the pack.
-  return result.text.replace(/^Pack: [^\n]*\n/m, "").replace(/\n\n\(Read first block only\. Sections: [^\n]*\)$/, "");
+  return result.text.replace(/^Pack: [^\n]*\n/m, "").replace(/\n\n\(Read first block only\. Sections: [^\n]*\)$/, "").replace(/^Read on only for[^\n]*(?:\n|$)/gm, "");
 }
 
 // A pointer to a section that is already in the pack becomes "(in this pack)", so the model does not read it again.
@@ -60,7 +60,7 @@ function inPack(text, parts) {
 function build(name, agentsDir = AGENTS_DIR) {
   const pack = PACKS[name];
   const body = pack.parts.map((part) => inPack(partText(part, agentsDir), pack.parts)).join("\n\n");
-  const header = `# Pack: ${pack.title}\nEvery section this task reads, in order; do not open them again. Read only the design direction you pick: \`node scripts/uca-read.cjs design-taste-discovery/directions --section "<name>"\`.`;
+  const header = `# Pack: ${pack.title}\nEvery section this task reads, in order; do not open them again, or any other skill, profile or workflow file. Read only the design direction you pick: \`node scripts/uca-read.cjs design-taste-discovery/directions --section "<name>"\`.`;
   return `${header}\n\n${body}\n`;
 }
 

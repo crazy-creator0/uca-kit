@@ -1,5 +1,5 @@
 # Pack: Small build
-Every section this task reads, in order; do not open them again. Read only the design direction you pick: `node scripts/uca-read.cjs design-taste-discovery/directions --section "<name>"`.
+Every section this task reads, in order; do not open them again, or any other skill, profile or workflow file. Read only the design direction you pick: `node scripts/uca-read.cjs design-taste-discovery/directions --section "<name>"`.
 
 # Workflow: New Project
 
@@ -9,7 +9,7 @@ Not when: a feature in a project that already has code (`feature-development`).
 Must do: for a small request (one file or one screen, one person using it) read "Small build" now and follow it; otherwise read "Size the plan first" now; show the plan block before any code; build slice by slice with real data from the domain; check the main task like the user; never drop a feature the user named.
 Done when: the finish for the build's size is done, every plan item is marked Done or Left with a reason, and the closing message is truthful.
 Stop here if: the user only wants the plan; then "Small build" or "Size the plan first" is enough.
-Read on only for (not for a small build, except the parts "Small build" points to): "Intake" before asking questions or when documents or images are attached; "Steps" before building; "Senior finish" before saying it is done, and "Check it like the user" in `testing-and-code-review` (in this pack) before saying the main task works.
+
 
 ## Small build
 For a small request only: one file or one screen, one person using it on one device, nothing shared with other users. Customers and an owner, a team, or data seen on another device is not small. Anything larger, or any doubt about the size, follows "Size the plan first" and the full Steps.
@@ -47,7 +47,7 @@ For a small build only, as `new-project` defines it. A substantial new UI gets S
 ## Check it like the user
 Before saying the main task works, check it the way the user will do it. Check the request's requirements (R1…) first, then the plan's steps; take expected results from the user's words, not from how the code happens to work. A quality requirement passes only by its criterion from the plan, read on three samples of the output (three questions, cards or messages); fix and re-read if they fall short. A feature existing is not a pass. Include at least one hard input from the user's world: long text, a file made by the tool they use, another language, the largest size they mentioned. If every input was made by you, say so.
 
-Find out what you can do by doing it, never by assuming: run the test command, or `node -v` and `python3 --version` (`py --version` on Windows). Then use the highest level available, per step:
+Find out what you can do by doing it, never by assuming: run the test command, or `node -v` and `python3 --version` (`py --version` on Windows). Then use the highest level available, per step; a tool that fails once to open the page or start is not available, so go down a level:
 1. **Read** (any model): trace the step through the code: which handler runs, what happens to the input, what decides size, spacing, order and saving. Counts as "read, not run".
 2. **Script** (you can run commands): with what is already installed, the project's own test tools first, do what the user does: real clicks and typing for a page, real requests for an API, real arguments for a CLI, real files for a file tool. Print at most about 20 lines: counts, pass or fail, the first failures. Print positions and counts, never the user's private content. Install nothing without asking (name it, its size and licence). For a web page, do the main task in your tool's browser if it has one (its page snapshot is text any model can read); also, when `scripts/uca-page-check.cjs` is installed, write the user's steps from the plan as a steps file in `.uca-workspace/` and run `node scripts/uca-page-check.cjs <page> --steps <file>` instead of writing a test script; write your own only for what its steps cannot express.
 3. **One look** (only if you can read images, only for what a script cannot judge, such as whether a font looks the same): one picture of the app's own page or window, never the whole screen; keep it local and delete it after. First read a picture whose content you know (a page you made showing one word); if you cannot name the word, you cannot look. A picture you did not read is not a check.

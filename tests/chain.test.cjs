@@ -87,7 +87,7 @@ test("lite: always-on text plus its largest card and its largest skill stays wit
 // 4 Dec 2026 (0.3.11): the entry reads the same sections as 0.3.8's, gathered in one pack per path (tests/pack.test.cjs).
 test("new builds keep the 0.3.8 entry, read as one pack, and do not pause between parts", () => {
   const agents = read("AGENTS.md");
-  assert.match(agents, /do not start coding\. Follow R-NEW in `\.agents\/CORE\.md`: read one pack whole, `\.agents\/packs\/small-build\.md`/);
+  assert.match(agents, /do not start coding\. Follow R-NEW in `\.agents\/CORE\.md`: pick the pack before reading and read only it, whole: `\.agents\/packs\/new-app\.md`/);
   assert.doesNotMatch(agents, /cards\/conductor\.md/);
   assert.match(read(".agents/workflows/new-project/small.md"), /After "go ahead", no pauses between parts\./);
   assert.match(read(".agents/lite/AGENTS.md"), /write one part at a time, no pauses/);
