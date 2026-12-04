@@ -26,7 +26,7 @@ For a clear, single-domain task, open that domain skill directly and skip this r
 ## Route
 1. **Goal first.** Name the user's goal, scope, constraints and how they will check it; keep it across follow-ups unless the user changes it.
 2. **Scale discovery to the task.** Small and clear: only the files involved. Module-sized: the symbols, callers and tests around it. Broad: ask one focused scope question, with a default, only if the answer changes the work. Do not ask just because the repository is large.
-3. **Smallest skill set.** One primary, plus one companion only if it adds something distinct; `AGENT-SKILL-MAP.md` only when still unsure. Do not load the whole catalogue.
+3. **Smallest skill set.** One primary, plus one companion only if it adds something distinct; `.agents/docs/AGENT-SKILL-MAP.md` only when still unsure. Do not load the whole catalogue.
 4. **Read before relying.** Open each chosen `SKILL.md`. A path, filename, catalogue entry, or agent mention is not evidence that a skill was loaded or ran.
 
 ## Missing capability

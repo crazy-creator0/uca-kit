@@ -26,13 +26,14 @@ const GENERATED = {
   "HANDOFF.md": "written by scripts/uca-guard.cjs in the user's project when a handoff is due",
   ".uca/chain/plan.md": "the build plan a lite model writes in the user's project and reads after a restart (lite AGENTS.md); also the Planner card's handoff",
   ".uca/chain/test.md": "the Tester card's handoff, written in the user's project after a check (.agents/cards/tester.md)",
+  ".uca/private/next.md": "the next milestone, backlog and weak spots a medium or large build writes in the user's project, kept out of git (new-project Steps 10)",
   "SKILL.md": "the generic file name of a skill, not a path"
 };
 // Referenced as optional or platform-specific, so missing from some installs on purpose.
 const OPTIONAL = {
   "GENERIC-IDE-SETUP.md": "installed only for the generic platform",
   ".agents/workflows/new-project.md": "R-NEW says 'if installed'; the lite tier does not ship workflows",
-  "HOST-CAPABILITY-FALLBACK.md": "every mention says 'when it is installed' or 'only when' it is needed"
+  ".agents/docs/HOST-CAPABILITY-FALLBACK.md": "every mention says 'when it is installed' or 'only when' it is needed"
 };
 // Real gaps that exist today. The test fails if one disappears (remove it here) or a new one appears (fix it).
 const KNOWN_GAP_TARGETS = [];
@@ -78,7 +79,10 @@ function unresolved(baseDir, files) {
   for (const file of files.filter((name) => /\.(?:md|mdc)$/.test(name))) {
     for (const reference of referencesIn(fs.readFileSync(file, "utf8"))) {
       const candidates = [path.join(baseDir, reference), path.join(path.dirname(file), reference)];
-      if (!candidates.some((candidate) => fs.existsSync(candidate))) missing.push({ from: path.relative(baseDir, file).split(path.sep).join("/"), to: reference });
+      if (candidates.some((candidate) => fs.existsSync(candidate))) continue;
+      const from = path.relative(baseDir, file).split(path.sep).join("/");
+      // A link that climbs out of its folder (../../GENERIC-IDE-SETUP.md) is reported by the root path it names.
+      missing.push({ from, to: reference.startsWith("../") ? path.posix.normalize(path.posix.join(path.posix.dirname(from), reference)) : reference });
     }
   }
   return missing;

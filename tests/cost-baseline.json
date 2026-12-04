@@ -8,60 +8,60 @@
     "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "always-on standard": {
-    "tokens": 2103,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2106,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "small build standard": {
-    "tokens": 4903,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 4906,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "task bug standard": {
-    "tokens": 2321,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2324,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "task feature standard": {
-    "tokens": 2578,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2581,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "task newApp standard": {
-    "tokens": 8248,
-    "reason": "4 Dec 2026, Codex on a yoga booking app (kit 0.3.11 branch): the kit picked React with Supabase, so the app could not be tried without an outside account, while the no-kit app ran with npm start. Stack decision now says a hosted service gets a local stand-in that really saves until its keys are in .env, and the plan asks whether to try it on this computer first. New-app path 8,161 to 8,248, still below 0.3.10's 8,354 (task packs)."
+    "tokens": 8340,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files. The new-app pack also gains the 0.3.11 request fixes from the 4 Dec Codex yoga runs (28 and 55 requests): read the pack first, run readiness once and stop at Silver, never open script source, and backlog and weak spots in .uca/private/next.md instead of the README."
   },
   "task smallBuild standard": {
-    "tokens": 4903,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 4906,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "task audit standard": {
-    "tokens": 5144,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 5147,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "always-on full": {
-    "tokens": 2256,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2263,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "small build full": {
-    "tokens": 5056,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 5063,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "task bug full": {
-    "tokens": 2474,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2481,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "task feature full": {
-    "tokens": 2731,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2738,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "task newApp full": {
-    "tokens": 8401,
-    "reason": "4 Dec 2026, Codex on a yoga booking app (kit 0.3.11 branch): the kit picked React with Supabase, so the app could not be tried without an outside account, while the no-kit app ran with npm start. Stack decision now says a hosted service gets a local stand-in that really saves until its keys are in .env, and the plan asks whether to try it on this computer first. New-app path 8,161 to 8,248, still below 0.3.10's 8,354 (task packs)."
+    "tokens": 8497,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files. The new-app pack also gains the 0.3.11 request fixes from the 4 Dec Codex yoga runs (28 and 55 requests): read the pack first, run readiness once and stop at Silver, never open script source, and backlog and weak spots in .uca/private/next.md instead of the README."
   },
   "task smallBuild full": {
-    "tokens": 5056,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 5063,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "task audit full": {
-    "tokens": 5297,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 5304,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "chain audit > debugging": {
     "tokens": 463
@@ -102,84 +102,84 @@
     "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host cursor lite": {
-    "tokens": 1078,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 1081,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host claude lite": {
-    "tokens": 1138,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 1141,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host gemini lite": {
-    "tokens": 1143,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 1146,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host copilot lite": {
-    "tokens": 1129,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 1132,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host opencode lite": {
     "tokens": 1047,
     "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host devin lite": {
-    "tokens": 1032,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 1035,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host windsurf lite": {
-    "tokens": 1156,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 1159,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host junie lite": {
-    "tokens": 1011,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 1014,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host jetbrains lite": {
-    "tokens": 1039,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 1042,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host generic standard": {
-    "tokens": 2103,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2106,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host codex standard": {
-    "tokens": 2622,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2625,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host cursor standard": {
-    "tokens": 2251,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2257,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host claude standard": {
-    "tokens": 2713,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2719,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host gemini standard": {
-    "tokens": 2718,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2724,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host copilot standard": {
-    "tokens": 2704,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2710,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host opencode standard": {
-    "tokens": 2622,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2625,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host devin standard": {
-    "tokens": 2205,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2211,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host windsurf standard": {
-    "tokens": 2731,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2737,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host junie standard": {
-    "tokens": 2184,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2190,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host jetbrains standard": {
-    "tokens": 2212,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 2218,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "read first anti-ai-slop": {
     "tokens": 169,
@@ -237,8 +237,8 @@
     "tokens": 188
   },
   "read first new-project": {
-    "tokens": 343,
-    "reason": "0.3.8, cold-read fixes: the new-project Read first now says a small build reads the Intake parts Small build points to (it said to skip Intake while Small build pointed into it); four more words"
+    "tokens": 377,
+    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files. The new-app pack also gains the 0.3.11 request fixes from the 4 Dec Codex yoga runs (28 and 55 requests): read the pack first, run readiness once and stop at Silver, never open script source, and backlog and weak spots in .uca/private/next.md instead of the README."
   },
   "read first performance-engineering": {
     "tokens": 212

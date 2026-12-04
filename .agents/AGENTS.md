@@ -9,4 +9,4 @@ If the host exposes only this file:
 - Open workflows only when the task matches them. Existing-stack migration uses `.agents/workflows/stack-migration.md`.
 - Protect secrets, make focused changes, verify proportionately, and report only checks actually run.
 
-Routing help: `AGENT-SKILL-MAP.md`. Host capability fallback: `HOST-CAPABILITY-FALLBACK.md` only when needed.
+Routing help: `.agents/docs/AGENT-SKILL-MAP.md`. Host capability fallback: `.agents/docs/HOST-CAPABILITY-FALLBACK.md` only when needed.

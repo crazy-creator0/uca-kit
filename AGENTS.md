@@ -7,6 +7,6 @@ This is the canonical core policy. Read `.agents/CORE.md` before every task and 
 ## New app, site, page or tool (always-on)
 Even from one line, do not start coding. Follow R-NEW in `.agents/CORE.md`: read one pack whole, `.agents/packs/small-build.md` (one file or screen, one person, one device) or else `.agents/packs/new-app.md`; show the plan block and wait for "go ahead", then build.
 
-Git is recommended, not mandatory for local work; ask before initializing a repository. If the user declines or Git is unavailable, continue with local files. Changing the stack follows `.agents/workflows/stack-migration.md`. High-risk work or unclear context: `.agents/core-policy-full.md`. Missing host features: `HOST-CAPABILITY-FALLBACK.md`.
+Git is recommended, not mandatory for local work; ask before initializing a repository. If the user declines or Git is unavailable, continue with local files. Changing the stack follows `.agents/workflows/stack-migration.md`. High-risk work or unclear context: `.agents/core-policy-full.md`. Missing host features: `.agents/docs/HOST-CAPABILITY-FALLBACK.md`.
 
 UCA Kit by Crazy Creators, Apache-2.0 (`.agents/NOTICE`).

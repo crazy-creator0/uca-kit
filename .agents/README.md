@@ -10,9 +10,9 @@ This folder contains on-demand reusable Agent Skills and task-specific engineeri
 - `.agents/profiles/` — always-on skill subsets (`minimal`, `fullstack`, `frontend`, `security-focused`); `profiles.json` is the machine-readable source the installer uses.
 - `.agents/skills/<skill-name>/SKILL.md` — focused reusable skills using the Agent Skills format; open only the relevant ones.
 - `.agents/workflows/` — workflows that can be opened manually or adapted into native prompts, commands, or subagents.
-- `AGENT-SKILL-MAP.md` — role-to-skill/tool routing, specialist activation and context-budget guidance.
-- `HOST-CAPABILITY-FALLBACK.md` — detect supported host features and fall back when native instructions, skills, agents, hooks or usage APIs are missing.
-- `USAGE-PRIVACY.md` and `scripts/uca-usage.cjs` — local aggregate usage ledger and budget guard, with explicit host-integration limitations.
+- `.agents/docs/AGENT-SKILL-MAP.md` — role-to-skill/tool routing, specialist activation and context-budget guidance.
+- `.agents/docs/HOST-CAPABILITY-FALLBACK.md` — detect supported host features and fall back when native instructions, skills, agents, hooks or usage APIs are missing.
+- `.agents/docs/USAGE-PRIVACY.md` and `scripts/uca-usage.cjs` — local aggregate usage ledger and budget guard, with explicit host-integration limitations.
 
 ## Skill areas
 - Universal language engineering across programming languages and stacks
@@ -27,7 +27,7 @@ This folder contains on-demand reusable Agent Skills and task-specific engineeri
 - Progressive skill-gap routing
 
 ## Portability
-Multiple coding agents support the `.agents/skills/` convention, but discovery and invocation vary by product and version. If a host does not discover a skill automatically, read its `SKILL.md` directly or follow `PLATFORM-SETUP.md` to use the host's native location. Avoid keeping conflicting copies without a clear sync process.
+Multiple coding agents support the `.agents/skills/` convention, but discovery and invocation vary by product and version. If a host does not discover a skill automatically, read its `SKILL.md` directly or follow `.agents/docs/PLATFORM-SETUP.md` to use the host's native location. Avoid keeping conflicting copies without a clear sync process.
 
 ## Rules of use
 Inspect the real project first, choose only relevant guidance, verify claims with actual output, protect existing behavior, and ask before adding third-party dependencies or overwriting persistent files.

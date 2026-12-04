@@ -20,7 +20,7 @@ Stop here if: CSS or SVG already meets the brief.
 Read on only for: "Route by task" to pick a technique; "Safety and quality gates" before shipping.
 Next: `performance-engineering` if frames drop.
 
-Read `UI-EFFECTS-GUIDE.md` for the effects ladder, motion rules and fallback notes.
+Read `.agents/docs/UI-EFFECTS-GUIDE.md` for the effects ladder, motion rules and fallback notes.
 
 ## First decide whether an advanced effect is needed
 Inspect the project's framework, design system, dependencies, requirements, accessibility needs, browser support, and performance budget. Prefer CSS, SVG, or an existing component when it achieves the requirement with less cost and complexity.

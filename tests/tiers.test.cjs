@@ -146,8 +146,8 @@ test("adapters do not name files the Lite tier lacks, and mark the fallback guid
   for (const adapter of ADAPTERS) {
     const text = fs.readFileSync(path.join(ROOT, adapter), "utf8");
     assert.doesNotMatch(text, /\.agents\/AGENTS\.md|AGENT-SKILL-MAP\.md|router-rule\.md|catalog/, `${adapter} names a file the Lite tier does not install`);
-    if (text.includes("HOST-CAPABILITY-FALLBACK.md")) {
-      assert.match(text, /when it is installed/, `${adapter} must mark HOST-CAPABILITY-FALLBACK.md as optional`);
+    if (text.includes(".agents/docs/HOST-CAPABILITY-FALLBACK.md")) {
+      assert.match(text, /when it is installed/, `${adapter} must mark .agents/docs/HOST-CAPABILITY-FALLBACK.md as optional`);
     }
   }
 });

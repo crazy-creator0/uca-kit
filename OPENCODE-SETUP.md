@@ -1,6 +1,6 @@
 # OpenCode Setup Notes
 
-> Written for the full kit. In the lite and standard tiers some skills, `AGENT-SKILL-MAP.md` and usage files named here are not installed; skip any path that does not exist and use only the skills in `.agents/`.
+> Written for the full kit. In the lite and standard tiers some skills, `.agents/docs/AGENT-SKILL-MAP.md` and usage files named here are not installed; skip any path that does not exist and use only the skills in `.agents/`.
 
 ## Which tier for which model
 
@@ -20,7 +20,7 @@
 
 ## UCA Kit role and skill routing
 
-Read `AGENT-SKILL-MAP.md` only when routing is ambiguous or cross-functional; read `HOST-CAPABILITY-FALLBACK.md` only when a native skill, agent, hook or usage API is absent or uncertain. For a combined visual design + business/service-offering plan, the primary agent should use `@designer` and `@service-strategist`, then synthesize one plan. If the request is about a backend/API service instead, choose `backend-api` and the relevant Python/database skills; involve the designer only when UI work is also requested. Always tell the user which skills are selected, read those actual skill files, and avoid loading every skill by default.
+Read `.agents/docs/AGENT-SKILL-MAP.md` only when routing is ambiguous or cross-functional; read `.agents/docs/HOST-CAPABILITY-FALLBACK.md` only when a native skill, agent, hook or usage API is absent or uncertain. For a combined visual design + business/service-offering plan, the primary agent should use `@designer` and `@service-strategist`, then synthesize one plan. If the request is about a backend/API service instead, choose `backend-api` and the relevant Python/database skills; involve the designer only when UI work is also requested. Always tell the user which skills are selected, read those actual skill files, and avoid loading every skill by default.
 
 ## Local usage meter and subagent budget guard
 
@@ -78,9 +78,9 @@ mkdir -p no-kit-run/.opencode/plugins
 cp kit-run/.opencode/plugins/uca-usage.js no-kit-run/.opencode/plugins/
 ```
 
-Then start OpenCode in `no-kit-run` with its own `UCA_USAGE_STEPS` file. OpenCode's own token total shows the context of the last request, not what the run spent. What the log holds is in `USAGE-PRIVACY.md`; it never holds prompts, replies, file contents or command text.
+Then start OpenCode in `no-kit-run` with its own `UCA_USAGE_STEPS` file. OpenCode's own token total shows the context of the last request, not what the run spent. What the log holds is in `.agents/docs/USAGE-PRIVACY.md`; it never holds prompts, replies, file contents or command text.
 
-**Limitations:** this is an OpenCode-specific adapter, not a universal interceptor. Other IDEs remain manual/unmetered until their own supported usage/hook adapters are implemented. The ledger is local by default; hosted model providers still receive the request needed to generate answers. Full privacy from the model provider requires a suitably configured local/self-hosted model. See `USAGE-PRIVACY.md`.
+**Limitations:** this is an OpenCode-specific adapter, not a universal interceptor. Other IDEs remain manual/unmetered until their own supported usage/hook adapters are implemented. The ledger is local by default; hosted model providers still receive the request needed to generate answers. Full privacy from the model provider requires a suitably configured local/self-hosted model. See `.agents/docs/USAGE-PRIVACY.md`.
 
 ## Free models
 This pack intentionally does not hard-code a model ID. Run opencode models or use /models to see available models through configured providers. Choose one with reliable tool calling and enough context for the repository. Free-tier availability and limits can change.

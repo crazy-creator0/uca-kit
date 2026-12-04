@@ -1,6 +1,7 @@
 # Workflow: New Project
 
 ## Read first
+Pack: read `.agents/packs/small-build.md` (small request) or `.agents/packs/new-app.md` whole, in one read, instead of the parts below.
 Use when: a new app, site, page or tool, even from a one-line request.
 Not when: a feature in a project that already has code (`feature-development`).
 Must do: for a small request (one file or one screen, one person using it) read "Small build" now and follow it; otherwise read "Size the plan first" now; show the plan block before any code; build slice by slice with real data from the domain; check the main task like the user; never drop a feature the user named.

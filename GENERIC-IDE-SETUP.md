@@ -1,10 +1,10 @@
 # Universal Setup for Any Coding IDE or AI Agent
 
-> Written for the full kit. In the lite and standard tiers some skills, `AGENT-SKILL-MAP.md` and usage files named here are not installed; skip any path that does not exist and use only the skills in `.agents/`.
+> Written for the full kit. In the lite and standard tiers some skills, `.agents/docs/AGENT-SKILL-MAP.md` and usage files named here are not installed; skip any path that does not exist and use only the skills in `.agents/`.
 
 This guide is the fallback for an IDE, editor, extension, terminal agent, or hosted coding environment that is not named in this repository's platform list.
 
-**The IDE does not need to be listed here.** The shared instructions and skills are plain text. What varies is whether the tool automatically reads project instruction files or supports Agent Skills. Start with [HOST-CAPABILITY-FALLBACK.md](HOST-CAPABILITY-FALLBACK.md): inspect what this host actually supports, use its documented native format, then fall back safely instead of assuming features exist.
+**The IDE does not need to be listed here.** The shared instructions and skills are plain text. What varies is whether the tool automatically reads project instruction files or supports Agent Skills. Start with [.agents/docs/HOST-CAPABILITY-FALLBACK.md](.agents/docs/HOST-CAPABILITY-FALLBACK.md): inspect what this host actually supports, use its documented native format, then fall back safely instead of assuming features exist.
 
 ## Which tier for which model
 
@@ -32,7 +32,7 @@ Open the IDE's documented project instructions, workspace rules, agent profile, 
 ### Copy-paste universal instructions
 
 ```text
-You are working with UCA Kit (Universal Coding Agent Kit). First inspect the actual project and read the root AGENTS.md. Use .agents/AGENTS.md only if the root file is unavailable. Consult AGENT-SKILL-MAP.md only when routing is ambiguous or cross-functional; consult HOST-CAPABILITY-FALLBACK.md only when a host capability is missing or uncertain. Never assume a file was read simply because it was mentioned.
+You are working with UCA Kit (Universal Coding Agent Kit). First inspect the actual project and read the root AGENTS.md. Use .agents/AGENTS.md only if the root file is unavailable. Consult .agents/docs/AGENT-SKILL-MAP.md only when routing is ambiguous or cross-functional; consult .agents/docs/HOST-CAPABILITY-FALLBACK.md only when a host capability is missing or uncertain. Never assume a file was read simply because it was mentioned.
 
 For every coding task:
 1. Inspect the existing repository, architecture, dependencies, and available tests before planning edits.

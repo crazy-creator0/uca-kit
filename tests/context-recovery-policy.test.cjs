@@ -43,7 +43,7 @@ test("anti-hallucination and anti-slop skills protect against guessed files", ()
 
 test("core policy stays language-neutral and skills are not a language gate", () => {
   const instructions = read(".agents/core-policy-full.md");
-  const map = read("AGENT-SKILL-MAP.md");
+  const map = read(".agents/docs/AGENT-SKILL-MAP.md");
   assert.match(instructions, /Do not restrict coding capability to languages, frameworks, tools, or skills explicitly listed/i);
   assert.match(instructions, /absence of such a skill must never block work/i);
   assert.match(map, /not a list of supported languages or a capability boundary/i);

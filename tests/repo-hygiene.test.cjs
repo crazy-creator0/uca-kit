@@ -34,7 +34,7 @@ test("every test file is run by `npm test` or `npm run test:bench`, and every li
 });
 
 test("shipped files do not depend on third-party UI or codebase tools", () => {
-  // The kit's own guides and checks (UI-EFFECTS-GUIDE.md, uca-design-check, uca-project-discover) replace them.
+  // The kit's own guides and checks (.agents/docs/UI-EFFECTS-GUIDE.md, uca-design-check, uca-project-discover) replace them.
   // Test sources are not shipped, so the banned-brand list in tests/directions.test.cjs may still name them.
   const banned = /aceternity|canvas ?ui|spline|vgpu|impeccable|understand[- ]anything/i;
   const shipped = pkg.files.filter((entry) => !entry.startsWith("!")).flatMap((entry) => {

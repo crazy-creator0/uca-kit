@@ -276,7 +276,7 @@ test("a look-and-feel task routes to a skill the default install actually contai
     install(root, { tier: "standard" });
     assert.ok(exists(root, ".agents/skills/design-taste-discovery/SKILL.md"));
     assert.ok(exists(root, "scripts/uca-design-check.cjs"));
-    assert.ok(exists(root, "UI-EFFECTS-GUIDE.md"));
+    assert.ok(exists(root, ".agents/docs/UI-EFFECTS-GUIDE.md"));
   });
 });
 

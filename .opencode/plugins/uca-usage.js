@@ -112,7 +112,7 @@ const createUsage = ({ directory, client }, api) => {
 
   const requireSuccess = (result, action) => {
     if (result.error) {
-      throw new Error("UCA Kit local usage " + action + " failed; the local budget/usage guard was not verified. Check Node.js and USAGE-PRIVACY.md.");
+      throw new Error("UCA Kit local usage " + action + " failed; the local budget/usage guard was not verified. Check Node.js and .agents/docs/USAGE-PRIVACY.md.");
     }
     if (result.status !== 0) {
       const details = String(result.stderr || result.stdout || "").trim().slice(0, 1200);

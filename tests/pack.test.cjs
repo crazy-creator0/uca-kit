@@ -61,7 +61,7 @@ test("checks run as one round and a build records its decisions", () => {
   const steps = read(".agents/workflows/new-project/steps.md");
   for (const text of [small, steps]) assert.match(text, /fix them all, (then )?run the round once more; two failed rounds are an R-LOOP stop/);
   assert.match(small, /A Decisions comment atop the main file, one line per big choice \(stack, storage, look\): picked, instead of, why, trade-off, when to switch/);
-  assert.match(steps, /in PROJECT\.md under `## Decisions` one line per big choice: picked, instead of, why, trade-off, when to switch/);
+  assert.match(steps, /write PROJECT\.md from the plan[^\n]*with `## Decisions`: one line per big choice: picked, instead of, why, trade-off, when to switch/);
 });
 
 // 4 Dec 2026, Codex on a yoga booking app: the kit's Supabase build could not be tried without an outside account.

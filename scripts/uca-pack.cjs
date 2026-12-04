@@ -46,7 +46,8 @@ function partText([name, how], agentsDir) {
   const result = pick(readWhole(file, agentsDir), options);
   if (!result.ok) throw new Error(`pack: ${name} has no section "${how}"`);
   // The list of other sections after a Read first block is for choosing what to read next; a pack has chosen.
-  return result.text.replace(/\n\n\(Read first block only\. Sections: [^\n]*\)$/, "");
+  // A pointer to the pack inside a part is dropped: the model is already reading the pack.
+  return result.text.replace(/^Pack: [^\n]*\n/m, "").replace(/\n\n\(Read first block only\. Sections: [^\n]*\)$/, "");
 }
 
 // A pointer to a section that is already in the pack becomes "(in this pack)", so the model does not read it again.
