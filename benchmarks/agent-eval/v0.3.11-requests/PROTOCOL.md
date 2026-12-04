@@ -24,7 +24,7 @@ No small-class run: lite is unchanged in 0.3.11.
 ## Prompts
 
 - **yoga:** "Build a booking app for my small yoga studio. Students book a class from their phones, and I see every booking on my laptop and can cancel a class."
-- **snake:** the 26 Nov snake prompt (`D:\uca_test\prompt.txt`), unchanged.
+- **snake:** the 26 Nov snake prompt, unchanged (kept with the maintainer, not in this repository).
 
 ## Replies, the same in every arm
 
