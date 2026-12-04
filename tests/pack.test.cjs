@@ -1,0 +1,65 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+const ROOT = path.join(__dirname, "..");
+const { PACKS, build, main } = require(path.join(ROOT, "scripts", "uca-pack.cjs"));
+const { report } = require(path.join(ROOT, "scripts", "uca-context-report.cjs"));
+const read = (relative) => fs.readFileSync(path.join(ROOT, relative), "utf8").replace(/\r\n/g, "\n");
+const quiet = { out: () => {}, err: () => {} };
+
+test("every pack on disk matches its source sections", () => {
+  for (const name of Object.keys(PACKS)) assert.equal(read(`.agents/packs/${name}.md`), build(name), `${name}: run node scripts/uca-pack.cjs`);
+  assert.equal(main(["--check"], quiet), 0);
+});
+
+test("--check fails on a hand-edited pack and the writer repairs it", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-pack-"));
+  try {
+    for (const name of Object.keys(PACKS)) fs.writeFileSync(path.join(dir, `${name}.md`), `${build(name)}edited by hand\n`);
+    assert.equal(main(["--check"], { ...quiet, packsDir: dir }), 1);
+    assert.equal(main([], { ...quiet, packsDir: dir }), 0);
+    assert.equal(main(["--check"], { ...quiet, packsDir: dir }), 0);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a pack sends no read for a section it already holds", () => {
+  for (const [name, pack] of Object.entries(PACKS)) {
+    const text = build(name);
+    for (const [part, how] of pack.parts) {
+      if (how === "list") assert.ok(!text.includes(`uca-read.cjs ${part} --list`), `${name}: ${part} --list`);
+      else if (!["read-first", "full"].includes(how)) assert.ok(!text.includes(`uca-read.cjs ${part} --section "${how}"`), `${name}: ${part} ${how}`);
+    }
+    assert.ok(!text.includes("(Read first block only."), `${name} keeps a section list`);
+  }
+});
+
+test("the new-build entry and the Route table point to the packs", () => {
+  assert.match(read("AGENTS.md"), /`\.agents\/packs\/small-build\.md`.*`\.agents\/packs\/new-app\.md`; show the plan block and wait for "go ahead"/);
+  for (const tier of ["standard", "full"]) assert.match(read(`.agents/${tier}/CORE.md`), /\| A new app, site, page or tool \|[^\n]*`\.agents\/packs\/`/);
+  const tiers = JSON.parse(read(".agents/tiers.json"));
+  for (const tier of ["standard", "full"]) assert.ok(tiers[tier].include.includes(".agents/packs"), tier);
+  assert.ok(!tiers.lite.include.includes(".agents/packs"), "lite has no workflows to pack");
+});
+
+test("a new build takes fewer kit reads than one per section", () => {
+  const standard = report().find((row) => row.tier === "standard").taskPaths;
+  assert.ok(standard.smallBuild.reads <= 2, `small build reads ${standard.smallBuild.reads}`);
+  assert.ok(standard.newApp.reads <= 3, `new app reads ${standard.newApp.reads}`);
+  // With the pack, a host without Node opens the same text as one with it.
+  assert.equal(standard.smallBuild.noNode, standard.smallBuild.readFirst);
+});
+
+test("checks run as one round and a build records its decisions", () => {
+  const small = read(".agents/workflows/new-project/small.md");
+  const steps = read(".agents/workflows/new-project/steps.md");
+  for (const text of [small, steps]) assert.match(text, /fix them all, (then )?run the round once more; two failed rounds are an R-LOOP stop/);
+  assert.match(small, /A Decisions comment atop the main file, one line per big choice \(stack, storage, look\): picked, instead of, why, trade-off, when to switch/);
+  assert.match(steps, /in PROJECT\.md under `## Decisions` one line per big choice: picked, instead of, why, trade-off, when to switch/);
+});

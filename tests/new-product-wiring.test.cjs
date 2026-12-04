@@ -71,9 +71,9 @@ test("standard and full put the trigger in AGENTS.md itself, so it does not depe
       const agents = readKitFile(path.join(dir, "AGENTS.md"));
       assert.match(agents, /## New app, site, page or tool \(always-on\)/);
       assert.match(agents, /do not start coding/);
-      assert.match(agents, /\.agents\/workflows\/new-project\.md/);
-      assert.match(agents, /\.agents\/skills\/design-taste-discovery\/SKILL\.md/);
-      for (const target of [".agents/workflows/new-project.md", ".agents/skills/design-taste-discovery/SKILL.md"]) assert.ok(fs.existsSync(path.join(dir, target)), `${tier}: ${target} is named but not installed`);
+      assert.match(agents, /\.agents\/packs\/small-build\.md/);
+      assert.match(agents, /\.agents\/packs\/new-app\.md/);
+      for (const target of [".agents/packs/small-build.md", ".agents/packs/new-app.md", ".agents/workflows/new-project.md", ".agents/skills/design-taste-discovery/SKILL.md"]) assert.ok(fs.existsSync(path.join(dir, target)), `${tier}: ${target} is named but not installed`);
     });
   }
 });

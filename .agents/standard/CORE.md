@@ -43,7 +43,7 @@ Pick skills here. This table is a short form of `.agents/router-rule.md`; open t
 | Cloudflare DNS, TLS, Workers, caching | `cloudflare-operations` |
 | A language or stack with no skill above | `language-engineering` |
 | Planning only | no skill |
-| A new app, site, page or tool | workflow `new-project`, plus `design-taste-discovery` when it has a screen |
+| A new app, site, page or tool | workflow `new-project` and `design-taste-discovery`, read as one pack (`.agents/packs/`) |
 | A feature in code that already exists | workflow `feature-development` |
 | Finding what is broken with no single symptom, or "uca-audit" | workflow `audit` |
 | Changing the stack | workflow `stack-migration` |

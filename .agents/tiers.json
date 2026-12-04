@@ -45,7 +45,8 @@
       "scripts/uca-readiness.cjs",
       "scripts/uca-wiring-check.cjs",
       ".agents/cards",
-      "scripts/uca-chain-check.cjs"
+      "scripts/uca-chain-check.cjs",
+      ".agents/packs"
     ]
   },
   "full": {
@@ -73,7 +74,8 @@
       "scripts/uca-readiness.cjs",
       "scripts/uca-wiring-check.cjs",
       ".agents/cards",
-      "scripts/uca-chain-check.cjs"
+      "scripts/uca-chain-check.cjs",
+      ".agents/packs"
     ]
   }
 }

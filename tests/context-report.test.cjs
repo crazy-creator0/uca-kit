@@ -74,7 +74,9 @@ test("standard and full report four task paths, each lighter than reading the sa
     assert.equal(rows[tier].newAppTask, rows[tier].taskPaths.newApp.readFirst);
     assert.equal(rows[tier].smallBuildTask, rows[tier].taskPaths.smallBuild.readFirst);
     // A small build reads far less than the full new-app path; 4,000 is the plan's target, not yet reached.
-    assert.ok(rows[tier].taskPaths.smallBuild.readFirst < 0.6 * rows[tier].taskPaths.newApp.readFirst, `${tier}: small build`);
+    // 4 Dec 2026: the new-app pack drops the section lists after each Read first block, so the new-app path fell by
+    // 193 tokens and the ratio moved from 0.59 to 0.60 with the small build unchanged. Cap 0.6 to 0.61.
+    assert.ok(rows[tier].taskPaths.smallBuild.readFirst < 0.61 * rows[tier].taskPaths.newApp.readFirst, `${tier}: small build`);
     // 2 Dec 2026: Small build carries the outline rule and the page-check command inline, because a mid-size model
     // did not follow the pointers to them in one of two runs (benchmarks/agent-eval/v0.4-chain). Cap 4,700 to 4,750.
     // 3 Dec 2026: the plan asks "Is this plan OK?" with stack options, servers are stopped, teaching content covers the
@@ -82,8 +84,9 @@ test("standard and full report four task paths, each lighter than reading the sa
     // 4 Dec 2026: the stack follows who must see the data, packages are listed in the plan, and checks use the tool's
     // browser, after a bakery app kept orders in one browser (benchmarks/agent-eval/v0.3.10-wait). Cap 4,850 to 4,950.
     if (tier === "standard") assert.ok(rows[tier].taskPaths.smallBuild.readFirst <= 4950, `standard small build: ${rows[tier].taskPaths.smallBuild.readFirst}`);
-    // Split files: without Node, the new-app path opens only the parts that hold its sections.
-    assert.ok(rows[tier].taskPaths.newApp.noNode < 0.8 * rows[tier].taskPaths.newApp.wholeFiles, `${tier}: new app without Node`);
+    // 4 Dec 2026: the new-app path is one pack file, so a model without Node opens the same text as one with it
+    // (was: under 0.8 of the files read whole, when it opened the part files one by one).
+    assert.equal(rows[tier].taskPaths.newApp.noNode, rows[tier].taskPaths.newApp.readFirst, `${tier}: new app without Node`);
   }
   assert.equal(rows.lite.taskPaths, null, "lite installs no workflows");
 });

@@ -21,22 +21,10 @@ const GUARDRAILS = ["anti-ai-slop", "anti-hallucination"];
 const TASK_PATHS = {
   bug: [["debugging", "read-first"]],
   feature: [["feature-development", "full"], ["backend-api", "read-first"]],
-  newApp: [
-    ["new-project", "read-first"], ["new-project", "Size the plan first"], ["new-project", "Steps"], ["new-project", "Senior finish"],
-    ["design-taste-discovery", "read-first"], ["design-taste-discovery", "Step 1"], ["design-taste-discovery", "Step 3"], ["design-taste-discovery", "Step 7"],
-    ["design-taste-discovery/directions", "list"], ["design-taste-discovery/directions", "Ledger"], ["design-taste-discovery/directions", "Chalkboard"],
-    ["design-taste-discovery/review", "full"],
-    ["frontend-engineering", "read-first"], ["frontend-engineering", "Stack decision"],
-    ["testing-and-code-review", "read-first"], ["testing-and-code-review", "Check it like the user"]
-  ],
-  // A small build (one file or screen, one person): new-project's "Small build", which names the exact sections it
-  // needs, so the design and testing skills' Read first blocks are not read; the one direction picked.
-  smallBuild: [
-    ["new-project", "read-first"], ["new-project", "Small build"],
-    ["design-taste-discovery", "Small build"],
-    ["design-taste-discovery/directions", "list"], ["design-taste-discovery/directions", "Ledger"],
-    ["testing-and-code-review", "Check it like the user"]
-  ],
+  // A new build reads its pack (.agents/packs/, built by uca-pack.cjs from the sections it holds) in one read, then
+  // the design directions it picks: two for a new app, one for a small build.
+  newApp: [["pack:new-app", "full"], ["design-taste-discovery/directions", "Ledger"], ["design-taste-discovery/directions", "Chalkboard"]],
+  smallBuild: [["pack:small-build", "full"], ["design-taste-discovery/directions", "Ledger"]],
   audit: [["audit", "full"], ["testing-and-code-review", "read-first"], ["testing-and-code-review", "Check it like the user"]]
 };
 
@@ -97,7 +85,10 @@ function flowChains() {
 
 // Tokens for one part, measured with the same code the read helper uses. Throws when a part no longer exists,
 // so a renamed section cannot silently drop out of the measurement.
+const packFile = (name) => path.join(ROOT, ".agents", "packs", `${name.slice(5)}.md`);
+
 function partTokens([name, how]) {
+  if (name.startsWith("pack:")) return estimateTokens(fs.readFileSync(packFile(name), "utf8"));
   const file = resolve(name, path.join(ROOT, ".agents"));
   if (!file) throw new Error(`context report: no skill or workflow named ${name}`);
   const body = readWhole(file, path.join(ROOT, ".agents"));
@@ -116,6 +107,7 @@ function wholeFileTokens(parts) {
 // The same task for a model without Node: it opens files, not sections. A Read first block costs the main file;
 // a section costs the file that holds it (the main file, or the part its Parts list names). Each file counts once.
 function fileFor([name, how]) {
+  if (name.startsWith("pack:")) return [packFile(name)];
   const main = resolve(name, path.join(ROOT, ".agents"));
   if (how === "read-first" || how === "full" || how === "list") return how === "full" ? [main, ...partFiles(withoutFrontmatter(fs.readFileSync(main, "utf8")), path.join(ROOT, ".agents"))] : [main];
   const wanted = how.trim().toLowerCase();
@@ -132,6 +124,7 @@ function noNodeTokens(parts) {
 
 function taskPaths(alwaysOn) {
   return Object.fromEntries(Object.entries(TASK_PATHS).map(([task, parts]) => [task, {
+    reads: parts.length,
     readFirst: alwaysOn + parts.reduce((total, part) => total + partTokens(part), 0),
     noNode: alwaysOn + noNodeTokens(parts),
     wholeFiles: alwaysOn + wholeFileTokens(parts)
@@ -292,6 +285,8 @@ function main(argv = process.argv.slice(2)) {
     const cell = (item) => `${item.readFirst} / ${item.noNode} / ${item.wholeFiles}`;
     console.log(`${row.tier}: bug ${cell(p.bug)}; feature ${cell(p.feature)}; new app with a screen ${cell(p.newApp)}; small build ${cell(p.smallBuild)}; audit ${cell(p.audit)}`);
   }
+  const first = rows.find((row) => row.taskPaths);
+  if (first) console.log(`Kit reads per task (each one a request): bug ${first.taskPaths.bug.reads}, feature ${first.taskPaths.feature.reads}, new app ${first.taskPaths.newApp.reads}, small build ${first.taskPaths.smallBuild.reads}, audit ${first.taskPaths.audit.reads}.`);
   console.log("Whether a model stops at a Read first block or a section is not measured here; evaluation runs with read logs show it.");
   console.log("Task success per token: not measured. It needs the benchmark runs.");
   return 0;
