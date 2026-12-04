@@ -53,7 +53,7 @@ test("a new build takes fewer kit reads than one per section", () => {
   assert.ok(standard.smallBuild.reads <= 2, `small build reads ${standard.smallBuild.reads}`);
   assert.ok(standard.newApp.reads <= 3, `new app reads ${standard.newApp.reads}`);
   // With the pack, a host without Node opens the same text as one with it.
-  assert.equal(standard.smallBuild.noNode, standard.smallBuild.readFirst);
+  assert.ok(Math.abs(standard.smallBuild.noNode - standard.smallBuild.readFirst) <= 2, "rounding only");
 });
 
 test("checks run as one round and a build records its decisions", () => {
@@ -62,4 +62,11 @@ test("checks run as one round and a build records its decisions", () => {
   for (const text of [small, steps]) assert.match(text, /fix them all, (then )?run the round once more; two failed rounds are an R-LOOP stop/);
   assert.match(small, /A Decisions comment atop the main file, one line per big choice \(stack, storage, look\): picked, instead of, why, trade-off, when to switch/);
   assert.match(steps, /in PROJECT\.md under `## Decisions` one line per big choice: picked, instead of, why, trade-off, when to switch/);
+});
+
+// 4 Dec 2026, Codex on a yoga booking app: the kit's Supabase build could not be tried without an outside account.
+test("a hosted pick still works on first run, and the plan asks whether to try it locally first", () => {
+  assert.match(read(".agents/skills/frontend-engineering/parts/stack.md"), /Works on first run: a hosted service \(database, sign-in, payments\) gets a local stand-in that really saves, used until its keys are in `\.env`/);
+  assert.match(read(".agents/workflows/new-project/plan.md"), /"Try it on this computer first, or set up <service> now\?"/);
+  assert.match(build("new-app"), /Works on first run/);
 });

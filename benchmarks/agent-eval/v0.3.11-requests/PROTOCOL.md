@@ -54,3 +54,7 @@ B uses fewer requests than A on each prompt and host, stays within 3 requests of
 ## Deviations
 
 Anything that differs from this protocol is written under Deviations in RESULTS.md, with why.
+
+## Added 4 Dec, before the Codex rerun
+
+The first Codex yoga run (0.3.11 at 8eddbf2 against no kit) built on Supabase and could not be tried without an account. 0.3.11 now adds "works on first run". The rerun also records: does the plan ask "Try it on this computer first, or set up <service> now?"; with an empty `.env`, can a student book, the owner see it and cancel the class (R1 to R3)? The first run's numbers are kept under Deviations as a run on an earlier commit.
