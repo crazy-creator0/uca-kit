@@ -69,7 +69,9 @@ test("standard and full report four task paths, each lighter than reading the sa
     for (const task of ["bug", "feature", "newApp", "audit"]) {
       const p = rows[tier].taskPaths[task];
       assert.ok(p.readFirst > rows[tier].alwaysOnTokens && p.readFirst <= p.wholeFiles, `${tier} ${task}`);
-      assert.ok(p.readFirst <= p.noNode && p.noNode <= p.wholeFiles, `${tier} ${task}: without Node, a model opens no more than the files read whole`);
+      // Each part's estimate rounds up on its own, so a path made of whole files (a pack) can read 1 or 2 tokens above
+      // the same files opened without Node.
+      assert.ok(p.readFirst <= p.noNode + 2 && p.noNode <= p.wholeFiles, `${tier} ${task}: without Node, a model opens no more than the files read whole`);
     }
     assert.equal(rows[tier].newAppTask, rows[tier].taskPaths.newApp.readFirst);
     assert.equal(rows[tier].smallBuildTask, rows[tier].taskPaths.smallBuild.readFirst);
@@ -86,7 +88,7 @@ test("standard and full report four task paths, each lighter than reading the sa
     if (tier === "standard") assert.ok(rows[tier].taskPaths.smallBuild.readFirst <= 4950, `standard small build: ${rows[tier].taskPaths.smallBuild.readFirst}`);
     // 4 Dec 2026: the new-app path is one pack file, so a model without Node opens the same text as one with it
     // (was: under 0.8 of the files read whole, when it opened the part files one by one).
-    assert.equal(rows[tier].taskPaths.newApp.noNode, rows[tier].taskPaths.newApp.readFirst, `${tier}: new app without Node`);
+    assert.ok(Math.abs(rows[tier].taskPaths.newApp.noNode - rows[tier].taskPaths.newApp.readFirst) <= 2, `${tier}: new app without Node`);
   }
   assert.equal(rows.lite.taskPaths, null, "lite installs no workflows");
 });

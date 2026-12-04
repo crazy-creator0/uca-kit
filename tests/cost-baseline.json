@@ -24,8 +24,8 @@
     "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "task newApp standard": {
-    "tokens": 8161,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 8248,
+    "reason": "4 Dec 2026, Codex on a yoga booking app (kit 0.3.11 branch): the kit picked React with Supabase, so the app could not be tried without an outside account, while the no-kit app ran with npm start. Stack decision now says a hosted service gets a local stand-in that really saves until its keys are in .env, and the plan asks whether to try it on this computer first. New-app path 8,161 to 8,248, still below 0.3.10's 8,354 (task packs)."
   },
   "task smallBuild standard": {
     "tokens": 4903,
@@ -52,8 +52,8 @@
     "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "task newApp full": {
-    "tokens": 8314,
-    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
+    "tokens": 8401,
+    "reason": "4 Dec 2026, Codex on a yoga booking app (kit 0.3.11 branch): the kit picked React with Supabase, so the app could not be tried without an outside account, while the no-kit app ran with npm start. Stack decision now says a hosted service gets a local stand-in that really saves until its keys are in .env, and the plan asks whether to try it on this computer first. New-app path 8,161 to 8,248, still below 0.3.10's 8,354 (task packs)."
   },
   "task smallBuild full": {
     "tokens": 5056,
