@@ -8,60 +8,60 @@
     "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "always-on standard": {
-    "tokens": 2106,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2112,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "small build standard": {
-    "tokens": 4906,
+    "tokens": 4862,
     "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "task bug standard": {
-    "tokens": 2324,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2330,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task feature standard": {
-    "tokens": 2581,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2587,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task newApp standard": {
-    "tokens": 8340,
+    "tokens": 8107,
     "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files. The new-app pack also gains the 0.3.11 request fixes from the 4 Dec Codex yoga runs (28 and 55 requests): read the pack first, run readiness once and stop at Silver, never open script source, and backlog and weak spots in .uca/private/next.md instead of the README."
   },
   "task smallBuild standard": {
-    "tokens": 4906,
+    "tokens": 4862,
     "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "task audit standard": {
-    "tokens": 5147,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 5175,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "always-on full": {
-    "tokens": 2263,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2269,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "small build full": {
-    "tokens": 5063,
+    "tokens": 5019,
     "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "task bug full": {
-    "tokens": 2481,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2487,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task feature full": {
-    "tokens": 2738,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2744,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task newApp full": {
-    "tokens": 8497,
+    "tokens": 8264,
     "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files. The new-app pack also gains the 0.3.11 request fixes from the 4 Dec Codex yoga runs (28 and 55 requests): read the pack first, run readiness once and stop at Silver, never open script source, and backlog and weak spots in .uca/private/next.md instead of the README."
   },
   "task smallBuild full": {
-    "tokens": 5063,
+    "tokens": 5019,
     "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "task audit full": {
-    "tokens": 5304,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 5332,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "chain audit > debugging": {
     "tokens": 463
@@ -138,48 +138,48 @@
     "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
   },
   "host generic standard": {
-    "tokens": 2106,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2112,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host codex standard": {
-    "tokens": 2625,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2631,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host cursor standard": {
-    "tokens": 2257,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2263,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host claude standard": {
-    "tokens": 2719,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2725,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host gemini standard": {
-    "tokens": 2724,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2730,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host copilot standard": {
-    "tokens": 2710,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2716,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host opencode standard": {
-    "tokens": 2625,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2631,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host devin standard": {
-    "tokens": 2211,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2217,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host windsurf standard": {
-    "tokens": 2737,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2743,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host junie standard": {
-    "tokens": 2190,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2196,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host jetbrains standard": {
-    "tokens": 2218,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 2224,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "read first anti-ai-slop": {
     "tokens": 169,
@@ -237,8 +237,8 @@
     "tokens": 188
   },
   "read first new-project": {
-    "tokens": 377,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files. The new-app pack also gains the 0.3.11 request fixes from the 4 Dec Codex yoga runs (28 and 55 requests): read the pack first, run readiness once and stop at Silver, never open script source, and backlog and weak spots in .uca/private/next.md instead of the README."
+    "tokens": 383,
+    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "read first performance-engineering": {
     "tokens": 212

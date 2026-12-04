@@ -290,12 +290,15 @@ test("cold-read fixes: the small build reads the Intake parts it points to, the 
 
 test("0.3.11 request fixes: pack pointer first, one readiness round, no script source, weak points kept private", () => {
   const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
-  assert.match(read(".agents/workflows/new-project.md"), /Pack: read `\.agents\/packs\/small-build\.md`/);
+  assert.match(read(".agents/workflows/new-project.md"), /Pack: read `\.agents\/packs\/new-app\.md`, or `\.agents\/packs\/small-build\.md` when one person uses it on one device/);
   const finish = read(".agents/workflows/new-project/finish.md");
   assert.match(finish, /uca-readiness\.cjs \.` once[^\n]*once more after fixes[^\n]*once it is met, stop/);
   assert.match(finish, /backlog, in `\.uca\/private\/next\.md`/);
   const steps = read(".agents/workflows/new-project/steps.md");
   assert.match(steps, /never open their source/);
+  assert.match(steps, /Readiness runs at the finish \(Senior finish item 10\), not here\./);
+  assert.equal((steps.match(/uca-readiness\.cjs \./g) || []).length, 0, "Steps no longer runs readiness itself");
+  assert.match(read(".agents/skills/testing-and-code-review/parts/user-check.md"), /a tool that fails once to open the page or start is not available, so go down a level/);
   assert.match(steps, /`\.uca\/private\/next\.md`, beside a `\.gitignore` holding `\*`[^\n]*never in the README or PROJECT\.md/);
   for (const name of ["AGENT-SKILL-MAP", "HOST-CAPABILITY-FALLBACK", "PLATFORM-SETUP", "UI-EFFECTS-GUIDE", "USAGE-PRIVACY"]) {
     assert.equal(fs.existsSync(path.join(root, `${name}.md`)), false, `${name}.md left the root`);
