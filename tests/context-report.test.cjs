@@ -79,7 +79,9 @@ test("standard and full report four task paths, each lighter than reading the sa
     // did not follow the pointers to them in one of two runs (benchmarks/agent-eval/v0.4-chain). Cap 4,700 to 4,750.
     // 3 Dec 2026: the plan asks "Is this plan OK?" with stack options, servers are stopped, teaching content covers the
     // expected topics with varied answer places (benchmarks/agent-eval/v0.3.10-wait). Cap 4,750 to 4,850.
-    if (tier === "standard") assert.ok(rows[tier].taskPaths.smallBuild.readFirst <= 4850, `standard small build: ${rows[tier].taskPaths.smallBuild.readFirst}`);
+    // 4 Dec 2026: the stack follows who must see the data, packages are listed in the plan, and checks use the tool's
+    // browser, after a bakery app kept orders in one browser (benchmarks/agent-eval/v0.3.10-wait). Cap 4,850 to 4,950.
+    if (tier === "standard") assert.ok(rows[tier].taskPaths.smallBuild.readFirst <= 4950, `standard small build: ${rows[tier].taskPaths.smallBuild.readFirst}`);
     // Split files: without Node, the new-app path opens only the parts that hold its sections.
     assert.ok(rows[tier].taskPaths.newApp.noNode < 0.8 * rows[tier].taskPaths.newApp.wholeFiles, `${tier}: new app without Node`);
   }

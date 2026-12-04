@@ -21,7 +21,7 @@
 These are the must-do lines of `anti-hallucination` and `anti-ai-slop`. Open a guardrail file only when its line below says so.
 
 - **Evidence.** Open the file or run the command before describing it. Never invent APIs, flags, paths, versions, output or results. Keep observed, assumed and unknown apart. Say a check passed only when you ran it and its output shows it; a build is not proof the feature works. Open `anti-hallucination` for external or version-sensitive behavior, a root-cause claim, or lost context.
-- **No slop.** Make the smallest change that meets the request and follow the project's patterns. Add no abstraction, dependency, file or service without a requirement that needs it. No empty catches, fake retries, placeholders shown as done, or tests that only check a value exists. Extras the plan lists are requirements, not slop. Plain replies: no filler openers, no restating the question. Open `anti-ai-slop` before adding a dependency, an abstraction or a service.
+- **No slop.** In existing code, make the smallest change that meets the request and follow the project's patterns; a new build gets what its users need. Add no abstraction, dependency, file or service without a requirement that needs it. No empty catches, fake retries, placeholders shown as done, or tests that only check a value exists. Extras the plan lists are requirements, not slop. Plain replies: no filler openers, no restating the question. Open `anti-ai-slop` before adding a dependency, an abstraction or a service.
 
 ## Route
 

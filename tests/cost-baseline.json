@@ -8,60 +8,60 @@
     "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "always-on standard": {
-    "tokens": 2091,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2105,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "small build standard": {
-    "tokens": 4819,
-    "reason": "3 Dec 2026: \"vary where the right option sits\" was read but not followed (first option right in 19 of 24 and 7 of 18 questions, the last option never), so teaching content now has the app shuffle options each time a question is shown. Within the 4,850 cap"
+    "tokens": 4903,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "task bug standard": {
-    "tokens": 2309,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2323,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "task feature standard": {
-    "tokens": 2566,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2580,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "task newApp standard": {
-    "tokens": 8259,
-    "reason": "3 Dec 2026: a 9-lesson build took the full path, whose step 8 said \"first vertical slice\", and stopped after every slice; it also put Chart.js from a CDN in the stack without saying the page then needs internet. Step 8 now builds the next slices without waiting, and the plan's stack names anything loaded from the internet"
+    "tokens": 8354,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "task smallBuild standard": {
-    "tokens": 4819,
-    "reason": "3 Dec 2026: \"vary where the right option sits\" was read but not followed (first option right in 19 of 24 and 7 of 18 questions, the last option never), so teaching content now has the app shuffle options each time a question is shown. Within the 4,850 cap"
+    "tokens": 4903,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "task audit standard": {
-    "tokens": 5105,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 5146,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "always-on full": {
-    "tokens": 2245,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2259,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "small build full": {
-    "tokens": 4973,
-    "reason": "3 Dec 2026: \"vary where the right option sits\" was read but not followed (first option right in 19 of 24 and 7 of 18 questions, the last option never), so teaching content now has the app shuffle options each time a question is shown. Within the 4,850 cap"
+    "tokens": 5057,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "task bug full": {
-    "tokens": 2463,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2477,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "task feature full": {
-    "tokens": 2720,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2734,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "task newApp full": {
-    "tokens": 8413,
-    "reason": "3 Dec 2026: a 9-lesson build took the full path, whose step 8 said \"first vertical slice\", and stopped after every slice; it also put Chart.js from a CDN in the stack without saying the page then needs internet. Step 8 now builds the next slices without waiting, and the plan's stack names anything loaded from the internet"
+    "tokens": 8508,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "task smallBuild full": {
-    "tokens": 4973,
-    "reason": "3 Dec 2026: \"vary where the right option sits\" was read but not followed (first option right in 19 of 24 and 7 of 18 questions, the last option never), so teaching content now has the app shuffle options each time a question is shown. Within the 4,850 cap"
+    "tokens": 5057,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "task audit full": {
-    "tokens": 5259,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 5300,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "chain audit > debugging": {
     "tokens": 463
@@ -138,48 +138,48 @@
     "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
   },
   "host generic standard": {
-    "tokens": 2091,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2105,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "host codex standard": {
-    "tokens": 2610,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2624,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "host cursor standard": {
-    "tokens": 2239,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2253,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "host claude standard": {
-    "tokens": 2701,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2715,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "host gemini standard": {
-    "tokens": 2706,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2720,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "host copilot standard": {
-    "tokens": 2692,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2706,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "host opencode standard": {
-    "tokens": 2610,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2624,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "host devin standard": {
-    "tokens": 2193,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2207,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "host windsurf standard": {
-    "tokens": 2719,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2733,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "host junie standard": {
-    "tokens": 2172,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2186,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "host jetbrains standard": {
-    "tokens": 2200,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 2214,
+    "reason": "4 Dec 2026, OpenCode with Big Pickle on a bakery pre-order app: the kit stored orders in one browser, so the baker never sees them, while the no-kit run built a server and database; the kit also skipped a browser check. The stack now follows who must see the data on which devices (backend line first, never data kept only in one browser), the plan lists the packages the stack needs, \"No slop\" keeps the smallest change for existing code only, and checks use the tool's browser snapshot. Standard small-build cap 4,850 to 4,950"
   },
   "read first anti-ai-slop": {
     "tokens": 169,

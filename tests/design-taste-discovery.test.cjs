@@ -79,7 +79,7 @@ test("the design review checks with text first and caps looks at two pictures, w
   const evidence = review.split("\n").find((line) => line.startsWith("6. **Evidence:**"));
   assert.match(evidence, /text first: the design check, then a script that prints sizes, positions and overflow/);
   assert.match(evidence, /one look at the main screen[^.]*and a second only at phone width; no more\./);
-  assert.match(evidence, /cannot read images marks this item "read, not looked" and hands the look to the user/);
+  assert.match(evidence, /cannot read images uses the tool's browser snapshot for layout and text, marks colour and look "not looked", and hands those to the user/);
   assert.match(evidence, /Do not claim visual inspection when only source code was checked\./);
 });
 
