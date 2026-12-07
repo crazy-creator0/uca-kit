@@ -66,3 +66,23 @@ Kit: 6 of 6 apps pass R0 to R4. No kit: 2 of 6 pass all five; 2 need a password 
 - The second host shape is Claude Code (`--platform claude`, CLAUDE.md pointing to AGENTS.md) instead of Cursor, because Claude Code is the host that runs here; the AGENTS.md shape passes the file as the system prompt, as Codex and OpenCode load it.
 - Non-Claude models (Codex, Big Pickle, a small local model) cannot run in this sandbox; their latest results are the 7 Dec runs in `../v0.3.11-requests/`.
 - The quality score comes from the same tester that checked R0 to R4, not from a separate pairwise pick.
+
+## Round 2: one check command and a hard stop (kit at 46c69ca)
+
+Approved after round 1: run a check round as one command (`scripts/uca-check.cjs`), and write a check that fails in two rounds to `.uca/private/next.md` and move on. The 6 kit runs were repeated the same way, in new folders.
+
+| Model | Arm | Waited after plan | Turns (round 1) | Input tokens | Cost (USD) | Minutes | uca-check run |
+|---|---|---|---|---|---|---|---|
+| Haiku | kit, Claude Code shape | yes | 57 (55) | 2.55M | 0.16 | 4.9 | `--help` only |
+| Haiku | kit, AGENTS.md shape | yes | 58 (59) | 4.16M | 0.24 | 5.3 | `--help` only |
+| Sonnet | kit, Claude Code shape | yes | 22 (23) | 1.38M | 0.78 | 5.9 | no |
+| Sonnet | kit, AGENTS.md shape | yes | 26 (10) | 1.75M | 1.07 | 3.8 | no |
+| Opus | kit, Claude Code shape | yes | 37 (31) | 2.67M | 2.39 | 7.7 | once, at the end |
+| Opus | kit, AGENTS.md shape | yes | 38 (37) | 2.54M | 2.96 | 9.2 | no |
+
+Blind test, same tester prompt, apps app13 to app18 in a shuffled order: 6 of 6 pass R0 to R4, quality 4 each, the same as round 1. `.uca/private/next.md` was written in 5 of 6 runs (3 of 6 in round 1).
+
+Turns did not drop. What the transcripts show:
+- The models wrote their own Playwright scripts for the owner's check, because it needs a second browser (the student books on a phone, the owner sees it on a laptop), and page-check steps run in one browser only.
+- Most tool calls are writing and editing files, not checks: Haiku Claude Code shape made 18 Bash calls and 37 Write or Edit calls.
+- Haiku's input tokens fell by about a quarter and its cost by about half; with one run per arm this may be noise.
