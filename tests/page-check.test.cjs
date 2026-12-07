@@ -172,3 +172,101 @@ test("the user check points to the page check, and standard and full install it;
   for (const tier of ["standard", "full"]) assert.ok(tiers[tier].include.includes("scripts/uca-page-check.cjs"), tier);
   assert.ok(!tiers.lite.include.includes("scripts/uca-page-check.cjs"), "lite ships no workflows or testing skill");
 });
+
+// 0.3.13: without Playwright, an installed Chrome, Edge or Chromium runs the same steps.
+const { browserCandidates, findBrowser, keyDefinition } = require("../scripts/uca-page-check.cjs");
+const { spawn } = require("node:child_process");
+
+test("the browser finder looks where Chrome, Edge and Chromium install on each system, UCA_BROWSER first", () => {
+  const windows = browserCandidates("win32", { PROGRAMFILES: "C:\\Program Files", "PROGRAMFILES(X86)": "C:\\Program Files (x86)", LOCALAPPDATA: "C:\\Users\\u\\AppData\\Local" });
+  assert.ok(windows.some((item) => item.file === "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" && item.name === "installed Chrome"));
+  assert.ok(windows.some((item) => item.file === "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" && item.name === "installed Edge"));
+  const mac = browserCandidates("darwin", { HOME: "/Users/u" });
+  assert.ok(mac.some((item) => item.file === "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"));
+  assert.ok(mac.some((item) => item.file === "/Users/u/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"));
+  const linux = browserCandidates("linux", { PATH: "/usr/bin:/usr/local/bin" });
+  assert.ok(linux.some((item) => item.file === path.join("/usr/bin", "chromium-browser")));
+  assert.equal(browserCandidates("linux", { UCA_BROWSER: "/opt/b/chrome", PATH: "" })[0].file, "/opt/b/chrome");
+  // Chrome wins over Edge when both are there; nothing found is null.
+  const both = new Set(["C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe", "C:\\Users\\u\\AppData\\Local\\Google\\Chrome\\Application\\chrome.exe"]);
+  assert.equal(findBrowser("win32", { PROGRAMFILES: "C:\\Program Files", LOCALAPPDATA: "C:\\Users\\u\\AppData\\Local" }, (file) => both.has(file)).name, "installed Chrome");
+  assert.equal(findBrowser("win32", {}, () => false), null);
+});
+
+test("keys are pressed with the names Playwright uses", () => {
+  assert.deepEqual(keyDefinition("Enter"), { key: "Enter", code: "Enter", keyCode: 13, text: "\r" });
+  assert.deepEqual(keyDefinition("Space"), { key: " ", code: "Space", keyCode: 32, text: " " });
+  assert.equal(keyDefinition("a").code, "KeyA");
+  assert.equal(keyDefinition("7").code, "Digit7");
+  assert.equal(keyDefinition("F5").keyCode, 116);
+  assert.throws(() => keyDefinition("Hyper"), /unknown key/);
+});
+
+test("with no browser at all, it tells the model not to write its own browser script", async () => {
+  const dir = project();
+  const result = await run(["game.html", "--steps", "steps.txt"], dir, { UCA_PAGE_CHECK_NO_BROWSER: "1" });
+  assert.match(result.out, /Do not write your own browser script: list the steps under Still unknown/);
+  const local = await run(["http://localhost:9/"], dir, { UCA_PAGE_CHECK_NO_BROWSER: "1" });
+  assert.equal(local.code, 3);
+  assert.match(local.err, /Do not write your own browser script/);
+});
+
+const installed = findBrowser();
+
+async function bookingSite() {
+  const child = spawn(process.execPath, [path.join(__dirname, "fixtures/page-check/booking-server.cjs")], { stdio: ["ignore", "pipe", "ignore"] });
+  const port = await new Promise((resolve) => child.stdout.once("data", (chunk) => resolve(String(chunk).trim())));
+  return { url: `http://127.0.0.1:${port}/`, stop: () => child.kill() };
+}
+
+// The result lines without the browser's name and without the wording of a timeout, which the two drivers say differently.
+function verdicts(out) {
+  return out.split("\n").filter((line) => !/^browser: /.test(line)).map((line) => line.replace(/\(.*Timeout 3000ms exceeded.*\)$/, "(timeout)"));
+}
+
+test("without Playwright an installed browser runs the steps: the focus bug is caught the same way", { skip: !installed && "no Chrome, Edge or Chromium here" }, async () => {
+  const dir = project();
+  const result = await run(["game.html", "--steps", "steps.txt"], dir, { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
+  assert.equal(result.code, 1, result.out + result.err);
+  assert.match(result.out, /^browser: installed \w+ \(no Playwright\)$/m);
+  assert.match(result.out, /keyboard focus stays on #pause: Space or Enter will press it again/);
+  assert.match(result.out, /FAIL\s+line 7: expect text "paused" \(not on the page\)/);
+  if (browserAvailable()) assert.deepEqual(verdicts(result.out), verdicts((await run(["game.html", "--steps", "steps.txt"], dir)).out));
+});
+
+test("without Playwright two devices, a prompt, a confirm and Playwright's text selectors work on a local site", { skip: !installed && "no Chrome, Edge or Chromium here" }, async () => {
+  const steps = path.join(__dirname, "fixtures/page-check/booking-steps.txt");
+  const outputs = [];
+  for (const env of [{ UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" }, ...(browserAvailable() ? [{}] : [])]) {
+    const site = await bookingSite();
+    try {
+      outputs.push(await run([site.url, "--steps", steps], process.cwd(), env));
+    } finally {
+      site.stop();
+    }
+  }
+  const [result] = outputs;
+  assert.equal(result.code, 1, result.out + result.err);
+  // The one planted failure is the missing element; the bookings, the owner's view, the prompt answer and the keys pass.
+  assert.deepEqual(result.out.split("\n").filter((line) => /^FAIL\s/.test(line)).map((line) => line.split(":")[0]), ["FAIL  line 20"]);
+  assert.match(result.out, /note\s+after line 12, keyboard focus stays on #cancel/);
+  assert.match(result.out, /FAILED: \d+ passed, 1 failed/);
+  if (outputs[1]) assert.deepEqual(verdicts(result.out), verdicts(outputs[1].out), "Playwright and the installed browser agree");
+});
+
+test("without Playwright page errors, console errors and overflow are caught, and the browser profile is removed", { skip: !installed && "no Chrome, Edge or Chromium here" }, async () => {
+  const before = fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith("uca-page-check-browser-")).length;
+  const site = await bookingSite();
+  try {
+    const boom = await run([`${site.url}#boom`, "--widths", "390"], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
+    assert.match(boom.out, /FAIL\s+no page errors \(missingFn is not defined\)/);
+    assert.match(boom.out, /FAIL\s+no console errors \(planted console error\)/);
+    const wide = await run([`${site.url}#wide`, "--widths", "390"], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
+    assert.match(wide.out, /FAIL\s+no horizontal overflow \(\d+px wider than the window\)/);
+    assert.match(wide.out, /ok\s+no console errors/);
+  } finally {
+    site.stop();
+  }
+  const after = fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith("uca-page-check-browser-")).length;
+  assert.equal(after, before);
+});
