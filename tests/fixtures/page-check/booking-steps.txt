@@ -1,0 +1,20 @@
+type #name Ada
+type #day 2026-12-09
+click text=Book a spot
+wait 300
+expect text #msg Booked for 2026-12-09
+device owner 1280
+open /owner
+wait 300
+expect count #list li 1
+expect text #list Ada 2026-12-09
+answer Teacher ill
+click button:has-text("Cancel class")
+expect text #note Cancelled: Teacher ill
+expect visible #cancel
+press Tab
+device main
+expect focus #go
+press Shift+Tab
+expect focus #day
+click #nothing

@@ -21,8 +21,9 @@
 // and buttons without a name, and a note when a clicked button keeps keyboard focus (Space or Enter would press
 // it again, a common pause or restart bug in games).
 //
-// Uses Playwright when it is already installed; it never installs anything. Without a browser it runs static
-// checks on a local HTML file and says the steps were not run. It opens local pages only: a file, or localhost,
+// Uses Playwright when it is already installed, otherwise an installed Chrome, Edge or Chromium (UCA_BROWSER names
+// another path); it never installs anything. Without any browser it runs static checks on a local HTML file and says
+// the steps were not run. It opens local pages only: a file, or localhost,
 // 127.0.0.1 or [::1]. It prints selectors, counts and positions, not page text, apart from text the steps name and,
 // when a text check on a named element fails, up to 40 characters of that one element's text.
 // Exit codes: 0 every check passed, 1 a check failed, 2 usage error, 3 the page could not be opened.
@@ -37,6 +38,8 @@ const MAX_LINES = 20;
 const DEFAULT_WIDTHS = [390, 1280];
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 const SHOWN_TEXT = 40;
+// What to do when no browser can start: a model's own browser script costs many requests and is not a check either.
+const NO_BROWSER_NEXT = "Do not write your own browser script: list the steps under Still unknown for the user to try, or install Playwright only with the user's agreement.";
 // Every accepted line, as the help and the error for an unknown line print them.
 const FORMS = [
   "  click <selector>",
@@ -61,7 +64,8 @@ function usage() {
 Steps file, one per line:
 ${FORMS.join("\n")}
 
-Local pages only. Uses Playwright if it is installed; otherwise static checks, and the steps are not run.
+Local pages only. Uses Playwright if it is installed, otherwise an installed Chrome, Edge or Chromium;
+with no browser, static checks only, and the steps are not run.
 Exit codes: 0 passed, 1 a check failed, 2 usage error, 3 the page could not be opened.`;
 }
 
@@ -191,6 +195,358 @@ async function launch(playwright) {
       return null;
     }
   }
+}
+
+// Without Playwright: an installed Chrome, Edge or Chromium, driven over its own DevTools pipe. Nothing is installed.
+// It offers the few calls the steps use, with Playwright's names, so the steps run the same way in either.
+function browserCandidates(platform = process.platform, env = process.env) {
+  const list = [];
+  if (env.UCA_BROWSER) list.push({ name: "browser from UCA_BROWSER", file: env.UCA_BROWSER });
+  if (platform === "win32") {
+    const bases = [env.PROGRAMFILES, env["PROGRAMFILES(X86)"], env.LOCALAPPDATA].filter(Boolean);
+    for (const [name, rest] of [["Chrome", "Google\\Chrome\\Application\\chrome.exe"], ["Edge", "Microsoft\\Edge\\Application\\msedge.exe"], ["Chromium", "Chromium\\Application\\chrome.exe"]]) {
+      for (const base of bases) list.push({ name: `installed ${name}`, file: path.win32.join(base, rest) });
+    }
+  } else if (platform === "darwin") {
+    for (const [name, app] of [["Chrome", "Google Chrome"], ["Edge", "Microsoft Edge"], ["Chromium", "Chromium"]]) {
+      for (const base of ["/Applications", path.join(env.HOME || "", "Applications")]) list.push({ name: `installed ${name}`, file: `${base}/${app}.app/Contents/MacOS/${app}` });
+    }
+  } else {
+    const dirs = (env.PATH || "").split(path.delimiter).filter(Boolean).concat(["/snap/bin"]);
+    for (const [name, commands] of [["Chrome", ["google-chrome", "google-chrome-stable"]], ["Edge", ["microsoft-edge", "microsoft-edge-stable"]], ["Chromium", ["chromium", "chromium-browser"]]]) {
+      for (const command of commands) for (const dir of dirs) list.push({ name: `installed ${name}`, file: path.join(dir, command) });
+    }
+  }
+  return list;
+}
+
+function findBrowser(platform = process.platform, env = process.env, exists = (file) => { try { return fs.statSync(file).isFile(); } catch { return false; } }) {
+  return browserCandidates(platform, env).find((candidate) => exists(candidate.file)) || null;
+}
+
+const KEYS = {
+  Enter: [13, "Enter", "\r"], Tab: [9, "Tab"], Escape: [27, "Escape"], Backspace: [8, "Backspace"], Delete: [46, "Delete"],
+  Space: [32, "Space", " "], " ": [32, "Space", " "], ArrowLeft: [37, "ArrowLeft"], ArrowUp: [38, "ArrowUp"], ArrowRight: [39, "ArrowRight"],
+  ArrowDown: [40, "ArrowDown"], Home: [36, "Home"], End: [35, "End"], PageUp: [33, "PageUp"], PageDown: [34, "PageDown"]
+};
+const MODIFIERS = { Alt: [1, 18, "AltLeft"], Control: [2, 17, "ControlLeft"], Meta: [4, 91, "MetaLeft"], Shift: [8, 16, "ShiftLeft"] };
+
+function keyDefinition(name) {
+  if (KEYS[name]) {
+    const [code, physical, text] = KEYS[name];
+    return { key: name === "Space" ? " " : name, code: physical, keyCode: code, text };
+  }
+  if (/^F([1-9]|1[0-2])$/.test(name)) return { key: name, code: name, keyCode: 111 + Number(name.slice(1)) };
+  if (name.length === 1) {
+    const upper = name.toUpperCase();
+    const code = /[a-z]/i.test(name) ? `Key${upper}` : /\d/.test(name) ? `Digit${name}` : "";
+    return { key: name, code, keyCode: /[a-z\d]/i.test(name) ? upper.charCodeAt(0) : 0, text: name };
+  }
+  throw new Error(`unknown key "${name}"`);
+}
+
+// Runs in the page: Playwright's text=... and :has-text("...") forms, and plain CSS.
+function findAll(selector) {
+  const shown = (element) => (element.innerText || element.textContent || "").replace(/\s+/g, " ").trim();
+  let match = /^text=(?:"(.*)"|'(.*)'|(.*))$/s.exec(selector);
+  if (match) {
+    const want = (match[1] ?? match[2] ?? match[3]).toLowerCase();
+    const all = [...document.querySelectorAll("body *")].filter((element) => shown(element).toLowerCase().includes(want));
+    return all.filter((element) => !all.some((other) => other !== element && element.contains(other)));
+  }
+  match = /^(.*):has-text\((?:"(.*)"|'(.*)')\)$/s.exec(selector);
+  if (match) {
+    const want = (match[2] ?? match[3]).toLowerCase();
+    return [...document.querySelectorAll(match[1] || "*")].filter((element) => shown(element).toLowerCase().includes(want));
+  }
+  return [...document.querySelectorAll(selector)];
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+class DevtoolsPage {
+  constructor(browser, sessionId, targetId, contextId, viewport) {
+    Object.assign(this, { browser, sessionId, targetId, contextId, viewport, listeners: {}, loading: false, lastUrl: "about:blank" });
+    this.keyboard = { press: (key) => this.press(key) };
+    this.ownedContext = null;
+  }
+
+  send(method, params = {}) { return this.browser.send(method, params, this.sessionId); }
+  on(name, handler) { (this.listeners[name] = this.listeners[name] || []).push(handler); }
+  emit(name, value) { for (const handler of this.listeners[name] || []) handler(value); }
+  viewportSize() { return { ...this.viewport }; }
+  url() { return this.lastUrl; }
+  context() { return { close: () => this.browser.closeContext(this.contextId) }; }
+  waitForTimeout(ms) { return sleep(ms); }
+
+  event(method, params) {
+    if (method === "Page.loadEventFired") this.emit("load");
+    else if (method === "Page.frameStartedLoading" && params.frameId === this.targetId) this.loading = true;
+    else if (method === "Page.frameStoppedLoading" && params.frameId === this.targetId) { this.loading = false; this.emit("stopped"); }
+    else if (method === "Page.frameNavigated" && !params.frame.parentId) this.lastUrl = params.frame.url;
+    else if (method === "Page.navigatedWithinDocument" && params.frameId === this.targetId) this.lastUrl = params.url;
+    else if (method === "Page.javascriptDialogOpening") {
+      this.emit("dialog", {
+        type: () => params.type,
+        message: () => params.message,
+        accept: (text) => this.send("Page.handleJavaScriptDialog", { accept: true, ...(text === undefined ? {} : { promptText: text }) })
+      });
+    } else if (method === "Runtime.exceptionThrown") {
+      const details = params.exceptionDetails;
+      const description = (details.exception && (details.exception.description || details.exception.value)) || details.text || "error";
+      this.emit("pageerror", new Error(String(description).split("\n")[0].replace(/^[A-Z]\w*Error: /, "")));
+    } else if (method === "Runtime.consoleAPICalled" && params.type === "error") {
+      const text = params.args.map((arg) => ("value" in arg ? String(arg.value) : arg.description || "")).join(" ");
+      this.emit("console", { type: () => "error", text: () => text });
+    } else if (method === "Log.entryAdded" && params.entry.level === "error" && !/\/favicon\.ico(\?|$)/.test(params.entry.url || "")) {
+      // Chrome asks for /favicon.ico on its own; Playwright's browser does not, so a missing one is not reported.
+      this.emit("console", { type: () => "error", text: () => params.entry.text });
+    }
+  }
+
+  async setViewportSize({ width, height }) {
+    this.viewport = { width, height };
+    await this.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+  }
+
+  waitFor(name, timeout) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`Timeout ${timeout}ms exceeded`)), timeout);
+      this.on(name, () => { clearTimeout(timer); resolve(); });
+    });
+  }
+
+  async goto(url, { timeout = 15000 } = {}) {
+    const loaded = this.waitFor("load", timeout);
+    loaded.catch(() => {});
+    const result = await this.send("Page.navigate", { url });
+    if (result.errorText) throw new Error(`${result.errorText} at ${url}`);
+    await loaded;
+  }
+
+  async evaluate(fn, arg) {
+    const expression = `(${fn.toString()})(${arg === undefined ? "" : JSON.stringify(arg)})`;
+    const result = await this.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true, userGesture: true });
+    if (result.exceptionDetails) {
+      const error = result.exceptionDetails.exception;
+      throw new Error(String((error && error.description) || result.exceptionDetails.text).split("\n")[0]);
+    }
+    return result.result.value;
+  }
+
+  // Finds the first element, scrolled into view; waits for it as Playwright does.
+  async element(selector, timeout, act) {
+    const until = Date.now() + timeout;
+    let last = "not found";
+    for (;;) {
+      const found = await this.evaluate(`({ selector, act }) => {
+        const findAll = ${findAll.toString()};
+        const element = findAll(selector)[0];
+        if (!element) return { state: "not found" };
+        element.scrollIntoView({ block: "center", inline: "center" });
+        const box = element.getBoundingClientRect();
+        if (!box.width || !box.height || getComputedStyle(element).visibility === "hidden") return { state: "not visible" };
+        if (element.disabled) return { state: "disabled" };
+        if (act === "fill") {
+          const tag = element.tagName;
+          const direct = ["color", "date", "time", "datetime-local", "month", "range", "week"];
+          if (tag === "INPUT" && direct.includes(element.type)) return { state: "ok", direct: true };
+          if (tag !== "INPUT" && tag !== "TEXTAREA" && !element.isContentEditable) return { state: "not an input, textarea or editable element" };
+          element.focus();
+          if (element.select) element.select();
+          else document.getSelection().selectAllChildren(element);
+        }
+        return { state: "ok", x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      }`, { selector, act });
+      if (found.state === "ok") return found;
+      last = found.state;
+      if (Date.now() > until) throw new Error(`Timeout ${timeout}ms exceeded waiting for ${selector} (${last})`);
+      await sleep(100);
+    }
+  }
+
+  async settle() {
+    await sleep(50);
+    if (this.loading) await this.waitFor("stopped", 15000).catch(() => {});
+  }
+
+  async click(selector, { timeout = 3000 } = {}) {
+    const { x, y } = await this.element(selector, timeout, "click");
+    await this.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+    await this.send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", buttons: 1, clickCount: 1 });
+    await this.send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", buttons: 0, clickCount: 1 });
+    await this.settle();
+  }
+
+  async fill(selector, text, { timeout = 3000 } = {}) {
+    const found = await this.element(selector, timeout, "fill");
+    if (found.direct) {
+      await this.evaluate(`({ selector, text }) => {
+        const element = (${findAll.toString()})(selector)[0];
+        element.value = text;
+        element.dispatchEvent(new Event("input", { bubbles: true }));
+        element.dispatchEvent(new Event("change", { bubbles: true }));
+      }`, { selector, text });
+    } else if (text) await this.send("Input.insertText", { text });
+    else await this.press("Delete");
+  }
+
+  async press(combo) {
+    const parts = combo.split("+").filter(Boolean);
+    const main = keyDefinition(parts.pop() || combo);
+    let modifiers = 0;
+    for (const name of parts) {
+      if (!MODIFIERS[name]) throw new Error(`unknown modifier "${name}"`);
+      const [bit, keyCode, code] = MODIFIERS[name];
+      modifiers |= bit;
+      await this.send("Input.dispatchKeyEvent", { type: "rawKeyDown", modifiers, key: name, code, windowsVirtualKeyCode: keyCode });
+    }
+    const text = modifiers & ~8 ? undefined : main.text;
+    const base = { modifiers, key: main.key, code: main.code, windowsVirtualKeyCode: main.keyCode, nativeVirtualKeyCode: main.keyCode };
+    await this.send("Input.dispatchKeyEvent", { ...base, type: text ? "keyDown" : "rawKeyDown", ...(text ? { text, unmodifiedText: text } : {}) });
+    await this.send("Input.dispatchKeyEvent", { ...base, type: "keyUp" });
+    for (const name of parts.reverse()) {
+      const [bit, keyCode, code] = MODIFIERS[name];
+      modifiers &= ~bit;
+      await this.send("Input.dispatchKeyEvent", { type: "keyUp", modifiers, key: name, code, windowsVirtualKeyCode: keyCode });
+    }
+    await this.settle();
+  }
+
+  async isVisible(selector) {
+    return this.evaluate(`(selector) => {
+      const element = (${findAll.toString()})(selector)[0];
+      if (!element) return false;
+      const box = element.getBoundingClientRect();
+      return Boolean(box.width && box.height) && getComputedStyle(element).visibility !== "hidden";
+    }`, selector);
+  }
+
+  locator(selector) {
+    return { count: () => this.evaluate(`(selector) => (${findAll.toString()})(selector).length`, selector) };
+  }
+
+  async close() {
+    await this.send("Target.closeTarget", { targetId: this.targetId }).catch(() => {});
+    if (this.ownedContext) await this.browser.closeContext(this.ownedContext);
+  }
+}
+
+class DevtoolsBrowser {
+  constructor(child, profile, name) {
+    Object.assign(this, { child, profile, name, nextId: 1, waiting: new Map(), pages: new Map(), buffer: "", closed: false });
+    child.stdio[4].on("data", (chunk) => this.receive(chunk));
+    const ended = () => {
+      this.closed = true;
+      for (const { reject } of this.waiting.values()) reject(new Error("the browser closed"));
+      this.waiting.clear();
+    };
+    child.on("exit", ended);
+    child.on("error", ended);
+  }
+
+  receive(chunk) {
+    this.buffer += chunk.toString("utf8");
+    let end;
+    while ((end = this.buffer.indexOf("\0")) !== -1) {
+      const message = JSON.parse(this.buffer.slice(0, end));
+      this.buffer = this.buffer.slice(end + 1);
+      if (message.id && this.waiting.has(message.id)) {
+        const { resolve, reject } = this.waiting.get(message.id);
+        this.waiting.delete(message.id);
+        if (message.error) reject(new Error(message.error.message));
+        else resolve(message.result);
+      } else if (message.sessionId && this.pages.has(message.sessionId)) this.pages.get(message.sessionId).event(message.method, message.params);
+    }
+  }
+
+  send(method, params = {}, sessionId) {
+    if (this.closed) return Promise.reject(new Error("the browser closed"));
+    const id = this.nextId++;
+    return new Promise((resolve, reject) => {
+      this.waiting.set(id, { resolve, reject });
+      this.child.stdio[3].write(`${JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })}\0`);
+    });
+  }
+
+  async newContext({ viewport = { width: 1280, height: 800 } } = {}) {
+    const { browserContextId } = await this.send("Target.createBrowserContext", { disposeOnDetach: true });
+    return { newPage: () => this.openPage(browserContextId, viewport), close: () => this.closeContext(browserContextId) };
+  }
+
+  async newPage(options = {}) {
+    const context = await this.newContext(options);
+    const page = await context.newPage();
+    page.ownedContext = page.contextId;
+    return page;
+  }
+
+  async openPage(contextId, viewport) {
+    const { targetId } = await this.send("Target.createTarget", { url: "about:blank", browserContextId: contextId });
+    const { sessionId } = await this.send("Target.attachToTarget", { targetId, flatten: true });
+    const page = new DevtoolsPage(this, sessionId, targetId, contextId, viewport);
+    this.pages.set(sessionId, page);
+    await Promise.all([page.send("Page.enable"), page.send("Runtime.enable"), page.send("Log.enable"), page.setViewportSize({ width: viewport.width, height: viewport.height || 800 })]);
+    return page;
+  }
+
+  async closeContext(contextId) {
+    for (const [sessionId, page] of this.pages) if (page.contextId === contextId) this.pages.delete(sessionId);
+    await this.send("Target.disposeBrowserContext", { browserContextId: contextId }).catch(() => {});
+  }
+
+  async close() {
+    if (!this.closed) {
+      const exited = new Promise((resolve) => this.child.once("exit", resolve));
+      this.send("Browser.close").catch(() => {});
+      await Promise.race([exited, sleep(3000)]);
+      if (!this.closed) this.child.kill();
+    }
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      try {
+        fs.rmSync(this.profile, { recursive: true, force: true });
+        return;
+      } catch {
+        await sleep(200);
+      }
+    }
+  }
+}
+
+async function launchInstalled(found = findBrowser()) {
+  if (!found) return null;
+  const { spawn } = require("node:child_process");
+  const profile = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "uca-page-check-browser-"));
+  const args = ["--headless=new", "--remote-debugging-pipe", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check",
+    "--disable-extensions", "--disable-sync", "--disable-background-networking", "--disable-component-update", "--hide-scrollbars", "--mute-audio",
+    "--no-sandbox", "about:blank"];
+  let child;
+  try {
+    child = spawn(found.file, args, { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"], windowsHide: true });
+  } catch {
+    fs.rmSync(profile, { recursive: true, force: true });
+    return null;
+  }
+  const browser = new DevtoolsBrowser(child, profile, found.name);
+  try {
+    await Promise.race([browser.send("Browser.getVersion"), sleep(15000).then(() => { throw new Error("no answer"); })]);
+    return browser;
+  } catch {
+    await browser.close();
+    return null;
+  }
+}
+
+// Playwright first; then an installed Chrome, Edge or Chromium; null when neither can start.
+async function openBrowser() {
+  if (process.env.UCA_PAGE_CHECK_NO_BROWSER === "1") return null;
+  const playwright = process.env.UCA_PAGE_CHECK_NO_PLAYWRIGHT === "1" ? null : await loadPlaywright();
+  const browser = playwright ? await launch(playwright) : null;
+  if (browser) return { browser, name: "Playwright" };
+  const installed = await launchInstalled();
+  return installed ? { browser: installed, name: `${installed.name} (no Playwright)` } : null;
 }
 
 // Built-in checks run inside the page; they return counts and selectors, never page text.
@@ -353,26 +709,27 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
   }
 
   const report = makeReport();
-  const playwright = await loadPlaywright();
-  const browser = playwright ? await launch(playwright) : null;
+  const opened = await openBrowser();
+  const browser = opened && opened.browser;
 
   if (!browser) {
     if (!target.file) {
-      err("Error: no browser is available (Playwright is not installed or cannot start), and a localhost page cannot be read without one.");
+      err(`Error: no browser is available (no Playwright, Chrome, Edge or Chromium could start), and a localhost page cannot be read without one. ${NO_BROWSER_NEXT}`);
       return 3;
     }
     report.staticOnly = true;
-    report.heading("static checks only: no browser (Playwright is not installed or cannot start); steps not run");
+    report.heading("static checks only: no browser (no Playwright, Chrome, Edge or Chromium could start); steps not run");
     const { results, ids } = staticChecks(fs.readFileSync(target.file, "utf8"));
     for (const result of results) report.check(result.ok, result.text);
     for (const step of steps.filter((item) => item.selector && /^#[\w-]+$/.test(item.selector))) {
       report.check(ids.has(step.selector.slice(1)), `line ${step.number}: ${step.selector} exists in the HTML (not run)`, "no element with that id");
     }
-    if (steps.length) report.note(`${steps.length} step(s) not run: hand them to the user, or install a browser tool with the user's agreement`);
+    if (steps.length) report.note(`${steps.length} step(s) not run. ${NO_BROWSER_NEXT}`);
     report.print(out);
     return report.failed ? 1 : 0;
   }
 
+  report.heading(`browser: ${opened.name}`);
   try {
     for (const width of options.widths) {
       report.heading(`width ${width}px`);
@@ -405,4 +762,4 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
 
 if (require.main === module) main().then((code) => { process.exitCode = code; });
 
-module.exports = { main, parseArgs, parseSteps, resolveTarget, staticChecks };
+module.exports = { main, parseArgs, parseSteps, resolveTarget, staticChecks, browserCandidates, findBrowser, keyDefinition };
