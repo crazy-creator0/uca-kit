@@ -24,8 +24,8 @@
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task newApp standard": {
-    "tokens": 8107,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files. The new-app pack also gains the 0.3.11 request fixes from the 4 Dec Codex yoga runs (28 and 55 requests): read the pack first, run readiness once and stop at Silver, never open script source, and backlog and weak spots in .uca/private/next.md instead of the README."
+    "tokens": 8203,
+    "reason": "7 Dec 2026, Codex and OpenCode yoga runs on 0.3.11: the Codex app would not start until a staff password was set, readiness stopped at 20 of 22 with the missing .gitignore and test command named but not fixed, and no .uca/private/next.md was written. Stack: a needed secret is made on first start and printed once. Senior finish: fix the in-scope items before the second readiness run; item 11 keeps next steps in .uca/private/next.md. New app +96."
   },
   "task smallBuild standard": {
     "tokens": 4862,
@@ -52,8 +52,8 @@
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task newApp full": {
-    "tokens": 8264,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files. The new-app pack also gains the 0.3.11 request fixes from the 4 Dec Codex yoga runs (28 and 55 requests): read the pack first, run readiness once and stop at Silver, never open script source, and backlog and weak spots in .uca/private/next.md instead of the README."
+    "tokens": 8360,
+    "reason": "7 Dec 2026, Codex and OpenCode yoga runs on 0.3.11: the Codex app would not start until a staff password was set, readiness stopped at 20 of 22 with the missing .gitignore and test command named but not fixed, and no .uca/private/next.md was written. Stack: a needed secret is made on first start and printed once. Senior finish: fix the in-scope items before the second readiness run; item 11 keeps next steps in .uca/private/next.md. New app +96."
   },
   "task smallBuild full": {
     "tokens": 5019,
