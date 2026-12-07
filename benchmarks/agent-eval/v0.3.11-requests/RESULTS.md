@@ -19,12 +19,17 @@ Run 4 plan: requirements R1 to R3 in the user's words, two stacks with the local
 
 ## OpenCode with Big Pickle, yoga prompt, 7 Dec
 
-Kit at a83ec99: Express + SQLite (`data/studio.db`), student page and owner page, README with phone-on-Wi-Fi steps. No kit: Express with a JSON data file, a two-week schedule, cancel and restore, and a self-refreshing desk. Requests and tokens: not yet recorded.
+| Arm | Requests (assistant messages) | User messages | Total tokens | Cache read | Time | Stack |
+|---|---|---|---|---|---|---|
+| Kit at a83ec99 | **26** | 2 (prompt, "go ahead") | **35,752** | 32,768 | 7 min | Express + SQLite (`data/studio.db`), student page and owner page |
+| No kit | 62 | 1 | 81,429 | 79,744 | 23 min | Express with a JSON data file, two-week schedule, cancel and restore, self-refreshing desk |
+
+From OpenCode's session screen. The kit waited for "go ahead"; the no-kit run built at once. The no-kit app has more owner features (restore a class, copy emails, students cancel their own booking); no blind pick was made.
 
 ## Against the pass rule
 
 - Fewer requests than 0.3.10: no 0.3.10 arm ran on Codex this release (see Deviations); run 4 uses fewer than every earlier 0.3.11 run.
-- Within 3 requests of no kit: run 4 (16) uses fewer than the 7 Dec no-kit run (43); the 4 Dec no-kit run used 6 but failed R2.
+- Within 3 requests of no kit: Codex run 4 (16) uses fewer than the 7 Dec no-kit run (43), and the 4 Dec no-kit run used 6 but failed R2; OpenCode kit 26 against no kit 62.
 - The why questions in a new session were not asked.
 
 ## Deviations
