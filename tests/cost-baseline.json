@@ -12,8 +12,8 @@
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "small build standard": {
-    "tokens": 4862,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 4932,
+    "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands"
   },
   "task bug standard": {
     "tokens": 2330,
@@ -24,24 +24,24 @@
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task newApp standard": {
-    "tokens": 8203,
-    "reason": "7 Dec 2026, Codex and OpenCode yoga runs on 0.3.11: the Codex app would not start until a staff password was set, readiness stopped at 20 of 22 with the missing .gitignore and test command named but not fixed, and no .uca/private/next.md was written. Stack: a needed secret is made on first start and printed once. Senior finish: fix the in-scope items before the second readiness run; item 11 keeps next steps in .uca/private/next.md. New app +96."
+    "tokens": 8331,
+    "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands"
   },
   "task smallBuild standard": {
-    "tokens": 4862,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 4932,
+    "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands"
   },
   "task audit standard": {
-    "tokens": 5175,
-    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
+    "tokens": 5202,
+    "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands"
   },
   "always-on full": {
     "tokens": 2269,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "small build full": {
-    "tokens": 5019,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 5089,
+    "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands"
   },
   "task bug full": {
     "tokens": 2487,
@@ -52,16 +52,16 @@
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task newApp full": {
-    "tokens": 8360,
-    "reason": "7 Dec 2026, Codex and OpenCode yoga runs on 0.3.11: the Codex app would not start until a staff password was set, readiness stopped at 20 of 22 with the missing .gitignore and test command named but not fixed, and no .uca/private/next.md was written. Stack: a needed secret is made on first start and printed once. Senior finish: fix the in-scope items before the second readiness run; item 11 keeps next steps in .uca/private/next.md. New app +96."
+    "tokens": 8488,
+    "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands"
   },
   "task smallBuild full": {
-    "tokens": 5019,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 5089,
+    "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands"
   },
   "task audit full": {
-    "tokens": 5332,
-    "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
+    "tokens": 5359,
+    "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands"
   },
   "chain audit > debugging": {
     "tokens": 463

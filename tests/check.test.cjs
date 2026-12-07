@@ -1,0 +1,87 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
+
+const ROOT = path.join(__dirname, "..");
+const SCRIPT = path.join(ROOT, "scripts", "uca-check.cjs");
+const { parseArgs, recordRound, render } = require(SCRIPT);
+
+function folder(files) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "uca-check-"));
+  for (const [name, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+    fs.writeFileSync(path.join(root, name), text);
+  }
+  return root;
+}
+
+function run(args, cwd) {
+  return spawnSync(process.execPath, [SCRIPT, ...args], { cwd, encoding: "utf8" });
+}
+
+test("a round runs every check that applies and reports in a few lines", () => {
+  const root = folder({ "package.json": JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }) });
+  const result = run([], root);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /PASS tests: npm test/);
+  assert.ok(result.stdout.trim().split("\n").length <= 20);
+});
+
+test("a failing test keeps the round going and asks for one more round", () => {
+  const root = folder({ "page.html": "<!doctype html><html lang=\"en\"><title>x</title><p>hi</p></html>" });
+  const result = run(["--test", "node -e \"process.exit(3)\"", "--ui", "page.html"], root);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /FAIL tests: .* exited 3/);
+  assert.match(result.stdout, /design: /, "the design check still ran after the test failed");
+  assert.match(result.stdout, /Next: fix every FAIL above \(tests\), then run this command once more\./);
+  assert.equal(fs.readFileSync(path.join(root, ".uca", "private", ".gitignore"), "utf8"), "*\n");
+});
+
+test("a check that fails in two rounds is written to next.md once, and the report says to move on", () => {
+  const root = folder({ ".uca/private/next.md": "# Next steps\n\n## Next milestone\nOnline payments.\n" });
+  const failing = [{ name: "page", status: "FAIL", detail: "line 2: expect text #o \"Booked\"", lines: [] }];
+  assert.deepEqual(recordRound(root, failing, "2026-12-07"), []);
+  assert.deepEqual(recordRound(root, failing, "2026-12-07"), ["page"]);
+  assert.deepEqual(recordRound(root, failing, "2026-12-07"), ["page"]);
+  const next = fs.readFileSync(path.join(root, ".uca", "private", "next.md"), "utf8");
+  assert.match(next, /## Next milestone\nOnline payments\./, "what the model wrote is kept");
+  assert.equal(next.match(/page: failed in two check rounds/g).length, 1);
+  assert.match(render(failing, ["page"]), /Stop: page failed in two rounds and is in \.uca\/private\/next\.md\. Do not fix it a third time: move on and report it under Still unknown\./);
+});
+
+test("a pass resets the count, so two failures must be in a row", () => {
+  const root = folder({});
+  const fail = [{ name: "tests", status: "FAIL", detail: "x", lines: [] }];
+  recordRound(root, fail);
+  recordRound(root, [{ name: "tests", status: "PASS", detail: "", lines: [] }]);
+  assert.deepEqual(recordRound(root, fail), []);
+  assert.equal(fs.existsSync(path.join(root, ".uca", "private", "next.md")), false);
+});
+
+test("a start command needs the page to wait for, and unknown flags are usage errors", () => {
+  assert.throws(() => parseArgs(["--start", "npm start"]), /--start needs --page/);
+  assert.throws(() => parseArgs(["--fast"]), /Unknown argument/);
+  assert.equal(run(["--fast"], os.tmpdir()).status, 2);
+  assert.deepEqual(parseArgs(["--ui", "a", "--ui", "b", "--readiness"]).ui, ["a", "b"]);
+});
+
+test("the new-build steps run the round as one command and keep every check", () => {
+  const tiers = JSON.parse(fs.readFileSync(path.join(ROOT, ".agents", "tiers.json"), "utf8"));
+  for (const tier of ["standard", "full"]) assert.ok(tiers[tier].include.includes("scripts/uca-check.cjs"), tier);
+  assert.ok(!tiers.lite.include.includes("scripts/uca-check.cjs"), "lite ships no workflows");
+  const small = fs.readFileSync(path.join(ROOT, ".agents", "workflows", "new-project", "small.md"), "utf8");
+  const steps = fs.readFileSync(path.join(ROOT, ".agents", "workflows", "new-project", "steps.md"), "utf8");
+  assert.match(small, /an HTML page: `node scripts\/uca-check\.cjs --page <page> --steps <file>` \(local files work; `--start` for a server\)\. Checks run as one round, one command/);
+  assert.match(steps, /one command when installed: `node scripts\/uca-check\.cjs`/);
+  assert.match(steps, /runs the tests, the page check at phone and laptop width and the design check, then stops the app/);
+  for (const pack of ["new-app.md", "small-build.md"]) {
+    const text = fs.readFileSync(path.join(ROOT, ".agents", "packs", pack), "utf8");
+    assert.match(text, /uca-check\.cjs/, pack);
+    assert.match(text, /never drop a check/, pack);
+  }
+});
