@@ -106,3 +106,16 @@ What the transcripts show:
 - Haiku AGENTS.md shape fell from 58 to 35 turns, and Sonnet Claude Code shape from 22 to 19.
 - Opus AGENTS.md shape rose to 55: three runs of `uca-check` ended with exit code 144 in its shell and were retried in the background with waits. The same command passes in 9 seconds when run here directly and from a separate headless session, so the cause is not known. Its first page round also failed because `expect text` checks at once and does not wait for the page to update after a click; the model added `wait` lines.
 - One run per arm: differences of a few turns are noise.
+
+## OpenCode with Big Pickle, on the maintainer's computer (kit at 6d01c2a)
+
+Run by the maintainer after round 3, yoga booking prompt, one run per arm. Counts from OpenCode's session screen; "Total tokens" is that screen's figure.
+
+| Arm | Assistant messages | User messages | Total tokens | Cache read | Time |
+|---|---|---|---|---|---|
+| Kit | 51 | 1 | 100,743 | 98,432 | 20 min |
+| No kit | 98 | 3 | 80,852 | 79,360 | 41 min |
+
+Both apps tested blind in a browser with the same tester prompt: both pass R0 to R4 (each starts with a printed one-time owner password), quality 4 each. The no-kit app has more owner features (search, CSV export, a roster that refreshes itself); the kit app's roster needs a manual refresh and its schedule cannot be edited.
+
+Playwright is not installed on that computer, so the page check could not open a browser; the model wrote its own headless Chrome script in `.uca-workspace/` instead and said so in `.uca/private/next.md`. On 0.3.11 the same pair took 26 and 62 requests.
