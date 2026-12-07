@@ -202,6 +202,12 @@ test("keys are pressed with the names Playwright uses", () => {
   assert.throws(() => keyDefinition("Hyper"), /unknown key/);
 });
 
+test("a steps file saved by a Windows editor (a byte-order mark and CRLF lines) parses", () => {
+  const { steps, errors } = parseSteps("\uFEFFclick #b\r\nexpect text Done\r\n");
+  assert.deepEqual(errors, []);
+  assert.deepEqual(steps.map((step) => step.kind), ["click", "expect-text"]);
+});
+
 test("with no browser at all, it tells the model not to write its own browser script", async () => {
   const dir = project();
   const result = await run(["game.html", "--steps", "steps.txt"], dir, { UCA_PAGE_CHECK_NO_BROWSER: "1" });

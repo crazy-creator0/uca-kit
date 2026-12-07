@@ -112,7 +112,7 @@ function parseSteps(text) {
   const steps = [];
   const errors = [];
   const unknown = [];
-  text.replace(/\r\n/g, "\n").split("\n").forEach((raw, index) => {
+  text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").split("\n").forEach((raw, index) => {
     const line = raw.trim();
     if (!line || line.startsWith("#")) return;
     const number = index + 1;
