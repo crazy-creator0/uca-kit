@@ -85,3 +85,16 @@ test("the new-build steps run the round as one command and keep every check", ()
     assert.match(text, /never drop a check/, pack);
   }
 });
+
+test("a second device is a step in the same file, so the owner's view needs no script of its own", () => {
+  const { parseSteps } = require(path.join(ROOT, "scripts", "uca-page-check.cjs"));
+  const parsed = parseSteps("click #book\ndevice owner 1280\nopen /owner\nanswer Teacher ill\nclick #cancel\ndevice main\n");
+  assert.deepEqual(parsed.errors, []);
+  assert.deepEqual(parsed.steps.map((step) => step.kind), ["click", "device", "open", "answer", "click", "device"]);
+  assert.equal(parsed.steps[1].width, 1280);
+  assert.match(parseSteps("open https://example.com/\n").errors[0], /not a step/, "open takes a path on the same local site only");
+  assert.match(parseSteps("device owner 50\n").errors[0], /from 200 to 3840/);
+  for (const file of [".agents/workflows/new-project/steps.md", ".agents/skills/testing-and-code-review/parts/user-check.md", ".agents/packs/new-app.md"]) {
+    assert.match(fs.readFileSync(path.join(ROOT, file), "utf8"), /another device \(the owner's laptop\) is a line in the steps file/i, file);
+  }
+});

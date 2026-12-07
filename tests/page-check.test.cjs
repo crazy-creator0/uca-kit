@@ -167,7 +167,7 @@ test("the user check points to the page check, and standard and full install it;
   const root = path.join(__dirname, "..");
   const check = fs.readFileSync(path.join(root, ".agents/skills/testing-and-code-review/parts/user-check.md"), "utf8");
   assert.match(check, /write the user's steps from the plan as a steps file in `\.uca-workspace\/` and run `node scripts\/uca-page-check\.cjs <page> --steps <file>`/);
-  assert.match(check, /write your own only for what its steps cannot express/);
+  assert.match(check, /Write a script only for what the steps cannot express\./);
   const tiers = JSON.parse(fs.readFileSync(path.join(root, ".agents/tiers.json"), "utf8"));
   for (const tier of ["standard", "full"]) assert.ok(tiers[tier].include.includes("scripts/uca-page-check.cjs"), tier);
   assert.ok(!tiers.lite.include.includes("scripts/uca-page-check.cjs"), "lite ships no workflows or testing skill");

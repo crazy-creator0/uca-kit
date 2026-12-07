@@ -11,6 +11,11 @@
 //   expect text <text>             expect text <selector> <text> (a selector starts with #, . or [)
 //   (text checks pass when only letter case differs, since CSS can change it on screen, and say so)
 //   expect visible <selector>      expect count <selector> <n>   expect focus <selector>
+//   device <name> [width]          (a second device: its own browser, cookies and storage, such as the owner's laptop;
+//                                   later steps run there; "device <name>" again goes back to a device already opened;
+//                                   the first device is "main")
+//   open <path>                    (another page of the same local site, such as /owner)
+//   answer <text>                  (the text for the next prompt dialog; confirm and alert dialogs are accepted)
 //
 // Built in, at each width: page errors, console errors, horizontal overflow, images without alt, form controls
 // and buttons without a name, and a note when a clicked button keeps keyboard focus (Space or Enter would press
@@ -42,7 +47,10 @@ const FORMS = [
   "  expect text <selector> <text>     (in that element; the selector starts with #, . or [)",
   "  expect visible <selector>",
   "  expect count <selector> <n>",
-  "  expect focus <selector>"
+  "  expect focus <selector>",
+  "  device <name> [width]             (a second device with its own cookies and storage; \"main\" is the first)",
+  "  open <path>                       (another page of the same local site, such as /owner)",
+  "  answer <text>                     (text for the next prompt dialog; confirm dialogs are accepted)"
 ];
 
 function usage() {
@@ -117,6 +125,12 @@ function parseSteps(text) {
     else if ((match = /^expect\s+visible\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-visible", selector: match[1] });
     else if ((match = /^expect\s+count\s+(.+)\s+(\d+)$/.exec(line))) steps.push({ number, kind: "expect-count", selector: match[1], count: Number(match[2]) });
     else if ((match = /^expect\s+focus\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-focus", selector: match[1] });
+    else if ((match = /^device\s+([\w-]+)(?:\s+(\d+))?$/.exec(line))) {
+      const width = match[2] ? Number(match[2]) : null;
+      if (width !== null && (width < 200 || width > 3840)) errors.push(`line ${number}: a device width is from 200 to 3840`);
+      else steps.push({ number, kind: "device", name: match[1], width });
+    } else if ((match = /^open\s+(\/\S*)$/.exec(line))) steps.push({ number, kind: "open", path: match[1] });
+    else if ((match = /^answer\s+(.+)$/.exec(line))) steps.push({ number, kind: "answer", text: match[1] });
     else unknown.push(`line ${number}: ${line.slice(0, 60)}`);
   });
   if (unknown.length) errors.push(`not a step: ${unknown.slice(0, 5).join("; ")}${unknown.length > 5 ? `; and ${unknown.length - 5} more` : ""}. Accepted lines:\n${FORMS.join("\n")}`);
@@ -135,6 +149,9 @@ function describe(step) {
     case "expect-visible": return `expect visible ${step.selector}`;
     case "expect-count": return `expect count ${step.selector} ${step.count}`;
     case "expect-focus": return `expect focus ${step.selector}`;
+    case "device": return `device ${step.name}${step.width ? ` ${step.width}` : ""}`;
+    case "open": return `open ${step.path}`;
+    case "answer": return "answer";
     default: return step.kind;
   }
 }
@@ -203,11 +220,44 @@ function focusFacts() {
   return { tag: name, button: element.tagName === "BUTTON" || element.getAttribute("role") === "button" };
 }
 
-async function runSteps(page, steps, report) {
+// Every page accepts confirm and alert dialogs, and answers a prompt with the text an "answer" step gave.
+function watchPage(page, session) {
+  page.on("dialog", (dialog) => {
+    const text = dialog.type() === "prompt" ? session.answer : undefined;
+    if (dialog.type() === "prompt") session.answer = "";
+    dialog.accept(text).catch(() => {});
+  });
+  page.on("pageerror", (error) => session.pageErrors.push(String(error.message || error).split("\n")[0].slice(0, 100)));
+  page.on("console", (message) => { if (message.type() === "error") session.consoleErrors.push(message.text().split("\n")[0].slice(0, 100)); });
+}
+
+// Steps run on the current device's page; "device" opens a separate browser context, as a second phone or laptop.
+async function runSteps(main, steps, report, session = { answer: "", pageErrors: [], consoleErrors: [] }) {
+  const devices = new Map([["main", main]]);
+  let page = main;
   for (const step of steps) {
     const where = `line ${step.number}: ${describe(step)}`;
     try {
-      if (step.kind === "click") {
+      if (step.kind === "device") {
+        if (!devices.has(step.name)) {
+          if (!session.browser) throw new Error("a second device needs a browser");
+          const context = await session.browser.newContext({ viewport: { width: step.width || main.viewportSize().width, height: 800 } });
+          const opened = await context.newPage();
+          watchPage(opened, session);
+          await opened.goto(session.url, { waitUntil: "load", timeout: 15000 });
+          devices.set(step.name, opened);
+        } else if (step.width) await devices.get(step.name).setViewportSize({ width: step.width, height: 800 });
+        page = devices.get(step.name);
+        report.pass(where);
+      } else if (step.kind === "open") {
+        const url = new URL(step.path, session.url || page.url());
+        if (session.url && url.origin !== new URL(session.url).origin) throw new Error("only pages of the same local site");
+        await page.goto(url.href, { waitUntil: "load", timeout: 15000 });
+        report.pass(where);
+      } else if (step.kind === "answer") {
+        session.answer = step.text;
+        report.pass(where);
+      } else if (step.kind === "click") {
         await page.click(step.selector, { timeout: 3000 });
         const focus = await page.evaluate(focusFacts);
         report.pass(where);
@@ -251,6 +301,7 @@ async function runSteps(page, steps, report) {
       report.fail(where, String(error.message || error).split("\n")[0].slice(0, 100));
     }
   }
+  for (const [name, opened] of devices) if (name !== "main") await opened.context().close().catch(() => {});
 }
 
 function makeReport() {
@@ -326,10 +377,9 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
     for (const width of options.widths) {
       report.heading(`width ${width}px`);
       const page = await browser.newPage({ viewport: { width, height: 800 } });
-      const pageErrors = [];
-      const consoleErrors = [];
-      page.on("pageerror", (error) => pageErrors.push(String(error.message || error).split("\n")[0].slice(0, 100)));
-      page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text().split("\n")[0].slice(0, 100)); });
+      const session = { browser, url: target.url, answer: "", pageErrors: [], consoleErrors: [] };
+      const { pageErrors, consoleErrors } = session;
+      watchPage(page, session);
       try {
         await page.goto(target.url, { waitUntil: "load", timeout: 15000 });
       } catch (error) {
@@ -337,7 +387,7 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
         return 3;
       }
       // Steps run once, at the first width; the other widths check layout only.
-      if (width === options.widths[0]) await runSteps(page, steps, report);
+      if (width === options.widths[0]) await runSteps(page, steps, report, session);
       const facts = await page.evaluate(pageFacts);
       report.check(facts.overflow === 0, "no horizontal overflow", `${facts.overflow}px wider than the window`);
       report.check(facts.imagesWithoutAlt === 0, "every image has alt", `${facts.imagesWithoutAlt} without alt`);
