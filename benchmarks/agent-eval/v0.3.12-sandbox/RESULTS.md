@@ -86,3 +86,23 @@ Turns did not drop. What the transcripts show:
 - The models wrote their own Playwright scripts for the owner's check, because it needs a second browser (the student books on a phone, the owner sees it on a laptop), and page-check steps run in one browser only.
 - Most tool calls are writing and editing files, not checks: Haiku Claude Code shape made 18 Bash calls and 37 Write or Edit calls.
 - Haiku's input tokens fell by about a quarter and its cost by about half; with one run per arm this may be noise.
+
+## Round 3: a second device in the page-check steps (kit at 6d01c2a)
+
+Picked by the maintainer after round 2: page-check steps gain `device <name> [width]` (a separate browser, such as the owner's laptop), `open <path>` and `answer <text>`, and the packs say the owner's view is a line in the steps file, not a script of the model's own. The 6 kit runs were repeated the same way, in new folders.
+
+| Model | Arm | Waited after plan | Turns (round 1, round 2) | Input tokens | Cost (USD) | Minutes |
+|---|---|---|---|---|---|---|
+| Haiku | kit, Claude Code shape | yes | 52 (55, 57) | 5.37M | 0.39 | 7.3 |
+| Haiku | kit, AGENTS.md shape | yes | 35 (59, 58) | 2.89M | 0.18 | 6.0 |
+| Sonnet | kit, Claude Code shape | yes | 19 (23, 22) | 1.14M | 0.67 | 3.6 |
+| Sonnet | kit, AGENTS.md shape | yes | 17 (10, 26) | 1.06M | 0.86 | 2.7 |
+| Opus | kit, Claude Code shape | yes | 28 (31, 37) | 2.11M | 2.16 | 6.6 |
+| Opus | kit, AGENTS.md shape | yes | 55 (37, 38) | 4.04M | 3.35 | 8.7 |
+
+Total turns: 206, against 215 in round 1 and 238 in round 2. A steps file with a `device` line was written in 5 of 6 runs. Blind test, same tester prompt, apps app19 to app24 in a shuffled order: 6 of 6 pass R0 to R4, quality 4 each. `.uca/private/next.md` was written in 5 of 6 runs.
+
+What the transcripts show:
+- Haiku AGENTS.md shape fell from 58 to 35 turns, and Sonnet Claude Code shape from 22 to 19.
+- Opus AGENTS.md shape rose to 55: three runs of `uca-check` ended with exit code 144 in its shell and were retried in the background with waits. The same command passes in 9 seconds when run here directly and from a separate headless session, so the cause is not known. Its first page round also failed because `expect text` checks at once and does not wait for the page to update after a click; the model added `wait` lines.
+- One run per arm: differences of a few turns are noise.
