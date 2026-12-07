@@ -59,7 +59,7 @@ test("a new build takes fewer kit reads than one per section", () => {
 test("checks run as one round and a build records its decisions", () => {
   const small = read(".agents/workflows/new-project/small.md");
   const steps = read(".agents/workflows/new-project/steps.md");
-  for (const text of [small, steps]) assert.match(text, /fix them all, (then )?run the round once more; a check that fails in two rounds goes to `\.uca\/private\/next\.md` as a known weak spot \(uca-check writes it\): move on, report it under Still unknown, and never drop a check/);
+  for (const text of [small, steps]) assert.match(text, /fix them all, (then )?run the round once more; a check that fails in two rounds goes to `\.uca\/private\/next\.md` \(uca-check writes it\): move on, report it under Still unknown, and never drop a check/);
   assert.match(small, /A Decisions comment atop the main file, one line per big choice \(stack, storage, look\): picked, instead of, why, trade-off, when to switch/);
   assert.match(steps, /write PROJECT\.md from the plan[^\n]*with `## Decisions`: one line per big choice: picked, instead of, why, trade-off, when to switch/);
 });
