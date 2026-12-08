@@ -2,6 +2,27 @@
 
 All notable changes are listed here. The project is early-stage, and nothing below has been benchmarked against real models.
 
+## 0.3.13 (2026-12-08)
+
+The page check now opens a browser on a computer without Playwright: it uses an installed Chrome, Edge or Chromium. On 0.3.12, OpenCode with Big Pickle found no browser on the maintainer's Windows computer and wrote its own Chrome script instead. With no browser at all, the check now tells the model not to write one.
+
+Release contract
+- **Claim:** in standard and max, when Playwright is not installed or cannot start, `scripts/uca-page-check.cjs` finds an installed Chrome, Edge or Chromium (the usual install paths on Windows, macOS and Linux, then PATH, then a path in `UCA_BROWSER`), starts it headless with a throwaway profile, and runs every step it runs with Playwright: click, type, press, wait, the expect lines, a second device, `open`, `answer` and dialogs, Playwright's `text=` and `:has-text()` selectors, page and console errors, and each width. The report's first line names the browser. Nothing is installed and nothing is added to the package's dependencies; it runs on Node 18. With no browser at all, the report says not to write your own browser script and to list the steps under Still unknown. A steps file saved with a byte-order mark parses.
+- **Boundaries:** all 11 platforms, three tiers and all profiles install and are tested in CI. Lite is unchanged (it ships no page check). No pack, entry file or always-on line changed. Chrome, Edge and Chromium only; not Firefox or Safari. Runs: the sandbox (Linux), the maintainer's Windows computer, and OpenCode with Big Pickle there.
+- **Evidence:** `benchmarks/agent-eval/v0.3.13-browser/` (protocol fixed before the runs). Sandbox: the page-check tests run the game page and a two-device booking site with Playwright and with it hidden; the pass and fail lines agree (17 of 17 tests pass). Maintainer's computer, no Playwright: a new install ran a page and its steps in the installed Chrome and passed 12 of 12. OpenCode with Big Pickle, yoga booking prompt (counts from OpenCode's session screen): the kit took 28 requests, 40,447 tokens and 10 minutes; a no-kit rerun took 82 requests, 116,659 tokens and 24 minutes. Both apps met R0 to R4 in a browser.
+- **Limits:** the Big Pickle kit run did not use the page check at all: it wrote no steps file and said it checked by script and HTTP requests, with the browser check under Still unknown. So its 28 requests (51 on 0.3.12) are not evidence for this change; with one run per arm the difference may be run-to-run spread, and why the model skipped the check is not known (OpenCode's screen gives totals only). The R0 to R4 checks this release were not blind: the tester knew which app was which. Windows was tried on one computer. The overflow check counts width that `overflow-x: clip` or `hidden` hides, so it can report overflow the user never sees.
+- **Cost:** always-on and path sizes unchanged: always-on standard 2,112, max 2,269, lite 930; lite worst case 1,595; standard small build 4,949; standard new app 8,391. The page-check script grows by about 360 lines that a model runs and never reads.
+- **Rollback:** if the installed-browser run gives a different result from Playwright on the same page, or a later run shows the fallback adding requests, `launchInstalled` is taken out of `openBrowser` and the check goes back to 0.3.12's (Playwright or static checks).
+
+Changed
+- **Installed-browser fallback.** `uca-page-check.cjs` drives an installed Chrome, Edge or Chromium over its own DevTools pipe when Playwright is missing; `UCA_BROWSER` names another path; `UCA_PAGE_CHECK_NO_PLAYWRIGHT=1` forces the fallback for tests.
+- **No browser at all.** The report and the localhost error say: do not write your own browser script; list the steps under Still unknown for the user, or install Playwright only with the user's agreement.
+- Steps files saved by Windows editors (byte-order mark, CRLF) parse.
+- Tests: the browser finder on each system, key names, the no-browser line, and the game page and a two-device booking site (`tests/fixtures/page-check/booking-*`) run both ways.
+
+uca-audit and checks
+- What ran, on this commit: `node tests/verify.cjs` (exit code checked), `npm run check` and `npm run check:bench`, `node scripts/uca-pack.cjs --check` (packs up to date), the cost ratchet (71 of 71, no number changed), `npm pack --dry-run` (136 files, version 0.3.13), and uca-audit: `node scripts/uca-readiness.cjs .` (Gold, 25 of 26, with 1 item for a person to confirm, as in 0.3.12), `node scripts/uca-audit-check.cjs .` (0 findings in 199 files), `node scripts/uca-wiring-check.cjs .` (one item for a person: the redirect page `demo/docs/index.html` has no link to it, by design), `node scripts/uca-chain-check.cjs` (pass) and the design check on the demo page (no template tells).
+
 ## 0.3.12 (2026-12-07)
 
 A new build starts with no setting, fixes the readiness items in its scope, keeps its next steps out of git, and runs a check round as one command. In a sandbox with three Claude sizes and two host shapes, all 6 kit apps met every requirement in a blind test, against 2 of 6 without the kit. Requests did not drop: the same setup swung by up to 20 turns between runs.
