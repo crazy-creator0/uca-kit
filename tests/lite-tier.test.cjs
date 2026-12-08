@@ -109,9 +109,10 @@ test("lite builds keep a plan file so a restart continues instead of planning ag
   const agents = read("AGENTS.md");
   // 8 Dec 2026 (0.3.14): qwen3:4b on OpenCode never opened CORE.md and built at once. Called directly, qwen3:4b-instruct
   // planned and stopped with a first-reply line on top of this file, and wrote code without it. The line lives here, in
-  // the file the host loads by itself.
-  assert.match(agents, /^# UCA Lite\n\nFIRST: for a new app, site, page or tool, reply with a short plan \(goal, R1…, files, check\) and STOP\./);
-  assert.match(agents, /After "go ahead", save it \(R1…, parts, Done so far\) to `\.uca\/chain\/plan\.md`; write one part at a time, no pauses, saving Done so far; after a restart, read it and go on\. Say saved only after writing\./);
+  // the file the host loads by itself. Round 1 (4/9 plan and stop) showed the model writing the quoted "go ahead"
+  // itself and building on, so the line no longer quotes it.
+  assert.match(agents, /^# UCA Lite\n\nFIRST: for a new app, page or tool, reply only with a plan \(goal, R1…, files, check\), then end and wait\./);
+  assert.match(agents, /Once approved, save it \(R1…, parts, Done so far\) to `\.uca\/chain\/plan\.md`; write one part at a time, no pauses, saving Done so far; after a restart, read it and go on\. Say saved only after writing\./);
   for (const skill of ["debugging", "import-hygiene", "anti-hallucination", "anti-ai-slop"]) assert.match(agents, new RegExp("`" + skill + "`"), skill);
   assert.match(read("anti-hallucination", "SKILL.md"), /Never type base64, binary or keys from memory\./);
 });
