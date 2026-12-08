@@ -1,11 +1,11 @@
 {
   "always-on lite": {
-    "tokens": 930,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 935,
+    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "small build lite": {
-    "tokens": 1193,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 1198,
+    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "always-on standard": {
     "tokens": 2112,
@@ -94,48 +94,48 @@
     "tokens": 460
   },
   "host generic lite": {
-    "tokens": 930,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 935,
+    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host codex lite": {
-    "tokens": 1047,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 1052,
+    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host cursor lite": {
-    "tokens": 1081,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 1086,
+    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host claude lite": {
-    "tokens": 1141,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 1146,
+    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host gemini lite": {
-    "tokens": 1146,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 1151,
+    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host copilot lite": {
-    "tokens": 1132,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 1137,
+    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host opencode lite": {
-    "tokens": 1047,
-    "reason": "2 Dec 2026, OpenCode with Big Pickle on 0.3.9 (build me a visualised Power BI learning platform): the model showed a plan and built at once, because AGENTS.md said \"show the plan block, then build\" and Small build and plan.md said \"then build\" after the plan. All three, and R-NEW in every tier, now say to wait for \"go ahead\"; plan.md no longer exempts small requests from approval. Lite worst case 1,595; standard small build 4,748 (cap 4,750)"
+    "tokens": 1052,
+    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host devin lite": {
-    "tokens": 1035,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 1040,
+    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host windsurf lite": {
-    "tokens": 1159,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 1164,
+    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host junie lite": {
-    "tokens": 1014,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 1019,
+    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host jetbrains lite": {
-    "tokens": 1042,
-    "reason": "0.3.11: the five root kit docs moved into .agents/docs/ so a user's project root holds only their own files; every pointer to them (AGENTS.md, host rule files) is 3 tokens longer."
+    "tokens": 1047,
+    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host generic standard": {
     "tokens": 2112,
