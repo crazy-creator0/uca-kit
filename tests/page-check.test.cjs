@@ -274,6 +274,12 @@ test("without Playwright page errors, console errors and overflow are caught, an
     const clipped = await run([`${site.url}#clipped`, "--widths", "390"], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
     assert.match(clipped.out, /note\s+no sideways scroll, but \d+px of the page is cut off by overflow-x hidden or clip/);
     assert.doesNotMatch(clipped.out, /FAIL\s+no horizontal overflow/);
+    // 9 Dec: a request the app refuses on purpose (409) is a note; a missing file (404) still fails.
+    const refused = await run([`${site.url}#refused`, "--widths", "390"], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
+    assert.match(refused.out, /ok\s+no console errors/);
+    assert.match(refused.out, /note\s+the app refused 1 request\(s\) \(status 409\)/);
+    const missing = await run([`${site.url}#missing`, "--widths", "390"], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
+    assert.match(missing.out, /FAIL\s+no console errors \(Failed to load resource: the server responded with a status of 404/);
   } finally {
     site.stop();
   }

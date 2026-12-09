@@ -12,6 +12,8 @@ book.onsubmit = async (e) => { e.preventDefault();
   msg.textContent = r.ok ? "Booked for " + document.getElementById("day").value : "Failed"; };
 if (location.hash === "#boom") { console.error("planted console error"); setTimeout(() => missingFn(), 0); }
 if (location.hash === "#wide") wide.style.width = "3000px";
+if (location.hash === "#refused") fetch("/api/full");
+if (location.hash === "#missing") { const tag = document.createElement("script"); tag.src = "/missing.js"; document.head.append(tag); }
 if (location.hash === "#clipped") { wide.style.width = "3000px"; document.body.style.overflowX = "clip"; }
 </script>`);
 const OWNER = page("Owner", `<h1>Roster</h1><ul id="list"></ul><button id="cancel">Cancel class</button><p id="note"></p>
@@ -23,6 +25,8 @@ http.createServer((req, res) => {
   if (req.method === "POST" && req.url === "/api/book") {
     let body = ""; req.on("data", (c) => (body += c)); req.on("end", () => { bookings.push(JSON.parse(body)); res.end("{}"); });
   } else if (req.url === "/api/bookings") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(bookings)); }
+  else if (req.url === "/api/full") { res.statusCode = 409; res.end("full"); }
+  else if (req.url === "/missing.js") { res.statusCode = 404; res.end("no"); }
   else if (req.url === "/owner") res.end(OWNER);
   else if (req.url === "/") res.end(STUDENT);
   else { res.statusCode = 404; res.end("no"); }
