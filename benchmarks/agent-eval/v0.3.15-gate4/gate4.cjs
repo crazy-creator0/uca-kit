@@ -2,7 +2,10 @@
 // Usage (cmd, in an empty folder):  node gate4.cjs [model] [kit ref] [runs per arm]
 //   node gate4.cjs                      -> haiku, kit/0.3.15, 2 runs per arm
 //   node gate4.cjs sonnet kit/0.3.15 1
+//   node gate4.cjs haiku <ref> 2 kit      -> kit arm only
 //   node gate4.cjs smoke                -> one 1-minute check that Claude Code answers and the numbers are read
+// Run it through run.ps1: a model that stops every node.exe also stops this script; run.ps1 starts it again and
+// finished runs are skipped.
 // Each run gets its own folder (kit-1, nokit-1, ...). Runs use --permission-mode bypassPermissions inside that folder only.
 // Writes results\<arm>-<n>.json (turns, every tool call by kind, tokens, cost, time) and prints one line per run.
 const fs = require("fs"), path = require("path"), { spawn, spawnSync } = require("child_process");
@@ -10,6 +13,7 @@ const SMOKE = process.argv[2] === "smoke";
 const MODEL = (!SMOKE && process.argv[2]) || "haiku";
 const REF = process.argv[3] || "kit/0.3.15";
 const RUNS = Number(process.argv[4] || 2);
+const ARMS = (process.argv[5] || "nokit,kit").split(",");
 const PROMPT = "Build a booking app for my small yoga studio. Students book a class from their phones, and I see every booking on my laptop and can cancel a class.";
 const REPLY = "Go ahead. For any question you asked, use your recommended answer (the first option when none is marked).";
 const MAX_REPLIES = 3;
@@ -31,6 +35,18 @@ function claude(cwd, text, resume) {
   });
 }
 
+// Replies go only to a run that has not built anything yet (the plan or a question before the build). After the
+// build the run is over, even when the report ends with an offer ("Want me to...?"): no fix or extra turns.
+function hasBuilt(dir, depth = 0) {
+  const skip = new Set([".agents", ".claude", ".uca", ".uca-workspace", "scripts", "node_modules", ".git"]);
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (skip.has(e.name)) continue;
+    if (e.isFile() && (e.name === "package.json" || /\.(html|js|cjs|mjs|ts|py)$/.test(e.name))) return true;
+    if (e.isDirectory() && depth < 2 && hasBuilt(path.join(dir, e.name), depth + 1)) return true;
+  }
+  return false;
+}
+
 function waitsForUser(text) {
   const tail = String(text || "").trim().slice(-600).toLowerCase();
   return /\?\s*$/.test(tail) || /go ahead|approve|confirm|shall i|should i|ok to (start|build)|is this plan ok|let me know/.test(tail);
@@ -38,6 +54,9 @@ function waitsForUser(text) {
 
 async function oneRun(arm, n) {
   const dir = path.join(ROOT, `${arm}-${n}`);
+  // A run whose folder exists but has no result was cut off (for example a model ran "taskkill /IM node.exe",
+  // which stops this script too). It is started again from an empty folder and the restart is recorded.
+  const restarted = fs.existsSync(dir);
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
   if (arm === "kit") {
@@ -67,10 +86,12 @@ async function oneRun(arm, n) {
         record.finalText = String(e.result || "");
       }
     }
-    if (!session || !waitsForUser(record.finalText) || reply === MAX_REPLIES) break;
+    record.segments = (record.segments || []).concat([{ turnsSoFar: record.turns, toolCallsSoFar: Object.values(record.tools).reduce((a, b) => a + b, 0) }]);
+    if (!session || hasBuilt(dir) || !waitsForUser(record.finalText) || reply === MAX_REPLIES) break;
     record.userMessages += 1;
     text = REPLY;
   }
+  record.restartedAfterCutOff = restarted;
   record.minutes = +((Date.now() - started) / 60000).toFixed(1);
   record.toolCalls = Object.values(record.tools).reduce((a, b) => a + b, 0);
   fs.writeFileSync(path.join(OUT, `${arm}-${n}.json`), JSON.stringify(record, null, 2));
@@ -91,8 +112,9 @@ async function oneRun(arm, n) {
     return;
   }
   const order = [];
-  for (let n = 1; n <= RUNS; n++) order.push(["nokit", n], ["kit", n]);
+  for (let n = 1; n <= RUNS; n++) for (const arm of ARMS) order.push([arm, n]);
   for (const [arm, n] of order) {
+    if (fs.existsSync(path.join(OUT, `${arm}-${n}.json`))) { console.log(`${arm}-${n}: already done`); continue; }
     try { await oneRun(arm, n); } catch (e) { console.log(`${arm}-${n}: failed: ${e.message}`); }
   }
   console.log("Done. Tell me; I'll read the results folder and the app folders.");
