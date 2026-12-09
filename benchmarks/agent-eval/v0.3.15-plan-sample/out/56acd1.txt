@@ -1,0 +1,75 @@
+**Plan (Goal, R1…, Files, Check)**
+
+---
+
+**Goal**:  
+Create a unit converter page that allows users to convert between:
+- Kilometers and Miles
+- Celsius and Fahrenheit
+
+The page should include:
+- Input fields for values
+- Dropdowns to select units
+- A convert button
+- Output fields showing the converted values
+- Responsive design for usability on mobile and desktop
+
+---
+
+**R1: Define structure and UI components**  
+- Page layout: centered container with input and output sections  
+- Two conversion sections (Kilometers ↔ Miles, Celsius ↔ Fahrenheit)  
+- Each section:  
+  - Input field with label (e.g., "Enter kilometers:")  
+  - Dropdown (unit selection: "km" or "mi")  
+  - Convert button  
+  - Output field (e.g., "Result: X miles")  
+- Responsive layout using CSS Flexbox/Grid  
+- Clear, accessible, and minimal design  
+
+---
+
+**R2: Implement conversion logic**  
+- Kilometers to miles: `miles = km × 0.621371`  
+- Miles to kilometers: `km = miles × 1.60934`  
+- Celsius to Fahrenheit: `°F = (°C × 9/5) + 32`  
+- Fahrenheit to Celsius: `°C = (°F −  32) × 5/9`  
+- All conversions must be accurate and handle edge cases (e.g., zero input)  
+
+---
+
+**R3: File structure**  
+- `index.html` – Main page with structure  
+- `styles.css` – Styling for layout and responsiveness  
+- `script.js` – Conversion logic and event handling  
+
+---
+
+**R4: Check**  
+- ✅ Clear, simple UI with two independent conversion sections  
+- ✅ Accurate mathematical formulas  
+- ✅ Responsive design  
+- ✅ No hallucinations or unverified assumptions  
+- ✅ No AI slop (no fluff, no vague statements)  
+
+---
+
+**Files to create**  
+- `index.html`  
+- `styles.css`  
+- `script.js`  
+
+---
+
+**Done so far**:  
+- Plan defined  
+- Goal and R1–R4 outlined  
+- File structure specified  
+
+**Saved** → `.uca/chain/plan.md`  
+
+> (Awaiting approval to proceed to implementation)  
+
+---  
+**End of plan**  
+Waiting for approval to begin writing `index.html`.

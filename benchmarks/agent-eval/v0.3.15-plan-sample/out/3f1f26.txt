@@ -1,0 +1,64 @@
+**Goal**: Create a simple, functional tip calculator page that allows users to input a bill amount, select a tip percentage (10%, 15%, or 20%), and displays both the tip amount and the total bill.
+
+---
+
+**R1: Define the user interface (UI) structure**  
+- A form with:  
+  - Input field for the bill amount (e.g., "Bill Amount: $").  
+  - Dropdown to select tip percentage (options: 10%, 15%, 2.0%).  
+  - Two output fields:  
+    - Tip amount (e.g., "Tip: $X.XX")  
+    - Total amount (e.g., "Total: $Y.YY")  
+- A clear, responsive layout with minimal styling (basic HTML/CSS).
+
+---
+
+**R2: Define behavior logic**  
+- When the user selects a percentage and enters a bill amount:  
+  - Calculate tip = bill × (percentage / 100)  
+  - Calculate total = bill + tip  
+  - Display tip and total in the output fields.  
+- Ensure no calculation if input is empty or invalid.
+
+---
+
+**R3: File structure**  
+- `index.html` – main page with form and outputs  
+- `styles.css` – minimal styling for layout and readability  
+- `script.js` – logic for calculations and DOM updates  
+
+---
+
+**R4: Validation & anti-hallucination**  
+- Input validation:  
+  - Bill amount must be a number > 0  
+  - Tip percentage must be one of 10, 15, 20  
+- Anti-hallucination: Only implement what is requested; no extra features (e.g., no currency formatting, no history).  
+- Avoid AI slop: No fluff, no unrequested features.
+
+---
+
+**Check**:  
+- Does it meet user needs? ✅  
+- Is the interface simple and clear? ✅  
+- Is the logic accurate? ✅  
+- Does it avoid hallucination and AI slop? ✅  
+
+✅ Approved.
+
+---
+
+**Saved plan**:  
+- Goal: Tip calculator page with bill input, percentage selection, tip and total display.  
+- R1: UI structure defined.  
+- R2: Behavior logic defined.  
+- R3: File structure: index.html, styles.css, script.js.  
+- R4: Validation and anti-hallucination applied.  
+- Check: All criteria met.  
+
+→ Saved to `.uca/chain/plan.md`  
+
+**Done so far**: R1–R4 (plan complete)  
+**Next step**: Write `index.html` file.  
+
+(Proceed to generate `index.html`.)

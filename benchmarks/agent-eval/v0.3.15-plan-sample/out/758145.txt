@@ -1,0 +1,17 @@
+Goal: Create a to-do list page that allows users to add tasks, mark them as done, delete them, and persist the list across page reloads.
+
+R1: Design a simple HTML page with a form to add tasks, a list to display tasks with checkboxes (to mark as done), and delete buttons. Store the list in localStorage to persist across reloads.
+
+Files: 
+- todo-list.html
+- todo-list.css (optional, for styling)
+- todo-list.js
+
+Check: 
+- The page loads and displays an empty to-do list.
+- A new task can be added via input and button.
+- Tasks can be marked as done with a checkbox.
+- Tasks can be deleted with a delete button.
+- The list persists after a page reload.
+
+Build this? (yes)

@@ -1,0 +1,15 @@
+Goal: Create a unit converter page that allows users to convert between kilometers and miles, and between Celsius and Fahrenheit.
+
+R1: Design a simple, responsive HTML page with two conversion sections: one for distance (km ↔ mi) and one for temperature (°C ↔ °F). Include input fields, output fields, and buttons to trigger conversions. Use JavaScript to handle the calculations and update the output fields dynamically.
+
+Files: 
+- unit-converter.html
+- unit-converter.css
+- unit-converter.js
+
+Check: 
+- The page should have clear, labeled input and output fields.
+- The conversions must be accurate (e.g., 1 km = 0.621371 mi, °C to °F: °F = (°C × 9/5) + 32).
+- The UI should be intuitive and responsive on mobile and desktop.
+
+Build this? (yes)

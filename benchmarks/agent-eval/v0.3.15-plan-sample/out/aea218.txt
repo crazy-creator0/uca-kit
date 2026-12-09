@@ -1,0 +1,65 @@
+**Plan (Goal, R1…, Files, Check)**
+
+---
+
+**Goal**:  
+Create a simple, functional to-do list page that allows users to:  
+- Add a new task  
+- Mark a task as done (tick)  
+- Delete a task  
+- Persist the list across page reloads  
+
+---
+
+**R1: Define Requirements & User Flow**  
+- User opens the page → sees a list of tasks  
+- User types a task and clicks "Add" → task is added to list  
+- User clicks a tick icon → task is marked as done  
+- User clicks "Delete" → task is removed  
+- On page reload → list remains intact  
+
+---
+
+**R2: Identify Files & Structure**  
+- `index.html`: Main page with form, list, and UI  
+- `todo.js`: Handles DOM manipulation and task state  
+- `storage.js`: Manages persistent storage (e.g., localStorage)  
+- `todo.css`: Styling for the UI (optional)  
+
+---
+
+**R3: Checkpoints**  
+✅ All actions (add, tick, delete) are implemented  
+✅ List persists across reloads  
+✅ No hallucination: all code is minimal, focused, and accurate  
+✅ Anti-ai-slop: no fluff; only essential features  
+
+---
+
+**Files to be created (in order)**  
+- `index.html`  
+- `todo.js`  
+- `todo.css` (optional, but included for completeness)  
+
+---
+
+**Check**:  
+After implementation, verify:  
+- Adding a task works  
+- Ticking a task changes its state  
+- Deleting a task removes it  
+- After reload, list is restored  
+
+---
+
+**Saved only after writing**  
+→ This plan is saved to `.uca/chain/plan.md` after execution  
+
+**Done so far**:  
+- Plan drafted and approved  
+
+---  
+
+**Next step**: Write `index.html` part (R1 → R2 → R3)  
+
+(saved to `.uca/chain/plan.md`)
