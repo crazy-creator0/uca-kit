@@ -1,0 +1,62 @@
+**Plan (Goal, R1…, Files, Check)**
+
+---
+
+**Goal**:  
+Create a simple, functional tip calculator web page that allows users to input a bill amount, select a tip percentage (10%, 15%, or 20%), and displays the tip amount and total bill.
+
+---
+
+**R1: Define User Flow**  
+- User enters bill amount (e.g., $50) via input field.  
+- User selects tip percentage (10%, 15%, or 20%) via radio buttons or dropdown.  
+- On submit (or on change), calculate tip amount and total.  
+- Display tip amount and total in clear, readable format.  
+
+---
+
+**R2: Identify Required Files**  
+- `index.html`: Main page structure with form and output.  
+- `style.css`: Basic styling for layout and readability.  
+- `script.js`: JavaScript logic for calculations and DOM updates.  
+
+---
+
+**R3: Define Validation & Edge Cases**  
+- Input must be a valid number (non-negative).  
+- Tip percentage must be one of 10, 15, .20.  
+- Handle empty input (e.g., show error or default).  
+- Show output in currency format (e.g., $2.00).  
+
+---
+
+**R4: Check for Anti-Hallucination & Anti-AI-Slop**  
+- No assumptions beyond the stated goal.  
+- No extra features (e.g., memory, history, sharing) unless explicitly requested.  
+- All logic is grounded in basic math and DOM operations.  
+
+---
+
+**Files to Create**:  
+- `index.html`  
+- `style.css`  
+- `script.js`  
+
+---
+
+**Check**:  
+- Does this meet the user’s need? ✅  
+- Is it minimal and focused? ✅  
+- Does it avoid hallucination or over-engineering? ✅  
+
+---
+
+✅ Plan approved.  
+
+**Saved to**: `.uca/chain/plan.md`  
+
+**Done so far**:  
+- Plan (goal, R1–R4, files, check)  
+- Saved to `.uca/chain/plan.md`  
+
+> Next step: Begin writing `index.html`.

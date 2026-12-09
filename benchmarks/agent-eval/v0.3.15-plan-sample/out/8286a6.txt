@@ -1,0 +1,65 @@
+**Goal**: Create a unit converter page that allows users to convert between kilometers and miles, and between Celsius and Fahrenheit.
+
+---
+
+**R1: Define Requirements**
+
+- User inputs a value in one unit.
+- User selects the conversion type (km ↔ mi, °C ↔ °F).
+- The page displays the converted value in the target unit.
+- The interface should be clean, intuitive, and responsive.
+- No external dependencies; all logic implemented in the page.
+
+---
+
+**R2: Design UI Structure**
+
+- A simple form with:
+  - Input field for value (e.g., "5").
+  - Dropdown or radio buttons for unit selection (e.g., "km", "mi", "°C", "°F").
+  - Output field showing converted value.
+- A "Convert" button (optional; conversion can be on input change).
+- Labels and clear instructions.
+
+---
+
+**R3: Implement Conversion Logic**
+
+- km to mi: `mi = km * 0.621371`
+- mi to km: `km = mi * 1.60934`
+- °C to °F: `°F = °C * 9/5 + 32`
+- °F to °C: `°C = (°F - 32) * 5/9`
+
+---
+
+**R4: File Structure**
+
+- `unit-converter.html` – Main HTML page with form and output.
+- `unit-converter.js` – JavaScript for handling input and conversions.
+- `unit-converter.css` – CSS for styling (minimal, responsive).
+
+---
+
+**R5: Validation & Anti-Hallucination**
+
+- Input must be a valid number.
+- Prevent conversion if input is empty or invalid.
+- All formulas are standard, well-known, and verified.
+- No hallucinated or speculative logic.
+
+---
+
+**R6: Check**
+
+- Does the page allow bidirectional conversion?
+- Does it handle edge cases (e.g., 0, negative numbers)?
+- Is the UI simple and accessible?
+- Is all code self-contained and readable?
+
+---
+
+✅ Plan approved.
+
+**Saved to**: `.uca/chain/plan.md`
+
+> (Saved only after writing. This part is now saved.)

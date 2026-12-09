@@ -1,0 +1,31 @@
+**Goal**: Create a to-do list page that allows users to add tasks, mark them as done, delete them, and persist the list across page reloads.
+
+---
+
+**R1: Define core functionality**  
+- Add a task (input field + button)  
+- Tick a task as done (toggle checkbox)  
+- Delete a task (delete button)  
+- Persist list across reloads using local storage  
+
+---
+
+**Files**  
+- `todo.html` – HTML structure  
+- `todo.css` – Styling (minimal, responsive)  
+- `todo.js` – JavaScript logic (DOM manipulation, local storage)  
+
+---
+
+**Check**  
+- [ ] All actions are implemented  
+- [ ] Data persists after reload  
+- [ ] UI is intuitive and responsive  
+- [ ] No errors in browser console  
+
+---
+
+✅ Plan saved to `.uca/chain/plan.md`  
+
+**Next step**: Write `todo.html` (first part)  
+**Done so far**: Plan created, files defined, check list initiated

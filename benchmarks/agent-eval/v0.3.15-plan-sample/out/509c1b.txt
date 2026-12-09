@@ -1,0 +1,64 @@
+**Plan (Goal, R1…, Files, Check)**
+
+---
+
+**Goal**:  
+Create a simple, functional to-do list page that allows users to:  
+- Add a new task  
+- Mark a task as done (tick it)  
+- Delete a task  
+- Persist the list across page reloads  
+
+---
+
+**R1: Define Core Features**  
+- Add task input and button  
+- List of tasks with "tick" and "delete" actions  
+- Local storage persistence (e.g., `localStorage`) to retain data after reload  
+
+---
+
+**R2: Identify Required Files**  
+- `index.html` – Main page with structure  
+- `style.css` – Styling for UI (minimal, clean)  
+- `script.js` – Logic for adding, ticking, deleting, and saving tasks  
+
+---
+
+**R3: User Flow & Interaction Design**  
+1. User opens page → sees list of tasks  
+2. User types task → hits "Add" → task appears  
+3. User clicks "Tick" → task marked as done  
+4. User clicks "Delete" → task removed  
+5. Page reloads → list remains intact  
+
+---
+
+**R4: Data Persistence Strategy**  
+- Store tasks as JSON array in `localStorage`  
+- Key: `"todo-list"`  
+- On load: retrieve from `localStorage`  
+- On save: write to `localStorage` after each change  
+
+---
+
+**R5: Anti-Hallucination & Anti-AI Slop Checks**  
+- No assumptions about user behavior beyond defined actions  
+- All actions are explicitly defined in the flow  
+- No vague or speculative features  
+- No unverified dependencies (e.g., no server or backend)  
+
+---
+
+**Check**:  
+✅ All features are simple, actionable, and match user request  
+✅ Persistence is local and reliable  
+✅ No external tools or complex logic  
+✅ All components are standalone and minimal  
+
+---
+
+**Saved**  
+→ Plan written and saved to `.uca/chain/plan.md`  
+
+**Next Step**: Write `index.html` part (R6)

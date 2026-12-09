@@ -1,0 +1,16 @@
+Goal: Create a tip calculator page where users can enter a bill amount, select a tip percentage (10%, 15%, or 20%), and see the calculated tip and total amount.
+
+R1: Design the user interface with input fields for bill amount and tip percentage selection. Implement logic to calculate tip and total based on user input. Ensure the output is clearly displayed.
+
+Files: 
+- `tip-calculator.html` (structure and UI)
+- `tip-calculator.js` (logic for tip calculation)
+- `tip-calculator.css` (styling)
+
+Check: 
+- Does the page allow users to input a bill amount?
+- Can users select 10%, 15%, or 20% tip?
+- Does the page correctly calculate the tip and total?
+- Is the result displayed clearly?
+
+Build this? (yes)
