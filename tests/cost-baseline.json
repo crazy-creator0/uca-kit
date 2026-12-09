@@ -12,7 +12,7 @@
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "small build standard": {
-    "tokens": 4949,
+    "tokens": 4947,
     "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands Round 2 adds a second-device step (device, open, answer) so the owner's check fits the same steps file."
   },
   "task bug standard": {
@@ -24,11 +24,11 @@
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task newApp standard": {
-    "tokens": 8391,
-    "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands Round 2 adds a second-device step (device, open, answer) so the owner's check fits the same steps file."
+    "tokens": 8403,
+    "reason": "0.3.15: +12 tokens in the new-app pack's check step: \"a fetch or your own script is not a page check\", after the 0.3.13 yoga run reported a page checked by HTTP fetch and never ran the page check (benchmarks/agent-eval/v0.3.13-browser). The small-build pack carries the same words in place of its \"local files work; --start\" note, which uca-check now covers by finding index.html itself."
   },
   "task smallBuild standard": {
-    "tokens": 4949,
+    "tokens": 4947,
     "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands Round 2 adds a second-device step (device, open, answer) so the owner's check fits the same steps file."
   },
   "task audit standard": {
@@ -40,7 +40,7 @@
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "small build full": {
-    "tokens": 5106,
+    "tokens": 5104,
     "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands Round 2 adds a second-device step (device, open, answer) so the owner's check fits the same steps file."
   },
   "task bug full": {
@@ -52,11 +52,11 @@
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task newApp full": {
-    "tokens": 8548,
-    "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands Round 2 adds a second-device step (device, open, answer) so the owner's check fits the same steps file."
+    "tokens": 8560,
+    "reason": "0.3.15: +12 tokens in the new-app pack's check step: \"a fetch or your own script is not a page check\", after the 0.3.13 yoga run reported a page checked by HTTP fetch and never ran the page check (benchmarks/agent-eval/v0.3.13-browser). The small-build pack carries the same words in place of its \"local files work; --start\" note, which uca-check now covers by finding index.html itself."
   },
   "task smallBuild full": {
-    "tokens": 5106,
+    "tokens": 5104,
     "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands Round 2 adds a second-device step (device, open, answer) so the owner's check fits the same steps file."
   },
   "task audit full": {

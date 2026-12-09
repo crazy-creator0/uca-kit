@@ -34,7 +34,8 @@ function usage() {
 
   --dir        the app's folder (default: here); tests, start and readiness run there
   --start      the command that starts the app; it is stopped when the round ends
-  --page       the page to check, http://localhost:PORT/path or an HTML file
+  --page       the page to check, http://localhost:PORT/path or an HTML file (left out: index.html is
+               found by itself; an app that needs starting is reported as page NOT RUN)
   --steps      the user's steps for the page check (see uca-page-check.cjs --help)
   --test       the test command (default: npm test when package.json declares one)
   --ui         UI files or folder for the design check
@@ -192,11 +193,29 @@ function readinessSummary(output) {
   }
 }
 
+// With no --page: a page is never skipped in silence. A plain page (index.html or public/index.html, no start
+// script) is checked as a file; an app that needs starting, or other HTML files, get a page line saying NOT RUN.
+function findPage(dir) {
+  let start = false;
+  try {
+    start = Boolean((JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).scripts || {}).start);
+  } catch {}
+  const index = ["index.html", path.join("public", "index.html")].find((file) => fs.existsSync(path.join(dir, file)));
+  const html = index || fs.readdirSync(dir).find((file) => /\.html?$/i.test(file));
+  if (start && html) return { missing: 'NOT RUN: this app starts with npm start; add --start "npm start" --page http://localhost:PORT/' };
+  if (index) return { page: index };
+  if (html) return { missing: `NOT RUN: no index.html; add --page ${html}` };
+  return null;
+}
+
 async function round(options, root) {
   const dir = path.resolve(root, options.dir);
   if (!fs.existsSync(dir)) throw new UsageError(`Not a folder: ${options.dir}`);
   const results = [];
   const add = (name, status, detail, lines = []) => results.push({ name, status, detail, lines });
+  const found = options.page ? null : findPage(dir);
+  if (found && found.missing) add("page", "FAIL", found.missing);
+  const pageOption = options.page || (found && found.page) || null;
 
   const test = options.test || defaultTest(dir);
   if (test) {
@@ -212,13 +231,13 @@ async function round(options, root) {
       if (server.ok) add("start", "PASS", `${options.start}, ${options.page} answers`);
       else add("start", "FAIL", server.exited ? `${options.start} exited before ${options.page} answered` : `${options.page} did not answer in ${START_WAIT_MS / 1000} s`, tail(server.log.join("")));
     }
-    if (options.page && (!server || server.ok)) {
-      const page = /^https?:/.test(options.page) ? options.page : path.resolve(dir, options.page);
+    if (pageOption && (!server || server.ok)) {
+      const page = /^https?:/.test(pageOption) ? pageOption : path.resolve(dir, pageOption);
       const args = [page];
       if (options.steps) args.push("--steps", path.resolve(root, options.steps));
       const result = runScript("uca-page-check.cjs", args, dir);
       if (!result) add("page", "SKIP", "uca-page-check.cjs is not installed");
-      else if (result.code === 0) add("page", "PASS", tail(result.output, 1)[0] || "passed");
+      else if (result.code === 0) add("page", "PASS", `${found ? `${pageOption} (found by itself), ` : ""}${tail(result.output, 1)[0] || "passed"}${options.steps ? "" : "; layout only: the user's steps need --steps"}`);
       else if (result.code === 3) add("page", "FAIL", "the page could not be opened; check it by reading the code instead", tail(result.output, 3));
       else {
         const failures = tail(result.output, 200).filter((line) => /^FAIL\b/.test(line));

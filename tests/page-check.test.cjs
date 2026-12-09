@@ -270,6 +270,10 @@ test("without Playwright page errors, console errors and overflow are caught, an
     const wide = await run([`${site.url}#wide`, "--widths", "390"], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
     assert.match(wide.out, /FAIL\s+no horizontal overflow \(\d+px wider than the window\)/);
     assert.match(wide.out, /ok\s+no console errors/);
+    // 9 Dec: a page wider than the window that cannot scroll sideways (overflow-x clip) is a note, not a failure.
+    const clipped = await run([`${site.url}#clipped`, "--widths", "390"], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
+    assert.match(clipped.out, /note\s+no sideways scroll, but \d+px of the page is cut off by overflow-x hidden or clip/);
+    assert.doesNotMatch(clipped.out, /FAIL\s+no horizontal overflow/);
   } finally {
     site.stop();
   }

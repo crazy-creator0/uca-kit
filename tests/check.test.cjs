@@ -38,7 +38,8 @@ test("a failing test keeps the round going and asks for one more round", () => {
   assert.equal(result.status, 1);
   assert.match(result.stdout, /FAIL tests: .* exited 3/);
   assert.match(result.stdout, /design: /, "the design check still ran after the test failed");
-  assert.match(result.stdout, /Next: fix every FAIL above \(tests\), then run this command once more\./);
+  assert.match(result.stdout, /FAIL page: NOT RUN: no index\.html; add --page page\.html/, "a page with no --page is never skipped in silence");
+  assert.match(result.stdout, /Next: fix every FAIL above \(page, tests\), then run this command once more\./);
   assert.equal(fs.readFileSync(path.join(root, ".uca", "private", ".gitignore"), "utf8"), "*\n");
 });
 
@@ -76,7 +77,7 @@ test("the new-build steps run the round as one command and keep every check", ()
   assert.ok(!tiers.lite.include.includes("scripts/uca-check.cjs"), "lite ships no workflows");
   const small = fs.readFileSync(path.join(ROOT, ".agents", "workflows", "new-project", "small.md"), "utf8");
   const steps = fs.readFileSync(path.join(ROOT, ".agents", "workflows", "new-project", "steps.md"), "utf8");
-  assert.match(small, /an HTML page: `node scripts\/uca-check\.cjs --page <page> --steps <file>` \(local files work; `--start` for a server\)\. Checks run as one round, one command/);
+  assert.match(small, /an HTML page: `node scripts\/uca-check\.cjs --page <page> --steps <file>`, not a fetch or your own script\. Checks run as one round, one command/);
   assert.match(steps, /one command when installed: `node scripts\/uca-check\.cjs`/);
   assert.match(steps, /runs the tests, the page check at phone and laptop width and the design check, then stops the app/);
   for (const pack of ["new-app.md", "small-build.md"]) {
@@ -97,4 +98,20 @@ test("a second device is a step in the same file, so the owner's view needs no s
   for (const file of [".agents/workflows/new-project/steps.md", ".agents/skills/testing-and-code-review/parts/user-check.md", ".agents/packs/new-app.md"]) {
     assert.match(fs.readFileSync(path.join(ROOT, file), "utf8"), /another device \(the owner's laptop\) is a line in the steps file/i, file);
   }
+});
+
+// 9 Dec: in the 0.3.13 yoga run a model never ran the page check. A round with no --page now never skips it in silence.
+test("with no --page, index.html is checked by itself and an app that needs starting gets page NOT RUN", () => {
+  const plain = folder({ "index.html": '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title></head><body><h1>Hi</h1></body></html>' });
+  const found = run([], plain);
+  assert.match(found.stdout, /(PASS|FAIL) page: |page: index\.html/);
+  assert.doesNotMatch(found.stdout, /NOT RUN/);
+  const app = folder({ "package.json": JSON.stringify({ scripts: { start: "node server.js" } }), "public/index.html": "<p>x</p>" });
+  const missing = run([], app);
+  assert.equal(missing.status, 1);
+  assert.match(missing.stdout, /FAIL page: NOT RUN: this app starts with npm start; add --start "npm start" --page http:\/\/localhost:PORT\//);
+  const other = folder({ "tip.html": "<p>x</p>" });
+  assert.match(run([], other).stdout, /FAIL page: NOT RUN: no index\.html; add --page tip\.html/);
+  const api = folder({ "package.json": JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }) });
+  assert.doesNotMatch(run([], api).stdout, /page:/);
 });
