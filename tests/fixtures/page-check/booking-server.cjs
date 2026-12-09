@@ -14,6 +14,7 @@ if (location.hash === "#boom") { console.error("planted console error"); setTime
 if (location.hash === "#wide") wide.style.width = "3000px";
 if (location.hash === "#refused") fetch("/api/full");
 if (location.hash === "#missing") { const tag = document.createElement("script"); tag.src = "/missing.js"; document.head.append(tag); }
+if (location.hash === "#late") setTimeout(() => { msg.textContent = "Booked later"; }, 1200);
 if (location.hash === "#clipped") { wide.style.width = "3000px"; document.body.style.overflowX = "clip"; }
 </script>`);
 const OWNER = page("Owner", `<h1>Roster</h1><ul id="list"></ul><button id="cancel">Cancel class</button><p id="note"></p>

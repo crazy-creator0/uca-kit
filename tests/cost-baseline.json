@@ -24,8 +24,8 @@
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task newApp standard": {
-    "tokens": 8403,
-    "reason": "0.3.15: +12 tokens in the new-app pack's check step: \"a fetch or your own script is not a page check\", after the 0.3.13 yoga run reported a page checked by HTTP fetch and never ran the page check (benchmarks/agent-eval/v0.3.13-browser). The small-build pack carries the same words in place of its \"local files work; --start\" note, which uca-check now covers by finding index.html itself."
+    "tokens": 8440,
+    "reason": "0.3.15: +49 tokens in the new-app pack. +12: \"a fetch or your own script is not a page check\", after the 0.3.13 yoga run checked the page by HTTP fetch and never ran the page check (benchmarks/agent-eval/v0.3.13-browser). +37: the steps-file lines inline in place of \"--help lists the rest\", after the 9 Dec gate-4 Haiku runs spent calls reading --help for both scripts and fixing the steps file (benchmarks/agent-eval/v0.3.15-gate4)."
   },
   "task smallBuild standard": {
     "tokens": 4947,
@@ -52,8 +52,8 @@
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task newApp full": {
-    "tokens": 8560,
-    "reason": "0.3.15: +12 tokens in the new-app pack's check step: \"a fetch or your own script is not a page check\", after the 0.3.13 yoga run reported a page checked by HTTP fetch and never ran the page check (benchmarks/agent-eval/v0.3.13-browser). The small-build pack carries the same words in place of its \"local files work; --start\" note, which uca-check now covers by finding index.html itself."
+    "tokens": 8597,
+    "reason": "0.3.15: +49 tokens in the new-app pack. +12: \"a fetch or your own script is not a page check\", after the 0.3.13 yoga run checked the page by HTTP fetch and never ran the page check (benchmarks/agent-eval/v0.3.13-browser). +37: the steps-file lines inline in place of \"--help lists the rest\", after the 9 Dec gate-4 Haiku runs spent calls reading --help for both scripts and fixing the steps file (benchmarks/agent-eval/v0.3.15-gate4)."
   },
   "task smallBuild full": {
     "tokens": 5104,

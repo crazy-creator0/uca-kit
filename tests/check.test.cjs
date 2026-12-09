@@ -52,7 +52,7 @@ test("a check that fails in two rounds is written to next.md once, and the repor
   const next = fs.readFileSync(path.join(root, ".uca", "private", "next.md"), "utf8");
   assert.match(next, /## Next milestone\nOnline payments\./, "what the model wrote is kept");
   assert.equal(next.match(/page: failed in two check rounds/g).length, 1);
-  assert.match(render(failing, ["page"]), /Stop: page failed in two rounds and is in \.uca\/private\/next\.md\. Do not fix it a third time: move on and report it under Still unknown\./);
+  assert.match(render(failing, ["page"]), /Stop: page failed in two rounds and is in \.uca\/private\/next\.md\. Do not fix it a third time or re-check it with a script of your own: move on and report it under Still unknown\./);
 });
 
 test("a pass resets the count, so two failures must be in a row", () => {
