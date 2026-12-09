@@ -1,0 +1,73 @@
+**Plan (Goal, R1…, Files, Check)**
+
+---
+
+**Goal**:  
+Create a simple, functional unit converter page that allows users to convert between:
+
+- Kilometres and Miles  
+- Celsius and Fahrenheit  
+
+The page should be clean, user-friendly, and include input fields, conversion buttons, and output displays.
+
+---
+
+**R1: Define Core Components**  
+- Input field for user entry (e.g., "Enter value")  
+- Dropdown or radio buttons to select unit type (e.g., "Kilometres ↔ Miles", "Celsius ↔ Fahrenheit")  
+- Conversion button (e.g., "Convert")  
+- Output field to show result (e.g., "Result: 5.6 miles")  
+- Clear button (optional)  
+
+---
+
+**R2: Define Conversion Logic**  
+- Kilometres to Miles: `miles = km × 0.621371`  
+- Miles to Kilometres: `km = miles × 1.60934`  
+- Celsius to Fahrenheit: `f = c × 9/5 + 32`  
+- Fahrenheit to Celsius: `c = (f -  32) × 5/9`  
+
+These formulas will be implemented in JavaScript.
+
+---
+
+**R3: File Structure**  
+- `index.html` – Main page with structure and UI  
+- `script.js` – Contains conversion logic and event handlers  
+- `styles.css` – Basic styling for layout and responsiveness  
+
+---
+
+**R4: User Flow**  
+1. User loads the page  
+2. Selects unit type (e.g., "Kilometres ↔ Miles")  
+3. Enters a value  
+4. Clicks "Convert"  
+5. Result is displayed  
+6. Optional: Clear button resets input  
+
+---
+
+**R5: Validation & Edge Cases**  
+- Input must be a valid number  
+- Handle empty input with a user-friendly message  
+- Avoid floating-point errors by using standard JavaScript math  
+
+---
+
+**Check**:  
+- All conversion formulas are accurate  
+- UI is intuitive and accessible  
+- No hallucinated or incorrect logic  
+- All files are correctly named and structured  
+
+---
+
+✅ Plan approved.  
+Saved to `.uca/chain/plan.md`  
+
+**Done so far**:  
+- Plan (goal, R1…, files, check)  
+- Saved to `.uca/chain/plan.md`  
+
+Waiting for next instruction.

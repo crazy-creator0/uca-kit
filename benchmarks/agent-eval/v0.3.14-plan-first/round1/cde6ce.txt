@@ -1,0 +1,77 @@
+**Goal**: Create a simple tip calculator page where users can enter a bill amount, select a tip percentage (10%, 15%, or 20%), and see the tip amount and total bill.
+
+**R1**: Design the user interface (UI) with input fields, dropdown for tip percentage, and output for tip and total.  
+**R2**: Implement JavaScript logic to calculate tip and total based on user input.  
+**R3**: Ensure the page is responsive and accessible (e.g., clear labels, valid form structure).  
+**R4**: Test with sample inputs (e.g., $100, $50, $20) to verify correctness.  
+
+**Files**:  
+- `index.html` – HTML structure of the page  
+- `script.js` – JavaScript for calculations  
+- `styles.css` – Basic styling for layout  
+
+**Check**:  
+- [ ] UI is intuitive and matches requirements  
+- [ ] Tip and total are correctly computed  
+- [ ] No errors on input (e.g., empty fields, invalid numbers)  
+
+> go ahead  
+
+Saved only after writing.  
+**Done so far**:  
+- Goal: Create a tip calculator page with bill input, tip selection (10%, 15%, 2.0%), and display of tip and total.  
+- R1: Design UI with HTML structure.  
+- R2: Implement JavaScript logic.  
+- R3: Ensure accessibility and responsiveness.  
+- R4: Test with sample inputs.  
+
+**Plan (R1)**:  
+Create `index.html` with form elements:  
+- Label and input for bill amount (e.g., "Bill Amount: $").  
+- Dropdown for tip percentage: "10%", "15%", "20%".  
+- Display section for tip and total (e.g., "Tip: $X, Total: $Y").  
+
+> Writing R1 part: HTML structure.  
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tip Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Tip Calculator</h1>
+    <form id="tipForm">
+      <label for="billAmount">Bill Amount ($):</label>
+      <input type="number" id="billAmount" name="billAmount" required />
+      
+      <label for="tipPercent">Tip Percentage:</label>
+      <select id="tipPercent" name="tipPercent">
+        <option value="10">10%</option>
+        <option value="15">15%</option>
+        <option value="20">20%</option>
+      </select>
+      
+      <div id="result">
+        <p>Tip: <span id="tipAmount">--</span></p>
+        <p>Total: <span id="totalAmount">--</span></p>
+      </div>
+    </form>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
+```
+
+Saved.  
+**Done so far**:  
+- R1: HTML structure complete.  
+- R2: JavaScript logic to be implemented.  
+- R3: Styling to be added.  
+- R4: Testing to be done.  
+
+Next step: Implement JavaScript logic.

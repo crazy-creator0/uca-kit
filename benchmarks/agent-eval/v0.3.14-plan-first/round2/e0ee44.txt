@@ -1,0 +1,51 @@
+**Plan (Goal, R1…, Files, Check)**
+
+---
+
+**Goal**:  
+Create a to-do list page that allows users to:  
+- Add a new task  
+- Mark a task as done (tick)  
+- Delete a task  
+- Persist the list across page reloads  
+
+---
+
+**R1: Define Requirements**  
+- User interface: simple form to add tasks, list of tasks with "tick" and "delete" actions  
+- Data persistence: store tasks in browser storage (e.g., localStorage)  
+- State management: maintain list state without server dependency  
+- No external dependencies beyond browser APIs  
+
+---
+
+**R2: Select Files**  
+- `index.html` – main page with form and list  
+- `style.css` – styling for clean UI  
+- `script.js` – logic for adding, ticking, deleting, and saving tasks  
+
+---
+
+**R3: Checkpoints**  
+- [ ] Task form adds input to list  
+- [ ] Clicking a task ticks it (marks as done)  
+- [ ] Clicking "delete" removes the task  
+- [ ] On page reload, tasks are restored from localStorage  
+- [ ] All operations work without server or backend  
+
+---
+
+**Files to be created (initial)**  
+- `index.html`  
+- `style.css`  
+- `script.js`  
+
+---
+
+**Done so far**:  
+None  
+
+---
+
+✅ **Saved to `.uca/chain/plan.md`**  
+(End of plan — waiting for approval to proceed.)

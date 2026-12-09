@@ -1,0 +1,48 @@
+```md
+# UCA Lite Plan
+
+## R1: Understand the task
+- Create a tip calculator page
+- User inputs: bill amount, tip percentage (10%, 15%, 20%)
+- Output: tip amount and total amount
+- Must be a web page (HTML/CSS/JavaScript)
+
+## R2: Identify required components
+- HTML structure for form and results
+- CSS for styling (simple, clean layout)
+- JavaScript for calculations
+
+## R3: Design the flow
+1. User enters bill amount in input field
+2. User selects tip percentage (radio buttons)
+3. On submit, JavaScript calculates:
+   - Tip = bill × (percentage / 100)
+   - Total = bill + tip
+4. Display tip and total in result section
+
+## R-1: Anti-hallucination check
+- Does the task require a backend? No → frontend only
+- Is a full app needed? No → simple page
+- Is external data required? No → only user input
+
+## R-2: Anti-ai-slop check
+- Total diff: ~15 lines (minimal)
+- No fluff, only essential parts
+- Directly addresses user request
+
+## R3: Build implementation
+- Create HTML structure with form
+- Add CSS for responsive layout
+- Write JavaScript for logic
+
+## R4: Save plan to file
+- Save to `.uca/chain/plan.md`
+- Mark as "Done so far: R1–R3"
+
+## R5: Final output
+- A simple, functional tip calculator page
+- No dependencies, no errors
+- User can enter bill and select tip %, see result instantly
+
+Done so far: R1–R3
+```

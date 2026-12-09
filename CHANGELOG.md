@@ -2,6 +2,26 @@
 
 All notable changes are listed here. The project is early-stage, and nothing below has been benchmarked against real models.
 
+## 0.3.14 (2026-12-09)
+
+Lite's entry file now opens with the plan rule, so a small model sees it without opening `.agents/CORE.md`. In the gate-6 run, `qwen3:4b` with lite 0.3.13 built a correct page but never showed a plan; it had not read CORE.md, where the rule was. With the rule on top, a 4B model showed a plan before any code in 15 of 18 tries, against 1 of 18 before, but it stopped there in only 8 of 18.
+
+Release contract
+- **Claim:** in lite, the file the host loads by itself starts with: "FIRST: for a new app, page or tool, reply only with a plan (goal, R1…, files, check), then end and wait. Once approved, save it…", followed by the plan-file steps and "Say saved only after writing." With `qwen3:4b-instruct`, the first reply showed a plan before any code in 15 of 18 tries (1 of 18 with the 0.3.13 file) and had no code at all in 8 of 18 (1 of 18). The README now advises a non-thinking instruct model for small local models on a slow computer.
+- **Boundaries:** lite only; standard and max already open with an always-on "do not start coding, wait for go ahead" section and are unchanged. All 11 platforms and three tiers install and are tested in CI. The rule names no model or host. Runs: one model family (`qwen3`, 4B) on one computer's CPU, called through Ollama's API with no host, first reply only.
+- **Evidence:** `benchmarks/agent-eval/v0.3.14-plan-first/` (protocol fixed in the plan before round 1; replies scored blind before the key was opened). Two rounds of 3 prompts x 3 runs x 2 arms; round 2 removed the quoted "go ahead" after round 1 showed the model writing it itself. Gate-6 background run (OpenCode, `qwen3:4b`, lite 0.3.13): correct tip calculator at 10, 15 and 20 percent, checked in a browser; no plan, no wait, no Changed/Checks report.
+- **Limits:** the pass bar fixed before the runs (plans and stops in at least 8 of 9) was not met in either round (4 of 9 each). In about half the tries the model shows the plan and then builds anyway, so the user should check the first reply. Nearly every reply with the new line says the plan is saved, which it could not be in this test (no tools); "Say saved only after writing" did not stop that. The build after approval was not measured. Inside OpenCode on the same CPU, sessions timed out before a first reply or failed to compact; the kit cannot shorten a host's own instructions. One run per prompt per round; no mid or frontier model ran this release, because their tiers did not change.
+- **Cost:** lite always-on 935 (930); lite worst case 1,600 (1,595), at its limit; lite small build 1,198 (1,193). Standard 2,112 and max 2,269 unchanged. Paid mostly by shorter Builds and Skills lines in the same file. Reasons in `tests/cost-baseline.json`. In the tests, replies with the new line used about 38 percent fewer output tokens (15,318 against 24,533 over 18 calls), because a plan is shorter than a page.
+- **Rollback:** if a later run shows lite models skipping work or planning worse, `.agents/lite/AGENTS.md` goes back to its 0.3.13 text and the lite cost numbers to 930 and 1,595.
+
+Changed
+- **Plan rule first in lite.** `.agents/lite/AGENTS.md` starts with the plan rule, folded together with the plan-file steps; the Skills line is shorter. CORE.md's R-NEW is unchanged.
+- **Small local models.** The README's tier section advises an instruct model that does not think first (one test: 70 seconds against 519 for the same plan) and says to check the first reply. OPENCODE-SETUP.md lists OpenCode's first-reply timeout on a CPU as a known limit.
+- `benchmarks/agent-eval/v0.3.14-plan-first/`: the two run scripts, every reply, the keys and the blind scores.
+
+uca-audit and checks
+- What ran, on this commit: `node tests/verify.cjs` (exit code checked), `npm run check` and `npm run check:bench`, `node scripts/uca-pack.cjs --check` (packs up to date), the cost ratchet (71 of 71, every rise with its reason), `npm pack --dry-run` (136 files, version 0.3.14), and uca-audit: `node scripts/uca-readiness.cjs .` (Gold, 25 of 26, with 1 item for a person to confirm, as in 0.3.13), `node scripts/uca-audit-check.cjs .` (0 findings in 199 files), `node scripts/uca-wiring-check.cjs .` (one item for a person: the redirect page `demo/docs/index.html` has no link to it, by design), `node scripts/uca-chain-check.cjs` (pass) and the design check on the demo page (no template tells).
+
 ## 0.3.13 (2026-12-08)
 
 The page check now opens a browser on a computer without Playwright: it uses an installed Chrome, Edge or Chromium. On 0.3.12, OpenCode with Big Pickle found no browser on the maintainer's Windows computer and wrote its own Chrome script instead. With no browser at all, the check now tells the model not to write one.

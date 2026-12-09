@@ -1,0 +1,21 @@
+**Goal**: Create a simple to-do list page that allows users to add tasks, mark them as done, delete them, and persist the list across page reloads.
+
+**R1**: Design the user interface (UI) for adding, marking as done, and deleting tasks.  
+**R2**: Implement localStorage to persist the to-do list across page reloads.  
+**R3**: Write the HTML, CSS, and JavaScript code for the page.  
+**R4**: Test functionality: add task → mark as done → delete → reload → list remains.  
+**R5**: Ensure no hallucination or AI slop; verify data is stored correctly and behavior matches expectations.
+
+**Files**:  
+- `index.html`  
+- `style.css`  
+- `script.js`
+
+**Check**:  
+- [ ] UI is clear and intuitive  
+- [ ] Tasks persist after reload  
+- [ ] All actions work without errors  
+- [ ] No hallucinated or over-engineered features  
+
+STOP.  
+go ahead

@@ -1,0 +1,73 @@
+**Goal**: Create a simple tip calculator page where users can enter a bill amount, select a tip percentage (10%, 15%, or 20%), and see the calculated tip and total amount.
+
+**R1**: Design the HTML structure with form inputs for bill amount and tip selection, and output fields for tip and total.  
+**R2**: Implement JavaScript to calculate tip and total based on user input.  
+**R3**: Ensure the page is responsive and user-friendly with clear labels and input validation.  
+**R4**: Save the plan to `.uca/chain/plan.md` and proceed.
+
+**Files**:
+- `tip-calculator.html` (HTML structure)
+- `tip-calculator.js` (JavaScript logic)
+- `styles.css` (optional styling)
+
+**Check**:
+- All inputs are properly labeled.
+- Tip calculation logic is correct (e.g., 15% of bill = 0.15 × bill).
+- Output displays tip and total clearly.
+- Page works in browser without errors.
+
+> go ahead
+
+saved only after writing.  
+Writing part: R1 — HTML structure.
+
+```markdown
+## R1: HTML Structure
+
+### Plan
+Create a clean, minimal HTML page with:
+- A heading: "Tip Calculator"
+- A label and input field for the bill amount (e.g., "Bill Amount: $")
+- A label and radio buttons for tip percentages: 10%, 15%, %20
+- Two output fields: "Tip Amount" and "Total Amount"
+- A button to trigger calculation (optional)
+
+### Implementation
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tip Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <h1>Tip Calculator</h1>
+  <p>Enter the bill amount and select a tip percentage:</p>
+
+  <label for="bill">Bill Amount ($):</label>
+  <input type="number" id="bill" placeholder="e.g., 50" />
+
+  <p>Choose tip percentage:</p>
+  <label><input type="radio" name="tip" value="10" /> 10%</label><br>
+  <label><input type="radio" name="tip" value="15" /> 15%</label><br>
+  <label><input type="radio" name="tip" value="20" /> 20%</label><br>
+
+  <div id="result">
+    <p>Tip Amount: <span id="tip-amount">-</span></p>
+    <p>Total Amount: <span id="total-amount">-</span></p>
+  </div>
+
+  <script src="tip-calculator.js"></script>
+</body>
+</html>
+```
+
+### Done so far
+- R1: HTML structure drafted and implemented.
+- File: `tip-calculator.html` created with structure.
+- Next: R2 — JavaScript logic for tip calculation.
+
+Saved to `.uca/chain/plan.md`.
+```
