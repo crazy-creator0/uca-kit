@@ -586,11 +586,19 @@ function watchPage(page, session) {
     dialog.accept(text).catch(() => {});
   });
   page.on("pageerror", (error) => session.pageErrors.push(String(error.message || error).split("\n")[0].slice(0, 100)));
-  page.on("console", (message) => { if (message.type() === "error") session.consoleErrors.push(message.text().split("\n")[0].slice(0, 100)); });
+  page.on("console", (message) => {
+    if (message.type() !== "error") return;
+    const text = message.text().split("\n")[0].slice(0, 100);
+    // A request the app refused on purpose (a full class: 409, a bad name: 400) is logged by the browser as an error.
+    // It is a note, not a failure; a missing file (404) and server errors (5xx) still fail.
+    const refused = /Failed to load resource: the server responded with a status of (4(?!04)\d\d)/.exec(text);
+    if (refused) session.refused.push(refused[1]);
+    else session.consoleErrors.push(text);
+  });
 }
 
 // Steps run on the current device's page; "device" opens a separate browser context, as a second phone or laptop.
-async function runSteps(main, steps, report, session = { answer: "", pageErrors: [], consoleErrors: [] }) {
+async function runSteps(main, steps, report, session = { answer: "", pageErrors: [], consoleErrors: [], refused: [] }) {
   const devices = new Map([["main", main]]);
   let page = main;
   for (const step of steps) {
@@ -736,7 +744,7 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
     for (const width of options.widths) {
       report.heading(`width ${width}px`);
       const page = await browser.newPage({ viewport: { width, height: 800 } });
-      const session = { browser, url: target.url, answer: "", pageErrors: [], consoleErrors: [] };
+      const session = { browser, url: target.url, answer: "", pageErrors: [], consoleErrors: [], refused: [] };
       const { pageErrors, consoleErrors } = session;
       watchPage(page, session);
       try {
@@ -754,6 +762,7 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
       report.check(facts.unnamed === 0, "every control has a name", `${facts.unnamed} without a label or text`);
       report.check(pageErrors.length === 0, "no page errors", pageErrors[0]);
       report.check(consoleErrors.length === 0, "no console errors", consoleErrors[0]);
+      if (session.refused.length) report.note(`the app refused ${session.refused.length} request(s) (status ${[...new Set(session.refused)].join(", ")}): fine if a step tests a refusal, else check why`);
       await page.close();
     }
   } finally {
