@@ -7,8 +7,8 @@ authors:
   - name: "Crazy Creators"
 repository-code: "https://github.com/crazy-creator0/uca-kit"
 license: Apache-2.0
-version: "0.3.13"
-date-released: "2026-12-08"
+version: "0.3.14"
+date-released: "2026-12-09"
 keywords:
   - ai-coding-assistant
   - agent-instructions

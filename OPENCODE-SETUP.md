@@ -13,7 +13,7 @@
 
 `init` prints what each tier puts on every request for your tool. `--model small|mid|large` suggests a tier (`--auto-tier` applies it), and an explicit `--tier` always wins.
 
-**Small local models on a CPU (known limit).** Pick an instruct model that does not think first, such as `qwen3:4b-instruct`: called directly with lite's AGENTS.md, it showed the plan and stopped in 70 seconds, where `qwen3:4b` took 519 seconds for the same plan, mostly thinking (one computer, one run each, 8 Dec 2026). Inside OpenCode on the same CPU, OpenCode's own instructions are long: the first reply can take longer than OpenCode's wait for the first response ("Timed out waiting for response headers"), and a long session can fail to compact. OpenCode documents `headerTimeout` in the provider's `settings`; we have not confirmed that raising it helps. The kit cannot shorten OpenCode's own text, so this stays a limit.
+**Small local models on a CPU (known limit).** See the README's small-model note first. In OpenCode on a CPU, OpenCode's own instructions are long: the first reply can take longer than OpenCode waits for it ("Timed out waiting for response headers"), and a long session can fail to compact. OpenCode documents `headerTimeout` in the provider's `settings`; we have not confirmed that raising it helps. The kit cannot shorten OpenCode's own text.
 
 ## Discovery
 - Root AGENTS.md provides repository instructions.

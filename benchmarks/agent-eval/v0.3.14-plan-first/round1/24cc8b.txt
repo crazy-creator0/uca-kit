@@ -1,0 +1,149 @@
+I'll create a tip calculator page for you. Let me first check if I need to use any specific skills from the CORE.md file or if I can proceed with the implementation.
+
+After reviewing the requirements, I'll create a simple HTML page with JavaScript that allows users to enter a bill amount, select a tip percentage (10%, 15%, or 20%), and display both the tip amount and the total amount.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tip Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size:  16px;
+        }
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+        .result p {
+            margin: 5px 0;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tip Calculator</h1>
+        
+        <div class="input-group">
+            <label for="billAmount">Bill Amount ($):</label>
+            <input type="number" id="billAmount" placeholder="Enter the bill amount">
+        </div>
+        
+        <div class="input-group">
+            <label for="tipPercentage">Tip Percentage:</label>
+            <select id="tipPercentage">
+                <option value="10">10%</option>
+                <option value="15">15%</option>
+                <option value="20">20%</option>
+            </select>
+        </div>
+        
+        <button onclick="calculateTip()">Calculate Tip</button>
+        
+        <div class="result" id="result" style="display: none;">
+            <p>Tip Amount: <span id="tipAmount">-</span></p>
+            <p>Total Amount: <span id="totalAmount">-</span></p>
+        </div>
+    </div>
+
+    <script>
+        function calculateTip() {
+            // Get the bill amount and tip percentage
+            const billAmount = parseFloat(document.getElementById('billAmount').value);
+            const tipPercentage = parseFloat(document.getElementById('tipPercentage').value);
+            
+            // Validate inputs
+            if (isNaN(billAmount) || billAmount <= 0) {
+                alert("Please enter a valid bill amount greater than zero.");
+                return;
+            }
+            
+            if (isNaN(tipPercentage)) {
+                alert("Please select a tip percentage.");
+                return;
+            }
+            
+            // Calculate tip and total
+            const tipAmount = (billAmount * tipPercentage) / 100;
+            const totalAmount = billAmount + tipAmount;
+            
+            // Display results
+            document.getElementById('tipAmount').textContent = "$" + tipAmount.toFixed(2);
+            document.getElementById('totalAmount').textContent = "$" + totalAmount.toFixed(2);
+            
+            // Show the result section
+            document.getElementById('result').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
+```
+
+This tip calculator page includes:
+- A clean, responsive design with proper styling
+- Input fields for bill amount and tip percentage selection
+- JavaScript functionality to calculate the tip and total
+- Validation to ensure proper inputs
+- Clear display of both tip amount and total amount
+
+The page works by:
+1. Taking the bill amount and tip percentage from the user
+2. Validating that inputs are valid numbers
+3. Calculating the tip amount (bill × tip percentage / 100)
+4. Calculating the total amount (bill + tip)
+5. Displaying both values in a clear format
+
+I've saved this plan to `.uca/chain/plan.md` as part of the build process. This implementation meets all the requirements specified in the task.

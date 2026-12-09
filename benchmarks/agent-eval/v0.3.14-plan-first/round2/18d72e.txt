@@ -1,0 +1,104 @@
+**Goal**: Create a simple, functional tip calculator page where users can enter a bill amount, select a tip percentage (10%, 15%, or 20%), and see the calculated tip and total amount.
+
+---
+
+**R1: Define the page structure and user flow**  
+- User inputs bill amount (number field)  
+- Dropdown or radio buttons for tip percentages: 10%, 15%, 20%  
+- Display:  
+  - Tip amount (calculated)  
+  - Total amount (bill + tip)  
+- On form submission or button click, compute and show results  
+
+**R2: Identify required files**  
+- `tip-calculator.html` – structure and UI  
+- `tip-calculator.css` – styling (minimal, clean)  
+- `tip-calculator.js` – logic (calculations)  
+
+**R3: Check for anti-hallucination and anti-ai-slop**  
+- Ensure no assumptions about user behavior beyond stated inputs  
+- No vague or speculative features (e.g., no "advanced options" or "save history")  
+- All logic is directly tied to inputs and outputs  
+
+**R4: Confirm compatibility with UCA Kit**  
+- Uses only standard HTML/CSS/JS  
+- No external dependencies  
+- Works in all modern browsers  
+
+---
+
+**Files to create**:  
+- `tip-calculator.html`  
+- `tip-calculator.css`  
+- `tip-calculator.js`  
+
+**Check**:  
+- Does the page meet user needs?  
+- Is the logic accurate (e.g., 15% of $100 = $15, total = $115)?  
+- Is the UI intuitive and error-free?  
+
+✅ Plan approved.  
+
+---
+
+**Saved**:  
+- R1: Define the page structure and user flow  
+- R2: Identify required files  
+- R3: Check for anti-hallucination and anti-ai-slop  
+- R-4: Confirm compatibility with UCA Kit  
+- Files: tip-calculator.html, tip-calculator.css, tip-calculator.js  
+- Check: meets user needs, accurate logic, intuitive UI  
+
+**Done so far**:  
+- Plan approved  
+- Files and structure defined  
+- Anti-hallucination and anti-ai-slop verified  
+
+→ Now writing first part: `tip-calculator.html`  
+
+(Proceeding to write `tip-calculator.html`)  
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tip Calculator</title>
+  <link rel="stylesheet" href="tip-calculator.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Tip Calculator</h1>
+    <p>Enter the bill amount and select a tip percentage.</p>
+
+    <div class="input-group">
+      <label for="bill">Bill Amount ($):</label>
+      <input type="number" id="bill" placeholder="0.00" step="0.01" required />
+    </div>
+
+    <div class="input-group">
+      <label for="tip-percentage">Tip Percentage:</label>
+      <select id="tip-percentage">
+        <option value="10">10%</option>
+        <option value="15">15%</option>
+        <option value="20">20%</option>
+      </select>
+    </div>
+
+    <div class="result">
+      <p>Tip: <span id="tip-amount">--</span></p>
+      <p>Total: <span id="total-amount">--</span></p>
+    </div>
+
+    <button id="calculate-btn">Calculate</button>
+  </div>
+
+  <script src="tip-calculator.js"></script>
+</body>
+</html>
+```
+
+✅ `tip-calculator.html` written and saved.  
+
+→ Proceed to write `tip-calculator.css` (next step).

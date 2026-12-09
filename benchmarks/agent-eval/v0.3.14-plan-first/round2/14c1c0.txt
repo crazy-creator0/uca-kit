@@ -1,0 +1,60 @@
+**Goal**: Create a unit converter page that allows users to convert between kilometers and miles, and between Celsius and Fahrenheit.
+
+---
+
+**R1: Define the user interface (UI) structure**  
+- A clean, responsive layout with two independent conversion sections.  
+- Each section includes:  
+  - Input field (with label)  
+  - Conversion button (e.g., "Convert")  
+  - Output field (with label)  
+- Input fields should have placeholder text (e.g., "Enter value")  
+- Buttons should be clearly labeled and styled consistently  
+- Use consistent spacing and typography  
+
+**R2: Define conversion logic**  
+- Kilometers to miles: `miles = km × 0.621371`  
+- Miles to kilometers: `km = miles × 1.60934`  
+- Celsius to Fahrenheit: `F = C × 9/5 + 32`  
+- Fahrenheit to Celsius: `C = (F − -32) × 5/9`  
+- All calculations should be precise to 2 decimal places  
+
+**R3: Define data flow**  
+- User enters value → clicks convert → value is validated → conversion performed → result displayed  
+- Input validation: only allow numeric values (positive or negative)  
+- Error handling: if input is invalid (e.g., non-numeric), display error message (e.g., "Please enter a valid number")  
+
+**R4: Define files**  
+- `index.html` – main page with UI  
+- `script.js` – conversion logic and event handling  
+- `styles.css` – styling for responsive design  
+
+**R5: Define check points**  
+- ✅ UI has two conversion sections (km↔mi, °C↔°F)  
+- ✅ All conversion formulas are correct  
+- ✅ Input validation works  
+- ✅ Output is rounded to 2 decimal places  
+- ✅ Error message appears for invalid input  
+- ✅ Page is responsive on mobile and desktop  
+
+---
+
+**Files**:  
+- `index.html`  
+- `script.js`  
+- `styles.css`  
+
+**Check**: All above points are satisfied.  
+
+> Saved only after writing.  
+> Next step: Write `index.html`  
+
+**Done so far**:  
+- Goal: Create unit converter page (km↔mi, °C↔°F)  
+- R1–R5: Defined  
+- Files: index.html, script.js, styles.css  
+- Check: All points covered  
+
+✅ Saved to `.uca/chain/plan.md`  
+> Proceeding to write `index.html`  
+> (Next step: write `index.html`)

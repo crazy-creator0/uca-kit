@@ -1,0 +1,109 @@
+**Goal**: Create a to-do list page that allows users to add tasks, mark them as done, delete them, and persist the list across page reloads.
+
+---
+
+**R1: Plan Structure**
+
+- **Files to create**:
+  - `src/pages/todo/index.html`
+  - `src/pages/todo/styles.css`
+  - `src/pages/todo/script.js`
+  - `src/data/todo.json` (to store persisted tasks)
+
+- **Checklist**:
+  - [ ] HTML structure with form to add tasks and list to display them.
+  - [ ] CSS to style the task items and form.
+  - [ ] JavaScript to:
+    - Add a new task on form submission.
+    - Toggle "done" state on click.
+    - Delete a task on click.
+    - Load tasks from `todo.json` on page load.
+    - Save updated tasks to `todo.json` on any change.
+  - [ ] Ensure persistence across reloads using localStorage or file system (localStorage preferred for simplicity).
+  - [ ] Validate that no task is added if input is empty.
+  - [ ] Prevent duplicates (add only if not already in list).
+  - [ ] Handle edge cases (e.g., empty list, invalid data).
+
+---
+
+**R2: Implementation Strategy**
+
+- Use `localStorage` to persist tasks (simple, browser-native, no server needed).
+- Tasks stored as an array of objects: `{ id: number, text: string, done: boolean }`.
+- Generate unique `id` per task (use `Date.now()` or `Math.random()` with increment).
+- On page load:
+  - Read tasks from `localStorage`.
+  - Render them in the DOM.
+- On user action:
+  - Update tasks in memory.
+  - Save to `localStorage` immediately.
+- Prevent empty task submission.
+
+---
+
+**R3: Anti-Hallucination & Anti-AI-Slop Checks**
+
+- No assumptions about user behavior beyond what is explicitly stated.
+- All features are grounded in the requirements: add, tick, delete, persist.
+- No extra features (e.g., filtering, sorting, editing) unless required.
+- All code will be minimal, focused, and directly tied to the goal.
+
+---
+
+**R4: Skills to Use**
+
+- `anti-hallucination`: Ensure every feature is explicitly required and implemented only if needed.
+- `import-hygiene`: No external dependencies beyond HTML/CSS/JS (vanilla).
+- `debugging`: Plan for error handling (e.g., empty input, invalid data).
+
+---
+
+**Saved Plan (to be written to .uca/chain/plan.md)**
+
+> **Goal**: Create a to-do list page that allows users to add tasks, mark them as done, delete them, and persist the list across page reloads.
+>
+> **Files**:
+> - `src/pages/todo/index.html`
+> - `src/pages/todo/styles.css`
+> - `than/src/pages/todo/script.js`
+> - `src/data/todo.json`
+>
+> **Checklist**:
+> - [ ] HTML structure with form to add tasks and list to display them.
+> - [ ] CSS to style the task items and form.
+> - [ ] JavaScript to:
+>   - Add a new task on form submission.
+>   - Toggle "done" state on click.
+>   - Delete a task on click.
+>   - Load tasks from `localStorage` on page load.
+>   - Save updated tasks to `localStorage` on any change.
+> - [ ] Validate that no task is added if input is empty.
+> - [ ] Prevent duplicates (add only if not already in list).
+> - [ ] Handle edge cases (e.g., empty list, invalid data).
+>
+> **Strategy**:
+> - Use `localStorage` to persist tasks.
+> - Tasks stored as an array of objects: `{ id: number, text: string, done: boolean }`.
+> - Generate unique `id` per task (use `Date.now()` or `Math.random()` with increment).
+> - On page load:
+>   - Read tasks from `localStorage`.
+>   - Render them in the DOM.
+> - On user action:
+>   - Update tasks in memory.
+>   - Save to `localStorage` immediately.
+> - Prevent empty task submission.
+>
+> **Anti-Hallucination**: Only implement features explicitly required.
+> **Anti-AI-Slop**: No extra features; minimal, focused implementation.
+> **Skills Used**: `anti-hallucination`, `import-hygiene`, `debugging`.
+
+✅ Plan approved.  
+
+**Saved** to `.uca/chain/plan.md`  
+
+> [Saved] Plan written and stored in `.uca/chain/plan.md`  
+> Next step: Begin implementation of `src/pages/todo/index.html`  
+
+---  
+**Done so far**: Plan created and saved.  
+**Next**: Write `index.html` file.

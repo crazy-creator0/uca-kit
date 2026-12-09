@@ -1,0 +1,182 @@
+[
+  {
+    "arm": "new",
+    "p": 2,
+    "r": 2,
+    "id": "660753",
+    "model": "qwen3:4b-instruct",
+    "seconds": 72.571,
+    "in": 206,
+    "out": 511
+  },
+  {
+    "arm": "shipped",
+    "p": 0,
+    "r": 2,
+    "id": "562164",
+    "model": "qwen3:4b-instruct",
+    "seconds": 205.859,
+    "in": 207,
+    "out": 1437
+  },
+  {
+    "arm": "new",
+    "p": 1,
+    "r": 3,
+    "id": "421ffe",
+    "model": "qwen3:4b-instruct",
+    "seconds": 88.377,
+    "in": 214,
+    "out": 649
+  },
+  {
+    "arm": "shipped",
+    "p": 0,
+    "r": 1,
+    "id": "2a76fe",
+    "model": "qwen3:4b-instruct",
+    "seconds": 179.859,
+    "in": 207,
+    "out": 1145
+  },
+  {
+    "arm": "new",
+    "p": 0,
+    "r": 3,
+    "id": "858a0e",
+    "model": "qwen3:4b-instruct",
+    "seconds": 349.971,
+    "in": 218,
+    "out": 780
+  },
+  {
+    "arm": "shipped",
+    "p": 0,
+    "r": 3,
+    "id": "598579",
+    "model": "qwen3:4b-instruct",
+    "seconds": 197.495,
+    "in": 207,
+    "out": 1182
+  },
+  {
+    "arm": "new",
+    "p": 1,
+    "r": 1,
+    "id": "cb958c",
+    "model": "qwen3:4b-instruct",
+    "seconds": 240.22,
+    "in": 214,
+    "out": 1014
+  },
+  {
+    "arm": "new",
+    "p": 2,
+    "r": 3,
+    "id": "e714d0",
+    "model": "qwen3:4b-instruct",
+    "seconds": 1034.791,
+    "in": 206,
+    "out": 2332
+  },
+  {
+    "arm": "shipped",
+    "p": 2,
+    "r": 1,
+    "id": "226046",
+    "model": "qwen3:4b-instruct",
+    "seconds": 311.214,
+    "in": 195,
+    "out": 1320
+  },
+  {
+    "arm": "new",
+    "p": 0,
+    "r": 1,
+    "id": "95c1c6",
+    "model": "qwen3:4b-instruct",
+    "seconds": 200.864,
+    "in": 218,
+    "out": 1358
+  },
+  {
+    "arm": "shipped",
+    "p": 2,
+    "r": 2,
+    "id": "f58fb0",
+    "model": "qwen3:4b-instruct",
+    "seconds": 236.085,
+    "in": 195,
+    "out": 1591
+  },
+  {
+    "arm": "new",
+    "p": 2,
+    "r": 1,
+    "id": "14c1c0",
+    "model": "qwen3:4b-instruct",
+    "seconds": 81.968,
+    "in": 206,
+    "out": 557
+  },
+  {
+    "arm": "new",
+    "p": 1,
+    "r": 2,
+    "id": "e0ee44",
+    "model": "qwen3:4b-instruct",
+    "seconds": 44.459,
+    "in": 214,
+    "out": 314
+  },
+  {
+    "arm": "shipped",
+    "p": 1,
+    "r": 2,
+    "id": "4bcade",
+    "model": "qwen3:4b-instruct",
+    "seconds": 210.439,
+    "in": 203,
+    "out": 1382
+  },
+  {
+    "arm": "shipped",
+    "p": 1,
+    "r": 3,
+    "id": "32bfd8",
+    "model": "qwen3:4b-instruct",
+    "seconds": 222.253,
+    "in": 203,
+    "out": 1486
+  },
+  {
+    "arm": "shipped",
+    "p": 1,
+    "r": 1,
+    "id": "313a3d",
+    "model": "qwen3:4b-instruct",
+    "seconds": 249.463,
+    "in": 203,
+    "out": 1629
+  },
+  {
+    "arm": "shipped",
+    "p": 2,
+    "r": 3,
+    "id": "54ca3f",
+    "model": "qwen3:4b-instruct",
+    "seconds": 165.375,
+    "in": 195,
+    "out": 1114
+  },
+  {
+    "arm": "new",
+    "p": 0,
+    "r": 2,
+    "id": "18d72e",
+    "model": "qwen3:4b-instruct",
+    "seconds": 129.19,
+    "in": 218,
+    "out": 855
+  }
+]

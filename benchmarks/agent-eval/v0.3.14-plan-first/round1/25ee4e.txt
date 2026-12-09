@@ -1,0 +1,28 @@
+**Goal**: Create a unit converter page that allows users to convert between kilometers and miles, and between Celsius and Fahrenheit.
+
+**R1**: Design a simple, user-friendly HTML page with two distinct conversion sections:  
+- Kilometers ↔ Miles  
+- Celsius ↔ Fahrenheit  
+
+**R2**: Implement JavaScript functions to perform accurate conversions:  
+- 1 mile = 1.60934 kilometers  
+- °F = (°C × 9/5) + 32  
+- °C = (°F - 32) × 5/9  
+
+**R.3**: Ensure the page has:  
+- Input fields with labels  
+- Output fields with clear labels  
+- Buttons to trigger conversions (or auto-update on input)  
+- Responsive design (mobile-friendly)  
+
+**Files**:  
+- `index.html` – Main page structure  
+- `script.js` – Conversion logic  
+- `style.css` – Styling (minimal, clean)  
+
+**Check**:  
+- All conversions work correctly (test with known values)  
+- UI is intuitive and error-free  
+- No hallucinations or AI slop (verify math and logic)  
+
+go ahead
