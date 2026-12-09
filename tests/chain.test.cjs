@@ -98,7 +98,7 @@ test("new builds keep the 0.3.8 entry, read as one pack, and do not pause betwee
 test("Small build carries the outline rule and the page-check command inline", () => {
   const small = read(".agents/workflows/new-project/small.md");
   assert.match(small, /approved outline \(map, beginner order, one running example, why each part comes next; the topics a learner of the subject expects, each in or out; half the questions ask why, how or what if, options shuffled each time they are shown\)/);
-  assert.match(small, /an HTML page: `node scripts\/uca-check\.cjs --page <page> --steps <file>` \(local files work; `--start` for a server\)/);
+  assert.match(small, /an HTML page: `node scripts\/uca-check\.cjs --page <page> --steps <file>`, not a fetch or your own script/);
 });
 
 // 2 Dec 2026, OpenCode with Big Pickle on 0.3.9: "show the plan block, then build" and Small build's "then build" were read

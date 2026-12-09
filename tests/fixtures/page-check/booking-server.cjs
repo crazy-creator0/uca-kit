@@ -12,6 +12,7 @@ book.onsubmit = async (e) => { e.preventDefault();
   msg.textContent = r.ok ? "Booked for " + document.getElementById("day").value : "Failed"; };
 if (location.hash === "#boom") { console.error("planted console error"); setTimeout(() => missingFn(), 0); }
 if (location.hash === "#wide") wide.style.width = "3000px";
+if (location.hash === "#clipped") { wide.style.width = "3000px"; document.body.style.overflowX = "clip"; }
 </script>`);
 const OWNER = page("Owner", `<h1>Roster</h1><ul id="list"></ul><button id="cancel">Cancel class</button><p id="note"></p>
 <script>

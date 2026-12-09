@@ -564,6 +564,8 @@ function pageFacts() {
   const unnamed = [...document.querySelectorAll("button, input:not([type=hidden]), select, textarea, [role=button]")].filter((element) => !named(element)).length;
   return {
     overflow: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
+    // overflow-x hidden or clip on html or body stops the page scrolling sideways; the wide part is cut off instead.
+    clipped: [document.documentElement, document.body].some((element) => element && ["hidden", "clip"].includes(getComputedStyle(element).overflowX)),
     imagesWithoutAlt: [...document.images].filter((image) => !image.hasAttribute("alt")).length,
     unnamed
   };
@@ -746,7 +748,8 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
       // Steps run once, at the first width; the other widths check layout only.
       if (width === options.widths[0]) await runSteps(page, steps, report, session);
       const facts = await page.evaluate(pageFacts);
-      report.check(facts.overflow === 0, "no horizontal overflow", `${facts.overflow}px wider than the window`);
+      if (facts.overflow > 0 && facts.clipped) report.note(`no sideways scroll, but ${facts.overflow}px of the page is cut off by overflow-x hidden or clip: make sure nothing the user needs is in it`);
+      else report.check(facts.overflow === 0, "no horizontal overflow", `${facts.overflow}px wider than the window`);
       report.check(facts.imagesWithoutAlt === 0, "every image has alt", `${facts.imagesWithoutAlt} without alt`);
       report.check(facts.unnamed === 0, "every control has a name", `${facts.unnamed} without a label or text`);
       report.check(pageErrors.length === 0, "no page errors", pageErrors[0]);
