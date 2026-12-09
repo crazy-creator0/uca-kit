@@ -2,6 +2,27 @@
 
 All notable changes are listed here. The project is early-stage, and nothing below has been benchmarked against real models.
 
+## 0.3.15 (2026-12-09)
+
+A small local model now stops after its plan far more often, and the page check is harder to skip and raises fewer false alarms. Lite's first line is now a sample of the whole first reply, ending with a question to the user. In standard and max, `uca-check` never leaves a page out in silence, and two checks that failed working pages now give a note instead.
+
+Release contract
+- **Claim:** (1) Lite's entry file shows the first reply as a sample plan (Goal, R1, Files, Check, "Build this? (yes or no)") and says to stop. With `qwen3:4b-instruct`, the first reply had no code in 8 of 9 tries, the bar fixed before the run, and ended at the plan in 6 of 9, against 1 of 9 with the 0.3.14 line. (2) `scripts/uca-check.cjs` with no `--page` checks `index.html` or `public/index.html` by itself; an app with a start command, or other HTML files, gets a failed `page: NOT RUN` line that says what to add. (3) The page check reports width hidden by `overflow-x: hidden` or `clip` as a note, not a failure. (4) A request the app refuses on purpose (4xx other than 404) is a note, not a console error; a missing file (404) and server errors still fail. (5) Both packs say a fetch or the model's own script is not a page check.
+- **Boundaries:** universal: a node script and instruction text, no host feature and no host name; the qwen run used no host at all. (1) is lite only; (2) to (5) are standard and max, where the page check ships. All 11 platforms and three tiers install and are tested in CI.
+- **Evidence:** `benchmarks/agent-eval/v0.3.15-plan-sample/` (protocol fixed before the run, 3 prompts x 3 runs x 2 arms, scored blind before the key was opened). `benchmarks/agent-eval/v0.3.15-page-check/` (one Haiku run per arm, kit 0.3.15 against 0.3.14). Fixture tests for (2) to (4) in `tests/check.test.cjs` and `tests/page-check.test.cjs`, run with an installed Chrome and no Playwright.
+- **Limits:** the 0.3.14 line also had no code in 8 of 9 this round (4 of 9 in each earlier round), so the clear gain is the clean stop (6 against 1). The model writes its own answer into the sample, "Build this? (yes)", and two replies still claim a saved plan with no tools. One computer, one model, one run of 18. The Haiku runs ran the page check in both arms, so they do not show that (5) changes behaviour; mid class (Big Pickle) did not run this release. The 4xx rule cannot tell a refusal the user expected from one they did not; the note asks the model to check.
+- **Cost:** lite always-on 935 and worst case 1,600, unchanged (the "say saved only after writing" half-line was removed to make room; the plan reply no longer saves anything). New-app pack +12 (standard 8,403, max 8,560); small-build pack -2 (standard 4,947, max 5,104). Reasons in `tests/cost-baseline.json`. In the qwen run the sample line used about a third fewer output tokens (3,357 against 5,184 over 9 calls each). Haiku: 25 tool calls against 37, one run each.
+- **Rollback:** (1) `.agents/lite/AGENTS.md` back to its 0.3.14 text; (2) to (5) revert `scripts/uca-check.cjs`, `scripts/uca-page-check.cjs` and the two workflow lines, then rebuild the packs.
+
+Changed
+- **Lite plan as a sample reply.** `.agents/lite/AGENTS.md` opens with the sample plan and "then stop"; the save steps follow "After yes".
+- **The page is never skipped in silence.** `uca-check` finds `index.html` with no `--page`, and reports `page: NOT RUN` with the fix when it cannot.
+- **Fewer page-check false alarms.** Clipped width and refused requests are notes.
+- `benchmarks/agent-eval/v0.3.15-plan-sample/` and `v0.3.15-page-check/`.
+
+uca-audit and checks
+- What ran, on this commit: `node tests/verify.cjs` (exit code checked), `node scripts/uca-pack.cjs --check` (packs up to date), the cost ratchet (71 of 71, every rise with its reason), `npm pack --dry-run` (136 files, version 0.3.15), and uca-audit: `node scripts/uca-readiness.cjs .` (Gold, 25 of 26, with 1 item for a person to confirm, as in 0.3.14), `node scripts/uca-audit-check.cjs .` (0 findings in 199 files), `node scripts/uca-wiring-check.cjs .` (one item for a person: the redirect page `demo/docs/index.html` has no link to it, by design), `node scripts/uca-chain-check.cjs` (pass) and the design check on the demo page (no template tells).
+
 ## 0.3.14 (2026-12-09)
 
 Lite's entry file now opens with the plan rule, so a small model sees it without opening `.agents/CORE.md`. In the gate-6 run, `qwen3:4b` with lite 0.3.13 built a correct page but never showed a plan; it had not read CORE.md, where the rule was. With the rule on top, a 4B model showed a plan before any code in 15 of 18 tries, against 1 of 18 before, but it stopped there in only 8 of 18.
