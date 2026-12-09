@@ -237,7 +237,11 @@ async function round(options, root) {
       if (options.steps) args.push("--steps", path.resolve(root, options.steps));
       const result = runScript("uca-page-check.cjs", args, dir);
       if (!result) add("page", "SKIP", "uca-page-check.cjs is not installed");
-      else if (result.code === 0) add("page", "PASS", `${found ? `${pageOption} (found by itself), ` : ""}${tail(result.output, 1)[0] || "passed"}${options.steps ? "" : "; layout only: the user's steps need --steps"}`);
+      else if (result.code === 0) {
+        const browser = (/^browser: (.+)$/m.exec(result.output) || [])[1];
+        const summary = (tail(result.output, 1)[0] || "passed").replace(/\.$/, "");
+        add("page", "PASS", `${found ? `${pageOption} (found by itself), ` : ""}${summary}${browser ? ` in ${browser}` : ""}${options.steps ? "" : "; layout only: the user's steps need --steps"}`);
+      }
       else if (result.code === 3) add("page", "FAIL", "the page could not be opened; check it by reading the code instead", tail(result.output, 3));
       else {
         const failures = tail(result.output, 200).filter((line) => /^FAIL\b/.test(line));
