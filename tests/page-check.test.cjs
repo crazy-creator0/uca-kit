@@ -274,6 +274,13 @@ test("without Playwright page errors, console errors and overflow are caught, an
     const clipped = await run([`${site.url}#clipped`, "--widths", "390"], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
     assert.match(clipped.out, /note\s+no sideways scroll, but \d+px of the page is cut off by overflow-x hidden or clip/);
     assert.doesNotMatch(clipped.out, /FAIL\s+no horizontal overflow/);
+    // 9 Dec gate-4 run: text that arrives after a fetch failed the step, and the model then wrote its own browser
+    // script. An expect line now looks again for up to 3 s; text that never comes still fails.
+    const steps = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "uca-late-")), "steps.txt");
+    fs.writeFileSync(steps, "expect text #msg Booked later\nexpect text Never shown\n");
+    const late = await run([`${site.url}#late`, "--widths", "390", "--steps", steps], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
+    assert.match(late.out, /ok\s+line 1: expect text #msg "Booked later"/);
+    assert.match(late.out, /FAIL\s+line 2: expect text "Never shown"/);
     // 9 Dec: a request the app refuses on purpose (409) is a note; a missing file (404) still fails.
     const refused = await run([`${site.url}#refused`, "--widths", "390"], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
     assert.match(refused.out, /ok\s+no console errors/);

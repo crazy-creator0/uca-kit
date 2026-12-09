@@ -51,6 +51,7 @@ const FORMS = [
   "  expect visible <selector>",
   "  expect count <selector> <n>",
   "  expect focus <selector>",
+  "  (each expect text, visible and count looks again for up to 3 s, so no wait is needed after a click)",
   "  device <name> [width]             (a second device with its own cookies and storage; \"main\" is the first)",
   "  open <path>                       (another page of the same local site, such as /owner)",
   "  answer <text>                     (text for the next prompt dialog; confirm dialogs are accepted)"
@@ -597,6 +598,19 @@ function watchPage(page, session) {
   });
 }
 
+// An expect line waits for the page the way a person would: it looks again every 100 ms for up to 3 seconds, so text
+// that arrives after a fetch is not a false failure. The last look is what the report shows.
+const EXPECT_WAIT_MS = 3000;
+async function settle(look, ok) {
+  const until = Date.now() + EXPECT_WAIT_MS;
+  let seen = await look();
+  while (!ok(seen) && Date.now() < until) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    seen = await look();
+  }
+  return seen;
+}
+
 // Steps run on the current device's page; "device" opens a separate browser context, as a second phone or laptop.
 async function runSteps(main, steps, report, session = { answer: "", pageErrors: [], consoleErrors: [], refused: [] }) {
   const devices = new Map([["main", main]]);
@@ -638,25 +652,25 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
         await page.waitForTimeout(step.ms);
         report.pass(where);
       } else if (step.kind === "expect-text") {
-        const found = await page.evaluate((text) => { const shown = document.body.innerText; return shown.includes(text) ? "exact" : shown.toLowerCase().includes(text.toLowerCase()) ? "case" : ""; }, step.text);
+        const found = await settle(() => page.evaluate((text) => { const shown = document.body.innerText; return shown.includes(text) ? "exact" : shown.toLowerCase().includes(text.toLowerCase()) ? "case" : ""; }, step.text), (seen) => seen === "exact");
         if (found === "case") report.pass(`${where} (on screen in other letter case, as CSS can show it)`);
         else report.check(Boolean(found), where, "not on the page");
       } else if (step.kind === "expect-text-in") {
-        const found = await page.evaluate(({ selector, text, max }) => {
+        const found = await settle(() => page.evaluate(({ selector, text, max }) => {
           const target = document.querySelector(selector);
           if (!target) return { exists: false };
           const shown = (target.innerText || target.textContent || "").replace(/\s+/g, " ").trim();
           const match = shown.includes(text) ? "exact" : shown.toLowerCase().includes(text.toLowerCase()) ? "case" : "";
           return { exists: true, match, shown: shown.slice(0, max) + (shown.length > max ? "…" : "") };
-        }, { selector: step.selector, text: step.text, max: SHOWN_TEXT });
+        }, { selector: step.selector, text: step.text, max: SHOWN_TEXT }), (seen) => seen.exists && seen.match === "exact");
         if (!found.exists) report.fail(where, `no element matches ${step.selector}`);
         else if (found.match === "case") report.pass(`${where} (on screen in other letter case, as CSS can show it)`);
         else report.check(Boolean(found.match), where, `${step.selector} shows "${found.shown}"`);
       } else if (step.kind === "expect-visible") {
-        const visible = await page.isVisible(step.selector);
+        const visible = await settle(() => page.isVisible(step.selector), Boolean);
         report.check(visible, where, "not visible");
       } else if (step.kind === "expect-count") {
-        const count = await page.locator(step.selector).count();
+        const count = await settle(() => page.locator(step.selector).count(), (seen) => seen === step.count);
         report.check(count === step.count, where, `found ${count}`);
       } else if (step.kind === "expect-focus") {
         const focused = await page.evaluate((selector) => { const target = document.querySelector(selector); return Boolean(target) && document.activeElement === target; }, step.selector);

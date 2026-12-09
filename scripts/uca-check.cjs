@@ -281,7 +281,7 @@ function render(results, stopped) {
   else {
     const again = failed.filter((result) => !stopped.includes(result.name));
     if (again.length) lines.push(`Next: fix every FAIL above (${again.map((result) => result.name).join(", ")}), then run this command once more.`);
-    if (stopped.length) lines.push(`Stop: ${stopped.join(", ")} failed in two rounds and is in .uca/private/next.md. Do not fix it a third time: move on and report it under Still unknown.`);
+    if (stopped.length) lines.push(`Stop: ${stopped.join(", ")} failed in two rounds and is in .uca/private/next.md. Do not fix it a third time or re-check it with a script of your own: move on and report it under Still unknown.`);
   }
   return lines.join("\n");
 }
