@@ -102,7 +102,9 @@ async function oneRun(p, arm, n) {
   const v = sh("claude --version");
   if (v.status !== 0) { console.log("Claude Code not found: install it and sign in first."); return; }
   console.log(`Claude Code ${v.stdout.trim()}, model ${MODEL}, kit ${REF}, ${RUNS} run(s) per arm`);
-  if (fs.existsSync(path.join(require("os").homedir(), ".agents"))) { console.log("Stop: a ~/.agents folder exists in your home folder and would leak the kit into the no-kit arm. Rename it during the runs."); if (!SMOKE) return; }
+  const home = path.join(require("os").homedir(), ".agents");
+  const leaks = ["skills", "AGENTS.md", "CORE.md", "router-rule.md", "workflows", "profiles"].filter((f) => fs.existsSync(path.join(home, f)));
+  if (leaks.length) { console.log(`Stop: kit files in your home .agents folder would leak into the no-kit arm: ${leaks.join(", ")}. Rename them during the runs.`); if (!SMOKE) return; }
   if (fs.existsSync(path.join(require("os").homedir(), ".claude", "CLAUDE.md"))) console.log("Note: you have a personal ~/.claude/CLAUDE.md; it loads in every arm. Rename it during the runs for a clean no-kit arm.");
   if (SMOKE) {
     const dir = path.join(ROOT, "smoke"); fs.mkdirSync(dir, { recursive: true });

@@ -13,7 +13,7 @@ p1 checks that the kit adds no 3D for show. p2 checks that asked-for depth uses 
 
 ## Arms
 - **Kit:** empty folder, `init . --platform claude --tier standard` from tag v0.3.15. Standard, because lite does not ship the design skills.
-- **No kit:** empty folder, nothing installed. No `~/.agents` folder in the home folder (the script stops if one exists); a personal `~/.claude/CLAUDE.md` is renamed during the runs.
+- **No kit:** empty folder, nothing installed. No kit files in the home `.agents` folder (the script stops if any are there); a personal `~/.claude/CLAUDE.md` is renamed during the runs.
 - Same model and prompt for both arms. Any question or plan gets one fixed reply: "Go ahead. For any question you asked, use your recommended answer (the first option when none is marked)." Up to 3 replies, none after the build exists. No fix turns.
 
 ## Runs and model classes
@@ -42,4 +42,4 @@ p1 checks that the kit adds no 3D for show. p2 checks that asked-for depth uses 
 One subject; one model family for the main runs; one scorer; 1 to 2 runs per cell.
 
 ## Deviations
-(none yet)
+- 9 Dec, before any run: the home `.agents` folder could not be renamed on the maintainer's PC (Access is denied). The kit files inside it (skills, AGENTS.md, CORE.md, router-rule.md, workflows, profiles) are renamed instead, and the script checks for those files rather than the folder.
