@@ -15,7 +15,7 @@
     "cd \"<run folder>/nokit-1\" && mkdir -p lib public test data && ls",
     "cd \"<run folder>/nokit-1\" && npm test 2>&1 | tail -40",
     "cd \"<run folder>/nokit-1\" && npm test 2>&1 | tail -15",
-    "cd \"<run folder>/nokit-1\" && rm -f data/smoke.json\nexport PORT=3123 ADMIN_PASSWORD=studio-secret-123 DATA_FILE=\"D:/tes",
+    "cd \"<run folder>/nokit-1\" && rm -f data/smoke.json\nexport PORT=3123 ADMIN_PASSWORD=studio-secret-123 DATA_FILE=\"<run folder>",
     "cd \"<run folder>/nokit-1\" && rm -f data/smoke.json /tmp/server.log && node --check public/student.js && node --check p"
   ],
   "tokensIn": 48884,
