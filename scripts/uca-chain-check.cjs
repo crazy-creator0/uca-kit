@@ -70,6 +70,8 @@ function checkPlan(name, text) {
     if (!/\b(switch|move to|change to|outgrow|until)\b/i.test(stack)) problems.push(`${name}: the stack line does not say what would make you switch`);
   }
   if (OUTSIDE.test(decided) && !/\b(local|stand-in|stand in|offline|on this computer|fallback)\b/i.test(decided)) problems.push(`${name}: an outside service needs a local stand-in so the main task works with no account`);
+  // A plan with a server names its files, so the build can be held to them (10 Dec: 2 of 5 saved plans dropped the list).
+  if (/\b(server|http|express|api)\b/i.test(stack) && !/^\W*files\b/im.test(decided)) problems.push(`${name}: a plan with a server lists the files you will create (a "Files:" line)`);
   if (!/\bcheck/i.test(decided)) problems.push(`${name}: say how each requirement will be checked`);
   if (!section(text, "## Evidence").trim()) problems.push(`${name}: Evidence is empty: say where each requirement came from (the user's words, a file, assumed)`);
   return { name, problems };
