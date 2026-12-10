@@ -16,6 +16,11 @@
 //                                   the first device is "main")
 //   open <path>                    (another page of the same local site, such as /owner)
 //   answer <text>                  (the text for the next prompt dialog; confirm and alert dialogs are accepted)
+//   frame <ms>                     (a picture of the page with every CSS, Web Animations and SVG animation set to
+//                                   <ms> from its own start and paused there, saved in .uca-workspace/frames/; the
+//                                   clock is set, not waited for, so a frozen headless clock does not matter;
+//                                   an animation a script draws itself is not moved, and the report says so)
+//   motion reduce                  (the page asks for reduced motion from here on, then reloads)
 //
 // Built in, at each width: page errors, console errors, horizontal overflow, images without alt, form controls
 // and buttons without a name, and a note when a clicked button keeps keyboard focus (Space or Enter would press
@@ -33,6 +38,8 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
 const MAX_WAIT_MS = 2000;
+const MAX_FRAME_MS = 60000;
+const MAX_FRAMES = 8;
 const MAX_STEPS = 60;
 const MAX_LINES = 20;
 const DEFAULT_WIDTHS = [390, 1280];
@@ -54,7 +61,9 @@ const FORMS = [
   "  (each expect text, visible and count looks again for up to 3 s, so no wait is needed after a click)",
   "  device <name> [width]             (a second device with its own cookies and storage; \"main\" is the first)",
   "  open <path>                       (another page of the same local site, such as /owner)",
-  "  answer <text>                     (text for the next prompt dialog; confirm dialogs are accepted)"
+  "  answer <text>                     (text for the next prompt dialog; confirm dialogs are accepted)",
+  `  frame <ms, at most ${MAX_FRAME_MS}>              (a picture with every animation set to that time, in .uca-workspace/frames/)`,
+  "  motion reduce                     (the page asks for reduced motion from here on, then reloads)"
 ];
 
 function usage() {
@@ -136,9 +145,15 @@ function parseSteps(text) {
       else steps.push({ number, kind: "device", name: match[1], width });
     } else if ((match = /^open\s+(\/\S*)$/.exec(line))) steps.push({ number, kind: "open", path: match[1] });
     else if ((match = /^answer\s+(.+)$/.exec(line))) steps.push({ number, kind: "answer", text: match[1] });
+    else if ((match = /^frame\s+(\d+)$/.exec(line))) {
+      const ms = Number(match[1]);
+      if (ms > MAX_FRAME_MS) errors.push(`line ${number}: frame is at most ${MAX_FRAME_MS} ms`);
+      else steps.push({ number, kind: "frame", ms });
+    } else if (/^motion\s+reduce$/.test(line)) steps.push({ number, kind: "motion-reduce" });
     else unknown.push(`line ${number}: ${line.slice(0, 60)}`);
   });
   if (unknown.length) errors.push(`not a step: ${unknown.slice(0, 5).join("; ")}${unknown.length > 5 ? `; and ${unknown.length - 5} more` : ""}. Accepted lines:\n${FORMS.join("\n")}`);
+  if (steps.filter((step) => step.kind === "frame").length > MAX_FRAMES) errors.push(`at most ${MAX_FRAMES} frame lines: pick the moments that matter`);
   if (steps.length > MAX_STEPS) errors.push(`at most ${MAX_STEPS} steps, got ${steps.length}`);
   return { steps, errors };
 }
@@ -157,6 +172,8 @@ function describe(step) {
     case "device": return `device ${step.name}${step.width ? ` ${step.width}` : ""}`;
     case "open": return `open ${step.path}`;
     case "answer": return "answer";
+    case "frame": return `frame ${step.ms}`;
+    case "motion-reduce": return "motion reduce";
     default: return step.kind;
   }
 }
@@ -310,6 +327,15 @@ class DevtoolsPage {
   async setViewportSize({ width, height }) {
     this.viewport = { width, height };
     await this.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+  }
+
+  async emulateMedia({ reducedMotion }) {
+    await this.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: reducedMotion === "reduce" ? "reduce" : "" }] });
+  }
+
+  async screenshot({ path: file }) {
+    const { data } = await this.send("Page.captureScreenshot", { format: "png" });
+    fs.writeFileSync(file, Buffer.from(data, "base64"));
   }
 
   waitFor(name, timeout) {
@@ -572,6 +598,26 @@ function pageFacts() {
   };
 }
 
+// Sets every animation the page declares to the same moment and pauses it there: CSS animations and transitions and
+// Web Animations through getAnimations(), SVG <animate> through the SVG clock. Returns counts, never page text.
+function seekAnimations(ms) {
+  let animations = 0;
+  for (const animation of document.getAnimations ? document.getAnimations() : []) {
+    animation.pause();
+    animation.currentTime = ms;
+    animations += 1;
+  }
+  let svgs = 0;
+  for (const svg of document.querySelectorAll("svg")) {
+    if (svg.pauseAnimations && svg.querySelector("animate, animateTransform, animateMotion, set")) {
+      svg.pauseAnimations();
+      svg.setCurrentTime(ms / 1000);
+      svgs += 1;
+    }
+  }
+  return { animations, svgs, canvas: document.querySelectorAll("canvas").length };
+}
+
 function focusFacts() {
   const element = document.activeElement;
   if (!element || element === document.body) return { tag: "body", button: false };
@@ -615,6 +661,7 @@ async function settle(look, ok) {
 async function runSteps(main, steps, report, session = { answer: "", pageErrors: [], consoleErrors: [], refused: [] }) {
   const devices = new Map([["main", main]]);
   let page = main;
+  let deviceName = "main";
   for (const step of steps) {
     const where = `line ${step.number}: ${describe(step)}`;
     try {
@@ -623,17 +670,34 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
           if (!session.browser) throw new Error("a second device needs a browser");
           const context = await session.browser.newContext({ viewport: { width: step.width || main.viewportSize().width, height: 800 } });
           const opened = await context.newPage();
+          if (session.reduced) await opened.emulateMedia({ reducedMotion: "reduce" });
           watchPage(opened, session);
           await opened.goto(session.url, { waitUntil: "load", timeout: 15000 });
           devices.set(step.name, opened);
         } else if (step.width) await devices.get(step.name).setViewportSize({ width: step.width, height: 800 });
         page = devices.get(step.name);
+        deviceName = step.name;
         report.pass(where);
       } else if (step.kind === "open") {
         const url = new URL(step.path, session.url || page.url());
         if (session.url && url.origin !== new URL(session.url).origin) throw new Error("only pages of the same local site");
         await page.goto(url.href, { waitUntil: "load", timeout: 15000 });
         report.pass(where);
+      } else if (step.kind === "frame") {
+        const moved = await page.evaluate(seekAnimations, step.ms);
+        await page.waitForTimeout(50);
+        const dir = path.join(session.cwd || process.cwd(), ".uca-workspace", "frames");
+        fs.mkdirSync(dir, { recursive: true });
+        const file = path.join(dir, `frame-${step.ms}ms-${deviceName}-${page.viewportSize().width}${session.reduced ? "-reduced" : ""}.png`);
+        await page.screenshot({ path: file });
+        const shown = path.relative(session.cwd || process.cwd(), file).split(path.sep).join("/");
+        report.pass(`${where}: ${moved.animations} animation(s) and ${moved.svgs} animated SVG(s) set to ${step.ms} ms, saved ${shown}`);
+        if (!moved.animations && !moved.svgs) report.note(`line ${step.number}: no CSS, Web Animations or SVG animation found${moved.canvas ? " (a canvas draws by script, which frame does not move)" : ""}: the picture shows the page as it is now`);
+      } else if (step.kind === "motion-reduce") {
+        for (const opened of devices.values()) await opened.emulateMedia({ reducedMotion: "reduce" });
+        session.reduced = true;
+        await page.goto(page.url(), { waitUntil: "load", timeout: 15000 });
+        report.pass(`${where}: reduced motion on, page reloaded`);
       } else if (step.kind === "answer") {
         session.answer = step.text;
         report.pass(where);
@@ -758,7 +822,7 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
     for (const width of options.widths) {
       report.heading(`width ${width}px`);
       const page = await browser.newPage({ viewport: { width, height: 800 } });
-      const session = { browser, url: target.url, answer: "", pageErrors: [], consoleErrors: [], refused: [] };
+      const session = { browser, url: target.url, cwd, answer: "", pageErrors: [], consoleErrors: [], refused: [] };
       const { pageErrors, consoleErrors } = session;
       watchPage(page, session);
       try {
