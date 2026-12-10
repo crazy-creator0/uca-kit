@@ -80,7 +80,7 @@ test("catalog lists every skill", () => {
 test("git is never required before changes", () => {
   const agents = read("AGENTS.md");
   assert.doesNotMatch(agents, /Save a commit\/branch before any change/);
-  assert.match(agents, /Only run git commands if the user agrees/);
+  assert.match(agents, /run git commands only if the user agrees/);
 });
 
 test("publishing docs point at the same repository as package.json", () => {

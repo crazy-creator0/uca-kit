@@ -3,12 +3,8 @@ Every section this task reads, in order; do not open them again, or any other sk
 
 # Workflow: New Project
 
-## Read first
-Use when: a new app, site, page or tool, even from a one-line request.
-Not when: a feature in a project that already has code (`feature-development`).
 Must do: for a small request (one file or one screen, one person using it) read "Small build" now and follow it; otherwise read "Size the plan first" now; show the plan block before any code; build slice by slice with real data from the domain; check the main task like the user; never drop a feature the user named.
 Done when: the finish for the build's size is done, every plan item is marked Done or Left with a reason, and the closing message is truthful.
-Stop here if: the user only wants the plan; then "Small build" or "Size the plan first" is enough.
 
 
 ## Small build

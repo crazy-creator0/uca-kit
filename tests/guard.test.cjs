@@ -533,7 +533,7 @@ test("every tier's core tells the agent to run checks through the guard", () => 
   for (const tier of ["lite", "standard", "full"]) {
     const core = fs.readFileSync(path.join(__dirname, "..", ".agents", tier, "CORE.md"), "utf8");
     assert.match(core, /node scripts\/uca-guard\.cjs run -- <check>/, `${tier} core does not mention the guard`);
-    assert.match(core, /never edit the model list or run reset/, `${tier} core does not protect the model list`);
+    assert.match(core, /never edit or reorder the model list or run reset/, `${tier} core does not protect the model list`);
   }
 });
 

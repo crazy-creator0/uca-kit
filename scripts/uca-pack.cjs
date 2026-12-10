@@ -47,7 +47,9 @@ function partText([name, how], agentsDir) {
   if (!result.ok) throw new Error(`pack: ${name} has no section "${how}"`);
   // The list of other sections after a Read first block is for choosing what to read next; a pack has chosen.
   // A pointer to the pack inside a part is dropped: the model is already reading the pack.
-  return result.text.replace(/^Pack: [^\n]*\n/m, "").replace(/\n\n\(Read first block only\. Sections: [^\n]*\)$/, "").replace(/^Read on only for[^\n]*(?:\n|$)/gm, "");
+  // Inside a pack the routing is decided, so a Read first block keeps only its Must do and Done when lines.
+  const text = how === "read-first" ? result.text.replace(/^## Read first\n/m, "").replace(/^(Use when|Not when|Stop here if|Next):[^\n]*(?:\n|$)/gm, "") : result.text;
+  return text.replace(/^Pack: [^\n]*\n/m, "").replace(/\n\n\(Read first block only\. Sections: [^\n]*\)$/, "").replace(/^Read on only for[^\n]*(?:\n|$)/gm, "");
 }
 
 // A pointer to a section that is already in the pack becomes "(in this pack)", so the model does not read it again.
