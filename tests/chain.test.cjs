@@ -165,11 +165,12 @@ test("plan.md is checked for requirements, devices, a stack with an alternative 
   assert.deepEqual(checkPlan("plan.md", "## Decided\n## Open\n## Evidence\n## Next\n").problems, []);
 });
 
-test("both plan paths save plan.md and run the check before the plan is shown; the full path writes architecture.md", () => {
+test("both plan paths save plan.md and run the check before the plan is shown; the full path writes no separate architecture file", () => {
   const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
   const save = /Before you show it, write it to `\.uca\/chain\/plan\.md` under `## Decided`, `## Open` \(your questions\), `## Evidence` \(where each requirement came from\) and `## Next`, and run `node scripts\/uca-chain-check\.cjs` when installed; fix what it names once, then show it\. On "go ahead", move the answers into Decided\./;
   assert.match(read(".agents/workflows/new-project/plan.md"), save);
   assert.match(read(".agents/workflows/new-project/small.md"), save);
-  assert.match(read(".agents/workflows/new-project/steps.md"), /3\. Architecture: write `\.uca\/chain\/architecture\.md`/);
+  // 10 Dec sandbox: Haiku wrote architecture.md in 0 of 4 runs and every plan already held its content, so the step was cut.
+  assert.doesNotMatch(read(".agents/workflows/new-project/steps.md"), /architecture\.md/);
   assert.doesNotMatch(read(".agents/workflows/new-project/small.md"), /architecture\.md/);
 });
