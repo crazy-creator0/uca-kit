@@ -41,7 +41,7 @@ test("a pack sends no read for a section it already holds", () => {
 });
 
 test("the new-build entry and the Route table point to the packs", () => {
-  assert.match(read("AGENTS.md"), /`\.agents\/packs\/new-app\.md`, or `\.agents\/packs\/small-build\.md` when one person uses it on one device; show the plan block and wait for "go ahead"/);
+  assert.match(read("AGENTS.md"), /`\.agents\/packs\/new-app\.md`, or `\.agents\/packs\/small-build\.md` when one person uses it on one device, or `\.agents\/packs\/brand-piece\.md` for a logo, intro or animation; show the plan block and wait for "go ahead"/);
   for (const tier of ["standard", "full"]) assert.match(read(`.agents/${tier}/CORE.md`), /\| A new app, site, page or tool \|[^\n]*`\.agents\/packs\/`/);
   const tiers = JSON.parse(read(".agents/tiers.json"));
   for (const tier of ["standard", "full"]) assert.ok(tiers[tier].include.includes(".agents/packs"), tier);
@@ -88,4 +88,16 @@ test("a new build starts with no setting, fixes readiness items in scope, and ke
   assert.match(finish, /11\. \*\*Next steps kept\.\*\* Medium or large build: `\.uca\/private\/next\.md`/);
   const pack = build("new-app");
   for (const text of ["made on first start and printed once", "before the second run", "Next steps kept"]) assert.ok(pack.includes(text), text);
+});
+
+test("a logo, intro or animation gets its own short pack: ideas from facts, only what was asked, frames, fix once", () => {
+  const text = read(".agents/packs/brand-piece.md");
+  assert.match(text, /5 facts about the subject/);
+  assert.match(text, /3 one-line concepts, each from a different fact/);
+  assert.match(text, /no placeholder for a fact nobody gave/);
+  assert.match(text, /download nothing/);
+  assert.match(text, /`frame 500`, `frame 1500`, `frame 3000`, `frame 5000`, `motion reduce`/);
+  assert.match(text, /name the weakest frame, fix that one thing, run once more/);
+  assert.ok(!/design-taste-discovery\/directions/.test(text), "no design-direction list in the brand pack");
+  assert.ok(text.length < read(".agents/packs/small-build.md").length / 2, "the brand pack is less than half the small-build pack");
 });

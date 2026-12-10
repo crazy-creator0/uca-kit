@@ -26,6 +26,10 @@ const PACKS = {
       ["testing-and-code-review", "Check it like the user"]
     ]
   },
+  "brand-piece": {
+    title: "Brand piece",
+    parts: [["new-project", "Brand piece"]]
+  },
   "new-app": {
     title: "New app",
     parts: [
@@ -62,7 +66,8 @@ function inPack(text, parts) {
 function build(name, agentsDir = AGENTS_DIR) {
   const pack = PACKS[name];
   const body = pack.parts.map((part) => inPack(partText(part, agentsDir), pack.parts)).join("\n\n");
-  const header = `# Pack: ${pack.title}\nEvery section this task reads, in order; do not open them again, or any other skill, profile or workflow file. Read only the design direction you pick: \`node scripts/uca-read.cjs design-taste-discovery/directions --section "<name>"\`.`;
+  const directions = pack.parts.some(([n]) => n === "design-taste-discovery/directions") ? ' Read only the design direction you pick: `node scripts/uca-read.cjs design-taste-discovery/directions --section "<name>"`.' : "";
+  const header = `# Pack: ${pack.title}\nEvery section this task reads, in order; do not open them again, or any other skill, profile or workflow file.${directions}`;
   return `${header}\n\n${body}\n`;
 }
 

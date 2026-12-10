@@ -25,6 +25,7 @@ const TASK_PATHS = {
   // the design directions it picks: two for a new app, one for a small build.
   newApp: [["pack:new-app", "full"], ["design-taste-discovery/directions", "Ledger"], ["design-taste-discovery/directions", "Chalkboard"]],
   smallBuild: [["pack:small-build", "full"], ["design-taste-discovery/directions", "Ledger"]],
+  brandPiece: [["pack:brand-piece", "full"]],
   audit: [["audit", "full"], ["testing-and-code-review", "read-first"], ["testing-and-code-review", "Check it like the user"]]
 };
 
