@@ -47,11 +47,44 @@ function checkHandoff(name, text) {
   return { name, problems };
 }
 
+// plan.md is what the user approves, so its Decided section is checked for the fields a sound plan needs. Each
+// check is a plain word test, never a judgment of the choices; a miss names what to add.
+const OUTSIDE = /\b(supabase|firebase|stripe|paypal|razorpay|square|auth0|clerk|twilio|sendgrid|mongodb atlas|planetscale|neon|vercel|netlify|hosted|api key|cloud database)\b/i;
+function section(text, heading) {
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((line) => line.trim() === heading);
+  if (start === -1) return "";
+  const end = lines.findIndex((line, index) => index > start && line.startsWith("## "));
+  return lines.slice(start + 1, end === -1 ? undefined : end).join("\n");
+}
+function checkPlan(name, text) {
+  const problems = [];
+  const decided = section(text, "## Decided");
+  if (!decided.trim()) return { name, problems };
+  if (!/\bR1\b/.test(decided)) problems.push(`${name}: no requirements: number them R1, R2... in the user's words`);
+  if (!/\b(phone|laptop|desktop|computer|tablet|device)s?\b/i.test(decided)) problems.push(`${name}: say who uses it and on which devices the data must be seen`);
+  const stack = decided.split(/\r?\n/).filter((line) => /\bstack\b/i.test(line)).join(" ");
+  if (!stack) problems.push(`${name}: no stack line`);
+  else {
+    if (!/\b(instead of|over|vs\.?|versus|rather than|alternative)\b/i.test(stack)) problems.push(`${name}: the stack line names no alternative it was picked over`);
+    if (!/\b(switch|move to|change to|outgrow|until)\b/i.test(stack)) problems.push(`${name}: the stack line does not say what would make you switch`);
+  }
+  if (OUTSIDE.test(decided) && !/\b(local|stand-in|stand in|offline|on this computer|fallback)\b/i.test(decided)) problems.push(`${name}: an outside service needs a local stand-in so the main task works with no account`);
+  if (!/\bcheck/i.test(decided)) problems.push(`${name}: say how each requirement will be checked`);
+  if (!section(text, "## Evidence").trim()) problems.push(`${name}: Evidence is empty: say where each requirement came from (the user's words, a file, assumed)`);
+  return { name, problems };
+}
+
 function check(projectRoot) {
   const cardsDir = path.join(projectRoot, ".agents", "cards");
   const chainDir = path.join(projectRoot, ".uca", "chain");
   const cards = listMarkdown(cardsDir).filter((name) => name !== "FORMAT.md").map((name) => checkCard(name, fs.readFileSync(path.join(cardsDir, name), "utf8")));
-  const handoffs = listMarkdown(chainDir).map((name) => checkHandoff(name, fs.readFileSync(path.join(chainDir, name), "utf8")));
+  const handoffs = listMarkdown(chainDir).map((name) => {
+    const text = fs.readFileSync(path.join(chainDir, name), "utf8");
+    const result = checkHandoff(name, text);
+    if (name === "plan.md") result.problems.push(...checkPlan(name, text).problems);
+    return result;
+  });
   const problems = [...cards, ...handoffs].flatMap((item) => item.problems);
   return { ok: problems.length === 0, cards, handoffs, problems };
 }
@@ -82,4 +115,4 @@ function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) process.exitCode = main();
 
-module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkHandoff };
+module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkHandoff, checkPlan };
