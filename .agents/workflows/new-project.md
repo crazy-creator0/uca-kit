@@ -1,7 +1,7 @@
 # Workflow: New Project
 
 ## Read first
-Pack: read `.agents/packs/new-app.md`, or `.agents/packs/small-build.md` when one person uses it on one device, whole, in one read, instead of the parts below.
+Pack: read `.agents/packs/new-app.md`, or `.agents/packs/small-build.md` when one person uses it on one device, or `.agents/packs/brand-piece.md` for a logo, intro or animation, whole, in one read, instead of the parts below.
 Use when: a new app, site, page or tool, even from a one-line request.
 Not when: a feature in a project that already has code (`feature-development`).
 Must do: for a small request (one file or one screen, one person using it) read "Small build" now and follow it; otherwise read "Size the plan first" now; show the plan block before any code; build slice by slice with real data from the domain; check the main task like the user; never drop a feature the user named.
@@ -11,6 +11,7 @@ Read on only for (not for a small build, except the parts "Small build" points t
 
 ## Parts
 - Small build: `.agents/workflows/new-project/small.md`
+- Brand piece: a logo, intro, banner or animation: `.agents/workflows/new-project/brand.md`
 - Size the plan first: `.agents/workflows/new-project/plan.md`
 - Intake: only the questions that change the build: `.agents/workflows/new-project/intake.md`
 - Steps: `.agents/workflows/new-project/steps.md`
