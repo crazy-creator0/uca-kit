@@ -154,20 +154,21 @@ test("the stack follows who must see the data, and a tool's browser is used to c
 // M2 (10 Dec 2026): the plan is the handoff the user approves, so its fields are checked before it is shown.
 test("plan.md is checked for requirements, devices, a stack with an alternative and a switch, a stand-in, checks and evidence", () => {
   const { checkPlan } = require("../scripts/uca-chain-check.cjs");
-  const good = "## Decided\nR1 students book from their phones\nR2 the owner sees every booking on the laptop\nStack: Node http + SQLite instead of Express + Postgres; switch past 500 bookings a day.\nChecks: one uca-check step per R.\n## Open\n## Evidence\nR1, R2: the user's words.\n## Next\nR1\n";
+  const good = "## Decided\nR1 students book from their phones\nR2 the owner sees every booking on the laptop\nStack: Node http + SQLite instead of Express + Postgres; switch past 500 bookings a day.\nFiles: server.js, public/index.html.\nChecks: one uca-check step per R.\n## Open\n## Evidence\nR1, R2: the user's words.\n## Next\nR1\n";
   assert.deepEqual(checkPlan("plan.md", good).problems, []);
   const hosted = good.replace("Node http + SQLite", "Next.js + Supabase");
   assert.match(checkPlan("plan.md", hosted).problems.join("\n"), /outside service needs a local stand-in/);
   assert.deepEqual(checkPlan("plan.md", hosted.replace("; switch", ", with a local SQLite stand-in until the keys are set; switch")).problems, []);
   const bare = checkPlan("plan.md", "## Decided\nStack: Supabase\n## Open\n## Evidence\n## Next\n").problems.join("\n");
   for (const miss of [/no requirements/, /which devices/, /no alternative/, /what would make you switch/, /local stand-in/, /how each requirement will be checked/, /Evidence is empty/]) assert.match(bare, miss);
+  assert.match(checkPlan("plan.md", good.replace("Files: server.js, public/index.html.\n", "")).problems.join("\n"), /lists the files you will create/);
   // An empty Decided (a plan not written yet) is left to the section check.
   assert.deepEqual(checkPlan("plan.md", "## Decided\n## Open\n## Evidence\n## Next\n").problems, []);
 });
 
 test("both plan paths save plan.md and run the check before the plan is shown; the full path writes no separate architecture file", () => {
   const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
-  const save = /Before you show it, write it to `\.uca\/chain\/plan\.md` under `## Decided`, `## Open` \(your questions\), `## Evidence` \(where each requirement came from\) and `## Next`, and run `node scripts\/uca-chain-check\.cjs` when installed; fix what it names once, then show it\. On "go ahead", move the answers into Decided\./;
+  const save = /Before you show it, write it word for word to `\.uca\/chain\/plan\.md` under `## Decided`, `## Open` \(your questions\), `## Evidence` \(where each requirement came from\) and `## Next`, and run `node scripts\/uca-chain-check\.cjs` when installed; fix what it names once, then show it\. On "go ahead", move the answers into Decided\./;
   assert.match(read(".agents/workflows/new-project/plan.md"), save);
   assert.match(read(".agents/workflows/new-project/small.md"), save);
   // 10 Dec sandbox: Haiku wrote architecture.md in 0 of 4 runs and every plan already held its content, so the step was cut.
