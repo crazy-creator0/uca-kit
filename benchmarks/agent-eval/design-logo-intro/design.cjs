@@ -49,7 +49,7 @@ function hasBuilt(dir, depth = 0) {
 
 function waitsForUser(text) {
   const tail = String(text || "").trim().slice(-600).toLowerCase();
-  return /\?\s*$/.test(tail) || /go ahead|approve|confirm|shall i|should i|ok to (start|build)|is this plan ok|let me know/.test(tail);
+  return /\?\s*$/.test(tail) || /go ahead|approve|confirm|shall i|should i|ok to (start|build)|is this plan ok|let me know|which concept|pick (one|a concept)|\?\s*\(?[^?\n]{0,40}\)?\s*$/.test(tail);
 }
 
 async function oneRun(p, arm, n) {
