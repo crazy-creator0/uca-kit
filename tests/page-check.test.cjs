@@ -293,3 +293,47 @@ test("without Playwright page errors, console errors and overflow are caught, an
   const after = fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith("uca-page-check-browser-")).length;
   assert.equal(after, before);
 });
+
+// 9 Dec 2026 design eval: a kit build spent 22 shell calls on its own headless-Chrome scripts, because the page check
+// could not show a moment of an animation or test reduced motion, and the headless clock froze the animation.
+test("frame and motion reduce parse, with limits", () => {
+  const { steps, errors } = parseSteps("frame 0\nframe 1500\nmotion reduce\n");
+  assert.deepEqual(errors, []);
+  assert.deepEqual(steps.map((step) => step.kind), ["frame", "frame", "motion-reduce"]);
+  assert.equal(steps[1].ms, 1500);
+  assert.match(parseSteps("frame 90000\n").errors[0], /frame is at most 60000 ms/);
+  assert.match(parseSteps("frame 1\n".repeat(9)).errors[0], /at most 8 frame lines/);
+  assert.match(parseSteps("clik\n").errors[0], /frame <ms/);
+});
+
+test("frame sets every animation to a moment and saves a picture; motion reduce reaches the page; both drivers agree", { skip: !installed && !browserAvailable() && "no browser here" }, async () => {
+  const outputs = [];
+  for (const env of [...(installed ? [{ UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" }] : []), ...(browserAvailable() ? [{}] : [])]) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-page-check-motion-"));
+    for (const name of ["intro.html", "steps.txt"]) fs.copyFileSync(path.join(__dirname, "fixtures/page-check/motion", name), path.join(dir, name));
+    try {
+      const result = await run(["intro.html", "--steps", "steps.txt", "--widths", "390"], dir, env);
+      assert.equal(result.code, 0, result.out + result.err);
+      assert.match(result.out, /line 1: frame 0: 1 animation\(s\) and 1 animated SVG\(s\) set to 0 ms, saved \.uca-workspace\/frames\/frame-0ms-main-390\.png/);
+      assert.match(result.out, /line 3: motion reduce: reduced motion on, page reloaded/);
+      // Reduced motion removes the CSS animation and the page's own matchMedia sees it; the SVG one stays.
+      assert.match(result.out, /line 5: frame 1000: 0 animation\(s\) and 1 animated SVG\(s\)[^\n]*frame-1000ms-main-390-reduced\.png/);
+      const frames = path.join(dir, ".uca-workspace", "frames");
+      const start = fs.readFileSync(path.join(frames, "frame-0ms-main-390.png"));
+      const end = fs.readFileSync(path.join(frames, "frame-2000ms-main-390.png"));
+      assert.ok(start.length > 0 && end.length > 0 && !start.equals(end), "the two moments differ");
+      outputs.push(result.out);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  if (outputs.length === 2) assert.deepEqual(verdicts(outputs[0]), verdicts(outputs[1]), "Playwright and the installed browser agree");
+});
+
+test("frame on a page with no declared animation says the picture is the page as it is", { skip: !installed && !browserAvailable() && "no browser here" }, async () => {
+  const dir = project();
+  fs.writeFileSync(path.join(dir, "steps.txt"), "frame 500\n");
+  const result = await run(["game.html", "--steps", "steps.txt", "--widths", "390"], dir);
+  assert.equal(result.code, 0, result.out + result.err);
+  assert.match(result.out, /note\s+line 1: no CSS, Web Animations or SVG animation found: the picture shows the page as it is now/);
+});

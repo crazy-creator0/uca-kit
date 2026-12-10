@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion fixture</title>
+<style>
+  body { margin: 0; font: 16px system-ui, sans-serif; background: #fff; }
+  .bar { width: 120px; height: 120px; background: #1d4d3a; animation: slide 2s linear both; }
+  @keyframes slide { from { transform: translateX(0); opacity: 0; } to { transform: translateX(240px); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .bar { animation: none; } }
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<svg width="200" height="60" role="img" aria-label="Moving dot"><circle cx="10" cy="30" r="10" fill="#b5462d"><animate attributeName="cx" from="10" to="190" dur="2s" fill="freeze"/></circle></svg>
+<p id="motion">full</p>
+<script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.getElementById("motion").textContent = "reduce";</script>
+</body>
+</html>
