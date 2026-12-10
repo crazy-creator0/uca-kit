@@ -15,10 +15,10 @@ const cardsDir = path.join(root, ".agents", "cards");
 const estimate = (text) => Math.ceil(text.length / 4);
 const read = (...parts) => fs.readFileSync(path.join(root, ...parts), "utf8");
 
-test("the four thin-slice cards exist, have their fields, and stay small enough for a small model", () => {
+test("the thin-slice cards and the Architect exist, have their fields, and stay small enough for a small model", () => {
   const result = chain.check(root);
   assert.deepEqual(result.problems, []);
-  assert.deepEqual(result.cards.map((card) => card.name), ["builder.md", "conductor.md", "planner.md", "tester.md"]);
+  assert.deepEqual(result.cards.map((card) => card.name), ["architect.md", "builder.md", "conductor.md", "planner.md", "tester.md"]);
   for (const card of result.cards) assert.ok(card.tokens <= chain.CARD_MAX_TOKENS, `${card.name} ~${card.tokens}`);
 });
 
@@ -26,7 +26,7 @@ test("the cards carry what 0.3.8 proved, and point to longer rules instead of co
   const planner = read(".agents", "cards", "planner.md");
   assert.match(planner, /requirements R1, R2… in the user's words/);
   assert.match(planner, /a countable criterion for each quality word/);
-  assert.match(planner, /material the user gave \(read it first, say in one line what it lacks, and ask once before adding beyond it\)/);
+  assert.match(planner, /material the user gave \(read first; say in one line what it lacks; ask once before going beyond it\)/);
   assert.match(planner, /the plan is an outline: the whole journey first, parts in the order a beginner learns them, one running example/);
   assert.match(planner, /at most 3 questions per stop, each with options and a recommended one/);
   const tester = read(".agents", "cards", "tester.md");
@@ -65,8 +65,8 @@ test("the command line checks a project's handoffs and exits 1 on a problem", ()
   assert.match(bad.stdout, /test\.md: missing "## Open"/);
 });
 
-test("each tier installs its cards: lite gets the Planner and Tester; standard and max get all four and the checker", () => {
-  for (const [tier, expected, checker] of [["lite", ["planner.md", "tester.md"], false], ["standard", ["FORMAT.md", "builder.md", "conductor.md", "planner.md", "tester.md"], true], ["full", ["FORMAT.md", "builder.md", "conductor.md", "planner.md", "tester.md"], true]]) {
+test("each tier installs its cards: lite gets the Planner and Tester; standard and max get every card and the checker", () => {
+  for (const [tier, expected, checker] of [["lite", ["planner.md", "tester.md"], false], ["standard", ["FORMAT.md", "architect.md", "builder.md", "conductor.md", "planner.md", "tester.md"], true], ["full", ["FORMAT.md", "architect.md", "builder.md", "conductor.md", "planner.md", "tester.md"], true]]) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-cards-"));
     const result = spawnSync(process.execPath, [cli, "init", dir, "--platform", "generic", "--tier", tier, "--yes"], { encoding: "utf8" });
     assert.equal(result.status, 0, result.stderr);
@@ -149,4 +149,27 @@ test("the stack follows who must see the data, and a tool's browser is used to c
   assert.match(read(".agents/workflows/new-project/plan.md"), /and the packages it needs, so "go ahead" approves them/);
   for (const tier of ["standard", "full"]) assert.match(read(`.agents/${tier}/CORE.md`), /In existing code, make the smallest change that meets the request[^;]*; a new build gets what its users need\./, tier);
   assert.match(read(".agents/skills/testing-and-code-review/parts/user-check.md"), /do the main task in your tool's browser if it has one \(its page snapshot is text any model can read\)/);
+});
+
+// M2 (10 Dec 2026): the plan is the handoff the user approves, so its fields are checked before it is shown.
+test("plan.md is checked for requirements, devices, a stack with an alternative and a switch, a stand-in, checks and evidence", () => {
+  const { checkPlan } = require("../scripts/uca-chain-check.cjs");
+  const good = "## Decided\nR1 students book from their phones\nR2 the owner sees every booking on the laptop\nStack: Node http + SQLite instead of Express + Postgres; switch past 500 bookings a day.\nChecks: one uca-check step per R.\n## Open\n## Evidence\nR1, R2: the user's words.\n## Next\nR1\n";
+  assert.deepEqual(checkPlan("plan.md", good).problems, []);
+  const hosted = good.replace("Node http + SQLite", "Next.js + Supabase");
+  assert.match(checkPlan("plan.md", hosted).problems.join("\n"), /outside service needs a local stand-in/);
+  assert.deepEqual(checkPlan("plan.md", hosted.replace("; switch", ", with a local SQLite stand-in until the keys are set; switch")).problems, []);
+  const bare = checkPlan("plan.md", "## Decided\nStack: Supabase\n## Open\n## Evidence\n## Next\n").problems.join("\n");
+  for (const miss of [/no requirements/, /which devices/, /no alternative/, /what would make you switch/, /local stand-in/, /how each requirement will be checked/, /Evidence is empty/]) assert.match(bare, miss);
+  // An empty Decided (a plan not written yet) is left to the section check.
+  assert.deepEqual(checkPlan("plan.md", "## Decided\n## Open\n## Evidence\n## Next\n").problems, []);
+});
+
+test("both plan paths save plan.md and run the check before the plan is shown; the full path writes architecture.md", () => {
+  const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+  const save = /Before you show it, write it to `\.uca\/chain\/plan\.md` under `## Decided`, `## Open` \(your questions\), `## Evidence` \(where each requirement came from\) and `## Next`, and run `node scripts\/uca-chain-check\.cjs` when installed; fix what it names once, then show it\. On "go ahead", move the answers into Decided\./;
+  assert.match(read(".agents/workflows/new-project/plan.md"), save);
+  assert.match(read(".agents/workflows/new-project/small.md"), save);
+  assert.match(read(".agents/workflows/new-project/steps.md"), /3\. Architecture: write `\.uca\/chain\/architecture\.md`/);
+  assert.doesNotMatch(read(".agents/workflows/new-project/small.md"), /architecture\.md/);
 });
