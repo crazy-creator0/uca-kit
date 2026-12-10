@@ -54,7 +54,7 @@ test("lite core defines every shared rule ID, safety, and handoff rules", () => 
     assert.match(core, new RegExp(`\\*\\*${id}\\*\\*`), `CORE.md is missing ${id}`);
   }
   assert.match(core, /Never print secrets/);
-  assert.match(core, /must not edit or reorder the user's configured model list/);
+  assert.match(core, /never edit or reorder the model list/);
 });
 
 test("the lite tier ships exactly the four planned skills", () => {

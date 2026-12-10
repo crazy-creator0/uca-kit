@@ -1,66 +1,66 @@
 {
   "always-on lite": {
-    "tokens": 935,
+    "tokens": 918,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "small build lite": {
-    "tokens": 1198,
+    "tokens": 1181,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "always-on standard": {
-    "tokens": 2112,
+    "tokens": 1996,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "small build standard": {
-    "tokens": 4947,
+    "tokens": 4765,
     "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands Round 2 adds a second-device step (device, open, answer) so the owner's check fits the same steps file."
   },
   "task bug standard": {
-    "tokens": 2330,
+    "tokens": 2214,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task feature standard": {
-    "tokens": 2587,
+    "tokens": 2471,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task newApp standard": {
-    "tokens": 8440,
+    "tokens": 8047,
     "reason": "0.3.15: +49 tokens in the new-app pack. +12: \"a fetch or your own script is not a page check\", after the 0.3.13 yoga run checked the page by HTTP fetch and never ran the page check (benchmarks/agent-eval/v0.3.13-browser). +37: the steps-file lines inline in place of \"--help lists the rest\", after the 9 Dec gate-4 Haiku runs spent calls reading --help for both scripts and fixing the steps file (benchmarks/agent-eval/v0.3.15-gate4)."
   },
   "task smallBuild standard": {
-    "tokens": 4947,
+    "tokens": 4765,
     "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands Round 2 adds a second-device step (device, open, answer) so the owner's check fits the same steps file."
   },
   "task audit standard": {
-    "tokens": 5224,
+    "tokens": 5108,
     "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands Round 2 adds a second-device step (device, open, answer) so the owner's check fits the same steps file."
   },
   "always-on full": {
-    "tokens": 2269,
+    "tokens": 2143,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "small build full": {
-    "tokens": 5104,
+    "tokens": 4912,
     "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands Round 2 adds a second-device step (device, open, answer) so the owner's check fits the same steps file."
   },
   "task bug full": {
-    "tokens": 2487,
+    "tokens": 2361,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task feature full": {
-    "tokens": 2744,
+    "tokens": 2618,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "task newApp full": {
-    "tokens": 8597,
+    "tokens": 8194,
     "reason": "0.3.15: +49 tokens in the new-app pack. +12: \"a fetch or your own script is not a page check\", after the 0.3.13 yoga run checked the page by HTTP fetch and never ran the page check (benchmarks/agent-eval/v0.3.13-browser). +37: the steps-file lines inline in place of \"--help lists the rest\", after the 9 Dec gate-4 Haiku runs spent calls reading --help for both scripts and fixing the steps file (benchmarks/agent-eval/v0.3.15-gate4)."
   },
   "task smallBuild full": {
-    "tokens": 5104,
+    "tokens": 4912,
     "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands Round 2 adds a second-device step (device, open, answer) so the owner's check fits the same steps file."
   },
   "task audit full": {
-    "tokens": 5381,
+    "tokens": 5255,
     "reason": "0.3.12: one check round is one command (uca-check), and a check that fails in two rounds goes to .uca/private/next.md instead of a third fix; the 7 Dec sandbox runs spent most extra requests on separate check commands Round 2 adds a second-device step (device, open, answer) so the owner's check fits the same steps file."
   },
   "chain audit > debugging": {
@@ -94,91 +94,91 @@
     "tokens": 460
   },
   "host generic lite": {
-    "tokens": 935,
+    "tokens": 918,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host codex lite": {
-    "tokens": 1052,
+    "tokens": 1035,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host cursor lite": {
-    "tokens": 1086,
+    "tokens": 1069,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host claude lite": {
-    "tokens": 1146,
+    "tokens": 1129,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host gemini lite": {
-    "tokens": 1151,
+    "tokens": 1134,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host copilot lite": {
-    "tokens": 1137,
+    "tokens": 1120,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host opencode lite": {
-    "tokens": 1052,
+    "tokens": 1035,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host devin lite": {
-    "tokens": 1040,
+    "tokens": 1023,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host windsurf lite": {
-    "tokens": 1164,
+    "tokens": 1147,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host junie lite": {
-    "tokens": 1019,
+    "tokens": 1002,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host jetbrains lite": {
-    "tokens": 1047,
+    "tokens": 1030,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host generic standard": {
-    "tokens": 2112,
+    "tokens": 1996,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host codex standard": {
-    "tokens": 2631,
+    "tokens": 2515,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host cursor standard": {
-    "tokens": 2263,
+    "tokens": 2147,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host claude standard": {
-    "tokens": 2725,
+    "tokens": 2609,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host gemini standard": {
-    "tokens": 2730,
+    "tokens": 2614,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host copilot standard": {
-    "tokens": 2716,
+    "tokens": 2600,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host opencode standard": {
-    "tokens": 2631,
+    "tokens": 2515,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host devin standard": {
-    "tokens": 2217,
+    "tokens": 2101,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host windsurf standard": {
-    "tokens": 2743,
+    "tokens": 2627,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host junie standard": {
-    "tokens": 2196,
+    "tokens": 2080,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "host jetbrains standard": {
-    "tokens": 2224,
+    "tokens": 2108,
     "reason": "4 Dec 2026, Codex run 3 on 0.3.11 (yoga booking, 40 requests): the model read small-build, then new-app, then reopened parts already in the pack. AGENTS.md and new-project now say to pick the pack before reading and read only it (+6 always-on). Check it like the user adds that a tool which fails once to open the page is not available, after 9 calls spent retrying a browser (+28 audit). The new-app pack itself shrinks by 233 tokens (read-on lists dropped, readiness only at the finish)."
   },
   "read first anti-ai-slop": {

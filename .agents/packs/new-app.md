@@ -3,12 +3,8 @@ Every section this task reads, in order; do not open them again, or any other sk
 
 # Workflow: New Project
 
-## Read first
-Use when: a new app, site, page or tool, even from a one-line request.
-Not when: a feature in a project that already has code (`feature-development`).
 Must do: for a small request (one file or one screen, one person using it) read "Small build" now and follow it; otherwise read "Size the plan first" now; show the plan block before any code; build slice by slice with real data from the domain; check the main task like the user; never drop a feature the user named.
 Done when: the finish for the build's size is done, every plan item is marked Done or Left with a reason, and the closing message is truthful.
-Stop here if: the user only wants the plan; then "Small build" or "Size the plan first" is enough.
 
 
 ## Size the plan first
@@ -56,13 +52,9 @@ Then give the user a scorecard of at most 12 lines in plain words: the readiness
 
 # Design Taste Discovery — Ask Before Choosing
 
-## Read first
-Use when: a new site, page, redesign, styling, animation, canvas or 3D where looks matter.
-Not when: backend or non-visual work; a small fix inside an existing design system.
 Must do: learn the domain and real data; at most one taste question; a written brief with real fonts, hex colors and a signature; avoid Step 5 patterns.
 Done when: the build follows the brief and was looked at and marked pass or fail with evidence.
-Stop here if: the user only asked which direction to take.
-Next: `frontend-engineering` to build.
+
 
 ## Step 1 — learn the domain, and what the user already told us
 A short request such as "create a cafe management file" is a domain brief: the design must come from the real work. Before any visual choice, write:
@@ -137,12 +129,8 @@ Fix every failed item with a targeted change. Do not replace one generic templat
 
 # Frontend Engineering
 
-## Read first
-Use when: screens, components, forms, state, accessibility, browser API calls, front-end speed.
-Not when: choosing the look (design-taste-discovery); 3D or shaders (frontend-visuals-and-3d).
 Must do: keep the stack; one slice with loading, empty, error and success states; keyboard, labels, contrast; no secrets in the browser.
 Done when: key behavior is tested and checked at phone and desktop widths.
-Stop here if: a text or style tweak in one component.
 
 
 ## Stack decision (new project or no existing stack)
@@ -156,13 +144,9 @@ Also choose, each with a reason: styling (CSS variables first, a utility framewo
 
 # Testing and Code Review
 
-## Read first
-Use when: writing tests, reviewing a diff, or checking quality before a release.
-Not when: a bug needs a cause first (debugging); a one-line fix in a repo with no tests.
 Must do: choose tests by risk; find what a change affects with a search, not from memory; report only tests you ran; list security findings first.
 Done when: tests ran with their output shown, or the review lists findings by severity with affected and unaffected parts named.
-Stop here if: a small diff adds no new logic; use the review checklist alone.
-Next: `debugging` if a check fails.
+
 
 ## Check it like the user
 Before saying the main task works, check it the way the user will do it. Check the request's requirements (R1…) first, then the plan's steps; take expected results from the user's words, not from how the code happens to work. A quality requirement passes only by its criterion from the plan, read on three samples of the output (three questions, cards or messages); fix and re-read if they fall short. A feature existing is not a pass. Include at least one hard input from the user's world: long text, a file made by the tool they use, another language, the largest size they mentioned. If every input was made by you, say so.
