@@ -24,7 +24,7 @@
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "task newApp standard": {
-    "tokens": 8152,
+    "tokens": 8115,
     "reason": "10 Dec 2026, M2 stack planning: the plan is written to .uca/chain/plan.md and checked by uca-chain-check before it is shown (requirements, devices, a stack with what it beat and when to switch, a local stand-in for an outside service, checks, evidence), so the plan the user approves is the v0.4 handoff and its gaps are caught by a script, not more rule lines (+77 on both plan paths). The full path's step 3 becomes the Architect step writing architecture.md (+36 new app). Lite unchanged."
   },
   "task smallBuild standard": {
@@ -55,7 +55,7 @@
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "task newApp full": {
-    "tokens": 8299,
+    "tokens": 8262,
     "reason": "10 Dec 2026, M2 stack planning: the plan is written to .uca/chain/plan.md and checked by uca-chain-check before it is shown (requirements, devices, a stack with what it beat and when to switch, a local stand-in for an outside service, checks, evidence), so the plan the user approves is the v0.4 handoff and its gaps are caught by a script, not more rule lines (+77 on both plan paths). The full path's step 3 becomes the Architect step writing architecture.md (+36 new app). Lite unchanged."
   },
   "task smallBuild full": {

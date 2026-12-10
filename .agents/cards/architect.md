@@ -8,3 +8,4 @@ Done when: every requirement has a part, and `node scripts/uca-chain-check.cjs` 
 Rules:
 - A small build (one person, one device) skips this card: one line in plan.md says so.
 - No part, service or abstraction that no requirement needs.
+- Not in the 0.3.16 path: the plan block already holds this for small and mid apps (10 Dec sandbox). Kept for v0.4, where it must beat the Planner on a larger app.
