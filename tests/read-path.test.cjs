@@ -183,7 +183,7 @@ test("every section a workflow or skill points to exists, so a --section read fi
   ];
   for (const [name, heading] of pointers) assert.equal(runRead([name, "--section", heading]).code, 0, `${name} --section "${heading}"`);
   const plan = read(".agents/workflows/new-project.md");
-  for (const [skill, heading] of [["design-taste-discovery", "Step 1"], ["design-taste-discovery", "Step 3"], ["design-taste-discovery", "Step 7"], ["frontend-engineering", "Stack decision"], ["testing-and-code-review", "Check it like the user"]]) {
+  for (const [skill, heading] of [["frontend-engineering", "Stack decision"], ["testing-and-code-review", "Check it like the user"]]) {
     assert.ok(plan.includes(skill) && plan.includes(heading), `new-project no longer points to ${skill} "${heading}"; update this list`);
   }
 });

@@ -15,14 +15,13 @@ const PACKS_DIR = path.join(AGENTS_DIR, "packs");
 
 // A hand edit to a pack fails the sync test (tests/pack.test.cjs); edit the source sections, then rerun this script.
 // Each part is [name, how]: how is "read-first", "list", "full" or a section heading, as uca-read takes them.
-// The design direction is left out: the model picks one from the list and reads only that one.
+// The kit's design steps are off in the packs (11 Dec 2026, after the design blind test): the model uses its own
+// taste; phone width, labels, states, the page check and the design check stay. design-taste-discovery stays installed.
 const PACKS = {
   "small-build": {
     title: "Small build",
     parts: [
       ["new-project", "read-first"], ["new-project", "Small build"],
-      ["design-taste-discovery", "Small build"],
-      ["design-taste-discovery/directions", "list"],
       ["testing-and-code-review", "Check it like the user"]
     ]
   },
@@ -34,9 +33,6 @@ const PACKS = {
     title: "New app",
     parts: [
       ["new-project", "read-first"], ["new-project", "Size the plan first"], ["new-project", "Steps"], ["new-project", "Senior finish"],
-      ["design-taste-discovery", "read-first"], ["design-taste-discovery", "Step 1"], ["design-taste-discovery", "Step 3"], ["design-taste-discovery", "Step 7"],
-      ["design-taste-discovery/directions", "list"],
-      ["design-taste-discovery/review", "full"],
       ["frontend-engineering", "read-first"], ["frontend-engineering", "Stack decision"],
       ["testing-and-code-review", "read-first"], ["testing-and-code-review", "Check it like the user"]
     ]

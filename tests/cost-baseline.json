@@ -1,72 +1,72 @@
 {
   "always-on lite": {
-    "tokens": 918,
+    "tokens": 903,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "small build lite": {
-    "tokens": 1181,
+    "tokens": 1166,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "always-on standard": {
-    "tokens": 2012,
+    "tokens": 1989,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "small build standard": {
-    "tokens": 4861,
+    "tokens": 4093,
     "reason": "10 Dec 2026, M2 stack planning: the plan is written to .uca/chain/plan.md and checked by uca-chain-check before it is shown (requirements, devices, a stack with what it beat and when to switch, a local stand-in for an outside service, checks, evidence), so the plan the user approves is the v0.4 handoff and its gaps are caught by a script, not more rule lines (+77 on both plan paths). The full path's step 3 becomes the Architect step writing architecture.md (+36 new app). Lite unchanged. Then +3/+4: \"word for word\" so the saved plan.md is the plan the user saw (10 Dec fidelity test: 2 of 5 saved plans had dropped the files list the shown plan had)."
   },
   "task bug standard": {
-    "tokens": 2230,
+    "tokens": 2207,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "task feature standard": {
-    "tokens": 2487,
+    "tokens": 2464,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "task newApp standard": {
-    "tokens": 8119,
+    "tokens": 6130,
     "reason": "10 Dec 2026, M2 stack planning: the plan is written to .uca/chain/plan.md and checked by uca-chain-check before it is shown (requirements, devices, a stack with what it beat and when to switch, a local stand-in for an outside service, checks, evidence), so the plan the user approves is the v0.4 handoff and its gaps are caught by a script, not more rule lines (+77 on both plan paths). The full path's step 3 becomes the Architect step writing architecture.md (+36 new app). Lite unchanged. Then +3/+4: \"word for word\" so the saved plan.md is the plan the user saw (10 Dec fidelity test: 2 of 5 saved plans had dropped the files list the shown plan had)."
   },
   "task smallBuild standard": {
-    "tokens": 4861,
+    "tokens": 4093,
     "reason": "10 Dec 2026, M2 stack planning: the plan is written to .uca/chain/plan.md and checked by uca-chain-check before it is shown (requirements, devices, a stack with what it beat and when to switch, a local stand-in for an outside service, checks, evidence), so the plan the user approves is the v0.4 handoff and its gaps are caught by a script, not more rule lines (+77 on both plan paths). The full path's step 3 becomes the Architect step writing architecture.md (+36 new app). Lite unchanged. Then +3/+4: \"word for word\" so the saved plan.md is the plan the user saw (10 Dec fidelity test: 2 of 5 saved plans had dropped the files list the shown plan had)."
   },
   "task brandPiece standard": {
-    "tokens": 2497
+    "tokens": 2378
   },
   "task audit standard": {
-    "tokens": 5124,
+    "tokens": 5101,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "always-on full": {
-    "tokens": 2159,
+    "tokens": 2137,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "small build full": {
-    "tokens": 5008,
+    "tokens": 4241,
     "reason": "10 Dec 2026, M2 stack planning: the plan is written to .uca/chain/plan.md and checked by uca-chain-check before it is shown (requirements, devices, a stack with what it beat and when to switch, a local stand-in for an outside service, checks, evidence), so the plan the user approves is the v0.4 handoff and its gaps are caught by a script, not more rule lines (+77 on both plan paths). The full path's step 3 becomes the Architect step writing architecture.md (+36 new app). Lite unchanged. Then +3/+4: \"word for word\" so the saved plan.md is the plan the user saw (10 Dec fidelity test: 2 of 5 saved plans had dropped the files list the shown plan had)."
   },
   "task bug full": {
-    "tokens": 2377,
+    "tokens": 2355,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "task feature full": {
-    "tokens": 2634,
+    "tokens": 2612,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "task newApp full": {
-    "tokens": 8266,
+    "tokens": 6278,
     "reason": "10 Dec 2026, M2 stack planning: the plan is written to .uca/chain/plan.md and checked by uca-chain-check before it is shown (requirements, devices, a stack with what it beat and when to switch, a local stand-in for an outside service, checks, evidence), so the plan the user approves is the v0.4 handoff and its gaps are caught by a script, not more rule lines (+77 on both plan paths). The full path's step 3 becomes the Architect step writing architecture.md (+36 new app). Lite unchanged. Then +3/+4: \"word for word\" so the saved plan.md is the plan the user saw (10 Dec fidelity test: 2 of 5 saved plans had dropped the files list the shown plan had)."
   },
   "task smallBuild full": {
-    "tokens": 5008,
+    "tokens": 4241,
     "reason": "10 Dec 2026, M2 stack planning: the plan is written to .uca/chain/plan.md and checked by uca-chain-check before it is shown (requirements, devices, a stack with what it beat and when to switch, a local stand-in for an outside service, checks, evidence), so the plan the user approves is the v0.4 handoff and its gaps are caught by a script, not more rule lines (+77 on both plan paths). The full path's step 3 becomes the Architect step writing architecture.md (+36 new app). Lite unchanged. Then +3/+4: \"word for word\" so the saved plan.md is the plan the user saw (10 Dec fidelity test: 2 of 5 saved plans had dropped the files list the shown plan had)."
   },
   "task brandPiece full": {
-    "tokens": 2644
+    "tokens": 2526
   },
   "task audit full": {
-    "tokens": 5271,
+    "tokens": 5249,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "chain audit > debugging": {
@@ -100,91 +100,91 @@
     "tokens": 460
   },
   "host generic lite": {
-    "tokens": 918,
+    "tokens": 903,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host codex lite": {
-    "tokens": 1035,
+    "tokens": 1020,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host cursor lite": {
-    "tokens": 1069,
+    "tokens": 1054,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host claude lite": {
-    "tokens": 1129,
+    "tokens": 1114,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host gemini lite": {
-    "tokens": 1134,
+    "tokens": 1119,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host copilot lite": {
-    "tokens": 1120,
+    "tokens": 1105,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host opencode lite": {
-    "tokens": 1035,
+    "tokens": 1020,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host devin lite": {
-    "tokens": 1023,
+    "tokens": 1008,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host windsurf lite": {
-    "tokens": 1147,
+    "tokens": 1132,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host junie lite": {
-    "tokens": 1002,
+    "tokens": 987,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host jetbrains lite": {
-    "tokens": 1030,
+    "tokens": 1015,
     "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
   },
   "host generic standard": {
-    "tokens": 2012,
+    "tokens": 1989,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "host codex standard": {
-    "tokens": 2531,
+    "tokens": 2508,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "host cursor standard": {
-    "tokens": 2163,
+    "tokens": 2140,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "host claude standard": {
-    "tokens": 2625,
+    "tokens": 2602,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "host gemini standard": {
-    "tokens": 2630,
+    "tokens": 2607,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "host copilot standard": {
-    "tokens": 2616,
+    "tokens": 2593,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "host opencode standard": {
-    "tokens": 2531,
+    "tokens": 2508,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "host devin standard": {
-    "tokens": 2117,
+    "tokens": 2094,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "host windsurf standard": {
-    "tokens": 2643,
+    "tokens": 2620,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "host junie standard": {
-    "tokens": 2096,
+    "tokens": 2073,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "host jetbrains standard": {
-    "tokens": 2124,
+    "tokens": 2101,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "read first anti-ai-slop": {

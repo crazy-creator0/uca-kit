@@ -90,10 +90,11 @@ test("a new build starts with no setting, fixes readiness items in scope, and ke
   for (const text of ["made on first start and printed once", "before the second run", "Next steps kept"]) assert.ok(pack.includes(text), text);
 });
 
-test("a logo, intro or animation gets its own short pack: ideas from facts, only what was asked, frames, fix once", () => {
+// 11 Dec 2026: the facts-to-concepts step lost the design blind test, so the brand pack keeps only function.
+test("a logo, intro or animation gets its own short pack: only what was asked, frames, fix once; the idea is the model's", () => {
   const text = read(".agents/packs/brand-piece.md");
-  assert.match(text, /5 facts about the subject/);
-  assert.match(text, /3 one-line concepts, each from a different fact/);
+  assert.doesNotMatch(text, /5 facts about the subject|3 one-line concepts/);
+  assert.match(text, /your idea in one line/);
   assert.match(text, /no placeholder for a fact nobody gave/);
   assert.match(text, /download nothing/);
   assert.match(text, /`frame 500`, `frame 1500`, `frame 3000`, `frame 5000`, `motion reduce`/);

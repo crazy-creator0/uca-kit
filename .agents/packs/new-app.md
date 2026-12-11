@@ -1,5 +1,5 @@
 # Pack: New app
-Every section this task reads, in order; do not open them again, or any other skill, profile or workflow file. Read only the design direction you pick: `node scripts/uca-read.cjs design-taste-discovery/directions --section "<name>"`.
+Every section this task reads, in order; do not open them again, or any other skill, profile or workflow file.
 
 # Workflow: New Project
 
@@ -19,10 +19,10 @@ A small request (one file, one screen, one person using it, for example "create 
 ## Steps
 Where a step names one section of a skill, read that section only: `node scripts/uca-read.cjs <skill> --section "<heading>"`. Run the kit's scripts as written; never open their source.
 
-1. Clarify users, problem, constraints, data sensitivity and hosting, and read any existing code's conventions; mark assumptions. The main task in the plan block is the acceptance criteria. If the product has a screen, do `design-taste-discovery` Step 1 here (real objects and states, daily jobs in their own words, believable sample data).
-2. Choose the simplest suitable stack for the confirmed requirements and existing conventions; do not assume a language or framework in advance. For a screen, follow "Stack decision" in `frontend-engineering`, and write the look as a brief with `design-taste-discovery` Step 3 before building.
+1. Clarify users, problem, constraints, data sensitivity and hosting, and read any existing code's conventions; mark assumptions. The main task in the plan block is the acceptance criteria. For a screen: real objects and states, the users' own words, believable sample data.
+2. Choose the simplest suitable stack for the confirmed requirements and existing conventions; do not assume a language or framework in advance. For a screen, follow "Stack decision" in `frontend-engineering`.
 3. Build a small first version end to end, then the backlog; the plan's objects, states and who sees what are the structure.
-4. Implement the first vertical slice end-to-end, with realistic data from the domain, then the next slices in the build order without waiting between them (stop only for an R-LOOP stop or a choice only the user can make). For a screen, review it with `design-taste-discovery` Step 7; the design check (`node scripts/uca-design-check.cjs`) runs in the step 5 round.
+4. Implement the first vertical slice end-to-end, with realistic data from the domain, then the next slices in the build order without waiting between them (stop only for an R-LOOP stop or a choice only the user can make). For a screen, the design check (`node scripts/uca-design-check.cjs`) runs in the step 5 round.
 5. Add tests and verify the slice in one round, one command when installed: `node scripts/uca-check.cjs` with `--start`, `--page`, `--steps` and `--ui` runs the tests, the page check at phone and laptop width and the design check, then stops the app (steps file lines: `click`, `type <selector> <text>`, `press`, `expect text|visible|count`, `device`, `open`, `answer`; each expect waits up to 3 s; do not open `--help`). Another device (the owner's laptop) is a line in the steps file (`device owner 1280`, `open /owner`), not your own script; a password the app needs goes in the start command. Note every failure, fix them all, then run the round once more; a check that fails in two rounds goes to `.uca/private/next.md` (uca-check writes it): move on, report it under Still unknown, and never drop a check. Readiness runs at the finish (Senior finish item 10), not here. A fetch or your own script is not a page check.
 6. Medium or large build: setup and the safety steps the user must follow go in the README; write PROJECT.md from the plan (no discover script for a project built this session), with `## Decisions`: one line per big choice: picked, instead of, why, trade-off, when to switch, in plain words. The next milestone, backlog and known weak spots go in `.uca/private/next.md`, beside a `.gitignore` holding `*`, never in the README or PROJECT.md.
 7. Check whether the project is already under Git. If not, explain the benefits of Git and ask whether the user wants to initialize it; if they decline, continue locally without blocking project work.
@@ -46,83 +46,6 @@ Do this once the main task works, before you say it is done. Walk the list, fix 
 
 Then give the user a scorecard of at most 12 lines in plain words: the readiness level and checks passed against the target, what is Done, what is Left and why, what you could not check (for example "not opened in a real browser"), and one next step. Do not call the project production-ready: say what was checked, not how good it is.
 
-# Design Taste Discovery — Ask Before Choosing
-
-Must do: learn the domain and real data; at most one taste question; a written brief with real fonts, hex colors and a signature; avoid Step 5 patterns.
-Done when: the build follows the brief and was looked at and marked pass or fail with evidence.
-
-
-## Step 1 — learn the domain, and what the user already told us
-A short request such as "create a cafe management file" is a domain brief: the design must come from the real work. Before any visual choice, write:
-- **Who and where:** the people using it, on which device, in which moment (a cashier at the rush hour, an owner closing the day).
-- **Real objects and states:** for a cafe, menu items, orders, tables, shifts, stock levels; an order goes open, served, paid.
-- **Daily jobs in order, and the words people use for them.** Use those words on screen, not generic ones.
-- **Believable sample data** (names, prices, quantities, times). Never "Item 1" or lorem ipsum. If the user named a file or format, deliver that.
-Then read any images, screenshots, URLs or existing UI they shared (describe only the cues you can see) and inspect the project's framework, design system and dependencies. Do not ask for what they already said.
-
-## Step 3 — commit to a design brief
-Before any code, write these down in a few lines. Every line must be a concrete choice, not an adjective ("modern" and "clean" are not choices):
-- **Job:** what the user does here, and the one main action.
-- **Default:** the page you would build with no brief, in one line; the lines below change three parts of it with things from the domain.
-- **Direction:** list the directions in `.agents/skills/design-taste-discovery/directions.md` with what each fits (in this pack), shortlist two by one concrete fact about this business (invent one if fictional), not the two nearest your default, read only those two (`--section "<name>"`), pick one and say why (or follow the user's reference). Then make it yours: change at least two of its attributes using real objects or words from the domain, add one **signature** element taken from the domain, and one deliberate **departure** from the direction. Never use a direction unchanged.
-- **Type:** the actual typefaces (not the framework default), a size scale, and the weights used.
-- **Color:** hex values for background, text, one accent, and status colors.
-- **Space and shape:** a spacing step, one corner radius, border or shadow rule.
-- **Layout:** what leads the screen, what sits beside it, and why that order suits the job.
-- **Stack:** the existing one first; for a new project, the `frontend-engineering` "Stack decision". A new dependency needs its trade-off stated.
-
-Show the brief and ask for approval for a substantial new UI or a new dependency; if the user says to decide, state your assumptions and proceed.
-
-## Step 7 — review like a product designer
-Check each item in `.agents/skills/design-taste-discovery/review.md`, and mark it pass or fail with the evidence. Then judge what the user produces, not only the screen: do the main task with "Check it like the user" in `testing-and-code-review` and compare the result with what they expect. Do not claim visual inspection when only source code was checked.
-
-# Design directions — read when writing the brief (Step 3)
-## Parts — Each direction is its own file. Pick two by what they fit, then open those two.
-## Ledger — Fits: money, invoices, admin, accounting, offices, school records.
-## Chalkboard — Fits: cafes, food, bars, menus, specials, classes.
-## Ticket rail — Fits: kitchens, counters, queues, dispatch, support desks, point of sale.
-## Field notebook — Fits: habits, journals, plans, personal tools, study, small shops.
-## Swiss grid — Fits: data, reports, schools, timetables, directories, portfolios.
-## Control room — Fits: monitoring, operations, developer tools, logistics, dense data.
-## Poster — Fits: events, games, portfolios, campaigns, kids, creative studios.
-## Clinic calm — Fits: health, booking, care, schools for small children, accessibility first.
-## Workshop catalog — Fits: inventory, parts, tools, shops, warehouses, equipment rental.
-## Garden almanac — Fits: plans, recipes, seasons, wellness, farms, calendars, slow tools.
-
-# Design review
-
-Read from Steps 5 and 7 of `.agents/skills/design-taste-discovery/SKILL.md`, before calling a design done.
-
-## Warning signs and visual system (Step 5)
-Treat these as warning signs to evaluate, not a rigid ban. Keep one only when it serves the product and the user's references:
-- A hero with a large headline, subhead and two buttons on a page whose job is not marketing.
-- A row of three feature cards with an icon, a heading and two lines of text.
-- The trained look: numbered labels ("01 / About"), a status or log card beside the hero, three stats, a faint grid background, stock lines ("software that holds up").
-- Purple-to-blue gradients, glows, blobs, sparkles or floating shapes with no product purpose.
-- Rounded cards inside rounded cards, pill buttons everywhere, a shadow on every surface.
-- The framework's default font and one pastel palette regardless of the app.
-- Slogans, testimonials, stats and "trusted by" strips that could belong to any product.
-
-Before styling, identify the product's primary job and the information users need most. Give that content and its main action visual priority. For a task manager, the task input and task list should lead; a brand statement and decorative side panel should not.
-
-Prefer a specific visual system over a fashionable template:
-- Choose type scale, density, spacing, contrast, borders, and corner radius intentionally for the content and audience.
-- Use flat surfaces, restrained color and compact controls when they help scanning; do not flatten everything by default.
-- Empty states should explain the next useful action in the app's own terms, not add generic encouragement.
-- Do not add a date, score, stats panel, quote, icon, or other decoration unless it helps the user decide or finish a task.
-- Test with realistic content: empty, populated, completed, long-text, and error states, plus narrow mobile widths.
-
-## Review checklist (Step 7)
-Check each item, and mark it pass or fail with the evidence:
-1. **Brief followed:** the type, colors, spacing and layout in the code match the Step 3 brief.
-2. **Not a template:** run `node scripts/uca-design-check.cjs <ui folder>` when it exists. Each finding needs a product reason or a change; a clean result is not proof, so also check the Step 5 patterns by eye, and that the brief's Default line was changed in three places.
-3. **Three specific choices:** name three decisions that suit this product, not "looks modern".
-4. **Hierarchy:** the main action and main content are the most prominent things on screen.
-5. **Quality:** alignment, density, responsive behavior, keyboard use, contrast, reduced motion, and empty/error states.
-6. **Evidence:** text first: the design check, then a script that prints sizes, positions and overflow at phone and desktop widths. If you can read images, add one look at the main screen for what text cannot judge ("One look" in `testing-and-code-review`), and a second only at phone width; no more. A model that cannot read images uses the tool's browser snapshot for layout and text, marks colour and look "not looked", and hands those to the user. Do not claim visual inspection when only source code was checked.
-
-Fix every failed item with a targeted change. Do not replace one generic template with another, and do not equate “less AI-looking” with “unstyled.”
-
 # Frontend Engineering
 
 Must do: keep the stack; one slice with loading, empty, error and success states; keyboard, labels, contrast; no secrets in the browser.
@@ -136,7 +59,7 @@ Pick the stack that fits who uses it and where the data must be seen, then the s
 - **Small interactive tool for one person, a few screens, no server:** Vite with vanilla JS (or Preact when there is real component reuse).
 - **Several views sharing state, or a team will grow it:** Vite with React and a typed router; add state tools only when props and context stop being enough.
 - **Mostly content, SEO, or many static pages:** Astro, or Next when it also needs server logic.
-Also choose, each with a reason: styling (CSS variables first, a utility framework only if the project already uses one), icons (inline SVG), fonts (named files or a named provider), charts (hand-drawn SVG until real data volume needs a library), and how it is checked. Put the result in the plan block. If a project already exists, keep its stack.
+Also choose, each with a reason: styling (CSS variables first, a utility framework only if the project already uses one), icons (inline SVG), fonts (local files or the system stack; nothing from the network unless the user asks), charts (hand-drawn SVG until real data volume needs a library), and how it is checked. Put the result in the plan block. If a project already exists, keep its stack.
 
 # Testing and Code Review
 
