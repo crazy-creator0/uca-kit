@@ -97,9 +97,10 @@ test("the brief starts from the model's own default look and changes three parts
   for (const sign of ["01 / About", "status or log card beside the hero", "row of three stats", "faint grid background", "holds up"]) assert.ok(small.includes(sign), sign);
 });
 
-test("R-NEW asks for the default look in every tier, word for word", () => {
+// 11 Dec 2026: the default-look line is off with the rest of the kit's design steps; R-NEW stays identical in every tier.
+test("R-NEW leaves the look to the model in every tier, word for word", () => {
   const rule = (tier) => fs.readFileSync(path.join(__dirname, "..", ".agents", tier, "CORE.md"), "utf8").match(/^- \*\*R-NEW\*\*.*$/m)[0];
-  assert.match(rule("lite"), /your default look and three changes to it from the subject/);
+  assert.doesNotMatch(rule("lite"), /default look/);
   assert.equal(rule("standard"), rule("lite"));
   assert.equal(rule("full"), rule("lite"));
 });

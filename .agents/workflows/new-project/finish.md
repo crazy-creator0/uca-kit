@@ -20,7 +20,7 @@ Then give the user a scorecard of at most 12 lines in plain words: the readiness
 ## Deliverables (medium or large build)
 - Requirements and acceptance criteria.
 - The plan block, with the stack rationale and architecture sketch.
-- For a screen: the design brief and what the design check reported.
+- For a screen: what the design check reported.
 - Initial backlog, in `.uca/private/next.md`.
 - Reproducible local setup, whether or not Git is used.
 - First tested vertical slice.

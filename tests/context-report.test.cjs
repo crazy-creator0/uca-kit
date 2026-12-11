@@ -78,7 +78,9 @@ test("standard and full report four task paths, each lighter than reading the sa
     // A small build reads far less than the full new-app path; 4,000 is the plan's target, not yet reached.
     // 4 Dec 2026: the new-app pack drops the section lists after each Read first block, so the new-app path fell by
     // 193 tokens and the ratio moved from 0.59 to 0.60 with the small build unchanged. Cap 0.6 to 0.61.
-    assert.ok(rows[tier].taskPaths.smallBuild.readFirst < 0.61 * rows[tier].taskPaths.newApp.readFirst, `${tier}: small build`);
+    // 11 Dec 2026: the kit's design steps left both packs; new app fell by 2,001 and small build by 768, so the
+    // ratio rose to about 0.68 while both paths got shorter. Cap 0.61 to 0.69.
+    assert.ok(rows[tier].taskPaths.smallBuild.readFirst < 0.69 * rows[tier].taskPaths.newApp.readFirst, `${tier}: small build`);
     // 2 Dec 2026: Small build carries the outline rule and the page-check command inline, because a mid-size model
     // did not follow the pointers to them in one of two runs (benchmarks/agent-eval/v0.4-chain). Cap 4,700 to 4,750.
     // 3 Dec 2026: the plan asks "Is this plan OK?" with stack options, servers are stopped, teaching content covers the

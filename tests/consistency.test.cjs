@@ -93,17 +93,17 @@ test("publishing docs point at the same repository as package.json", () => {
 });
 
 // The hand-offs between the planning workflow and the skills it names must point at things that exist and say the same thing.
-test("new-project hands off to the design and front-end skills, and each hand-off target exists", () => {
+// 11 Dec 2026: the kit's design steps are off in new builds (design blind test: kit preferred 1 of 4); the front-end
+// stack hand-off and the design check stay, and the design skill stays installed for a style request.
+test("new-project hands off to the front-end skill and the design check, not to the design steps", () => {
   const root = path.join(__dirname, "..");
   const workflow = readKitFile(path.join(root, ".agents", "workflows", "new-project.md"));
   const frontend = readKitFile(path.join(root, ".agents", "skills", "frontend-engineering", "SKILL.md"));
   const design = readKitFile(path.join(root, ".agents", "skills", "design-taste-discovery", "SKILL.md"));
   assert.match(workflow, /## Size the plan first/);
   assert.match(workflow, /\*\*Plan block/);
-  assert.match(workflow, /`design-taste-discovery` Step 1/);
+  assert.doesNotMatch(workflow, /`design-taste-discovery` Step \d/);
   assert.match(workflow, /"Stack decision" in `frontend-engineering`/);
-  assert.match(workflow, /`design-taste-discovery` Step 3/);
-  assert.match(workflow, /`design-taste-discovery` Step 7/);
   assert.match(workflow, /scripts\/uca-design-check\.cjs/);
   assert.match(frontend, /## Stack decision/);
   for (const phrase of ["Accounts, shared data, other users or more than one device", "One person on one device, one file or a single page", "Small interactive tool", "Several views sharing state", "Mostly content, SEO"]) assert.ok(frontend.includes(phrase), phrase);
