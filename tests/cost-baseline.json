@@ -12,8 +12,8 @@
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "small build standard": {
-    "tokens": 4093,
-    "reason": "10 Dec 2026, M2 stack planning: the plan is written to .uca/chain/plan.md and checked by uca-chain-check before it is shown (requirements, devices, a stack with what it beat and when to switch, a local stand-in for an outside service, checks, evidence), so the plan the user approves is the v0.4 handoff and its gaps are caught by a script, not more rule lines (+77 on both plan paths). The full path's step 3 becomes the Architect step writing architecture.md (+36 new app). Lite unchanged. Then +3/+4: \"word for word\" so the saved plan.md is the plan the user saw (10 Dec fidelity test: 2 of 5 saved plans had dropped the files list the shown plan had)."
+    "tokens": 4184,
+    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
   },
   "task bug standard": {
     "tokens": 2207,
@@ -24,27 +24,27 @@
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "task newApp standard": {
-    "tokens": 6130,
-    "reason": "10 Dec 2026, M2 stack planning: the plan is written to .uca/chain/plan.md and checked by uca-chain-check before it is shown (requirements, devices, a stack with what it beat and when to switch, a local stand-in for an outside service, checks, evidence), so the plan the user approves is the v0.4 handoff and its gaps are caught by a script, not more rule lines (+77 on both plan paths). The full path's step 3 becomes the Architect step writing architecture.md (+36 new app). Lite unchanged. Then +3/+4: \"word for word\" so the saved plan.md is the plan the user saw (10 Dec fidelity test: 2 of 5 saved plans had dropped the files list the shown plan had)."
+    "tokens": 6232,
+    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
   },
   "task smallBuild standard": {
-    "tokens": 4093,
-    "reason": "10 Dec 2026, M2 stack planning: the plan is written to .uca/chain/plan.md and checked by uca-chain-check before it is shown (requirements, devices, a stack with what it beat and when to switch, a local stand-in for an outside service, checks, evidence), so the plan the user approves is the v0.4 handoff and its gaps are caught by a script, not more rule lines (+77 on both plan paths). The full path's step 3 becomes the Architect step writing architecture.md (+36 new app). Lite unchanged. Then +3/+4: \"word for word\" so the saved plan.md is the plan the user saw (10 Dec fidelity test: 2 of 5 saved plans had dropped the files list the shown plan had)."
+    "tokens": 4184,
+    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
   },
   "task brandPiece standard": {
     "tokens": 2378
   },
   "task audit standard": {
-    "tokens": 5101,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 5149,
+    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
   },
   "always-on full": {
     "tokens": 2137,
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "small build full": {
-    "tokens": 4241,
-    "reason": "10 Dec 2026, M2 stack planning: the plan is written to .uca/chain/plan.md and checked by uca-chain-check before it is shown (requirements, devices, a stack with what it beat and when to switch, a local stand-in for an outside service, checks, evidence), so the plan the user approves is the v0.4 handoff and its gaps are caught by a script, not more rule lines (+77 on both plan paths). The full path's step 3 becomes the Architect step writing architecture.md (+36 new app). Lite unchanged. Then +3/+4: \"word for word\" so the saved plan.md is the plan the user saw (10 Dec fidelity test: 2 of 5 saved plans had dropped the files list the shown plan had)."
+    "tokens": 4332,
+    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
   },
   "task bug full": {
     "tokens": 2355,
@@ -55,19 +55,19 @@
     "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
   },
   "task newApp full": {
-    "tokens": 6278,
-    "reason": "10 Dec 2026, M2 stack planning: the plan is written to .uca/chain/plan.md and checked by uca-chain-check before it is shown (requirements, devices, a stack with what it beat and when to switch, a local stand-in for an outside service, checks, evidence), so the plan the user approves is the v0.4 handoff and its gaps are caught by a script, not more rule lines (+77 on both plan paths). The full path's step 3 becomes the Architect step writing architecture.md (+36 new app). Lite unchanged. Then +3/+4: \"word for word\" so the saved plan.md is the plan the user saw (10 Dec fidelity test: 2 of 5 saved plans had dropped the files list the shown plan had)."
+    "tokens": 6380,
+    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
   },
   "task smallBuild full": {
-    "tokens": 4241,
-    "reason": "10 Dec 2026, M2 stack planning: the plan is written to .uca/chain/plan.md and checked by uca-chain-check before it is shown (requirements, devices, a stack with what it beat and when to switch, a local stand-in for an outside service, checks, evidence), so the plan the user approves is the v0.4 handoff and its gaps are caught by a script, not more rule lines (+77 on both plan paths). The full path's step 3 becomes the Architect step writing architecture.md (+36 new app). Lite unchanged. Then +3/+4: \"word for word\" so the saved plan.md is the plan the user saw (10 Dec fidelity test: 2 of 5 saved plans had dropped the files list the shown plan had)."
+    "tokens": 4332,
+    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
   },
   "task brandPiece full": {
     "tokens": 2526
   },
   "task audit full": {
-    "tokens": 5249,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 5297,
+    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
   },
   "chain audit > debugging": {
     "tokens": 463

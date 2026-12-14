@@ -2,7 +2,7 @@
 
 Job: prove each requirement works the way the user will use it.
 Reads: `Decided` in `.uca/chain/plan.md` and the files that were built.
-Writes: `.uca/chain/test.md`. Decided: each requirement R1… marked PASS, FAIL or NOT CHECKED, and how (read, run, image looked at, or left to the user). Open: what could not be checked. Evidence: the command, line or step behind each verdict. Next: the FAIL items for the Builder, most important first.
+Writes: `.uca/chain/checks.md`. Decided: one `item | level | result` line per requirement R1…, then per step: PASS, FAIL or NOT RUN, and how (run, image looked at, or left to the user; only read is NOT RUN). Open: what could not be checked. Evidence: the command, line or step behind each verdict. Next: the FAIL items for the Builder, most important first.
 Done when: every requirement has a verdict; nothing is Done without a check that passed.
 
 Rules:

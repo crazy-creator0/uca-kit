@@ -32,6 +32,7 @@ const SECRET_FILE = /^(?:\.env(?:\..*)?|.*\.(?:pem|key|p12|pfx|jks|keystore)|id_
 const JS = /\.[cm]?[jt]sx?$/;
 const PY = /\.py$/;
 const SECRET_NAME = /(secret|token|api_?key|apikey|password|passwd|private_?key|signing_?key|jwt_?key)/i;
+const IN_CODE_LIMIT = /\b429\b|too many (?:attempts|requests|tries)|\b(?:max|failed|login)_?attempts\b|rate.?limit/i;
 const RATE_LIMIT_DEPS = /^(express-rate-limit|rate-limiter-flexible|express-slow-down|@nestjs\/throttler|koa-ratelimit|express-brute|slowapi|fastapi-limiter|flask-limiter|django-ratelimit|django-axes|limits)$/i;
 const SQL_START = /^\s*(select|insert|update|delete|with)\b/i;
 const DB_CALL_JS = /(\b(?:db|pool|client|conn|connection|knex|sql|trx|tx)\s*\.\s*(?:query|execute|raw|one|oneOrNone|any|many|none)\s*\(|\bprisma\s*\.\s*\w+\s*\.\s*(?:find\w*|count|aggregate|update\w*|delete\w*|create\w*|upsert)\s*\(|\.\s*(?:findOne|findById|findByPk|findAll|findUnique|findFirst|findMany)\s*\()/;
@@ -44,7 +45,7 @@ const FIX = {
   "unbounded-read": ["Returns every row of the table with no filter and no limit: slow and memory-heavy as data grows, and possibly other users' data.", "Filter to what the caller may see and add a limit with paging."],
   "query-in-loop": ["One database query per item in the loop: fine for 5 items, slow for 500 (the N+1 problem).", "Fetch all items with one query before the loop (IN / ANY / a join) and look them up in memory."],
   "error-detail-leak": ["Server errors send internal details (stack trace or exception text) to the client, showing paths, libraries and code structure.", "Log the details on the server and send a short generic message."],
-  "no-rate-limit": ["A login route with no rate limiter anywhere in the dependencies allows unlimited password guessing.", "Limit attempts per IP and per account (for example express-rate-limit or slowapi), or confirm a proxy in front does it."],
+  "no-rate-limit": ["A login route with no rate limiter (no limiting package, no attempt limit in its file) allows unlimited password guessing.", "Limit attempts per IP and per account (for example express-rate-limit or slowapi), or confirm a proxy in front does it."],
   "debug-mode": ["Debug mode is switched on in code; if it reaches production it shows tracebacks and internals to visitors.", "Read debug from a setting that is off by default and in production."],
   "cors-credentials-wildcard": ["Any website may call this API from a visitor's browser, with credentials allowed.", "List the real front-end origins instead of *."],
   "missing-index": ["This column is used to look rows up but has no index, so each lookup scans the whole table as it grows.", "Add an index (index=True, @@index or @unique) with a migration, after checking the query really runs often."]
@@ -304,7 +305,8 @@ function corsWildcard(file, text, add) {
   }
 }
 
-// Login routes with no rate-limiting dependency anywhere in the project.
+// Login routes with no rate limiter: no limiting dependency in the project and no attempt limit in the route's own file.
+// Routes: Express-style app.post('/login'), FastAPI/Flask @app.post, and built-in http servers that compare the path and check POST on one line.
 function rateLimits(files, read, add) {
   const deps = new Set();
   for (const file of files) {
@@ -323,8 +325,24 @@ function rateLimits(files, read, add) {
   if ([...deps].some((name) => RATE_LIMIT_DEPS.test(name))) return;
   for (const file of files.filter((name) => JS.test(name) || PY.test(name))) {
     const text = read(file) || "";
+    if (IN_CODE_LIMIT.test(text)) continue;
     const patterns = JS.test(file) ? /\b(?:app|router|\w+Router)\s*\.\s*post\s*\(\s*(["'`])([^"'`]*(?:login|signin|sign-in|session|token)[^"'`]*)\1/gi : /@\w+\s*\.\s*post\s*\(\s*(["'])([^"']*(?:login|signin|sign-in|token)[^"']*)\1/gi;
-    for (const found of text.matchAll(patterns)) add("no-rate-limit", file, lineAt(text, found.index), "needs a human", `POST ${found[2]} with no rate-limiting dependency in the project`);
+    const seen = new Set();
+    const flag = (index, route) => {
+      const line = lineAt(text, index);
+      if (seen.has(line)) return;
+      seen.add(line);
+      add("no-rate-limit", file, line, "needs a human", `POST ${route} with no rate limiter in the project or this file`);
+    };
+    for (const found of text.matchAll(patterns)) flag(found.index, found[2]);
+    if (JS.test(file)) {
+      let offset = 0;
+      for (const line of text.split("\n")) {
+        const route = /(["'`])(\/[^"'`\s]*(?:login|signin|sign-in|session|token)[^"'`\s]*)\1/i.exec(line);
+        if (route && /["'`]POST["'`]/.test(line) && /===?|\bcase\b|startsWith|\.test\(/.test(line)) flag(offset + route.index, route[2]);
+        offset += line.length + 1;
+      }
+    }
   }
 }
 

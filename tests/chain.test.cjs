@@ -30,7 +30,7 @@ test("the cards carry what 0.3.8 proved, and point to longer rules instead of co
   assert.match(planner, /the plan is an outline: the whole journey first, parts in the order a beginner learns them, one running example/);
   assert.match(planner, /at most 3 questions per stop, each with options and a recommended one/);
   const tester = read(".agents", "cards", "tester.md");
-  assert.match(tester, /PASS, FAIL or NOT CHECKED, and how/);
+  assert.match(tester, /PASS, FAIL or NOT RUN, and how/);
   assert.match(tester, /read on three samples of the result/);
   assert.match(tester, /To other agents, be blunt and show the evidence[\s\S]*To the user, plain and kind\./);
   const builder = read(".agents", "cards", "builder.md");
@@ -174,4 +174,22 @@ test("both plan paths save plan.md and run the check before the plan is shown; t
   // 10 Dec sandbox: Haiku wrote architecture.md in 0 of 4 runs and every plan already held its content, so the step was cut.
   assert.doesNotMatch(read(".agents/workflows/new-project/steps.md"), /architecture\.md/);
   assert.doesNotMatch(read(".agents/workflows/new-project/small.md"), /architecture\.md/);
+});
+
+test("checks.md: a check that was only read is never PASS, and every R in plan.md has a verdict", () => {
+  const { checkChecks } = require("../scripts/uca-chain-check.cjs");
+  const plan = "## Decided\nR1 play in the browser\nR2 keep a best score\n## Open\n## Evidence\n## Next\n";
+  const good = "## Decided\n- R1 playable | page check | PASS: 23 of 23\n- R2 best score | read, not run | NOT RUN\n- Wall ends the game | script | FAIL: no game over\n## Open\n## Evidence\n## Next\n";
+  assert.deepEqual(checkChecks("checks.md", good, plan).problems, []);
+  assert.match(checkChecks("checks.md", good.replace("read, not run | NOT RUN", "by reading the code | PASS"), plan).problems.join("\n"), /"R2 best score" was only read/);
+  assert.match(checkChecks("checks.md", good.replace(/- R2.*\n/, ""), plan).problems.join("\n"), /R2 from plan.md has no verdict/);
+  assert.match(checkChecks("checks.md", "## Decided\n## Open\n", plan).problems.join("\n"), /no verdicts/);
+});
+
+test("both build paths write the steps file from the plan before the build and save checks.md after the check round", () => {
+  for (const file of ["steps.md", "small.md"]) {
+    const text = fs.readFileSync(path.join(root, ".agents", "workflows", "new-project", file), "utf8");
+    assert.match(text, /first write the steps file \(`\.uca-workspace\/steps\.txt`\)/i, file);
+    assert.match(text, /save the Checks lines to `\.uca\/chain\/checks\.md` \("Check it like the user"\)/i, file);
+  }
 });
