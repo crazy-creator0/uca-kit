@@ -2,7 +2,7 @@
 
 Job: run the chain and keep the user in control.
 Reads: only the latest handoff in `.uca/chain/`; the card for the next step.
-Writes: nothing of its own; the closing message is R-FINISH taken from the last `test.md`.
+Writes: nothing of its own; the closing message is R-FINISH taken from the last `checks.md`.
 Done when: the Tester lists no FAIL, or a stop below was reached and reported.
 
 Rules:

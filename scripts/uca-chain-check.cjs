@@ -77,6 +77,24 @@ function checkPlan(name, text) {
   return { name, problems };
 }
 
+// checks.md is the Tester's verdicts, one `item | level | result` line each. A check that was only read is not a run,
+// so it can never be PASS (11 Dec: one snake run counted 6 of 12 read-only checks as checked). Every R in plan.md needs a line.
+const RAN = /\b(run|ran|script|tests?|page.?check|steps?|playwright|npm|node|bot|browser|image|screenshot|frame|curl)\b/i;
+function checkChecks(name, text, planText = "") {
+  const problems = [];
+  const decided = section(text, "## Decided");
+  const lines = decided.split(/\r?\n/).filter((line) => /\b(PASS|FAIL|NOT RUN|NOT CHECKED)\b/i.test(line));
+  if (!lines.length) problems.push(`${name}: no verdicts: one line per requirement, then per step, as "item | level | PASS, FAIL or NOT RUN"`);
+  for (const line of lines) {
+    const parts = line.split("|");
+    const level = (parts.length >= 3 ? parts[1] : line).replace(/not (?:run|checked)/gi, "");
+    if (/\bPASS\b/.test(line) && /\bread/i.test(level) && !RAN.test(level)) problems.push(`${name}: "${parts[0].replace(/^[\s*-]+/, "").trim()}" was only read: reading is not a run, so mark it NOT RUN or run it`);
+  }
+  const wanted = new Set(section(planText, "## Decided").match(/\bR\d+\b/g) || []);
+  for (const id of wanted) if (!new RegExp(`\\b${id}\\b`).test(lines.join("\n"))) problems.push(`${name}: ${id} from plan.md has no verdict`);
+  return { name, problems };
+}
+
 function check(projectRoot) {
   const cardsDir = path.join(projectRoot, ".agents", "cards");
   const chainDir = path.join(projectRoot, ".uca", "chain");
@@ -85,6 +103,10 @@ function check(projectRoot) {
     const text = fs.readFileSync(path.join(chainDir, name), "utf8");
     const result = checkHandoff(name, text);
     if (name === "plan.md") result.problems.push(...checkPlan(name, text).problems);
+    if (name === "checks.md") {
+      const plan = path.join(chainDir, "plan.md");
+      result.problems.push(...checkChecks(name, text, fs.existsSync(plan) ? fs.readFileSync(plan, "utf8") : "").problems);
+    }
     return result;
   });
   const problems = [...cards, ...handoffs].flatMap((item) => item.problems);
@@ -117,4 +139,4 @@ function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) process.exitCode = main();
 
-module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkHandoff, checkPlan };
+module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkChecks, checkHandoff, checkPlan };

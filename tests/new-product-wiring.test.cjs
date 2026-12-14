@@ -182,9 +182,9 @@ test("checks cover the request's requirements first, and an unchecked requiremen
     assert.match(read(file), /the request's requirements, numbered R1, R2… in the user's words, every feature and condition they named/, file);
   }
   assert.match(read(".agents/workflows/new-project/small.md"), /Check\*\* each requirement \(R1…\) first, then each main-task step/);
-  assert.match(read(".agents/workflows/new-project/small.md"), /A requirement with no check is reported "not checked", never Done\./);
+  assert.match(read(".agents/workflows/new-project/small.md"), /A requirement with no check is NOT RUN, never Done\./);
   assert.match(read(".agents/skills/testing-and-code-review/parts/user-check.md"), /Check the request's requirements \(R1…\) first, then the plan's steps/);
-  assert.match(read(".agents/skills/testing-and-code-review/parts/user-check.md"), /result PASS, FAIL or NOT CHECKED/);
+  assert.match(read(".agents/skills/testing-and-code-review/parts/user-check.md"), /Its result is NOT RUN, never PASS[\s\S]*result PASS, FAIL or NOT RUN, for example[\s\S]*to `\.uca\/chain\/checks\.md` under `## Decided`/);
   const finish = read(".agents/workflows/new-project/finish.md");
   assert.match(finish, /Each requirement \(R1…\) first, then each main-task step, checked with/);
   assert.match(finish, /Mark each requirement Done only if its check passed, a quality requirement only by its criterion on three samples, else Left/);

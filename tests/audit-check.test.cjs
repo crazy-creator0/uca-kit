@@ -99,6 +99,13 @@ test("rate limits: a login route is flagged only when no rate-limiting package i
   assert.deepEqual(kinds(project({ ...files, "package.json": JSON.stringify({ dependencies: { express: "4", "express-rate-limit": "7" } }) })), []);
 });
 
+test("rate limits: built-in http routes are seen; an attempt limit in the route's file counts", () => {
+  const plain = "if (url.pathname === '/api/owner/login' && req.method === 'POST') {\n  return login(req, res);\n}\n";
+  assert.deepEqual(kinds(project({ "server.js": plain })), ["no-rate-limit server.js:1"]);
+  assert.deepEqual(kinds(project({ "server.js": "const failedAttempts = new Map();\n" + plain + "if (n > 5) res.writeHead(429);\n" })), []);
+  assert.deepEqual(kinds(project({ "server.js": "if (url.pathname === '/api/classes' && req.method === 'POST') {}\n" })), []);
+});
+
 test("missing index: a model column compared with == elsewhere, unless indexed, unique or a primary key", () => {
   const root = project({
     "app/models.py": "class User(SQLModel, table=True):\n    id: int | None = Field(default=None, primary_key=True)\n    email: str\n    slug: str = Field(index=True)\n    name: str\n",

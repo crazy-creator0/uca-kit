@@ -166,7 +166,7 @@ test("without a browser, a selector in expect text is checked against the HTML i
 test("the user check points to the page check, and standard and full install it; the model still writes the steps", () => {
   const root = path.join(__dirname, "..");
   const check = fs.readFileSync(path.join(root, ".agents/skills/testing-and-code-review/parts/user-check.md"), "utf8");
-  assert.match(check, /write the user's steps from the plan as a steps file in `\.uca-workspace\/` and run `node scripts\/uca-page-check\.cjs <page> --steps <file>`/);
+  assert.match(check, /run `node scripts\/uca-page-check\.cjs <page> --steps <file>` with the plan's steps file in `\.uca-workspace\/`/);
   assert.match(check, /Write a script only for what the steps cannot express\./);
   const tiers = JSON.parse(fs.readFileSync(path.join(root, ".agents/tiers.json"), "utf8"));
   for (const tier of ["standard", "full"]) assert.ok(tiers[tier].include.includes("scripts/uca-page-check.cjs"), tier);
