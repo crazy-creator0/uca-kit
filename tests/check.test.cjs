@@ -115,3 +115,26 @@ test("with no --page, index.html is checked by itself and an app that needs star
   const api = folder({ "package.json": JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }) });
   assert.doesNotMatch(run([], api).stdout, /page:/);
 });
+
+test("three rounds in a row with a failure is the cap: the fourth does not run, each failure is in next.md, and an hour or a pass starts over", () => {
+  const { countRound, roundsFailed, ROUND_CAP } = require(SCRIPT);
+  assert.equal(ROUND_CAP, 3);
+  const root = folder({ "index.html": "<!doctype html><title>t</title><p>hi</p>" });
+  const page = [{ name: "page", status: "FAIL", detail: "a", lines: [] }];
+  const tests = [{ name: "tests", status: "FAIL", detail: "b", lines: [] }];
+  const t0 = 1_000_000;
+  assert.equal(countRound(root, page, "2026-12-14", t0), 1);
+  assert.equal(countRound(root, tests, "2026-12-14", t0 + 1000), 2, "different checks failing still count");
+  assert.equal(countRound(root, tests, "2026-12-14", t0 + 2000), 3);
+  assert.match(fs.readFileSync(path.join(root, ".uca", "private", "next.md"), "utf8"), /tests: still failing after 3 check rounds: b/);
+  assert.match(render(tests, [], 3), /Cap: 3 check rounds in a row had a failure[\s\S]*report each one under Still unknown/);
+  assert.equal(roundsFailed(root, t0 + 3000), 3);
+  assert.equal(roundsFailed(root, t0 + 2000 + 61 * 60 * 1000), 0, "an hour later the count starts over");
+  assert.equal(countRound(root, [{ name: "tests", status: "PASS", detail: "", lines: [] }], "2026-12-14", t0 + 4000), 0, "a passing round starts over");
+  countRound(root, page, "2026-12-14", Date.now());
+  countRound(root, page, "2026-12-14", Date.now());
+  countRound(root, page, "2026-12-14", Date.now());
+  const capped = run([], root);
+  assert.equal(capped.status, 1);
+  assert.match(capped.stdout, /^Not run\. Cap:/);
+});

@@ -10,6 +10,8 @@
 // Every check that applies runs, even after an earlier one fails, so one round shows every failure.
 // A check that fails in two rounds in a row is written to .uca/private/next.md as a known weak spot, and the
 // report says to move on: it is reported as Still unknown, not fixed a third time.
+// Three rounds in a row with any failure is the cap: a fourth run within the hour does not run (only --readiness
+// still runs), and every check still failing is in next.md (13 Dec: one Haiku build ran 5 rounds and 3 readiness runs).
 // It installs nothing and never opens a page outside this computer (the page check allows local pages only).
 // Exit codes: 0 every check passed, 1 a check failed, 2 usage error.
 
@@ -23,6 +25,8 @@ const STEP_TIMEOUT_MS = 180000;
 const TAIL_LINES = 6;
 const STATE_FILE = path.join(".uca", "private", "check-state.json");
 const NEXT_FILE = path.join(".uca", "private", "next.md");
+const ROUND_CAP = 3;
+const CAP_RESET_MS = 60 * 60 * 1000;
 
 class UsageError extends Error {}
 
@@ -42,6 +46,7 @@ function usage() {
   --readiness  also run readiness (once at the finish, not every round)
 
 A check that fails in two rounds in a row goes to .uca/private/next.md; move on and report it.
+After three rounds in a row with a failure, it does not run again for an hour (only --readiness does).
 Exit codes: 0 passed, 1 a check failed, 2 usage error.`;
 }
 
@@ -170,6 +175,30 @@ function recordRound(root, results, today = new Date().toISOString().slice(0, 10
   return stopped;
 }
 
+// Counts rounds in a row that had any failure; a passing round, or an hour since the last round, starts over.
+function roundsFailed(root, now = Date.now()) {
+  const state = readState(root);
+  const round = state._round || { failed: 0, at: 0 };
+  return now - round.at > CAP_RESET_MS ? 0 : round.failed;
+}
+function countRound(root, results, today = new Date().toISOString().slice(0, 10), now = Date.now()) {
+  const state = readState(root);
+  const failing = results.filter((result) => result.status === "FAIL");
+  const failed = failing.length ? roundsFailed(root, now) + 1 : 0;
+  if (failed >= ROUND_CAP) {
+    for (const result of failing) {
+      const entry = state[result.name] || { failedRounds: 1, written: false };
+      if (!entry.written) appendWeakSpot(root, `- ${today} ${result.name}: still failing after ${failed} check rounds: ${result.detail}`);
+      state[result.name] = { ...entry, written: true };
+    }
+  }
+  state._round = { failed, at: now };
+  fs.mkdirSync(path.join(root, ".uca", "private"), { recursive: true });
+  fs.writeFileSync(path.join(root, STATE_FILE), `${JSON.stringify(state, null, 1)}\n`);
+  return failed;
+}
+const CAP_TEXT = `Cap: ${ROUND_CAP} check rounds in a row had a failure, so this command will not run another round for an hour. Every check still failing is in .uca/private/next.md. Do not fix or re-check it with a script of your own: finish, and report each one under Still unknown.`;
+
 function appendWeakSpot(root, line) {
   const file = path.join(root, NEXT_FILE);
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -213,12 +242,14 @@ async function round(options, root) {
   if (!fs.existsSync(dir)) throw new UsageError(`Not a folder: ${options.dir}`);
   const results = [];
   const add = (name, status, detail, lines = []) => results.push({ name, status, detail, lines });
-  const found = options.page ? null : findPage(dir);
+  const found = options.page || options.skipRound ? null : findPage(dir);
   if (found && found.missing) add("page", "FAIL", found.missing);
   const pageOption = options.page || (found && found.page) || null;
 
-  const test = options.test || defaultTest(dir);
-  if (test) {
+  const test = options.skipRound ? null : options.test || defaultTest(dir);
+  if (options.skipRound) {
+    // Readiness only, after the round cap.
+  } else if (test) {
     const result = runCommand(test, dir);
     if (result.code === 0) add("tests", "PASS", test);
     else add("tests", "FAIL", `${test} exited ${result.code}`, tail(result.output));
@@ -270,7 +301,7 @@ async function round(options, root) {
   return results;
 }
 
-function render(results, stopped) {
+function render(results, stopped, failedRounds = 0) {
   const lines = ["Check round:"];
   for (const result of results) {
     lines.push(`  ${result.status.padEnd(4)} ${result.name}: ${result.detail}`);
@@ -280,8 +311,9 @@ function render(results, stopped) {
   if (!failed.length) lines.push("All checks that apply passed.");
   else {
     const again = failed.filter((result) => !stopped.includes(result.name));
-    if (again.length) lines.push(`Next: fix every FAIL above (${again.map((result) => result.name).join(", ")}), then run this command once more.`);
-    if (stopped.length) lines.push(`Stop: ${stopped.join(", ")} failed in two rounds and is in .uca/private/next.md. Do not fix it a third time or re-check it with a script of your own: move on and report it under Still unknown.`);
+    if (failedRounds >= ROUND_CAP) lines.push(CAP_TEXT);
+    else if (again.length) lines.push(`Next: fix every FAIL above (${again.map((result) => result.name).join(", ")}), then run this command once more.`);
+    if (stopped.length && failedRounds < ROUND_CAP) lines.push(`Stop: ${stopped.join(", ")} failed in two rounds and is in .uca/private/next.md. Do not fix it a third time or re-check it with a script of your own: move on and report it under Still unknown.`);
   }
   return lines.join("\n");
 }
@@ -292,9 +324,18 @@ async function main(argv, root = process.cwd()) {
     console.log(usage());
     return 0;
   }
+  if (roundsFailed(root) >= ROUND_CAP) {
+    if (!options.readiness) {
+      console.log(`Not run. ${CAP_TEXT}`);
+      return 1;
+    }
+    const results = await round({ ...options, start: null, page: null, steps: null, test: "true", ui: [], skipRound: true }, root);
+    console.log(render(results.filter((result) => result.name === "readiness"), []));
+    return results.some((result) => result.name === "readiness" && result.status === "FAIL") ? 1 : 0;
+  }
   const results = await round(options, root);
   const stopped = recordRound(root, results);
-  console.log(render(results, stopped));
+  console.log(render(results, stopped, countRound(root, results)));
   return results.some((result) => result.status === "FAIL") ? 1 : 0;
 }
 
@@ -310,4 +351,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { parseArgs, recordRound, appendWeakSpot, readinessSummary, render, main };
+module.exports = { parseArgs, recordRound, countRound, roundsFailed, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };
