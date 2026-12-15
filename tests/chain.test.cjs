@@ -256,3 +256,7 @@ test("a change after go ahead is written into plan.md, and an R dropped from the
   for (const file of [".agents/workflows/new-project/steps.md", ".agents/workflows/new-project/small.md", ".agents/packs/new-app.md", ".agents/packs/small-build.md"]) assert.match(read(file), /A change after "go ahead": add or edit its R in `plan\.md`, marked "\(changed\)"; rebuild and re-check only its part\./, file);
   assert.match(read(".agents/cards/conductor.md"), /the Planner edits that R in `plan\.md`, marked "\(changed\)", and only its part is rebuilt/);
 });
+
+test("a feature asked after a build goes into plan.md as its next R when a plan exists", () => {
+  assert.match(read(".agents/workflows/feature-development.md"), /If `\.uca\/chain\/plan\.md` exists, they become its next R, marked "\(changed\)", in a part, with a checks\.md line\./);
+});
