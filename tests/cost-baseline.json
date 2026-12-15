@@ -12,8 +12,8 @@
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "small build standard": {
-    "tokens": 4220,
-    "reason": "v0.4 G3 (15 Dec 2026): +28 for one build-step line in both build paths: a change the user asks for after \"go ahead\" is added or edited as an R in plan.md, marked (changed), and only its part is rebuilt and re-checked. uca-chain-check holds the rest (a new R must be in a build part; a verdict for an R that left plan.md without a \"(dropped\" mark is named), so no rule line says it. Measured by the A/B change prompt."
+    "tokens": 4243,
+    "reason": "v0.4 thin slice (15 Dec 2026): +23 for one line in both build paths: if the tool can start subagents, the build after \"go ahead\" runs by the Conductor card (Builder and Tester as capped subagents that read only their card and .uca/chain/). Kept only if it beats the same branch without the line in the v0.4 A/B (bar 6)."
   },
   "task bug standard": {
     "tokens": 2212,
@@ -24,12 +24,12 @@
     "reason": "v0.4 G3 (15 Dec 2026): the feature workflow's first step adds: if .uca/chain/plan.md exists, the new acceptance criteria become its next R, marked (changed), in a part, with a checks.md line. Haiku sandbox, waitlist asked after a finished yoga build: without it the change went into checks.md with no R and plan.md was left as it was (1 run); with it plan.md got R4 (changed), part 7 and an R4 verdict (1 run)."
   },
   "task newApp standard": {
-    "tokens": 6286,
-    "reason": "v0.4 G3 (15 Dec 2026): +28 for one build-step line in both build paths: a change the user asks for after \"go ahead\" is added or edited as an R in plan.md, marked (changed), and only its part is rebuilt and re-checked. uca-chain-check holds the rest (a new R must be in a build part; a verdict for an R that left plan.md without a \"(dropped\" mark is named), so no rule line says it. Measured by the A/B change prompt."
+    "tokens": 6309,
+    "reason": "v0.4 thin slice (15 Dec 2026): +23 for one line in both build paths: if the tool can start subagents, the build after \"go ahead\" runs by the Conductor card (Builder and Tester as capped subagents that read only their card and .uca/chain/). Kept only if it beats the same branch without the line in the v0.4 A/B (bar 6)."
   },
   "task smallBuild standard": {
-    "tokens": 4220,
-    "reason": "v0.4 G3 (15 Dec 2026): +28 for one build-step line in both build paths: a change the user asks for after \"go ahead\" is added or edited as an R in plan.md, marked (changed), and only its part is rebuilt and re-checked. uca-chain-check holds the rest (a new R must be in a build part; a verdict for an R that left plan.md without a \"(dropped\" mark is named), so no rule line says it. Measured by the A/B change prompt."
+    "tokens": 4243,
+    "reason": "v0.4 thin slice (15 Dec 2026): +23 for one line in both build paths: if the tool can start subagents, the build after \"go ahead\" runs by the Conductor card (Builder and Tester as capped subagents that read only their card and .uca/chain/). Kept only if it beats the same branch without the line in the v0.4 A/B (bar 6)."
   },
   "task brandPiece standard": {
     "tokens": 2383,
@@ -44,8 +44,8 @@
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "small build full": {
-    "tokens": 4368,
-    "reason": "v0.4 G3 (15 Dec 2026): +28 for one build-step line in both build paths: a change the user asks for after \"go ahead\" is added or edited as an R in plan.md, marked (changed), and only its part is rebuilt and re-checked. uca-chain-check holds the rest (a new R must be in a build part; a verdict for an R that left plan.md without a \"(dropped\" mark is named), so no rule line says it. Measured by the A/B change prompt."
+    "tokens": 4391,
+    "reason": "v0.4 thin slice (15 Dec 2026): +23 for one line in both build paths: if the tool can start subagents, the build after \"go ahead\" runs by the Conductor card (Builder and Tester as capped subagents that read only their card and .uca/chain/). Kept only if it beats the same branch without the line in the v0.4 A/B (bar 6)."
   },
   "task bug full": {
     "tokens": 2360,
@@ -56,12 +56,12 @@
     "reason": "v0.4 G3 (15 Dec 2026): the feature workflow's first step adds: if .uca/chain/plan.md exists, the new acceptance criteria become its next R, marked (changed), in a part, with a checks.md line. Haiku sandbox, waitlist asked after a finished yoga build: without it the change went into checks.md with no R and plan.md was left as it was (1 run); with it plan.md got R4 (changed), part 7 and an R4 verdict (1 run)."
   },
   "task newApp full": {
-    "tokens": 6434,
-    "reason": "v0.4 G3 (15 Dec 2026): +28 for one build-step line in both build paths: a change the user asks for after \"go ahead\" is added or edited as an R in plan.md, marked (changed), and only its part is rebuilt and re-checked. uca-chain-check holds the rest (a new R must be in a build part; a verdict for an R that left plan.md without a \"(dropped\" mark is named), so no rule line says it. Measured by the A/B change prompt."
+    "tokens": 6457,
+    "reason": "v0.4 thin slice (15 Dec 2026): +23 for one line in both build paths: if the tool can start subagents, the build after \"go ahead\" runs by the Conductor card (Builder and Tester as capped subagents that read only their card and .uca/chain/). Kept only if it beats the same branch without the line in the v0.4 A/B (bar 6)."
   },
   "task smallBuild full": {
-    "tokens": 4368,
-    "reason": "v0.4 G3 (15 Dec 2026): +28 for one build-step line in both build paths: a change the user asks for after \"go ahead\" is added or edited as an R in plan.md, marked (changed), and only its part is rebuilt and re-checked. uca-chain-check holds the rest (a new R must be in a build part; a verdict for an R that left plan.md without a \"(dropped\" mark is named), so no rule line says it. Measured by the A/B change prompt."
+    "tokens": 4391,
+    "reason": "v0.4 thin slice (15 Dec 2026): +23 for one line in both build paths: if the tool can start subagents, the build after \"go ahead\" runs by the Conductor card (Builder and Tester as capped subagents that read only their card and .uca/chain/). Kept only if it beats the same branch without the line in the v0.4 A/B (bar 6)."
   },
   "task brandPiece full": {
     "tokens": 2531,

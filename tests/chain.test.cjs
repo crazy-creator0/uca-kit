@@ -254,9 +254,18 @@ test("a change after go ahead is written into plan.md, and an R dropped from the
   assert.deepEqual(checkChecks("checks.md", checks.replace("R3 waitlist | page check | PASS\n", ""), dropped).problems, []);
   assert.deepEqual(checkChecks("checks.md", checks, dropped).problems, []);
   for (const file of [".agents/workflows/new-project/steps.md", ".agents/workflows/new-project/small.md", ".agents/packs/new-app.md", ".agents/packs/small-build.md"]) assert.match(read(file), /A change after "go ahead": add or edit its R in `plan\.md`, marked "\(changed\)"; rebuild and re-check only its part\./, file);
-  assert.match(read(".agents/cards/conductor.md"), /the Planner edits that R in `plan\.md`, marked "\(changed\)", and only its part is rebuilt/);
+  assert.match(read(".agents/cards/conductor.md"), /then edit that R in `plan\.md`, marked "\(changed\)", and rebuild only its part/);
 });
 
 test("a feature asked after a build goes into plan.md as its next R when a plan exists", () => {
   assert.match(read(".agents/workflows/feature-development.md"), /If `\.uca\/chain\/plan\.md` exists, they become its next R, marked "\(changed\)", in a part, with a checks\.md line\./);
+});
+
+// v0.4 thin slice (15 Dec 2026): the plan talk stays in the user's chat; Builder and Tester run as capped subagents
+// that read only their card and the handoffs. One generic line, no host-specific agent files.
+test("with subagents, the build runs by the Conductor card: Builder and Tester as capped subagents, the Planner in the chat", () => {
+  const conductor = read(".agents/cards/conductor.md");
+  assert.match(conductor, /Planner in this chat, then the user's "go ahead"/);
+  assert.match(conductor, /Builder and Tester each run as one subagent, given only its card path, `\.uca\/chain\/` and its part; at most 30 tool calls; it ends after writing its handoff\. You read only that handoff; subagents never call each other\./);
+  for (const file of [".agents/workflows/new-project/steps.md", ".agents/workflows/new-project/small.md", ".agents/packs/new-app.md", ".agents/packs/small-build.md"]) assert.match(read(file), /If your tool can start subagents, run the build from here by `\.agents\/cards\/conductor\.md`\./, file);
 });
