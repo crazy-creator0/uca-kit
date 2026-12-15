@@ -57,6 +57,18 @@ function section(text, heading) {
   const end = lines.findIndex((line, index) => index > start && line.startsWith("## "));
   return lines.slice(start + 1, end === -1 ? undefined : end).join("\n");
 }
+// The build order: a "Build order:" or "Parts:" line, its own text and the list lines right after it. null when the plan has none.
+function buildParts(decided) {
+  const lines = decided.split(/\r?\n/);
+  const start = lines.findIndex((line) => /^\W*(build order|parts)\b/i.test(line));
+  if (start === -1) return null;
+  const out = [lines[start].replace(/^\W*(build order|parts)\b[^:]*:?/i, "")];
+  for (const line of lines.slice(start + 1)) {
+    if (/^\s*(\d+[.)]|[-*])\s/.test(line)) out.push(line);
+    else break;
+  }
+  return out.join("\n");
+}
 function checkPlan(name, text) {
   const problems = [];
   const decided = section(text, "## Decided");
@@ -73,6 +85,13 @@ function checkPlan(name, text) {
   // A plan with a server names its files, so the build can be held to them (10 Dec: 2 of 5 saved plans dropped the list).
   if (/\b(server|http|express|api)\b/i.test(stack) && !/^\W*files\b/im.test(decided)) problems.push(`${name}: a plan with a server lists the files you will create (a "Files:" line)`);
   if (!/\bcheck/i.test(decided)) problems.push(`${name}: say how each requirement will be checked`);
+  // Each build part names the R it builds, so a planned R that no part builds shows up before the build, not at the test.
+  const parts = buildParts(decided);
+  if (parts) {
+    const built = new Set(parts.match(/\bR\d+\b/g) || []);
+    if (!built.size) problems.push(`${name}: each build part names the requirements it builds, e.g. "2. Booking form (R1, R3)"`);
+    else for (const id of new Set(decided.match(/\bR\d+\b/g))) if (!built.has(id)) problems.push(`${name}: ${id} is in no build part: add it to the part that builds it`);
+  }
   if (!section(text, "## Evidence").trim()) problems.push(`${name}: Evidence is empty: say where each requirement came from (the user's words, a file, assumed)`);
   return { name, problems };
 }

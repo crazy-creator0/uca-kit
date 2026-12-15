@@ -9,7 +9,7 @@ A handoff is the file an agent leaves for the next one: `.uca/chain/<step>.md` w
 - `## Next`: what the next agent does first.
 
 The phases and what each one's `## Decided` holds:
-- `plan.md` (Planner): the plan block as the user approved it: requirements R1…, users, main task steps, stack and why, files, build order, check.
+- `plan.md` (Planner): the plan block as the user approved it: requirements R1…, users, main task steps, stack and why, files, build order (each part names its R), check.
 - `architecture.md` (Architect, skipped for a tiny app): structure, data model, what talks to what.
 - `design.md` (Designer): the brief: job, default, direction, type, color, space, layout, signature.
 - `checks.md` (Tester): one line per requirement, then per step, as `item | level | result`.

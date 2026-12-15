@@ -1,73 +1,75 @@
 {
   "always-on lite": {
-    "tokens": 903,
-    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
+    "tokens": 908,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "small build lite": {
-    "tokens": 1166,
-    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
+    "tokens": 1171,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "always-on standard": {
-    "tokens": 1989,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 1994,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "small build standard": {
-    "tokens": 4184,
-    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
+    "tokens": 4189,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task bug standard": {
-    "tokens": 2207,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 2212,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task feature standard": {
-    "tokens": 2464,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 2469,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task newApp standard": {
-    "tokens": 6232,
-    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
+    "tokens": 6256,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task smallBuild standard": {
-    "tokens": 4184,
-    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
+    "tokens": 4189,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task brandPiece standard": {
-    "tokens": 2378
+    "tokens": 2383,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task audit standard": {
-    "tokens": 5149,
-    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
+    "tokens": 5154,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "always-on full": {
-    "tokens": 2137,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 2142,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "small build full": {
-    "tokens": 4332,
-    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
+    "tokens": 4337,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task bug full": {
-    "tokens": 2355,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 2360,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task feature full": {
-    "tokens": 2612,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 2617,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task newApp full": {
-    "tokens": 6380,
-    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
+    "tokens": 6404,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task smallBuild full": {
-    "tokens": 4332,
-    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
+    "tokens": 4337,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task brandPiece full": {
-    "tokens": 2526
+    "tokens": 2531,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task audit full": {
-    "tokens": 5297,
-    "reason": "11 Dec 2026, M3 testing: after the check round the Checks lines are saved to .uca/chain/checks.md (item | level | result; PASS, FAIL or NOT RUN) and uca-chain-check rejects a PASS that was only read and an R from plan.md with no verdict (11 Dec sandbox: one snake run counted 6 of 12 read-only checks as checked). The steps file is written from the plan before the build. This is the Tester handoff v0.4 needs (+45 to +55 on the build paths; the audit task gets the testing skill part too). Lite unchanged."
+    "tokens": 5302,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "chain audit > debugging": {
     "tokens": 463
@@ -100,92 +102,92 @@
     "tokens": 460
   },
   "host generic lite": {
-    "tokens": 903,
-    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
+    "tokens": 908,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host codex lite": {
-    "tokens": 1020,
-    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
+    "tokens": 1025,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host cursor lite": {
-    "tokens": 1054,
-    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
+    "tokens": 1059,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host claude lite": {
-    "tokens": 1114,
-    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
+    "tokens": 1119,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host gemini lite": {
-    "tokens": 1119,
-    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
+    "tokens": 1124,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host copilot lite": {
-    "tokens": 1105,
-    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
+    "tokens": 1110,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host opencode lite": {
-    "tokens": 1020,
-    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
+    "tokens": 1025,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host devin lite": {
-    "tokens": 1008,
-    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
+    "tokens": 1013,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host windsurf lite": {
-    "tokens": 1132,
-    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
+    "tokens": 1137,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host junie lite": {
-    "tokens": 987,
-    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
+    "tokens": 992,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host jetbrains lite": {
-    "tokens": 1015,
-    "reason": "0.3.14: +5 tokens for a first-reply plan line on top of lite AGENTS.md, the file hosts load by themselves; qwen3:4b never opened CORE.md and built at once, and qwen3:4b-instruct planned and stopped only with this line (8 Dec, one run each, Ollama direct). Paid mostly by shorter skill and Builds lines."
+    "tokens": 1020,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host generic standard": {
-    "tokens": 1989,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 1994,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host codex standard": {
-    "tokens": 2508,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 2513,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host cursor standard": {
-    "tokens": 2140,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 2145,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host claude standard": {
-    "tokens": 2602,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 2607,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host gemini standard": {
-    "tokens": 2607,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 2612,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host copilot standard": {
-    "tokens": 2593,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 2598,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host opencode standard": {
-    "tokens": 2508,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 2513,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host devin standard": {
-    "tokens": 2094,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 2099,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host windsurf standard": {
-    "tokens": 2620,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 2625,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host junie standard": {
-    "tokens": 2073,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 2078,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "host jetbrains standard": {
-    "tokens": 2101,
-    "reason": "10 Dec 2026, M1 design: a logo, intro or animation now has its own pack (brand-piece, about 485 tokens) instead of the small-build pack, after the v0.3.15 design eval: the kit treated a logo like an app (49 tool calls against 4 to 7 with no kit, extra sections, placeholders). The AGENTS.md pack line names it (+16 always-on, so +16 on every task). The brand-piece path is 2,497 against 4,781 for a small build."
+    "tokens": 2106,
+    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "read first anti-ai-slop": {
     "tokens": 169,
