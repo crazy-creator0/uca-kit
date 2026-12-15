@@ -204,6 +204,65 @@ test("checks.md: a check that was only read is never PASS, and every R in plan.m
   assert.match(checkChecks("checks.md", "## Decided\n## Open\n", plan).problems.join("\n"), /no verdicts/);
 });
 
+test("checks.md: read the result column, including in tables, without treating notes as verdicts", () => {
+  const { checkChecks } = require("../scripts/uca-chain-check.cjs");
+  const check = (row) => checkChecks("checks.md", "## Decided\n" + row + "\n", "## Decided\nR1 play\n").problems;
+  for (const row of [
+    "R1 | not run | PASS", "R1 | not checked | PASS", "R1 | unknown | PASS",
+    "R1 | read test | PASS", "R1 | read browser docs | PASS", "R1 | code review | PASS",
+    "R1 | read | pass", "| R1 | read | Pass: ok |", "R1 | read | PASS | comment",
+    "R1 |  | PASS", "R1 | PASS", "R1 | not run | pending", "R1 | script | pending PASS",
+    "R1 | left to the user | PASS", "R1 | read, did not run tests | PASS",
+  ]) assert.ok(check(row).length, row);
+  for (const row of [
+    "| Item | Level | Result |\n| --- | --- | --- |\n| R1 | script | PASS |",
+    "R1 | page check | PASS: 23 of 23", "- R1 | read, then ran npm test | pass",
+    "R1 | read | NOT RUN - will PASS later", "R1 | read | FAIL: PASS only on desktop",
+    "R1 | manual review | NOT CHECKED", "R1 | browser | PASS | note about R3",
+  ]) assert.deepEqual(check(row), [], row);
+});
+
+test("checks.md: formatting and performed checks survive review notes", () => {
+  const { checkChecks } = require("../scripts/uca-chain-check.cjs");
+  const plan = "## Decided\nR1 book\nR2 waitlist (dropped by the user)\n";
+  for (const row of [
+    "**R1** booking | script | **PASS**", "R1 | script | `PASS`", "R1 | script | ✅ PASS",
+    "| 1 | R1 booking | script | __pass__ |", "R1 | read code + page check | PASS",
+    "R1 | read; npm test passed | PASS", "R1 | page check, screenshot reviewed | PASS",
+    "R1 | one look: image reviewed | PASS", "R1 | browser, inspected DOM | PASS",
+    "R1 | read-only API smoke via curl | PASS",
+  ]) {
+    const text = "## Decided\nChecked R1 on a phone.\n" + row + "\nR2 | dropped by the user | -\n";
+    assert.deepEqual(checkChecks("checks.md", text, plan).problems, [], row);
+  }
+  const active = "## Decided\nR1 | dropped by the user | -\n";
+  assert.ok(checkChecks("checks.md", active, plan).problems.length);
+});
+
+test("checks.md: one actionable error for a contradictory PASS", () => {
+  const { checkChecks } = require("../scripts/uca-chain-check.cjs");
+  for (const level of [
+    "read", "read browser docs", "manual review", "reviewed the code", "inspected code",
+    "handed over", "left for the user", "user to check", "not yet run", "didn't run",
+    "no run", "skipped", "pending", "planned script", "would run in browser", "assumed",
+    "n/a", "-", "manual", "by design", "read the code, ran nothing",
+  ]) {
+    const row = "## Decided\nR1 | " + level + " | PASS\n";
+    const { problems } = checkChecks("checks.md", row, "## Decided\nR1 play\n");
+    assert.equal(problems.length, 1, level);
+    assert.match(problems[0], /R1.*NOT RUN/, level);
+  }
+});
+
+test("checks.md: only valid item cells cover planned requirements", () => {
+  const { checkChecks } = require("../scripts/uca-chain-check.cjs");
+  const plan = "## Decided\nR1 play\nR2 score\n";
+  for (const row of ["R1 | script | FAIL: breaks R2", "R1 | script | PASS\nR2 | not run | pending"]) {
+    const result = checkChecks("checks.md", "## Decided\n" + row + "\n", plan);
+    assert.match(result.problems.join("\n"), /R2 from plan.md has no verdict/);
+  }
+});
+
 test("both build paths write the steps file from the plan before the build and save checks.md after the check round", () => {
   for (const file of ["steps.md", "small.md"]) {
     const text = fs.readFileSync(path.join(root, ".agents", "workflows", "new-project", file), "utf8");
