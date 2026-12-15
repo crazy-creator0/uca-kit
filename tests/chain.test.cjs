@@ -125,7 +125,7 @@ test("the plan asks for approval with stack options; servers are stopped; answer
   assert.match(plan, /the stack: 2 or 3 that fit, each with its trade-off and cost, your pick first/);
   assert.match(plan, /End with "Is this plan OK\?"/);
   assert.match(read(".agents/workflows/new-project/intake.md"), /A complete spec \(goal, features, stack, data\) gets one plan approval/);
-  for (const tier of ["lite", "standard", "full"]) assert.match(read(`.agents/${tier}/CORE.md`), /files, build order, check\)/, tier);
+  for (const tier of ["lite", "standard", "full"]) assert.match(read(`.agents/${tier}/CORE.md`), /files, build order with each part's R…, check\)/, tier);
 });
 
 // 3 Dec 2026: a 9-lesson build took the full path, whose step 8 said "first vertical slice", and stopped after every slice;
@@ -164,6 +164,22 @@ test("plan.md is checked for requirements, devices, a stack with an alternative 
   assert.match(checkPlan("plan.md", good.replace("Files: server.js, public/index.html.\n", "")).problems.join("\n"), /lists the files you will create/);
   // An empty Decided (a plan not written yet) is left to the section check.
   assert.deepEqual(checkPlan("plan.md", "## Decided\n## Open\n## Evidence\n## Next\n").problems, []);
+});
+
+// v0.4 G1 (15 Dec 2026): a planned R that no build part names is caught before the build, not at the test.
+test("plan.md: each build part names the R it builds, and an R in no part is named", () => {
+  const { checkPlan } = require("../scripts/uca-chain-check.cjs");
+  const base = "## Decided\nR1 students book from their phones\nR2 the owner sees every booking on the laptop\nR3 a full class cannot be booked\nStack: Node http + SQLite instead of Express + Postgres; switch past 500 bookings a day.\nFiles: server.js, public/index.html.\nChecks: one uca-check step per R.\n";
+  const tail = "## Open\n## Evidence\nR1-R3: the user's words.\n## Next\n1\n";
+  const good = base + "Build order:\n1. Classes and booking form (R1, R3)\n2. Owner list (R2)\n" + tail;
+  assert.deepEqual(checkPlan("plan.md", good).problems, []);
+  assert.deepEqual(checkPlan("plan.md", base + "Build order: 1. booking (R1, R3); 2. owner list (R2)\n" + tail).problems, []);
+  assert.match(checkPlan("plan.md", good.replace("(R1, R3)", "(R1)")).problems.join("\n"), /R3 is in no build part/);
+  assert.match(checkPlan("plan.md", good.replace(" (R1, R3)", "").replace(" (R2)", "")).problems.join("\n"), /each build part names the requirements it builds/);
+  // A small build has no build order, so nothing is asked of it.
+  assert.deepEqual(checkPlan("plan.md", base + tail).problems, []);
+  for (const file of [".agents/workflows/new-project/plan.md", ".agents/packs/new-app.md"]) assert.match(read(file), /the build order, each part naming the requirements it builds/, file);
+  for (const tier of ["lite", "standard", "full"]) assert.match(read(`.agents/${tier}/CORE.md`), /build order with each part's R…/, tier);
 });
 
 test("both plan paths save plan.md and run the check before the plan is shown; the full path writes no separate architecture file", () => {
