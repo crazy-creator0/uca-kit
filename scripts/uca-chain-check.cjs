@@ -12,7 +12,8 @@ const path = require("node:path");
 const CARD_FIELDS = ["Job:", "Reads:", "Writes:", "Done when:"];
 const CARD_MAX_TOKENS = 300;
 const HANDOFF_SECTIONS = ["## Decided", "## Open", "## Evidence", "## Next"];
-const estimateTokens = (text) => Math.ceil(text.length / 4);
+// Line endings do not count: a Windows checkout (CRLF) must not push a card over the limit.
+const estimateTokens = (text) => Math.ceil(text.replace(/\r/g, "").length / 4);
 
 function listMarkdown(dir) {
   try {
@@ -64,7 +65,7 @@ function buildParts(decided) {
   if (start === -1) return null;
   const out = [lines[start].replace(/^\W*(build order|parts)\b[^:]*:?/i, "")];
   for (const line of lines.slice(start + 1)) {
-    if (/^\s*[-*]\s+[A-Za-z][\w ]{0,20}:/.test(line)) break; // the next labelled line, such as "- Check: ..."
+    if (/^\s*[-*]\s+(?![A-Za-z]:[\\/])[A-Za-z][\w ]{0,20}:/.test(line)) break; // the next labelled line, such as "- Check: ...", never a drive such as "- C:/..."
     if (/^\s*(\d+[.)]|[-*])\s/.test(line)) out.push(line);
     else break;
   }
@@ -97,22 +98,22 @@ function checkPlan(name, text) {
   return { name, problems };
 }
 
-// checks.md is the Tester's verdicts, one `item | level | result` line each. A check that was only read is not a run,
-// so it can never be PASS (11 Dec: one snake run counted 6 of 12 read-only checks as checked). Every R in plan.md needs a line.
+// checks.md is the Tester's verdicts, one `item | level | result` line each. The level starts with the highest one used:
+// script, page check or one look can PASS; read and hand over cannot (11 Dec: one snake run counted 6 of 12 read-only
+// checks as checked). The first word decides, so no list of reading words is needed. Every R in plan.md needs a line.
 function verdictOf(cell = "") {
   const plain = cell.replace(/^[\s*_\x60✅❌⚠✔☑\uFE0F]+/u, "");
   return plain.match(/^(PASS|FAIL|NOT RUN|NOT CHECKED)(?=_|\b)/i)?.[1].toUpperCase();
 }
 
+const RUN_LEVEL = /^(script|page[ -]?check|one look|tests?|npm|node|playwright|browser|curl|uca-check|steps?( file)?|screenshot|image)\b/i;
+const LEVELS = "script, page check or one look";
 function passProblem(level) {
-  const pending = /\b(not (?:yet )?(?:run|checked|executed)|didn['’]t run|no run|ran nothing|would run|unknown|skipped|pending|planned|assumed|n\/a|by design|dropped)\b/i;
-  const handedOff = /\b(hand(?:ed)?[ -]?over|left (?:to|for) (?:the )?user|user to (?:check|confirm))\b/i;
-  if (!/\p{L}/u.test(level) || /^manual$/i.test(level) || pending.test(level) || handedOff.test(level)) {
-    return "needs a run level for PASS, otherwise mark it NOT RUN";
-  }
-  const reading = /\b(read(?:ing)?(?!-only)|review|inspection|(?:reviewed|inspected) (?:the )?code)\b/i;
-  const performed = /\b(ran|reran|executed)\b|(?:^|[+,;]\s*)(?:page check|npm test|uca-check|one look|browser|playwright|curl)\b/i;
-  if (reading.test(level) && !performed.test(level)) return "was only read: reading is not a run, so mark it NOT RUN or run it";
+  const plain = level.replace(/^[\s*_\x60]+/, "");
+  const pending = /\b(not (?:yet )?(?:run|checked|executed)|did(?:n['’]t| not) run|no run|ran nothing|would run|unknown|skipped|pending|planned|assumed|n\/a|by design|dropped)\b/i;
+  if (/^read/i.test(plain)) return `starts with "read": reading is not a run. Start the level with the one that ran (${LEVELS}), or mark it NOT RUN`;
+  if (!RUN_LEVEL.test(plain)) return `needs a level that ran for PASS: start it with ${LEVELS}; otherwise (read, hand over) mark it NOT RUN`;
+  if (pending.test(plain)) return "says it did not run, so it is NOT RUN, not PASS";
 }
 
 function checkChecks(name, text, planText = "") {
@@ -172,7 +173,7 @@ function listAfter(decided, label) {
   if (at === -1) return null;
   const out = [lines[at]];
   for (const line of lines.slice(at + 1)) {
-    if (/^\s*[-*]\s+[A-Za-z][\w ]{0,20}:/.test(line) || !/^\s*([-*]|\d+[.)])\s/.test(line)) break;
+    if (/^\s*[-*]\s+(?![A-Za-z]:[\\/])[A-Za-z][\w ]{0,20}:/.test(line) || !/^\s*([-*]|\d+[.)])\s/.test(line)) break;
     out.push(line);
   }
   return out.join("\n");
