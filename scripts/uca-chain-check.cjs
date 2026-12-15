@@ -99,23 +99,56 @@ function checkPlan(name, text) {
 
 // checks.md is the Tester's verdicts, one `item | level | result` line each. A check that was only read is not a run,
 // so it can never be PASS (11 Dec: one snake run counted 6 of 12 read-only checks as checked). Every R in plan.md needs a line.
-const RAN = /\b(run|ran|script|tests?|page.?check|steps?|playwright|npm|node|bot|browser|image|screenshot|frame|curl)\b/i;
+function verdictOf(cell = "") {
+  const plain = cell.replace(/^[\s*_\x60✅❌⚠✔☑\uFE0F]+/u, "");
+  return plain.match(/^(PASS|FAIL|NOT RUN|NOT CHECKED)(?=_|\b)/i)?.[1].toUpperCase();
+}
+
+function passProblem(level) {
+  const pending = /\b(not (?:yet )?(?:run|checked|executed)|didn['’]t run|no run|ran nothing|would run|unknown|skipped|pending|planned|assumed|n\/a|by design|dropped)\b/i;
+  const handedOff = /\b(hand(?:ed)?[ -]?over|left (?:to|for) (?:the )?user|user to (?:check|confirm))\b/i;
+  if (!/\p{L}/u.test(level) || /^manual$/i.test(level) || pending.test(level) || handedOff.test(level)) {
+    return "needs a run level for PASS, otherwise mark it NOT RUN";
+  }
+  const reading = /\b(read(?:ing)?(?!-only)|review|inspection|(?:reviewed|inspected) (?:the )?code)\b/i;
+  const performed = /\b(ran|reran|executed)\b|(?:^|[+,;]\s*)(?:page check|npm test|uca-check|one look|browser|playwright|curl)\b/i;
+  if (reading.test(level) && !performed.test(level)) return "was only read: reading is not a run, so mark it NOT RUN or run it";
+}
+
 function checkChecks(name, text, planText = "") {
   const problems = [];
-  const decided = section(text, "## Decided");
-  const lines = decided.split(/\r?\n/).filter((line) => /\b(PASS|FAIL|NOT RUN|NOT CHECKED)\b/i.test(line));
-  if (!lines.length) problems.push(`${name}: no verdicts: one line per requirement, then per step, as "item | level | PASS, FAIL or NOT RUN"`);
-  for (const line of lines) {
-    const parts = line.split("|");
-    const level = (parts.length >= 3 ? parts[1] : line).replace(/not (?:run|checked)/gi, "");
-    if (/\bPASS\b/.test(line) && /\bread/i.test(level) && !RAN.test(level)) problems.push(`${name}: "${parts[0].replace(/^[\s*-]+/, "").trim()}" was only read: reading is not a run, so mark it NOT RUN or run it`);
-  }
+  const covered = new Set();
+  const rejected = new Set();
   const planDecided = section(planText, "## Decided");
   const known = new Set(planDecided.match(/\bR\d+\b/g) || []);
   const wanted = new Set(planDecided.split(/\r?\n/).filter((line) => !/\(dropped/i.test(line)).join("\n").match(/\bR\d+\b/g) || []);
-  for (const id of wanted) if (!new RegExp(`\\b${id}\\b`).test(lines.join("\n"))) problems.push(`${name}: ${id} from plan.md has no verdict`);
+  let verdicts = 0;
+  for (const line of section(text, "## Decided").split(/\r?\n/)) {
+    const row = line.trim().replace(/^[-*]\s+/, "").replace(/^\||\|$/g, "");
+    const cells = row.split(/(?<!\\)\|/).map((cell) => cell.trim());
+    if (cells.length < 2) continue;
+    if (cells.length >= 4 && /^\d+$/.test(cells[0]) && /\bR\d+\b/.test(cells[1])) cells.shift();
+    const [item, level, result] = cells;
+    const ids = item.match(/\bR\d+\b/g) || [];
+    const verdict = verdictOf(result);
+    if (!verdict) {
+      if (/^dropped\b/i.test(level) && ids.length && ids.every((id) => known.has(id) && !wanted.has(id))) continue;
+      if (ids.length || verdictOf(level)) problems.push(name + ': expected "item | level | result" for ' + item);
+      continue;
+    }
+    const problem = verdict === "PASS" && passProblem(level.replace(/\s+/g, " "));
+    if (problem) {
+      problems.push(name + ': "' + item + '" ' + problem);
+      for (const id of ids) rejected.add(id);
+      continue;
+    }
+    verdicts++;
+    for (const id of ids) covered.add(id);
+  }
+  if (!verdicts && !problems.length) problems.push(name + ': no verdicts: one line per requirement, then per step, as "item | level | PASS, FAIL or NOT RUN"');
+  for (const id of wanted) if (!covered.has(id) && !rejected.has(id)) problems.push(`${name}: ${id} from plan.md has no verdict`);
   // A change after "go ahead" edits an R in plan.md; it never drops one silently (v0.4 G3).
-  if (known.size) for (const id of new Set(lines.join("\n").match(/\bR\d+\b/g) || [])) if (!known.has(id)) problems.push(`${name}: ${id} has a verdict but is not in plan.md: put it back, or mark it "(dropped by the user)" there`);
+  if (known.size) for (const id of covered) if (!known.has(id)) problems.push(`${name}: ${id} has a verdict but is not in plan.md: put it back, or mark it "(dropped by the user)" there`);
   return { name, problems };
 }
 
