@@ -152,7 +152,8 @@ function scope(projectRoot, planText) {
   const filesText = listAfter(decided, /^\W*files\b/i);
   if (filesText) {
     const named = [...filesText.matchAll(/(?:[\w.-]+\/)*[\w.-]+\.\w+/g)].map((match) => match[0]);
-    const inPlan = (file) => named.some((name) => file === name || file.endsWith("/" + name));
+    // Either side may carry more folders: the plan can name an absolute path, or a bare file name for a file in a folder.
+    const inPlan = (file) => named.some((name) => file === name || file.endsWith("/" + name) || name.endsWith("/" + file));
     const extra = files.filter((file) => CODE.test(file) && !/(^|\/)tests?\//.test(file) && !/\.test\.\w+$/.test(file) && !inPlan(file));
     if (extra.length) notes.push(`files not in the plan: ${extra.join(", ")}`);
   }

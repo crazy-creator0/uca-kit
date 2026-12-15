@@ -238,6 +238,9 @@ test("--built lists files, packages and addresses outside the plan, and never fa
   // Named in the plan, so not reported.
   write(".uca/chain/plan.md", fs.readFileSync(path.join(dir, ".uca/chain/plan.md"), "utf8").replace("- public/index.html", "- public/index.html\n- public/admin.js").replace("Packages: none.", "Packages: express. Fonts from fonts.googleapis.com."));
   assert.match(run().stdout, /Built within the plan/);
+  // A plan that names the file by its absolute path (3 of 3 Haiku snake plans, 15 Dec) is not a false alarm.
+  write(".uca/chain/plan.md", fs.readFileSync(path.join(dir, ".uca/chain/plan.md"), "utf8").replace("- public/admin.js", `- ${path.join(dir, "public", "admin.js").split(path.sep).join("/")}`));
+  assert.match(run().stdout, /Built within the plan/);
   // Without --built nothing about scope is printed.
   assert.doesNotMatch(spawnSync(process.execPath, [path.join(root, "scripts", "uca-chain-check.cjs"), dir], { encoding: "utf8" }).stdout, /plan:/);
 });
