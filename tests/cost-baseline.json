@@ -12,8 +12,8 @@
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "small build standard": {
-    "tokens": 4191,
-    "reason": "v0.4 G2 (15 Dec 2026): +2 for `--built` on the checks.md line: uca-chain-check then lists files, packages and page addresses the approved plan does not name, for the user (never a failure). The instructions for what to do with the list live in the tool's output, not in the text."
+    "tokens": 4220,
+    "reason": "v0.4 G3 (15 Dec 2026): +28 for one build-step line in both build paths: a change the user asks for after \"go ahead\" is added or edited as an R in plan.md, marked (changed), and only its part is rebuilt and re-checked. uca-chain-check holds the rest (a new R must be in a build part; a verdict for an R that left plan.md without a \"(dropped\" mark is named), so no rule line says it. Measured by the A/B change prompt."
   },
   "task bug standard": {
     "tokens": 2212,
@@ -24,12 +24,12 @@
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task newApp standard": {
-    "tokens": 6258,
-    "reason": "v0.4 G2 (15 Dec 2026): +2 for `--built` on the checks.md line: uca-chain-check then lists files, packages and page addresses the approved plan does not name, for the user (never a failure). The instructions for what to do with the list live in the tool's output, not in the text."
+    "tokens": 6286,
+    "reason": "v0.4 G3 (15 Dec 2026): +28 for one build-step line in both build paths: a change the user asks for after \"go ahead\" is added or edited as an R in plan.md, marked (changed), and only its part is rebuilt and re-checked. uca-chain-check holds the rest (a new R must be in a build part; a verdict for an R that left plan.md without a \"(dropped\" mark is named), so no rule line says it. Measured by the A/B change prompt."
   },
   "task smallBuild standard": {
-    "tokens": 4191,
-    "reason": "v0.4 G2 (15 Dec 2026): +2 for `--built` on the checks.md line: uca-chain-check then lists files, packages and page addresses the approved plan does not name, for the user (never a failure). The instructions for what to do with the list live in the tool's output, not in the text."
+    "tokens": 4220,
+    "reason": "v0.4 G3 (15 Dec 2026): +28 for one build-step line in both build paths: a change the user asks for after \"go ahead\" is added or edited as an R in plan.md, marked (changed), and only its part is rebuilt and re-checked. uca-chain-check holds the rest (a new R must be in a build part; a verdict for an R that left plan.md without a \"(dropped\" mark is named), so no rule line says it. Measured by the A/B change prompt."
   },
   "task brandPiece standard": {
     "tokens": 2383,
@@ -44,8 +44,8 @@
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "small build full": {
-    "tokens": 4339,
-    "reason": "v0.4 G2 (15 Dec 2026): +2 for `--built` on the checks.md line: uca-chain-check then lists files, packages and page addresses the approved plan does not name, for the user (never a failure). The instructions for what to do with the list live in the tool's output, not in the text."
+    "tokens": 4368,
+    "reason": "v0.4 G3 (15 Dec 2026): +28 for one build-step line in both build paths: a change the user asks for after \"go ahead\" is added or edited as an R in plan.md, marked (changed), and only its part is rebuilt and re-checked. uca-chain-check holds the rest (a new R must be in a build part; a verdict for an R that left plan.md without a \"(dropped\" mark is named), so no rule line says it. Measured by the A/B change prompt."
   },
   "task bug full": {
     "tokens": 2360,
@@ -56,12 +56,12 @@
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task newApp full": {
-    "tokens": 6406,
-    "reason": "v0.4 G2 (15 Dec 2026): +2 for `--built` on the checks.md line: uca-chain-check then lists files, packages and page addresses the approved plan does not name, for the user (never a failure). The instructions for what to do with the list live in the tool's output, not in the text."
+    "tokens": 6434,
+    "reason": "v0.4 G3 (15 Dec 2026): +28 for one build-step line in both build paths: a change the user asks for after \"go ahead\" is added or edited as an R in plan.md, marked (changed), and only its part is rebuilt and re-checked. uca-chain-check holds the rest (a new R must be in a build part; a verdict for an R that left plan.md without a \"(dropped\" mark is named), so no rule line says it. Measured by the A/B change prompt."
   },
   "task smallBuild full": {
-    "tokens": 4339,
-    "reason": "v0.4 G2 (15 Dec 2026): +2 for `--built` on the checks.md line: uca-chain-check then lists files, packages and page addresses the approved plan does not name, for the user (never a failure). The instructions for what to do with the list live in the tool's output, not in the text."
+    "tokens": 4368,
+    "reason": "v0.4 G3 (15 Dec 2026): +28 for one build-step line in both build paths: a change the user asks for after \"go ahead\" is added or edited as an R in plan.md, marked (changed), and only its part is rebuilt and re-checked. uca-chain-check holds the rest (a new R must be in a build part; a verdict for an R that left plan.md without a \"(dropped\" mark is named), so no rule line says it. Measured by the A/B change prompt."
   },
   "task brandPiece full": {
     "tokens": 2531,
