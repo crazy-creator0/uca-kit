@@ -110,8 +110,12 @@ function checkChecks(name, text, planText = "") {
     const level = (parts.length >= 3 ? parts[1] : line).replace(/not (?:run|checked)/gi, "");
     if (/\bPASS\b/.test(line) && /\bread/i.test(level) && !RAN.test(level)) problems.push(`${name}: "${parts[0].replace(/^[\s*-]+/, "").trim()}" was only read: reading is not a run, so mark it NOT RUN or run it`);
   }
-  const wanted = new Set(section(planText, "## Decided").match(/\bR\d+\b/g) || []);
+  const planDecided = section(planText, "## Decided");
+  const known = new Set(planDecided.match(/\bR\d+\b/g) || []);
+  const wanted = new Set(planDecided.split(/\r?\n/).filter((line) => !/\(dropped/i.test(line)).join("\n").match(/\bR\d+\b/g) || []);
   for (const id of wanted) if (!new RegExp(`\\b${id}\\b`).test(lines.join("\n"))) problems.push(`${name}: ${id} from plan.md has no verdict`);
+  // A change after "go ahead" edits an R in plan.md; it never drops one silently (v0.4 G3).
+  if (known.size) for (const id of new Set(lines.join("\n").match(/\bR\d+\b/g) || [])) if (!known.has(id)) problems.push(`${name}: ${id} has a verdict but is not in plan.md: put it back, or mark it "(dropped by the user)" there`);
   return { name, problems };
 }
 

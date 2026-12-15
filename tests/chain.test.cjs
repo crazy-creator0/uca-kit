@@ -241,3 +241,18 @@ test("--built lists files, packages and addresses outside the plan, and never fa
   // Without --built nothing about scope is printed.
   assert.doesNotMatch(spawnSync(process.execPath, [path.join(root, "scripts", "uca-chain-check.cjs"), dir], { encoding: "utf8" }).stdout, /plan:/);
 });
+
+// v0.4 G3 (15 Dec 2026): a change after "go ahead" edits the plan's R lines; an R is never dropped without a trace.
+test("a change after go ahead is written into plan.md, and an R dropped from the plan without a mark is named", () => {
+  const { checkChecks } = require("../scripts/uca-chain-check.cjs");
+  const plan = "## Decided\nR1 book a class\nR2 owner sees bookings\nR3 waitlist when full (changed 15 Dec)\n## Open\n## Evidence\n## Next\n";
+  const checks = "## Decided\nR1 book | script | PASS\nR2 owner | page check | PASS\nR3 waitlist | page check | PASS\n## Open\n## Evidence\n## Next\n";
+  assert.deepEqual(checkChecks("checks.md", checks, plan).problems, []);
+  assert.match(checkChecks("checks.md", checks, plan.replace("R3 waitlist when full (changed 15 Dec)\n", "")).problems.join("\n"), /R3 has a verdict but is not in plan\.md/);
+  // Marked dropped in the plan: no verdict needed, and an old verdict is fine.
+  const dropped = plan.replace("(changed 15 Dec)", "(dropped by the user 15 Dec)");
+  assert.deepEqual(checkChecks("checks.md", checks.replace("R3 waitlist | page check | PASS\n", ""), dropped).problems, []);
+  assert.deepEqual(checkChecks("checks.md", checks, dropped).problems, []);
+  for (const file of [".agents/workflows/new-project/steps.md", ".agents/workflows/new-project/small.md", ".agents/packs/new-app.md", ".agents/packs/small-build.md"]) assert.match(read(file), /A change after "go ahead": add or edit its R in `plan\.md`, marked "\(changed\)"; rebuild and re-check only its part\./, file);
+  assert.match(read(".agents/cards/conductor.md"), /the Planner edits that R in `plan\.md`, marked "\(changed\)", and only its part is rebuilt/);
+});
