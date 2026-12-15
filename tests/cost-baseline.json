@@ -20,8 +20,8 @@
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task feature standard": {
-    "tokens": 2469,
-    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
+    "tokens": 2497,
+    "reason": "v0.4 G3 (15 Dec 2026): the feature workflow's first step adds: if .uca/chain/plan.md exists, the new acceptance criteria become its next R, marked (changed), in a part, with a checks.md line. Haiku sandbox, waitlist asked after a finished yoga build: without it the change went into checks.md with no R and plan.md was left as it was (1 run); with it plan.md got R4 (changed), part 7 and an R4 verdict (1 run)."
   },
   "task newApp standard": {
     "tokens": 6286,
@@ -52,8 +52,8 @@
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task feature full": {
-    "tokens": 2617,
-    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
+    "tokens": 2645,
+    "reason": "v0.4 G3 (15 Dec 2026): the feature workflow's first step adds: if .uca/chain/plan.md exists, the new acceptance criteria become its next R, marked (changed), in a part, with a checks.md line. Haiku sandbox, waitlist asked after a finished yoga build: without it the change went into checks.md with no R and plan.md was left as it was (1 run); with it plan.md got R4 (changed), part 7 and an R4 verdict (1 run)."
   },
   "task newApp full": {
     "tokens": 6434,
@@ -228,7 +228,8 @@
     "tokens": 316
   },
   "read first feature-development": {
-    "tokens": 273
+    "tokens": 300,
+    "reason": "v0.4 G3 (15 Dec 2026): the feature workflow's first step adds: if .uca/chain/plan.md exists, the new acceptance criteria become its next R, marked (changed), in a part, with a checks.md line. Haiku sandbox, waitlist asked after a finished yoga build: without it the change went into checks.md with no R and plan.md was left as it was (1 run); with it plan.md got R4 (changed), part 7 and an R4 verdict (1 run)."
   },
   "read first frontend-engineering": {
     "tokens": 196
