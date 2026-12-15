@@ -176,6 +176,8 @@ test("plan.md: each build part names the R it builds, and an R in no part is nam
   assert.deepEqual(checkPlan("plan.md", base + "Build order: 1. booking (R1, R3); 2. owner list (R2)\n" + tail).problems, []);
   assert.match(checkPlan("plan.md", good.replace("(R1, R3)", "(R1)")).problems.join("\n"), /R3 is in no build part/);
   assert.match(checkPlan("plan.md", good.replace(" (R1, R3)", "").replace(" (R2)", "")).problems.join("\n"), /each build part names the requirements it builds/);
+  // The list ends at the next labelled line, so an R named only under "- Check:" is still in no part (15 Dec Haiku plan shape).
+  assert.match(checkPlan("plan.md", base.replace("Checks: one uca-check step per R.\n", "") + "- Build order:\n  1. booking (R1)\n  2. owner list (R2)\n- Check: R3 by a full-class step\n" + tail).problems.join("\n"), /R3 is in no build part/);
   // A small build has no build order, so nothing is asked of it.
   assert.deepEqual(checkPlan("plan.md", base + tail).problems, []);
   for (const file of [".agents/workflows/new-project/plan.md", ".agents/packs/new-app.md"]) assert.match(read(file), /the build order, each part naming the requirements it builds/, file);

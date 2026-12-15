@@ -64,6 +64,7 @@ function buildParts(decided) {
   if (start === -1) return null;
   const out = [lines[start].replace(/^\W*(build order|parts)\b[^:]*:?/i, "")];
   for (const line of lines.slice(start + 1)) {
+    if (/^\s*[-*]\s+[A-Za-z][\w ]{0,20}:/.test(line)) break; // the next labelled line, such as "- Check: ..."
     if (/^\s*(\d+[.)]|[-*])\s/.test(line)) out.push(line);
     else break;
   }
