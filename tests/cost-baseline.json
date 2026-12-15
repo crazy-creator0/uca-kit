@@ -12,8 +12,8 @@
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "small build standard": {
-    "tokens": 4189,
-    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
+    "tokens": 4191,
+    "reason": "v0.4 G2 (15 Dec 2026): +2 for `--built` on the checks.md line: uca-chain-check then lists files, packages and page addresses the approved plan does not name, for the user (never a failure). The instructions for what to do with the list live in the tool's output, not in the text."
   },
   "task bug standard": {
     "tokens": 2212,
@@ -24,28 +24,28 @@
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task newApp standard": {
-    "tokens": 6256,
-    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
+    "tokens": 6258,
+    "reason": "v0.4 G2 (15 Dec 2026): +2 for `--built` on the checks.md line: uca-chain-check then lists files, packages and page addresses the approved plan does not name, for the user (never a failure). The instructions for what to do with the list live in the tool's output, not in the text."
   },
   "task smallBuild standard": {
-    "tokens": 4189,
-    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
+    "tokens": 4191,
+    "reason": "v0.4 G2 (15 Dec 2026): +2 for `--built` on the checks.md line: uca-chain-check then lists files, packages and page addresses the approved plan does not name, for the user (never a failure). The instructions for what to do with the list live in the tool's output, not in the text."
   },
   "task brandPiece standard": {
     "tokens": 2383,
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task audit standard": {
-    "tokens": 5154,
-    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
+    "tokens": 5156,
+    "reason": "v0.4 G2 (15 Dec 2026): +2 for `--built` on the checks.md line: uca-chain-check then lists files, packages and page addresses the approved plan does not name, for the user (never a failure). The instructions for what to do with the list live in the tool's output, not in the text."
   },
   "always-on full": {
     "tokens": 2142,
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "small build full": {
-    "tokens": 4337,
-    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
+    "tokens": 4339,
+    "reason": "v0.4 G2 (15 Dec 2026): +2 for `--built` on the checks.md line: uca-chain-check then lists files, packages and page addresses the approved plan does not name, for the user (never a failure). The instructions for what to do with the list live in the tool's output, not in the text."
   },
   "task bug full": {
     "tokens": 2360,
@@ -56,20 +56,20 @@
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task newApp full": {
-    "tokens": 6404,
-    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
+    "tokens": 6406,
+    "reason": "v0.4 G2 (15 Dec 2026): +2 for `--built` on the checks.md line: uca-chain-check then lists files, packages and page addresses the approved plan does not name, for the user (never a failure). The instructions for what to do with the list live in the tool's output, not in the text."
   },
   "task smallBuild full": {
-    "tokens": 4337,
-    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
+    "tokens": 4339,
+    "reason": "v0.4 G2 (15 Dec 2026): +2 for `--built` on the checks.md line: uca-chain-check then lists files, packages and page addresses the approved plan does not name, for the user (never a failure). The instructions for what to do with the list live in the tool's output, not in the text."
   },
   "task brandPiece full": {
     "tokens": 2531,
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task audit full": {
-    "tokens": 5302,
-    "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
+    "tokens": 5304,
+    "reason": "v0.4 G2 (15 Dec 2026): +2 for `--built` on the checks.md line: uca-chain-check then lists files, packages and page addresses the approved plan does not name, for the user (never a failure). The instructions for what to do with the list live in the tool's output, not in the text."
   },
   "chain audit > debugging": {
     "tokens": 463

@@ -211,3 +211,33 @@ test("both build paths write the steps file from the plan before the build and s
     assert.match(text, /save the Checks lines to `\.uca\/chain\/checks\.md` \("Check it like the user"\)/i, file);
   }
 });
+
+// v0.4 G2 (15 Dec 2026): the plan-vs-build compare from the M2 eval (fidelity.cjs) moves into the kit as --built.
+// It lists, never fails: a file outside the plan may be right, so the user is told instead of the file being deleted.
+test("--built lists files, packages and addresses outside the plan, and never fails the check for them", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-built-"));
+  const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true }); fs.writeFileSync(path.join(dir, file), text); };
+  write(".uca/chain/plan.md", "## Decided\nR1 book a class from a phone\nChecks: one uca-check step per R.\nStack: Node http + node:sqlite instead of Express; switch past 500 a day. Packages: none.\nFiles:\n- server.js\n- public/index.html\nBuild order: 1. booking (R1)\n## Open\n## Evidence\nR1: user\n## Next\n1\n");
+  write("server.js", "");
+  write("public/index.html", "<a href=\"https://www.w3.org/\">x</a>");
+  write("tests/booking.test.js", "");
+  write("node_modules/x/index.js", "");
+  const run = () => spawnSync(process.execPath, [path.join(root, "scripts", "uca-chain-check.cjs"), dir, "--built"], { encoding: "utf8" });
+  let result = run();
+  assert.equal(result.status, 0, result.stdout);
+  assert.match(result.stdout, /Built within the plan/);
+  write("public/admin.js", "");
+  write("package.json", JSON.stringify({ dependencies: { express: "^4" } }));
+  write("public/index.html", "<link href=\"https://fonts.googleapis.com/css2?family=Inter\">");
+  result = run();
+  assert.equal(result.status, 0, "a report, not a failure");
+  assert.match(result.stdout, /files not in the plan: public\/admin\.js/);
+  assert.match(result.stdout, /packages not in the plan: express/);
+  assert.match(result.stdout, /addresses the plan does not name: fonts\.googleapis\.com/);
+  assert.match(result.stdout, /do not delete to pass/);
+  // Named in the plan, so not reported.
+  write(".uca/chain/plan.md", fs.readFileSync(path.join(dir, ".uca/chain/plan.md"), "utf8").replace("- public/index.html", "- public/index.html\n- public/admin.js").replace("Packages: none.", "Packages: express. Fonts from fonts.googleapis.com."));
+  assert.match(run().stdout, /Built within the plan/);
+  // Without --built nothing about scope is printed.
+  assert.doesNotMatch(spawnSync(process.execPath, [path.join(root, "scripts", "uca-chain-check.cjs"), dir], { encoding: "utf8" }).stdout, /plan:/);
+});

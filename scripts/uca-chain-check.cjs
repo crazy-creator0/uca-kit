@@ -3,7 +3,7 @@
 
 // Checks the agent chain's files: every card in .agents/cards/ has its fields and stays small, and every
 // handoff in .uca/chain/ has its four sections in order. Reads only; never writes, never runs anything.
-//   node scripts/uca-chain-check.cjs [project dir] [--json]
+//   node scripts/uca-chain-check.cjs [project dir] [--built] [--json]
 // Exit 0: all good. 1: something to fix (each problem is named). 2: usage error.
 
 const fs = require("node:fs");
@@ -115,7 +115,62 @@ function checkChecks(name, text, planText = "") {
   return { name, problems };
 }
 
-function check(projectRoot) {
+// --built: what was built that the approved plan does not name (files, packages, addresses the pages load).
+// A report for the user, never a failure: a file outside the plan may be right, so it is shown, not deleted.
+const SKIP_DIRS = new Set(["node_modules", ".git", ".agents", ".claude", ".opencode", "scripts", ".uca", ".uca-workspace", "data", "dist", "build", "coverage"]);
+const CODE = /\.(m?js|cjs|jsx|tsx?|html|css|py|vue|svelte)$/;
+function walk(dir, base = dir) {
+  let out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (SKIP_DIRS.has(entry.name)) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out = out.concat(walk(full, base));
+    else out.push(path.relative(base, full).split(path.sep).join("/"));
+  }
+  return out;
+}
+function listAfter(decided, label) {
+  const lines = decided.split(/\r?\n/);
+  const at = lines.findIndex((line) => label.test(line));
+  if (at === -1) return null;
+  const out = [lines[at]];
+  for (const line of lines.slice(at + 1)) {
+    if (/^\s*[-*]\s+[A-Za-z][\w ]{0,20}:/.test(line) || !/^\s*([-*]|\d+[.)])\s/.test(line)) break;
+    out.push(line);
+  }
+  return out.join("\n");
+}
+function scope(projectRoot, planText) {
+  const decided = section(planText, "## Decided");
+  if (!decided.trim()) return [];
+  const notes = [];
+  const files = walk(projectRoot);
+  const filesText = listAfter(decided, /^\W*files\b/i);
+  if (filesText) {
+    const named = [...filesText.matchAll(/(?:[\w.-]+\/)*[\w.-]+\.\w+/g)].map((match) => match[0]);
+    const inPlan = (file) => named.some((name) => file === name || file.endsWith("/" + name));
+    const extra = files.filter((file) => CODE.test(file) && !/(^|\/)tests?\//.test(file) && !/\.test\.\w+$/.test(file) && !inPlan(file));
+    if (extra.length) notes.push(`files not in the plan: ${extra.join(", ")}`);
+  }
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(projectRoot, "package.json"), "utf8"));
+    const deps = Object.keys(Object.assign({}, pkg.dependencies, pkg.devDependencies));
+    // Only the pick counts: what follows "instead of", "alternatives" or "switch to" names what was not chosen.
+    const picked = decided.replace(/\b(instead of|rather than|picked over|over|vs\.?|versus|alternatives?|not picked|switch(?:es)? to|move to)\b[^.;\n]*/gi, "");
+    const extra = deps.filter((dep) => !new RegExp(`(^|[^\\w@/-])${dep.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}\\b`, "i").test(picked));
+    if (extra.length) notes.push(`packages not in the plan: ${extra.join(", ")}`);
+  } catch (error) {
+    if (error.code !== "ENOENT") notes.push(`package.json could not be read: ${error.message}`);
+  }
+  const pages = files.filter((file) => /\.(html|css)$/.test(file) || /^(public|static)\//.test(file) && CODE.test(file));
+  const hosts = new Set();
+  for (const file of pages) for (const match of fs.readFileSync(path.join(projectRoot, file), "utf8").matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi)) hosts.add(match[1].toLowerCase());
+  const extraHosts = [...hosts].filter((host) => !/^(localhost|127\.0\.0\.1|www\.w3\.org)$/.test(host) && !decided.toLowerCase().includes(host.replace(/^www\./, "")));
+  if (extraHosts.length) notes.push(`pages load from addresses the plan does not name: ${extraHosts.join(", ")}`);
+  return notes;
+}
+
+function check(projectRoot, { built = false } = {}) {
   const cardsDir = path.join(projectRoot, ".agents", "cards");
   const chainDir = path.join(projectRoot, ".uca", "chain");
   const cards = listMarkdown(cardsDir).filter((name) => name !== "FORMAT.md").map((name) => checkCard(name, fs.readFileSync(path.join(cardsDir, name), "utf8")));
@@ -130,23 +185,27 @@ function check(projectRoot) {
     return result;
   });
   const problems = [...cards, ...handoffs].flatMap((item) => item.problems);
-  return { ok: problems.length === 0, cards, handoffs, problems };
+  const planFile = path.join(chainDir, "plan.md");
+  const outside = built && fs.existsSync(planFile) ? scope(projectRoot, fs.readFileSync(planFile, "utf8")) : [];
+  return { ok: problems.length === 0, cards, handoffs, problems, outside };
 }
 
 function main(argv = process.argv.slice(2)) {
   let dir = ".";
   let json = false;
+  let built = false;
   for (const arg of argv) {
     if (arg === "--json") json = true;
+    else if (arg === "--built") built = true;
     else if (arg === "--help" || arg === "-h") {
-      console.log("Usage: node scripts/uca-chain-check.cjs [project dir] [--json]\nChecks the cards in .agents/cards/ and the handoffs in .uca/chain/.");
+      console.log("Usage: node scripts/uca-chain-check.cjs [project dir] [--built] [--json]\nChecks the cards in .agents/cards/ and the handoffs in .uca/chain/.\n--built also lists what was built outside the approved plan (files, packages, addresses): tell the user; it never fails the check.");
       return 0;
     } else if (arg.startsWith("-")) {
       console.error(`Unknown option: ${arg}`);
       return 2;
     } else dir = arg;
   }
-  const result = check(path.resolve(dir));
+  const result = check(path.resolve(dir), { built });
   if (json) {
     console.log(JSON.stringify(result, null, 2));
     return result.ok ? 0 : 1;
@@ -154,9 +213,10 @@ function main(argv = process.argv.slice(2)) {
   console.log(`Cards: ${result.cards.length} (${result.cards.map((card) => `${card.name} ~${card.tokens}`).join(", ") || "none"}). Handoffs: ${result.handoffs.length}.`);
   if (result.ok) console.log("All cards and handoffs have their fields and sections.");
   else for (const problem of result.problems) console.log(`- ${problem}`);
+  if (built) console.log(result.outside.length ? `Outside the plan (put under ## Open in checks.md and tell the user; do not delete to pass):\n${result.outside.map((note) => `- ${note}`).join("\n")}` : "Built within the plan: no files, packages or addresses outside it.");
   return result.ok ? 0 : 1;
 }
 
 if (require.main === module) process.exitCode = main();
 
-module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkChecks, checkHandoff, checkPlan };
+module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkChecks, checkHandoff, checkPlan, scope };
