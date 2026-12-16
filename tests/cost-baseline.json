@@ -12,8 +12,8 @@
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "small build standard": {
-    "tokens": 4260,
-    "reason": "+18: checks.md level named first (only script, page check or one look can PASS), so the checker reads the first word instead of guessing reading words (15 Dec)"
+    "tokens": 4268,
+    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
   },
   "task bug standard": {
     "tokens": 2212,
@@ -24,28 +24,28 @@
     "reason": "v0.4 G3 (15 Dec 2026): the feature workflow's first step adds: if .uca/chain/plan.md exists, the new acceptance criteria become its next R, marked (changed), in a part, with a checks.md line. Haiku sandbox, waitlist asked after a finished yoga build: without it the change went into checks.md with no R and plan.md was left as it was (1 run); with it plan.md got R4 (changed), part 7 and an R4 verdict (1 run)."
   },
   "task newApp standard": {
-    "tokens": 6327,
-    "reason": "+18: checks.md level named first (only script, page check or one look can PASS), so the checker reads the first word instead of guessing reading words (15 Dec)"
+    "tokens": 6334,
+    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
   },
   "task smallBuild standard": {
-    "tokens": 4260,
-    "reason": "+18: checks.md level named first (only script, page check or one look can PASS), so the checker reads the first word instead of guessing reading words (15 Dec)"
+    "tokens": 4268,
+    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
   },
   "task brandPiece standard": {
     "tokens": 2383,
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task audit standard": {
-    "tokens": 5174,
-    "reason": "+18: checks.md level named first (only script, page check or one look can PASS), so the checker reads the first word instead of guessing reading words (15 Dec)"
+    "tokens": 5182,
+    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
   },
   "always-on full": {
     "tokens": 2142,
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "small build full": {
-    "tokens": 4408,
-    "reason": "+18: checks.md level named first (only script, page check or one look can PASS), so the checker reads the first word instead of guessing reading words (15 Dec)"
+    "tokens": 4416,
+    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
   },
   "task bug full": {
     "tokens": 2360,
@@ -56,20 +56,20 @@
     "reason": "v0.4 G3 (15 Dec 2026): the feature workflow's first step adds: if .uca/chain/plan.md exists, the new acceptance criteria become its next R, marked (changed), in a part, with a checks.md line. Haiku sandbox, waitlist asked after a finished yoga build: without it the change went into checks.md with no R and plan.md was left as it was (1 run); with it plan.md got R4 (changed), part 7 and an R4 verdict (1 run)."
   },
   "task newApp full": {
-    "tokens": 6475,
-    "reason": "+18: checks.md level named first (only script, page check or one look can PASS), so the checker reads the first word instead of guessing reading words (15 Dec)"
+    "tokens": 6482,
+    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
   },
   "task smallBuild full": {
-    "tokens": 4408,
-    "reason": "+18: checks.md level named first (only script, page check or one look can PASS), so the checker reads the first word instead of guessing reading words (15 Dec)"
+    "tokens": 4416,
+    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
   },
   "task brandPiece full": {
     "tokens": 2531,
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "task audit full": {
-    "tokens": 5322,
-    "reason": "+18: checks.md level named first (only script, page check or one look can PASS), so the checker reads the first word instead of guessing reading words (15 Dec)"
+    "tokens": 5330,
+    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
   },
   "chain audit > debugging": {
     "tokens": 463

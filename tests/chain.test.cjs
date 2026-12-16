@@ -199,7 +199,7 @@ test("checks.md: a check that was only read is never PASS, and every R in plan.m
   const plan = "## Decided\nR1 play in the browser\nR2 keep a best score\n## Open\n## Evidence\n## Next\n";
   const good = "## Decided\n- R1 playable | page check | PASS: 23 of 23\n- R2 best score | read, not run | NOT RUN\n- Wall ends the game | script | FAIL: no game over\n## Open\n## Evidence\n## Next\n";
   assert.deepEqual(checkChecks("checks.md", good, plan).problems, []);
-  assert.match(checkChecks("checks.md", good.replace("read, not run | NOT RUN", "by reading the code | PASS"), plan).problems.join("\n"), /"R2 best score" needs a level that ran for PASS/);
+  assert.match(checkChecks("checks.md", good.replace("read, not run | NOT RUN", "by reading the code | PASS"), plan).problems.join("\n"), /"R2 best score" has level "by reading the code"/);
   assert.match(checkChecks("checks.md", good.replace(/- R2.*\n/, ""), plan).problems.join("\n"), /R2 from plan.md has no verdict/);
   assert.match(checkChecks("checks.md", "## Decided\n## Open\n", plan).problems.join("\n"), /no verdicts/);
 });
@@ -216,9 +216,9 @@ test("checks.md: read the result column, including in tables, without treating n
   ]) assert.ok(check(row).length, row);
   for (const row of [
     "| Item | Level | Result |\n| --- | --- | --- |\n| R1 | script | PASS |",
-    "R1 | page check | PASS: 23 of 23", "- R1 | script: npm test, after reading | pass",
+    "R1 | page check | PASS: 23 of 23", "- R1 | script | pass: npm test, after reading",
     "R1 | read | NOT RUN - will PASS later", "R1 | read | FAIL: PASS only on desktop",
-    "R1 | manual review | NOT CHECKED", "R1 | browser | PASS | note about R3",
+    "R1 | manual review | NOT CHECKED", "R1 | page check | PASS | note about R3",
   ]) assert.deepEqual(check(row), [], row);
 });
 
@@ -227,10 +227,10 @@ test("checks.md: formatting and performed checks survive review notes", () => {
   const plan = "## Decided\nR1 book\nR2 waitlist (dropped by the user)\n";
   for (const row of [
     "**R1** booking | script | **PASS**", "R1 | script | `PASS`", "R1 | script | ✅ PASS",
-    "| 1 | R1 booking | script | __pass__ |", "R1 | page check + read code | PASS",
-    "R1 | npm test passed; read | PASS", "R1 | page check, screenshot reviewed | PASS",
-    "R1 | one look: image reviewed | PASS", "R1 | browser, inspected DOM | PASS",
-    "R1 | curl smoke of the read-only API | PASS",
+    "| 1 | R1 booking | script | __pass__ |", "R1 | page check | PASS: also read the code",
+    "R1 | script | PASS: npm test passed", "R1 | page check | PASS: screenshot reviewed",
+    "R1 | one look | PASS: image reviewed", "R1 | Page Check | PASS: inspected the DOM",
+    "R1 | script | PASS: curl smoke of the read-only API",
   ]) {
     const text = "## Decided\nChecked R1 on a phone.\n" + row + "\nR2 | dropped by the user | -\n";
     assert.deepEqual(checkChecks("checks.md", text, plan).problems, [], row);
@@ -254,24 +254,26 @@ test("checks.md: one actionable error for a contradictory PASS", () => {
   }
 });
 
-// Phase 2 (15 Dec 2026): the level's first word decides. Script, page check and one look can PASS; read and hand over
-// cannot, so no list of reading words has to guess. The Tester writes the highest level first.
-test("checks.md: the level starts with the highest level used, and only script, page check or one look can PASS", () => {
+// Phase 2 (16 Dec 2026): status and notes stay apart. The level cell holds only the level used; notes go after the
+// verdict. Only script, page check or one look can PASS, so no word list has to guess what a note means.
+test("checks.md: the level cell holds only the level name, and only script, page check or one look can PASS", () => {
   const { checkChecks } = require("../scripts/uca-chain-check.cjs");
-  const check = (level, result = "PASS") => checkChecks("checks.md", "## Decided\nR1 book | " + level + " | " + result + "\n", "## Decided\nR1 book\n").problems;
-  for (const level of ["script", "Page check: 23 of 23", "one look at the phone page", "npm test", "Playwright", "uca-check --page", "browser, inspected DOM", "steps file", "**script**"]) assert.deepEqual(check(level), [], level);
-  for (const level of ["read, then ran npm test", "read code + page check", "static analysis", "traced handler", "user confirmed", "hand over", "manual review", "script, not yet run"]) {
+  const check = (level, result = "PASS: 3 pending orders checked") => checkChecks("checks.md", "## Decided\nR1 book | " + level + " | " + result + "\n", "## Decided\nR1 book\n").problems;
+  for (const level of ["script", "Script", "**page check**", "one look", "`page check`"]) assert.deepEqual(check(level), [], level);
+  // Windows review of 42fb734: words around the level were read both ways, so any extra word is now one clear error.
+  for (const level of ["script, never ran", "script, left for the user", "browser unavailable", "steps file only", "script: 3 pending orders checked", "npm test", "Playwright", "read code + page check", "static analysis", "user confirmed", ""]) {
     const problems = check(level);
     assert.equal(problems.length, 1, level);
-    assert.match(problems[0], /NOT RUN/, level);
+    assert.match(problems[0], /holds only script, page check, one look, read or hand over; notes go after the result/, level);
   }
+  for (const level of ["read", "hand over", "Read"]) assert.match(check(level).join("\n"), /only script, page check or one look can PASS/, level);
   // Only PASS is held to the level; FAIL and NOT RUN may use any words.
-  for (const level of ["read", "hand over", "static analysis"]) {
+  for (const level of ["read", "hand over", "browser unavailable"]) {
     assert.deepEqual(check(level, "NOT RUN"), [], level);
     assert.deepEqual(check(level, "FAIL: no handler"), [], level);
   }
-  assert.match(read(".agents/cards/tester.md"), /the level starts with script, page check, one look, read or hand over; only the first three can PASS/);
-  assert.match(read(".agents/skills/testing-and-code-review/parts/user-check.md"), /the level named first \(only script, page check or one look can PASS\)/);
+  assert.match(read(".agents/cards/tester.md"), /and how: the level cell only script, page check, one look, read or hand over \(only the first three can PASS\), notes after the result/);
+  assert.match(read(".agents/skills/testing-and-code-review/parts/user-check.md"), /the level cell only its name \(only script, page check or one look can PASS; notes after the result\)/);
 });
 
 // Windows (15 Dec 2026): a CRLF checkout counted each \r as text, and a "- C:/..." file line ended the Files list.

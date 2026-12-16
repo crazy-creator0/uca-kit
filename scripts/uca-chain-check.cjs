@@ -98,22 +98,21 @@ function checkPlan(name, text) {
   return { name, problems };
 }
 
-// checks.md is the Tester's verdicts, one `item | level | result` line each. The level starts with the highest one used:
-// script, page check or one look can PASS; read and hand over cannot (11 Dec: one snake run counted 6 of 12 read-only
-// checks as checked). The first word decides, so no list of reading words is needed. Every R in plan.md needs a line.
+// checks.md is the Tester's verdicts, one `item | level | result` line each. The level cell holds only the level used:
+// script, page check, one look, read or hand over; notes go after the verdict ("PASS: 23 of 23"). Only the first three
+// can PASS (11 Dec: one snake run counted 6 of 12 read-only checks as checked). Status and notes stay apart, so no word
+// list has to guess what a note means. Every R in plan.md needs a line.
 function verdictOf(cell = "") {
   const plain = cell.replace(/^[\s*_\x60✅❌⚠✔☑\uFE0F]+/u, "");
   return plain.match(/^(PASS|FAIL|NOT RUN|NOT CHECKED)(?=_|\b)/i)?.[1].toUpperCase();
 }
 
-const RUN_LEVEL = /^(script|page[ -]?check|one look|tests?|npm|node|playwright|browser|curl|uca-check|steps?( file)?|screenshot|image)\b/i;
-const LEVELS = "script, page check or one look";
+const LEVEL = /^(script|page check|one look|read|hand over)$/i;
+const PASS_LEVEL = /^(script|page check|one look)$/i;
 function passProblem(level) {
-  const plain = level.replace(/^[\s*_\x60]+/, "");
-  const pending = /\b(not (?:yet )?(?:run|checked|executed)|did(?:n['’]t| not) run|no run|ran nothing|would run|unknown|skipped|pending|planned|assumed|n\/a|by design|dropped)\b/i;
-  if (/^read/i.test(plain)) return `starts with "read": reading is not a run. Start the level with the one that ran (${LEVELS}), or mark it NOT RUN`;
-  if (!RUN_LEVEL.test(plain)) return `needs a level that ran for PASS: start it with ${LEVELS}; otherwise (read, hand over) mark it NOT RUN`;
-  if (pending.test(plain)) return "says it did not run, so it is NOT RUN, not PASS";
+  const name = level.replace(/[*_\x60]/g, "").trim();
+  if (!LEVEL.test(name)) return `has level "${name}": the level cell holds only script, page check, one look, read or hand over; notes go after the result ("PASS: ..."), or mark it NOT RUN`;
+  if (!PASS_LEVEL.test(name)) return `has level "${name}": only script, page check or one look can PASS, so mark it NOT RUN or run it`;
 }
 
 function checkChecks(name, text, planText = "") {
