@@ -14,7 +14,7 @@
 
 It is designed to help developers plan before coding, understand unfamiliar code, make focused changes, test carefully, protect existing behavior, and learn the reasoning behind engineering decisions.
 
-[Quick start](#quick-start) · [Workflow](#scope-first-workflow) · [Features](#what-is-included) · [Tool compatibility](docs/TOOL-COMPATIBILITY.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Platform guide](.agents/docs/PLATFORM-SETUP.md)
+[Status and roadmap](docs/STATUS-AND-ROADMAP.md) · [Quick start](#quick-start) · [Workflow](#scope-first-workflow) · [Features](#what-is-included) · [Tool compatibility](docs/TOOL-COMPATIBILITY.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Platform guide](.agents/docs/PLATFORM-SETUP.md)
 
 ## Read this first
 
