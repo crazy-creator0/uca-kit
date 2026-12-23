@@ -9,7 +9,7 @@ const { spawnSync } = require("node:child_process");
 
 const ROOT = path.join(__dirname, "..");
 const SCRIPT = path.join(ROOT, "scripts", "uca-check.cjs");
-const { parseArgs, recordRound, render } = require(SCRIPT);
+const { parseArgs, uiTarget, recordRound, render } = require(SCRIPT);
 
 function folder(files) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "uca-check-"));
@@ -247,4 +247,18 @@ test("a round with fewer failing steps is progress and does not stop the check; 
   assert.deepEqual(recordRound(root, page(3)), ["page"], "3 to 3 is not");
   for (let round = 0; round < 3; round += 1) countRound(root, page(9 - round));
   assert.ok(roundsFailed(root) >= ROUND_CAP);
+});
+
+test("a page address given as --ui, or changed by Git Bash as --page, never leaves the project", () => {
+  const root = folder({ "public/index.html": "<p>hi</p>" });
+  assert.equal(uiTarget("public", root, root), path.join(root, "public"));
+  assert.equal(uiTarget(".", root, root), root);
+  assert.equal(uiTarget(null, root, root), root);
+  for (const item of ["/", "/owner", ".."]) assert.equal(uiTarget(item, root, root), root, item);
+  const page = (value) => parseArgs(["--start", "node server.js", "--page", value]).page;
+  assert.equal(page("C:/Program Files/Git/owner"), "/owner");
+  assert.equal(page("C:/Program Files/Git/"), "/");
+  assert.equal(page("/owner"), "/owner");
+  assert.equal(page("http://localhost:3000/Git/x"), "http://localhost:3000/Git/x");
+  assert.equal(parseArgs(["--page", "C:/work/Git/index.html"]).page, "C:/work/Git/index.html", "with no --start a page can be a file");
 });
