@@ -106,3 +106,31 @@ test("uca-check --finish does the whole finish in one command; a plain round wri
   assert.match(out, /Written from the plan, correct what is wrong: \.gitignore, PROJECT\.md/);
   assert.match(out, /Built within the plan|Outside the plan/);
 });
+
+// 23 Dec: a build with the look showed three seams: a main task with "instead of" became a decision, what was in the
+// build landed in the backlog, and the look's own files counted as unplanned or unlinked.
+test("the finish files keep a main task out of Decisions and what was built out of the backlog", () => {
+  const plan = PLAN.replace("- Extras: in: spots left. out: payments (later)", "- Extras: IN spots left; IN cancelled shown; LATER waitlist; NOT PLANNED payments\n- Main task: 1) tap Full -> the button is off instead of an error");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-finish-look-"));
+  fs.mkdirSync(path.join(dir, ".uca", "chain"), { recursive: true });
+  fs.writeFileSync(path.join(dir, ".uca", "chain", "plan.md"), plan);
+  writeFiles(dir, dir);
+  const decisions = fs.readFileSync(path.join(dir, "PROJECT.md"), "utf8").split("## Decisions")[1];
+  assert.match(decisions, /Node http instead of Express/);
+  assert.doesNotMatch(decisions, /tap Full/);
+  const next = fs.readFileSync(path.join(dir, ".uca", "private", "next.md"), "utf8");
+  assert.match(next, /- LATER waitlist\n- NOT PLANNED payments/);
+  assert.doesNotMatch(next, /spots left|cancelled shown/);
+});
+
+test("the look's own files are neither unplanned nor unlinked", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-look-files-"));
+  for (const [file, text] of Object.entries({ ".uca/chain/plan.md": PLAN, "server.js": "", "public/look.css": "a{}", "public/odd.js": "", "public/index.html": "<p>x</p>", ".uca-workspace/look/preview.html": "<p>x</p>" })) {
+    fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    fs.writeFileSync(path.join(dir, file), text);
+  }
+  const built = spawnSync(process.execPath, [path.join(ROOT, "scripts", "uca-chain-check.cjs"), dir, "--built"], { encoding: "utf8" }).stdout;
+  assert.match(built, /files not in the plan: .*public\/odd\.js/);
+  assert.doesNotMatch(built, /look\.css/);
+  assert.doesNotMatch(spawnSync(process.execPath, [path.join(ROOT, "scripts", "uca-wiring-check.cjs"), dir], { encoding: "utf8" }).stdout, /preview\.html/);
+});

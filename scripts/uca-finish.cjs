@@ -90,7 +90,7 @@ function projectCard(chainRoot, dir) {
   const lines = decidedOf(planText).split(/\r?\n/).map((line) => line.replace(/^[\s\-*>]+/, "").replace(/\*\*/g, "").trim()).filter(Boolean);
   const labelled = (name) => lines.find((line) => new RegExp(`^${name}\\b[^:]{0,20}:`, "i").test(line));
   const brief = ["title", "description", "goal", "main task"].map(labelled).filter(Boolean);
-  const choices = lines.filter((line) => /\b(instead of|picked over|rather than|picked:)/i.test(line) && !/^R\d/.test(line));
+  const choices = lines.filter((line) => /\b(instead of|picked over|rather than|picked:)/i.test(line) && !/^(R\d|main task)/i.test(line));
   const scripts = pkgScripts(dir);
   const run = ["start", "test"].filter((name) => scripts[name]).map((name) => `- ${name === "start" ? "Run" : "Test"}: \`npm ${name}\``);
   const title = (labelled("title") || "").replace(/^title[^:]*:\s*/i, "").split(/\.\s|\s\|\s/)[0].replace(/\.$/, "") || path.basename(path.resolve(dir));
@@ -117,7 +117,9 @@ function writeFiles(chainRoot, dir) {
   const names = [...settings(dir)].sort();
   if (names.length) add(dir, ".env.example", `# Copy to .env, then remove the # from a line and give it a value to change it.\n${names.map((name) => `# ${name}=`).join("\n")}\n`);
   add(chainRoot, "PROJECT.md", projectCard(chainRoot, dir));
-  const later = decidedOf(planText).split(/\r?\n/).filter((line) => /\b(later|not in this build|out of scope)\b|\bout\s*[:)]/i.test(line)).map((line) => `- ${line.replace(/^[\s\-*>]+/, "").trim()}`);
+  // "Extras: IN a; LATER b": only the parts left for later, one line each.
+  const left = /\b(later|not in this build|not planned|out of scope)\b|\bout\s*[:)]/i;
+  const later = decidedOf(planText).split(/\r?\n/).filter((line) => left.test(line)).flatMap((line) => (/\bin\b[^;]*;/i.test(line) ? line.split(";").filter((item) => left.test(item)) : [line])).map((line) => `- ${line.replace(/^[\s\-*>]+/, "").trim()}`);
   add(chainRoot, path.join(".uca", "private", ".gitignore"), "*\n");
   add(chainRoot, path.join(".uca", "private", "next.md"), `# Next steps\n\n## Backlog\n${later.join("\n") || "- nothing was left for later in the plan"}\n`);
   return written;

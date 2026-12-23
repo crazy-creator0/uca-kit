@@ -260,7 +260,8 @@ function scope(projectRoot, planText) {
     const named = [...filesText.matchAll(/(?:[\w.-]+\/)*[\w.-]+\.\w+/g)].map((match) => match[0]);
     // Either side may carry more folders: the plan can name an absolute path, or a bare file name for a file in a folder.
     const inPlan = (file) => named.some((name) => file === name || file.endsWith("/" + name) || name.endsWith("/" + file));
-    const extra = files.filter((file) => CODE.test(file) && !/(^|\/)tests?\//.test(file) && !/\.test\.\w+$/.test(file) && !inPlan(file));
+    // look.css is written by uca-look when the user picks a look, so it is the kit's file, not one outside the plan.
+    const extra = files.filter((file) => CODE.test(file) && !/(^|\/)look\.css$/.test(file) && !/(^|\/)tests?\//.test(file) && !/\.test\.\w+$/.test(file) && !inPlan(file));
     if (extra.length) notes.push(`files not in the plan: ${extra.join(", ")}`);
   }
   try {
