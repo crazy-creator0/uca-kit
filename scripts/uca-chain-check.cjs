@@ -93,7 +93,7 @@ function checkPlan(name, text) {
   if (parts) {
     const built = new Set(parts.match(/\bR\d+\b/g) || []);
     if (!built.size) problems.push(`${name}: each build part names the requirements it builds, e.g. "2. Booking form (R1, R3)"`);
-    else for (const id of new Set(decided.match(/\bR\d+\b/g))) if (!built.has(id)) problems.push(`${name}: ${id} is in no build part: add it to the part that builds it`);
+    else for (const id of new Set(decided.split(/\r?\n/).filter((line) => !/\(dropped/i.test(line)).join("\n").match(/\bR\d+\b/g))) if (!built.has(id)) problems.push(`${name}: ${id} is in no build part: add it to the part that builds it`);
   }
   if (!section(text, "## Evidence").trim()) problems.push(`${name}: Evidence is empty: say where each requirement came from (the user's words, a file, assumed)`);
   return { name, problems };
@@ -311,4 +311,4 @@ function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) process.exitCode = main();
 
-module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkChecks, checkHandoff, checkPlan, checkRuns, parseRuns, scope };
+module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkChecks, checkHandoff, checkPlan, checkRuns, pageProof, parseRuns, scope, section, verdictOf };
