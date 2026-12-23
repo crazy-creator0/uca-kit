@@ -11,7 +11,7 @@ const path = require("node:path");
 const { MARK, distance, toLch } = require("./uca-look.cjs");
 
 const EXTENSIONS = new Set([".html", ".htm", ".css", ".scss", ".jsx", ".tsx", ".vue", ".svelte", ".astro"]);
-const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".next", ".nuxt", "coverage", ".agents", ".claude"]);
+const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".next", ".nuxt", "coverage", ".agents", ".claude", ".uca", ".uca-workspace"]);
 const MAX_FILES = 400;
 const MAX_BYTES = 400_000;
 

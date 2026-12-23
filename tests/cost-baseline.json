@@ -13,7 +13,7 @@
   },
   "small build standard": {
     "tokens": 4309,
-    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec) +5 (23 Dec 2026): the look line runs uca-look.cjs and names the starting page; the stored direction it replaces is no longer read. +36 (23 Dec 2026): the look line names --kind tool and --mood bold, after the first blind test lost on a game and a yoga page (0 of 6)."
+    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec) +5 (23 Dec 2026): the look line runs uca-look.cjs and names the starting page; the stored direction it replaces is no longer read. +36 (23 Dec 2026): the look line names --kind board and --mood bold, after the first blind test lost on a game and a yoga page (0 of 6)."
   },
   "task bug standard": {
     "tokens": 2212,
@@ -25,11 +25,11 @@
   },
   "task newApp standard": {
     "tokens": 6258,
-    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec) +36 (23 Dec 2026): the look line names --kind tool and --mood bold, after the first blind test lost on a game and a yoga page (0 of 6)."
+    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec) +36 (23 Dec 2026): the look line names --kind board and --mood bold, after the first blind test lost on a game and a yoga page (0 of 6)."
   },
   "task smallBuild standard": {
     "tokens": 4309,
-    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec) +5 (23 Dec 2026): the look line runs uca-look.cjs and names the starting page; the stored direction it replaces is no longer read. +36 (23 Dec 2026): the look line names --kind tool and --mood bold, after the first blind test lost on a game and a yoga page (0 of 6)."
+    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec) +5 (23 Dec 2026): the look line runs uca-look.cjs and names the starting page; the stored direction it replaces is no longer read. +36 (23 Dec 2026): the look line names --kind board and --mood bold, after the first blind test lost on a game and a yoga page (0 of 6)."
   },
   "task brandPiece standard": {
     "tokens": 2492,
@@ -45,7 +45,7 @@
   },
   "small build full": {
     "tokens": 4457,
-    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec) +5 (23 Dec 2026): the look line runs uca-look.cjs and names the starting page; the stored direction it replaces is no longer read. +36 (23 Dec 2026): the look line names --kind tool and --mood bold, after the first blind test lost on a game and a yoga page (0 of 6)."
+    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec) +5 (23 Dec 2026): the look line runs uca-look.cjs and names the starting page; the stored direction it replaces is no longer read. +36 (23 Dec 2026): the look line names --kind board and --mood bold, after the first blind test lost on a game and a yoga page (0 of 6)."
   },
   "task bug full": {
     "tokens": 2360,
@@ -57,11 +57,11 @@
   },
   "task newApp full": {
     "tokens": 6406,
-    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec) +36 (23 Dec 2026): the look line names --kind tool and --mood bold, after the first blind test lost on a game and a yoga page (0 of 6)."
+    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec) +36 (23 Dec 2026): the look line names --kind board and --mood bold, after the first blind test lost on a game and a yoga page (0 of 6)."
   },
   "task smallBuild full": {
     "tokens": 4457,
-    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec) +5 (23 Dec 2026): the look line runs uca-look.cjs and names the starting page; the stored direction it replaces is no longer read. +36 (23 Dec 2026): the look line names --kind tool and --mood bold, after the first blind test lost on a game and a yoga page (0 of 6)."
+    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec) +5 (23 Dec 2026): the look line runs uca-look.cjs and names the starting page; the stored direction it replaces is no longer read. +36 (23 Dec 2026): the look line names --kind board and --mood bold, after the first blind test lost on a game and a yoga page (0 of 6)."
   },
   "task brandPiece full": {
     "tokens": 2640,

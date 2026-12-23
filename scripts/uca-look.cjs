@@ -3,7 +3,7 @@
 
 // Turns three or four real things from the subject, each with its color, into three different looks, so the look does
 // not come from the model's habits. Chance picks the ground, typeface and layout; the colors are computed from the
-// things for contrast. A page or tool gets one quiet ground, one surface, at most one large block of color and one
+// things for contrast. A page or board gets one quiet ground, one surface, at most one large block of color and one
 // button color; a scene fills the frame. No network, no packages. A user's own brand, reference or design system comes
 // first: then this script is not needed.
 //
@@ -143,7 +143,7 @@ const LAYOUTS = {
     { id: "split", idea: "A side of full color holds the name, the one number that matters and the main action; the list is beside it." },
     { id: "counted", idea: "What runs out or adds up is drawn as that many small dots in each row, so the state shows without reading." }
   ],
-  tool: [
+  board: [
     { id: "stage", idea: "The board is the page: centered and as large as the window allows, with one thin line above for the name and numbers." },
     { id: "desk", idea: "The board on one side, a side of full color on the other with the name, the numbers and the controls." },
     { id: "frame", idea: "The page is full color and the board sits in it like a picture in a frame, with the numbers at its left and right." }
@@ -345,6 +345,8 @@ dialog, .panel { background: var(--surface); color: var(--ink); border: 1px soli
 .body { padding: 1.5rem max(1.25rem, calc((100% - var(--page)) / 2)) 4rem; display: grid; gap: 1.5rem; }
 .rows { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--round); }
 .rows > li { padding: 1.1rem clamp(1.1rem, 2.5vw, 1.75rem); display: grid; gap: .4rem 1.75rem; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.rows > li > :is(.actions, div:has(> button + button)) { display: flex; flex-wrap: wrap; gap: .5rem; }
+@media (max-width: 759px) { .rows > li > :is(.actions, div:has(> button + button)) { grid-column: 1 / -1; } }
 .rows > li + li { border-top: 1px solid var(--line); }
 :focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
 :is(.side, .head) :focus-visible { outline-color: currentColor; }
@@ -386,8 +388,10 @@ const LAYOUT_CSS = {
 @media (min-width: 760px) { .frame { grid-template-columns: 1fr auto 1fr; align-items: center; } .frame > .board { grid-column: 2; grid-row: 2; width: min(60vw, calc((100svh - 13rem) * var(--ratio))); } .frame > .figure { grid-row: 2; } .frame > .figure:first-of-type { text-align: right; } }`
 };
 const BOARD_CSS = `
-:root { --ratio: 1; } /* width divided by height of the board */
-.board { display: block; aspect-ratio: var(--ratio); background: var(--surface); border: 1px solid var(--line); border-radius: var(--round); }
+:root { --ratio: 1; --room: 11rem; } /* width divided by height of the board; height kept for what is above and below it */
+.desk { --room: 3rem; }
+main .board.board { display: block; aspect-ratio: var(--ratio); height: auto; max-height: calc(100svh - var(--room)); max-width: calc((100svh - var(--room)) * var(--ratio)); } /* a page rule cannot push it off the screen */
+.board { background: var(--surface); border: 1px solid var(--line); border-radius: var(--round); }
 .tools { display: flex; flex-wrap: wrap; gap: .75rem; }
 @media (hover: hover) and (min-width: 760px) { .touch { display: none; } } /* controls only a touch screen needs */`;
 for (const id of ["stage", "desk", "frame"]) LAYOUT_CSS[id] += BOARD_CSS;
@@ -464,7 +468,7 @@ function options(argv) {
   return found;
 }
 
-const USAGE = `Usage: node scripts/uca-look.cjs --name "<product>" --things "<thing> #hex, <thing> #hex, <thing> #hex" [--rows "<title>, <when or how much>; ..."] [--kind page|tool|scene] [--mood calm|bold]
+const USAGE = `Usage: node scripts/uca-look.cjs --name "<product>" --things "<thing> #hex, <thing> #hex, <thing> #hex" [--rows "<title>, <when or how much>; ..."] [--kind page|board|scene] [--mood calm|bold]
        node scripts/uca-look.cjs --pick <1-3> --out <folder of the page>
 Three looks from the subject's own things, with a preview; then the picked one as look.css and fonts.`;
 
@@ -488,7 +492,7 @@ function pick(found, root, io) {
   if (started) fs.writeFileSync(page, starterPage(look, state, "look.css"));
   fs.writeFileSync(path.join(root, WORK, "picked.json"), `${JSON.stringify(look, null, 2)}\n`);
   const shown = path.relative(root, path.join(out, "look.css")).split(path.sep).join("/");
-  io.out(`Wrote ${shown} (colors, type and the "${look.layout}" layout) and fonts/ beside it. Variables: ${Object.keys(look.colors).map((name) => `--${name}`).join(", ")}, --display, --text${look.mood ? ", --round, --page" : ""}; add no other color.${look.mood ? `\nIt also styles forms, messages (.good, .bad, .quiet), .panel, dialog and .rows: write only the CSS that is missing. Full color stays in one place (.side or .head). Change the content width with --page, so titles and lists stay on one edge.${state.kind === "tool" ? " Give on-screen direction keys the class touch: they are hidden where there is a mouse and room, and the board keeps the window." : ""}` : ""}
+  io.out(`Wrote ${shown} (colors, type and the "${look.layout}" layout) and fonts/ beside it. Variables: ${Object.keys(look.colors).map((name) => `--${name}`).join(", ")}, --display, --text${look.mood ? ", --round, --page" : ""}; add no other color.${look.mood ? `\nIt also styles forms, messages (.good, .bad, .quiet), .panel, dialog and .rows: write only the CSS that is missing. Full color stays in one place (.side or .head). Change the content width with --page, so titles and lists stay on one edge.${state.kind === "board" ? " Give on-screen direction keys the class touch: they are hidden where there is a mouse and room, and the board keeps the window." : ""}` : ""}
 Layout: ${look.idea}
 ${started ? `Wrote ${path.posix.join(path.posix.dirname(shown), "index.html")}, a working start in this layout: edit it into the main screen, do not replace it.` : "There is an index.html already: move its main screen onto the markup below."} Keep its classes when a script renders the real data; the design check looks for them. If the layout cannot hold the main task, say so and arrange for the task.
 

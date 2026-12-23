@@ -30,7 +30,7 @@ function inFolder(fn) {
 }
 
 function eachLook(fn) {
-  for (const [subject, text] of Object.entries(SUBJECTS)) for (const [kind, mood] of [["page", "calm"], ["page", "bold"], ["tool", "calm"], ["tool", "bold"], ["scene"]]) for (let seed = 1; seed <= 60; seed += 1) {
+  for (const [subject, text] of Object.entries(SUBJECTS)) for (const [kind, mood] of [["page", "calm"], ["page", "bold"], ["board", "calm"], ["board", "bold"], ["scene"]]) for (let seed = 1; seed <= 60; seed += 1) {
     const looks = look.makeLooks(look.parseThings(text), kind, seed, mood);
     fn(looks, `${subject} ${kind} ${mood || ""} seed ${seed}`);
   }
@@ -150,6 +150,9 @@ test("the design check notices a page that left the picked look, and passes one 
     assert.deepEqual(design.checkLook([css], dir), []);
     const start = path.join(dir, "public", "index.html");
     assert.deepEqual(design.checkLook([css, start], dir), []);
+    const whole = [];
+    design.run([dir, "--json"], { out: (text) => whole.push(text), err: () => {} });
+    assert.equal(JSON.parse(whole[0]).filesChecked, 2, "the looks that were not picked are not read");
     const page = path.join(dir, "page.html");
     fs.writeFileSync(page, "<main class=\"cards\"></main>");
     assert.equal(design.checkLook([page, css], dir)[0].rule, "layout-dropped");
