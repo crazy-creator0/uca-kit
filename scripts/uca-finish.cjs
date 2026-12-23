@@ -9,7 +9,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { parseRuns, pageProof, section, verdictOf } = require("./uca-chain-check.cjs");
+const { decidedOf, parseRuns, pageProof, section, verdictOf } = require("./uca-chain-check.cjs");
 
 const MARK = "(uca-check)";
 const TEXT_MAX = 100;
@@ -20,7 +20,7 @@ const cut = (text) => (text.length > TEXT_MAX ? `${text.slice(0, TEXT_MAX - 1).t
 // a build part, does not start with one. A requirement the user dropped needs no verdict.
 function requirements(planText) {
   const found = new Map();
-  for (const line of section(planText, "## Decided").split(/\r?\n/)) {
+  for (const line of decidedOf(planText).split(/\r?\n/)) {
     const match = /^[\s\-*>\d.)]*\**(R\d+)\b\**[\s:.)\-–—]*(.*)$/.exec(line);
     if (!match || found.has(match[1]) || /\(dropped/i.test(line)) continue;
     const text = match[2].replace(/[|*_`]+/g, " ").replace(/\s+/g, " ").trim();
@@ -87,7 +87,7 @@ function pkgScripts(dir) {
 
 function projectCard(chainRoot, dir) {
   const planText = read(path.join(chainRoot, ".uca", "chain", "plan.md"));
-  const lines = section(planText, "## Decided").split(/\r?\n/).map((line) => line.replace(/^[\s\-*>]+/, "").replace(/\*\*/g, "").trim()).filter(Boolean);
+  const lines = decidedOf(planText).split(/\r?\n/).map((line) => line.replace(/^[\s\-*>]+/, "").replace(/\*\*/g, "").trim()).filter(Boolean);
   const labelled = (name) => lines.find((line) => new RegExp(`^${name}\\b[^:]{0,20}:`, "i").test(line));
   const brief = ["title", "description", "goal", "main task"].map(labelled).filter(Boolean);
   const choices = lines.filter((line) => /\b(instead of|picked over|rather than|picked:)/i.test(line) && !/^R\d/.test(line));
@@ -117,7 +117,7 @@ function writeFiles(chainRoot, dir) {
   const names = [...settings(dir)].sort();
   if (names.length) add(dir, ".env.example", `# Copy to .env, then remove the # from a line and give it a value to change it.\n${names.map((name) => `# ${name}=`).join("\n")}\n`);
   add(chainRoot, "PROJECT.md", projectCard(chainRoot, dir));
-  const later = section(planText, "## Decided").split(/\r?\n/).filter((line) => /\b(later|not in this build|out of scope)\b|\bout\s*[:)]/i.test(line)).map((line) => `- ${line.replace(/^[\s\-*>]+/, "").trim()}`);
+  const later = decidedOf(planText).split(/\r?\n/).filter((line) => /\b(later|not in this build|out of scope)\b|\bout\s*[:)]/i.test(line)).map((line) => `- ${line.replace(/^[\s\-*>]+/, "").trim()}`);
   add(chainRoot, path.join(".uca", "private", ".gitignore"), "*\n");
   add(chainRoot, path.join(".uca", "private", "next.md"), `# Next steps\n\n## Backlog\n${later.join("\n") || "- nothing was left for later in the plan"}\n`);
   return written;

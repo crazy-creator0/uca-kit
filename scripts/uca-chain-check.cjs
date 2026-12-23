@@ -58,6 +58,15 @@ function section(text, heading) {
   const end = lines.findIndex((line, index) => index > start && line.startsWith("## "));
   return lines.slice(start + 1, end === -1 ? undefined : end).join("\n");
 }
+// What a plan decided: from "## Decided" up to the next of the four sections. A "## Stack" or "## Files" heading in
+// between is part of it (23 Dec: Haiku wrote them as headings and was told twice that they were missing).
+function decidedOf(planText) {
+  const lines = planText.split(/\r?\n/);
+  const start = lines.findIndex((line) => line.trim() === "## Decided");
+  if (start === -1) return "";
+  const end = lines.findIndex((line, index) => index > start && HANDOFF_SECTIONS.includes(line.trim()));
+  return lines.slice(start + 1, end === -1 ? undefined : end).join("\n");
+}
 // The build order: a "Build order:" or "Parts:" line, its own text and the list lines right after it. null when the plan has none.
 function buildParts(decided) {
   const lines = decided.split(/\r?\n/);
@@ -84,13 +93,13 @@ function underHeading(decided, heading) {
 }
 function checkPlan(name, text) {
   const problems = [];
-  const decided = section(text, "## Decided");
+  const decided = decidedOf(text);
   if (!decided.trim()) return { name, problems };
   if (!/\bR1\b/.test(decided)) problems.push(`${name}: no requirements: number them R1, R2... in the user's words`);
   if (!/\b(phone|laptop|desktop|computer|tablet|device)s?\b/i.test(decided)) problems.push(`${name}: say who uses it and on which devices the data must be seen`);
   // The stack line with the list or, under a heading, the paragraphs that follow it: a plan often puts the alternatives
   // there (23 Dec: three of five Haiku builds rewrote a sound plan for this, one ran this check six times).
-  const stack = [listAfter(decided, /^\W*stack\b/i) || "", underHeading(decided, /^#{3,}\s.*\bstack\b/i), ...decided.split(/\r?\n/).filter((line) => /\bstack\b/i.test(line))].join(" ").replace(/\s+/g, " ").trim();
+  const stack = [listAfter(decided, /^\W*stack\b/i) || "", underHeading(decided, /^#{2,}\s.*\bstack\b/i), ...decided.split(/\r?\n/).filter((line) => /\bstack\b/i.test(line))].join(" ").replace(/\s+/g, " ").trim();
   if (!stack) problems.push(`${name}: no stack line`);
   else {
     if (!/\b(instead of|over|vs\.?|versus|rather than|alternative)\b/i.test(stack)) problems.push(`${name}: the stack line names no alternative it was picked over, e.g. "Stack: Node http instead of Express; switch when there are two servers"`);
@@ -134,7 +143,7 @@ function checkChecks(name, text, planText = "") {
   const problems = [];
   const covered = new Set();
   const rejected = new Set();
-  const planDecided = section(planText, "## Decided");
+  const planDecided = decidedOf(planText);
   const known = new Set(planDecided.match(/\bR\d+\b/g) || []);
   const wanted = new Set(planDecided.split(/\r?\n/).filter((line) => !/\(dropped/i.test(line)).join("\n").match(/\bR\d+\b/g) || []);
   let verdicts = 0;
@@ -242,7 +251,7 @@ function listAfter(decided, label) {
   return out.join("\n");
 }
 function scope(projectRoot, planText) {
-  const decided = section(planText, "## Decided");
+  const decided = decidedOf(planText);
   if (!decided.trim()) return [];
   const notes = [];
   const files = walk(projectRoot);
@@ -327,4 +336,4 @@ function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) process.exitCode = main();
 
-module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkChecks, checkHandoff, checkPlan, checkRuns, pageProof, parseRuns, scope, section, verdictOf };
+module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkChecks, checkHandoff, checkPlan, checkRuns, decidedOf, pageProof, parseRuns, scope, section, verdictOf };
