@@ -42,7 +42,9 @@ function usage() {
        [--steps <steps file>] [--test "<test command>"] [--ui [file or folder]] [--readiness] [--finish]
 
   --dir        the app's folder (default: here); tests, start and readiness run there
-  --start      the command that starts the app; it is stopped when the round ends
+  --start      the command that starts the app; it is stopped when the round ends. Settings go in front, and
+               test data in .uca-workspace/ can be cleared first, the same on every system:
+               "rm -f .uca-workspace/check.db*; PORT=3000 node server.js"
   --page       the page to check, http://localhost:PORT/path or an HTML file (left out: index.html is
                found by itself; an app that needs starting is reported as page NOT RUN)
   --steps      the user's steps for the page check (see uca-page-check.cjs --help)
@@ -84,8 +86,47 @@ function tail(text, count = TAIL_LINES) {
   return String(text || "").split(/\r?\n/).map((line) => line.trimEnd()).filter(Boolean).slice(-count);
 }
 
-function runCommand(command, cwd) {
-  const result = spawnSync(command, { cwd, shell: true, encoding: "utf8", timeout: STEP_TIMEOUT_MS, env: { ...process.env, CI: "1" } });
+// One start or test command, the same on every system. Models write "rm -f .uca-workspace/check.db; PORT=3000 node
+// server.js" everywhere, and cmd.exe has no ";": there rm got the whole line as file names and deleted server.js
+// (23 Dec 2026, a Haiku run on Windows). So the clean-up and the settings in front are done here, never by a shell, and
+// a command that would still delete something is refused.
+//   returns { command, env, remove: [files] }; throws UsageError
+const SCRATCH = ".uca-workspace";
+function prepareCommand(text, cwd, platform = process.platform) {
+  let rest = text.trim();
+  const remove = [];
+  const env = {};
+  const scratch = path.resolve(cwd, SCRATCH) + path.sep;
+  for (let match; (match = /^rm\s+((?:-[a-zA-Z]+\s+)*)([^;&|]+?)\s*(?:;|&&)\s*/.exec(rest)); rest = rest.slice(match[0].length)) {
+    for (const name of match[2].split(/\s+/)) {
+      const target = path.resolve(cwd, name.replace(/^["']|["']$/g, ""));
+      if (!target.startsWith(scratch) || /[$`~]/.test(name)) throw new UsageError(`Not run: "rm ${match[2]}". A command here may only clear files in ${SCRATCH}/.`);
+      remove.push(target);
+    }
+  }
+  for (let match; (match = /^([A-Za-z_]\w*)=("[^"$`]*"|'[^']*'|[^\s"'$`;&|<>()]*)\s+(?=\S)/.exec(rest)); rest = rest.slice(match[0].length)) env[match[1]] = match[2].replace(/^(["'])([\s\S]*)\1$/, "$2");
+  const bare = rest.replace(/"[^"]*"|'[^']*'/g, '""');
+  if (/(?:^|[\s;&|(])(?:rm|del|erase|rd|rmdir|unlink|shred|Remove-Item)(?=\s|$)/i.test(bare)) throw new UsageError(`Not run: this command deletes files: ${rest}. Clear test data first, as in "rm -f ${SCRATCH}/check.db; PORT=3000 node server.js".`);
+  if (platform === "win32" && /;|\$\(|`|(?:&&|\|\|)\s*\w+=/.test(bare)) throw new UsageError(`Not run: Windows cannot run ${rest}. Give one command with its settings in front, as in "PORT=3000 node server.js"; join two with &&.`);
+  return { command: rest, env, remove };
+}
+// A name may end in * for the files a database keeps beside it (check.db, check.db-wal). Files only, never a folder.
+function clearFiles(files) {
+  for (const file of files) {
+    const dir = path.dirname(file);
+    const name = path.basename(file);
+    const names = !fs.existsSync(dir) ? [] : name.endsWith("*") ? fs.readdirSync(dir).filter((entry) => name.length > 1 && entry.startsWith(name.slice(0, -1))) : [name];
+    for (const entry of names) {
+      const full = path.join(dir, entry);
+      if (fs.existsSync(full) && fs.lstatSync(full).isFile()) fs.unlinkSync(full);
+    }
+  }
+}
+
+function runCommand(text, cwd) {
+  const { command, env, remove } = prepareCommand(text, cwd);
+  clearFiles(remove);
+  const result = spawnSync(command, { cwd, shell: true, encoding: "utf8", timeout: STEP_TIMEOUT_MS, env: { ...process.env, CI: "1", ...env } });
   const output = `${result.stdout || ""}\n${result.stderr || ""}`;
   if (result.error && result.error.code === "ETIMEDOUT") return { code: 1, output: `${output}\nstopped after ${STEP_TIMEOUT_MS / 1000} s` };
   return { code: result.status === null ? 1 : result.status, output };
@@ -123,9 +164,11 @@ function reachable(url) {
   });
 }
 
-async function startServer(command, cwd, url) {
+async function startServer(text, cwd, url) {
   const log = [];
-  const child = spawn(command, { cwd, shell: true, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"] });
+  const { command, env, remove } = prepareCommand(text, cwd);
+  clearFiles(remove);
+  const child = spawn(command, { cwd, shell: true, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...env } });
   child.stdout.on("data", (chunk) => log.push(String(chunk)));
   child.stderr.on("data", (chunk) => log.push(String(chunk)));
   let exited = false;
@@ -136,7 +179,7 @@ async function startServer(command, cwd, url) {
   // "--page /owner" with no address: the port comes from PORT= in the start command or from what the app prints.
   const address = () => {
     if (!url.startsWith("/")) return url;
-    const port = (/\bPORT=["']?(\d{2,5})/.exec(command) || /(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1?\]):(\d{2,5})/.exec(log.join("")) || [])[1];
+    const port = (/\bPORT=["']?(\d{2,5})/.exec(text) || /(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1?\]):(\d{2,5})/.exec(log.join("")) || [])[1];
     return port ? `http://localhost:${port}${url}` : null;
   };
   while (Date.now() < until && !exited) {
@@ -329,6 +372,8 @@ function pageRun(result, options, root) {
 async function round(options, root) {
   const dir = path.resolve(root, options.dir);
   if (!fs.existsSync(dir)) throw new UsageError(`Not a folder: ${options.dir}`);
+  // Refused before anything runs, so a bad command never leaves a half-done round.
+  for (const command of [options.start, options.test]) if (command) prepareCommand(command, dir);
   const results = [];
   const add = (name, status, detail, lines = [], run = null) => results.push({ name, status, detail, lines, run });
   const found = options.page || options.skipRound ? null : findPage(dir);
@@ -464,4 +509,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { parseArgs, recordRound, countRound, roundsFailed, recordRuns, requirementResults, failedStepLines, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };
+module.exports = { parseArgs, prepareCommand, clearFiles, recordRound, countRound, roundsFailed, recordRuns, requirementResults, failedStepLines, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };
