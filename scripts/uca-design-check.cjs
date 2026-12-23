@@ -318,7 +318,13 @@ function listFiles(target, out) {
     return;
   }
   if (!stat.isDirectory() || SKIP_DIRS.has(path.basename(target))) return;
-  for (const name of fs.readdirSync(target).sort()) listFiles(path.join(target, name), out);
+  let names;
+  try {
+    names = fs.readdirSync(target);
+  } catch {
+    return; // A folder this user may not open is not part of the app.
+  }
+  for (const name of names.sort()) listFiles(path.join(target, name), out);
 }
 
 function checkText(text) {
