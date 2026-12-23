@@ -231,7 +231,12 @@ function recordRound(root, results, today = new Date().toISOString().slice(0, 10
       continue;
     }
     const entry = state[result.name] || { failedRounds: 0, written: false };
-    entry.failedRounds += 1;
+    // Fewer failing steps than last time is progress, not the same check failing again: it does not count as a second
+    // failed round (23 Dec: 32 failures down to 3 stopped a build with the fix for the 3 already known). The cap on
+    // rounds in a row still ends it.
+    const progress = entry.failures > 0 && result.failures > 0 && result.failures < entry.failures;
+    if (!progress) entry.failedRounds += 1;
+    entry.failures = result.failures;
     if (entry.failedRounds >= 2 && !entry.written) {
       appendWeakSpot(root, `- ${today} ${result.name}: failed in two check rounds: ${result.detail}`);
       entry.written = true;
@@ -413,6 +418,7 @@ async function round(options, root) {
       else {
         const failures = tail(result.output, 200).filter((line) => /^FAIL\b/.test(line));
         add("page", "FAIL", failures.length ? failures[0].replace(/^FAIL\s+/, "") : `exit ${result.code}`, [...failures.slice(1, 8), ...tail(result.output, 1)], run);
+        results[results.length - 1].failures = Number((/, (\d+) failed,/.exec(result.output) || [])[1]) || 0;
       }
     } else if (options.page) add("page", "SKIP", "the app did not start");
   } finally {

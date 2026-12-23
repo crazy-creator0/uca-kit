@@ -221,3 +221,14 @@ test("settings in front of a test command reach it", () => {
   const root = folder({ "t.js": "process.exit(process.env.A === 'b c' ? 0 : 1)" });
   assert.match(run(["--test", 'A="b c" node t.js'], root).stdout, /PASS tests/);
 });
+
+test("a round with fewer failing steps is progress and does not stop the check; the same count does, and the cap still holds", () => {
+  const { countRound, roundsFailed, ROUND_CAP } = require(SCRIPT);
+  const root = folder({});
+  const page = (failures) => [{ name: "page", status: "FAIL", detail: "x", lines: [], failures }];
+  assert.deepEqual(recordRound(root, page(32)), []);
+  assert.deepEqual(recordRound(root, page(3)), [], "32 to 3 is progress");
+  assert.deepEqual(recordRound(root, page(3)), ["page"], "3 to 3 is not");
+  for (let round = 0; round < 3; round += 1) countRound(root, page(9 - round));
+  assert.ok(roundsFailed(root) >= ROUND_CAP);
+});
