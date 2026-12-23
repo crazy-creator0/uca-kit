@@ -175,3 +175,22 @@ test("with a browser, runs.md names the R that passed and the R that failed; wit
   if (/NOT RUN/.test(line)) return assert.match(line, /\| page \| NOT RUN \| {2}\| {2}\|/);
   assert.match(line, /\| page \| FAIL \| R1 \| R2 \|/);
 });
+
+test("--page /path finds the port, and an app that will not stop does not hang the round", { skip: process.platform === "win32" && "signals" }, () => {
+  const server = 'process.on("SIGTERM", () => {}); require("http").createServer((q, r) => r.end("<p>hi</p>")).listen(0, function () { console.log("on http://localhost:" + this.address().port); });';
+  const root = folder({ "server.js": server });
+  const started = Date.now();
+  const result = run(["--start", "node server.js", "--page", "/owner"], root);
+  assert.match(result.stdout, /PASS start: node server\.js, http:\/\/localhost:\d+\/owner answers/);
+  assert.ok(Date.now() - started < 60000);
+  assert.match(run(["--start", "node -e \"setTimeout(() => {}, 1000)\"", "--page", "/"], root).stdout, /no port seen: give the full address/);
+});
+
+test("type accepts a selector with spaces: the shortest one that names a field", () => {
+  const page = '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title></head><body><form id="f"><input name="who" aria-label="who" placeholder="Your name" oninput="o.textContent=this.value"></form><p id="o"></p></body></html>';
+  const root = folder({ "index.html": page, ".uca/chain/plan.md": PLAN, "s.txt": '# R1\ntype #f input Asha Rao\nexpect text #o Asha Rao\n# R2\ntype [placeholder="Your name"] Maya K\nexpect text #o Maya K\n' });
+  const out = run(["--page", "index.html", "--steps", "s.txt"], root).stdout;
+  if (/static|NOT RUN/i.test(runsOf(root))) return;
+  assert.match(out, /PASS page/);
+  assert.match(runsOf(root), /\| R1 R2 \|/);
+});
