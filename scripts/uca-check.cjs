@@ -225,7 +225,9 @@ function recordRound(root, results, today = new Date().toISOString().slice(0, 10
   const state = readState(root);
   const stopped = [];
   for (const result of results) {
-    if (result.status === "SKIP") continue;
+    // A page that never opened because the command lacked --start or --page says nothing about the app: it is not one of
+    // the two failed rounds. The cap on rounds in a row still counts it.
+    if (result.status === "SKIP" || result.wrongCommand) continue;
     if (result.status === "PASS") {
       delete state[result.name];
       continue;
@@ -382,8 +384,16 @@ async function round(options, root) {
   const results = [];
   const add = (name, status, detail, lines = [], run = null) => results.push({ name, status, detail, lines, run });
   const found = options.page || options.skipRound ? null : findPage(dir);
-  if (found && found.missing) add("page", "FAIL", found.missing);
-  const pageOption = options.page || (found && found.page) || null;
+  const wrongCommand = (detail) => {
+    add("page", "FAIL", detail);
+    results[results.length - 1].wrongCommand = true;
+  };
+  if (found && found.missing) wrongCommand(found.missing);
+  let pageOption = options.page || (found && found.page) || null;
+  if (!options.start && /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])[:/]/.test(options.page || "") && !await reachable(options.page)) {
+    wrongCommand(`NOT RUN: nothing answers at ${options.page}; add --start "<the command that starts the app>"`);
+    pageOption = null;
+  }
 
   const test = options.skipRound ? null : options.test || defaultTest(dir);
   if (options.skipRound) {
@@ -420,7 +430,7 @@ async function round(options, root) {
         add("page", "FAIL", failures.length ? failures[0].replace(/^FAIL\s+/, "") : `exit ${result.code}`, [...failures.slice(1, 8), ...tail(result.output, 1)], run);
         results[results.length - 1].failures = Number((/, (\d+) failed,/.exec(result.output) || [])[1]) || 0;
       }
-    } else if (options.page) add("page", "SKIP", "the app did not start");
+    } else if (options.page && server) add("page", "SKIP", "the app did not start");
   } finally {
     await stopServer(server && server.child);
   }
