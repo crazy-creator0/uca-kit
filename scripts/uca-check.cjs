@@ -5,7 +5,10 @@
 // width, run the design check and (at the finish) readiness, stop the app, and print one short report.
 //
 //   node scripts/uca-check.cjs [--dir <app folder>] [--start "<start command>"] [--page <url or file>]
-//        [--steps <steps file>] [--test "<test command>"] [--ui <file or folder>] [--readiness]
+//        [--steps <steps file>] [--test "<test command>"] [--ui [file or folder]] [--readiness] [--finish]
+//
+// --finish is the last round of a medium or large build: it also writes the routine files that are missing, runs
+// readiness and checks .uca/chain/checks.md, so the finish is one command and not six (uca-finish.cjs).
 //
 // Every check that applies runs, even after an earlier one fails, so one round shows every failure.
 // A check that fails in two rounds in a row is written to .uca/private/next.md as a known weak spot, and the
@@ -36,7 +39,7 @@ function usage() {
   return `uca-check — one check round in one command, one short report
 
   node scripts/uca-check.cjs [--dir <app folder>] [--start "<start command>"] [--page <url or file>]
-       [--steps <steps file>] [--test "<test command>"] [--ui [file or folder]] [--readiness]
+       [--steps <steps file>] [--test "<test command>"] [--ui [file or folder]] [--readiness] [--finish]
 
   --dir        the app's folder (default: here); tests, start and readiness run there
   --start      the command that starts the app; it is stopped when the round ends
@@ -46,6 +49,8 @@ function usage() {
   --test       the test command (default: npm test when package.json declares one)
   --ui         UI files or folder for the design check (no path: the app's folder)
   --readiness  also run readiness (once at the finish, not every round)
+  --finish     the whole finish in this round: writes .gitignore, .env.example, PROJECT.md and
+               .uca/private/next.md when missing, runs readiness, and checks .uca/chain/
 
 A check that fails in two rounds in a row goes to .uca/private/next.md; move on and report it.
 After three rounds in a row with a failure, it does not run again for an hour (only --readiness does).
@@ -53,12 +58,13 @@ Exit codes: 0 passed, 1 a check failed, 2 usage error.`;
 }
 
 function parseArgs(argv) {
-  const options = { dir: ".", start: null, page: null, steps: null, test: null, ui: [], readiness: false, help: false };
+  const options = { dir: ".", start: null, page: null, steps: null, test: null, ui: [], readiness: false, finish: false, help: false };
   const takes = { "--dir": "dir", "--start": "start", "--page": "page", "--steps": "steps", "--test": "test" };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--help" || arg === "-h") options.help = true;
     else if (arg === "--readiness") options.readiness = true;
+    else if (arg === "--finish") options.finish = options.readiness = true;
     else if (arg === "--ui") {
       // With no path it means the app's own folder: a missing path used to cost a whole round (23 Dec, Haiku).
       const value = argv[index + 1];
@@ -384,12 +390,31 @@ function render(results, stopped, failedRounds = 0) {
   return lines.join("\n");
 }
 
+function loadFinish() {
+  const file = path.join(__dirname, "uca-finish.cjs");
+  return fs.existsSync(file) ? require(file) : null;
+}
+
+// After the round: checks.md from the runs, and at the finish the chain check, so neither costs a call of its own.
+function closeRound(chain, finish, written, finishing) {
+  if (written.length) console.log(`Written from the plan, correct what is wrong: ${written.join(", ")}`);
+  const verdicts = chain && finish ? finish.draftChecks(chain) : null;
+  if (verdicts && verdicts.length) console.log(`.uca/chain/checks.md written: ${verdicts.join(", ")}. Add a line only for what no step can show.`);
+  if (!chain || !finishing) return;
+  const report = runScript("uca-chain-check.cjs", [chain, "--built"], chain);
+  if (report) console.log(report.output.trim().split(/\r?\n/).slice(1).join("\n"));
+}
+
 async function main(argv, root = process.cwd()) {
   const options = parseArgs(argv);
   if (options.help) {
     console.log(usage());
     return 0;
   }
+  const chain = chainRoot(root);
+  const finish = loadFinish();
+  const dir = path.resolve(root, options.dir);
+  const written = options.finish && finish && fs.existsSync(dir) ? finish.writeFiles(chain || root, dir) : [];
   if (roundsFailed(root) >= ROUND_CAP) {
     if (!options.readiness) {
       console.log(`Not run. ${CAP_TEXT}`);
@@ -397,12 +422,14 @@ async function main(argv, root = process.cwd()) {
     }
     const results = await round({ ...options, start: null, page: null, steps: null, test: "true", ui: [], skipRound: true }, root);
     console.log(render(results.filter((result) => result.name === "readiness"), []));
+    closeRound(chain, finish, written, options.finish);
     return results.some((result) => result.name === "readiness" && result.status === "FAIL") ? 1 : 0;
   }
   const results = await round(options, root);
   recordRuns(root, results);
   const stopped = recordRound(root, results);
   console.log(render(results, stopped, countRound(root, results)));
+  closeRound(chain, finish, written, options.finish);
   return results.some((result) => result.status === "FAIL") ? 1 : 0;
 }
 

@@ -297,11 +297,11 @@ test("checks.md: only valid item cells cover planned requirements", () => {
   }
 });
 
-test("both build paths write the steps file from the plan before the build and save checks.md after the check round", () => {
+test("both build paths write the steps file from the plan before the build and the check round writes checks.md", () => {
   for (const file of ["steps.md", "small.md"]) {
     const text = fs.readFileSync(path.join(root, ".agents", "workflows", "new-project", file), "utf8");
     assert.match(text, /first write the steps file \(`\.uca-workspace\/steps\.txt`\)/i, file);
-    assert.match(text, /save the Checks lines to `\.uca\/chain\/checks\.md` \("Check it like the user"\)/i, file);
+    assert.match(text, /The round writes a line per requirement to `\.uca\/chain\/checks\.md`; add only what no step can show/, file);
   }
 });
 
