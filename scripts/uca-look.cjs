@@ -298,7 +298,7 @@ ${type.file === BODY.file ? "" : `${fontFace(BODY.family, BODY.file, "fonts")}\n
 ${colors}
   --display: "${type.family}", "Arial Black", sans-serif;
   --text: "${BODY.family}", "Trebuchet MS", sans-serif;
-  --type-size: ${type.size};${look.mood ? `\n  --round: ${look.round}px;` : ""}
+  --type-size: ${type.size};${look.mood ? `\n  --round: ${look.round}px;\n  --page: 60rem; /* width of the content, title and lists alike */` : ""}
 }
 *, *::before, *::after { box-sizing: border-box; }
 ${look.mood ? pageBase(type) : sceneBase(type)}
@@ -341,8 +341,8 @@ dialog, .panel { background: var(--surface); color: var(--ink); border: 1px soli
 .side :is(.quiet, .good, .bad) { color: inherit; }
 .figure { margin: 0; }
 .figure b { display: block; font: 1rem/1 var(--display); ${type.css} font-size: calc(2.6rem * var(--type-size)); }
-.head { background: var(--head); color: var(--head-ink); padding: clamp(1.5rem, 4vw, 3rem) max(1.25rem, calc((100% - 60rem) / 2)) clamp(1.25rem, 3vw, 2.25rem); }
-.body { padding: 1.5rem max(1.25rem, calc((100% - 60rem) / 2)) 4rem; display: grid; gap: 1.5rem; }
+.head { background: var(--head); color: var(--head-ink); padding: clamp(1.5rem, 4vw, 3rem) max(1.25rem, calc((100% - var(--page)) / 2)) clamp(1.25rem, 3vw, 2.25rem); }
+.body { padding: 1.5rem max(1.25rem, calc((100% - var(--page)) / 2)) 4rem; display: grid; gap: 1.5rem; }
 .rows { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--round); }
 .rows > li { padding: 1.1rem clamp(1.1rem, 2.5vw, 1.75rem); display: grid; gap: .4rem 1.75rem; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .rows > li + li { border-top: 1px solid var(--line); }
@@ -371,7 +371,7 @@ const LAYOUT_CSS = {
 @media (min-width: 760px) { .counted > li { grid-template-columns: minmax(0, 1fr) minmax(0, 14rem) auto; } .dots { grid-column: auto; } .counted > li > button { grid-column: 3; } }`,
   stage: `.stage { min-height: 100svh; padding: 0 1.25rem 1.5rem; display: grid; gap: 1rem; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; }
 .stage > * { width: min(100%, calc((100svh - 13rem) * var(--ratio))); min-width: min(100%, 20rem); }
-.stage > .bar { justify-self: stretch; width: auto; margin-inline: -1.25rem; padding: .9rem max(1.25rem, calc((100% - 60rem) / 2)); background: var(--head); color: var(--head-ink); display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; align-items: baseline; }
+.stage > .bar { justify-self: stretch; width: auto; margin-inline: -1.25rem; padding: .9rem max(1.25rem, calc((100% - var(--page)) / 2)); background: var(--head); color: var(--head-ink); display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; align-items: baseline; }
 .stage > .bar h1 { margin-right: auto; font-size: calc(1.9rem * var(--type-size)); }
 .stage > .bar .figure { display: flex; gap: .5rem; align-items: baseline; }
 .stage > .bar .figure b { order: 1; font-size: calc(1.5rem * var(--type-size)); }`,
@@ -388,7 +388,8 @@ const LAYOUT_CSS = {
 const BOARD_CSS = `
 :root { --ratio: 1; } /* width divided by height of the board */
 .board { display: block; aspect-ratio: var(--ratio); background: var(--surface); border: 1px solid var(--line); border-radius: var(--round); }
-.tools { display: flex; flex-wrap: wrap; gap: .75rem; }`;
+.tools { display: flex; flex-wrap: wrap; gap: .75rem; }
+@media (hover: hover) and (min-width: 760px) { .touch { display: none; } } /* controls only a touch screen needs */`;
 for (const id of ["stage", "desk", "frame"]) LAYOUT_CSS[id] += BOARD_CSS;
 // The class each layout is recognized by; a page without it left the layout.
 const MARK = { agenda: "agenda", split: "split", counted: "dots", stage: "stage", desk: "desk", frame: "frame" };
@@ -487,7 +488,7 @@ function pick(found, root, io) {
   if (started) fs.writeFileSync(page, starterPage(look, state, "look.css"));
   fs.writeFileSync(path.join(root, WORK, "picked.json"), `${JSON.stringify(look, null, 2)}\n`);
   const shown = path.relative(root, path.join(out, "look.css")).split(path.sep).join("/");
-  io.out(`Wrote ${shown} (colors, type and the "${look.layout}" layout) and fonts/ beside it. Variables: ${Object.keys(look.colors).map((name) => `--${name}`).join(", ")}, --display, --text${look.mood ? ", --round" : ""}; add no other color.${look.mood ? "\nIt also styles forms, messages (.good, .bad, .quiet), .panel, dialog and .rows: write only the CSS that is missing. Full color stays in one place (.side or .head)." : ""}
+  io.out(`Wrote ${shown} (colors, type and the "${look.layout}" layout) and fonts/ beside it. Variables: ${Object.keys(look.colors).map((name) => `--${name}`).join(", ")}, --display, --text${look.mood ? ", --round, --page" : ""}; add no other color.${look.mood ? `\nIt also styles forms, messages (.good, .bad, .quiet), .panel, dialog and .rows: write only the CSS that is missing. Full color stays in one place (.side or .head). Change the content width with --page, so titles and lists stay on one edge.${state.kind === "tool" ? " Give on-screen direction keys the class touch: they are hidden where there is a mouse and room, and the board keeps the window." : ""}` : ""}
 Layout: ${look.idea}
 ${started ? `Wrote ${path.posix.join(path.posix.dirname(shown), "index.html")}, a working start in this layout: edit it into the main screen, do not replace it.` : "There is an index.html already: move its main screen onto the markup below."} Keep its classes when a script renders the real data; the design check looks for them. If the layout cannot hold the main task, say so and arrange for the task.
 
