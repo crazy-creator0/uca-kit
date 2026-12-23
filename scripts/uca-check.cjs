@@ -79,7 +79,26 @@ function parseArgs(argv) {
     } else throw new UsageError(`Unknown argument ${arg}. Run with --help.`);
   }
   if (options.start && !options.page) throw new UsageError("--start needs --page, the address to wait for.");
+  if (options.start) options.page = typedAddress(options.page);
   return options;
+}
+
+// Git Bash on Windows turns the argument "/owner" into "C:/Program Files/Git/owner" before this program sees it.
+// With --start the page is always an address, so a drive path is read back as what was typed.
+function typedAddress(page) {
+  const changed = /^[A-Za-z]:[\\/](?:.*?[\\/])?(?:Git|msys64|msys32)(?=[\\/]|$)(.*)$/i.exec(page);
+  return changed ? changed[1].replace(/\\/g, "/") || "/" : page;
+}
+
+// The design check stays inside the project. "--ui /" (the page's address, not a folder) made it read the whole drive.
+function uiTarget(item, dir, root) {
+  if (item === null) return dir;
+  const target = path.resolve(root, item);
+  const inside = (folder) => {
+    const relative = path.relative(folder, target);
+    return relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+  };
+  return inside(dir) || inside(root) ? target : dir;
 }
 
 function tail(text, count = TAIL_LINES) {
@@ -436,7 +455,7 @@ async function round(options, root) {
   }
 
   if (options.ui.length) {
-    const result = runScript("uca-design-check.cjs", options.ui.map((item) => (item === null ? dir : path.resolve(root, item))), dir);
+    const result = runScript("uca-design-check.cjs", options.ui.map((item) => uiTarget(item, dir, root)), dir);
     if (!result) add("design", "SKIP", "uca-design-check.cjs is not installed");
     else if (result.code === 0) add("design", "PASS", "no template tells found");
     else add("design", result.code === 2 ? "SKIP" : "FAIL", result.code === 2 ? "nothing to check" : "findings: fix each or give a product reason", tail(result.output, 8));
@@ -525,4 +544,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { parseArgs, prepareCommand, clearFiles, recordRound, countRound, roundsFailed, recordRuns, requirementResults, failedStepLines, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };
+module.exports = { parseArgs, uiTarget, prepareCommand, clearFiles, recordRound, countRound, roundsFailed, recordRuns, requirementResults, failedStepLines, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };
