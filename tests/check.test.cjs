@@ -138,3 +138,38 @@ test("three rounds in a row with a failure is the cap: the fourth does not run, 
   assert.equal(capped.status, 1);
   assert.match(capped.stdout, /^Not run\. Cap:/);
 });
+
+// v0.4 run proof (23 Dec 2026): a text check cannot prove a check ran, so uca-check leaves the record itself.
+const PLAN = "## Decided\nR1 add one\nR2 show the total\n## Open\n## Evidence\n## Next\n";
+const runsOf = (root) => fs.readFileSync(path.join(root, ".uca", "chain", "runs.md"), "utf8");
+
+test("steps under a # R2 line belong to R2; an R with no expect line proves nothing", () => {
+  const { requirementResults, failedStepLines } = require(SCRIPT);
+  const steps = "open /\n# R1 add\nclick #add\nexpect text 1\n# R2, R3: total\nexpect text #total 5\n# a plain comment\nexpect visible #x\n# R4\nclick #y\n";
+  assert.deepEqual(requirementResults(steps, new Set([6])), { passed: ["R1"], failed: ["R2", "R3"], tagged: true });
+  assert.deepEqual(requirementResults(steps, new Set([8])).failed, ["R2", "R3"], "a plain comment does not end R2");
+  assert.deepEqual(requirementResults("click #a\nexpect text 1\n", new Set()), { passed: [], failed: [], tagged: false });
+  assert.deepEqual([...failedStepLines("ok    line 2: click\nFAIL  line 6: expect text (x)\nAlso failing, lines: 8, 12\n")], [6, 8, 12]);
+});
+
+test("a round is recorded in runs.md only when the project has a saved plan", () => {
+  const none = folder({ "package.json": JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }) });
+  run([], none);
+  assert.equal(fs.existsSync(path.join(none, ".uca", "chain")), false);
+  const root = folder({ ".uca/chain/plan.md": PLAN });
+  run(["--test", "node -e \"process.exit(0)\""], root);
+  run(["--test", "node -e \"process.exit(3)\""], root);
+  const lines = runsOf(root).split("\n").filter((line) => line.startsWith("- "));
+  assert.equal(lines.length, 2, "older rounds stay");
+  assert.match(lines[0], /\| tests \| PASS \|/);
+  assert.match(lines[1], /\| tests \| FAIL \|/);
+});
+
+test("with a browser, runs.md names the R that passed and the R that failed; with none, it says NOT RUN", () => {
+  const page = '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title></head><body><button id="add" onclick="n.textContent=1">Add</button><p id="n">0</p><p id="total">0</p></body></html>';
+  const root = folder({ ".uca/chain/plan.md": PLAN, "index.html": page, "steps.txt": "# R1\nclick #add\nexpect text #n 1\n# R2\nexpect text #total 5\n" });
+  run(["--page", "index.html", "--steps", "steps.txt"], root);
+  const line = runsOf(root).split("\n").find((item) => item.includes("| page |"));
+  if (/NOT RUN/.test(line)) return assert.match(line, /\| page \| NOT RUN \| {2}\| {2}\|/);
+  assert.match(line, /\| page \| FAIL \| R1 \| R2 \|/);
+});

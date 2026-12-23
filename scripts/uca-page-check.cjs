@@ -766,7 +766,10 @@ function makeReport() {
       const shown = important.length > MAX_LINES ? important.slice(0, MAX_LINES) : lines.length > MAX_LINES ? important : lines;
       for (const line of shown) out(line.kind ? `${line.kind.padEnd(4)}  ${line.text}` : line.text);
       const hidden = lines.length - shown.length;
-      if (hidden > 0) out(`(${hidden} more line(s) not shown, all of them passes or headings)`);
+      // A cut list still names every failing step, so nothing downstream can take a hidden failure for a pass.
+      const cut = important.slice(MAX_LINES).filter((line) => line.kind === "FAIL").map((line) => (/^line (\d+):/.exec(line.text) || [])[1]).filter(Boolean);
+      if (cut.length) out(`Also failing, lines: ${cut.join(", ")}`);
+      if (hidden > 0) out(`(${hidden} more line(s) not shown${cut.length ? "" : ", none of them a failing step"})`);
       const verdict = failed ? "FAILED" : this.staticOnly ? "STATIC ONLY (nothing was run in a browser)" : "PASSED";
       out(`${verdict}: ${passed} passed, ${failed} failed, ${notes} note(s).`);
     }
