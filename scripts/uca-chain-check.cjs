@@ -71,23 +71,37 @@ function buildParts(decided) {
   }
   return out.join("\n");
 }
+// Only the pick counts: what follows "instead of", "alternatives" or "switch to" names what was not chosen.
+function pickedText(decided) {
+  return decided.replace(/\b(instead of|rather than|picked over|over|vs\.?|versus|alternatives?|not picked|switch(?:es)? to|move to)\b[^.;\n]*/gi, "");
+}
+function underHeading(decided, heading) {
+  const lines = decided.split(/\r?\n/);
+  const start = lines.findIndex((line) => heading.test(line));
+  if (start === -1) return "";
+  const end = lines.findIndex((line, index) => index > start && /^#/.test(line));
+  return lines.slice(start, end === -1 ? undefined : end).join("\n");
+}
 function checkPlan(name, text) {
   const problems = [];
   const decided = section(text, "## Decided");
   if (!decided.trim()) return { name, problems };
   if (!/\bR1\b/.test(decided)) problems.push(`${name}: no requirements: number them R1, R2... in the user's words`);
   if (!/\b(phone|laptop|desktop|computer|tablet|device)s?\b/i.test(decided)) problems.push(`${name}: say who uses it and on which devices the data must be seen`);
-  // The stack line and the list right under it: a plan often puts the alternatives there (23 Dec, Haiku snake run).
-  const stack = [listAfter(decided, /^\W*stack\b/i) || "", ...decided.split(/\r?\n/).filter((line) => /\bstack\b/i.test(line))].join(" ").replace(/\s+/g, " ").trim();
+  // The stack line with the list or, under a heading, the paragraphs that follow it: a plan often puts the alternatives
+  // there (23 Dec: three of five Haiku builds rewrote a sound plan for this, one ran this check six times).
+  const stack = [listAfter(decided, /^\W*stack\b/i) || "", underHeading(decided, /^#{3,}\s.*\bstack\b/i), ...decided.split(/\r?\n/).filter((line) => /\bstack\b/i.test(line))].join(" ").replace(/\s+/g, " ").trim();
   if (!stack) problems.push(`${name}: no stack line`);
   else {
-    if (!/\b(instead of|over|vs\.?|versus|rather than|alternative)\b/i.test(stack)) problems.push(`${name}: the stack line names no alternative it was picked over`);
-    if (!/\b(switch|move to|change to|outgrow|until)\b/i.test(stack)) problems.push(`${name}: the stack line does not say what would make you switch`);
+    if (!/\b(instead of|over|vs\.?|versus|rather than|alternative)\b/i.test(stack)) problems.push(`${name}: the stack line names no alternative it was picked over, e.g. "Stack: Node http instead of Express; switch when there are two servers"`);
+    if (!/\b(switch|move to|change to|outgrow|until)\b/i.test(stack)) problems.push(`${name}: the stack line does not say what would make you switch, e.g. "switch when there are two servers"`);
   }
-  if (OUTSIDE.test(decided) && !/\b(local|stand-in|stand in|offline|on this computer|fallback)\b/i.test(decided)) problems.push(`${name}: an outside service needs a local stand-in so the main task works with no account`);
+  // Only the pick can need a stand-in, not "over a cloud database" or "switch to Supabase later".
+  const picked = pickedText(decided).split(/\r?\n/).filter((line) => !/^\W*(later|not planned|out)\b/i.test(line)).join("\n");
+  if (OUTSIDE.test(picked) && !/\b(local|stand-in|stand in|offline|on this computer|fallback)\b/i.test(decided)) problems.push(`${name}: an outside service needs a local stand-in so the main task works with no account`);
   // A plan with a server names its files, so the build can be held to them (10 Dec: 2 of 5 saved plans dropped the list).
   if (/\b(server|http|express|api)\b/i.test(stack) && !/^\W*files\b/im.test(decided)) problems.push(`${name}: a plan with a server lists the files you will create (a "Files:" line)`);
-  if (!/\bcheck/i.test(decided)) problems.push(`${name}: say how each requirement will be checked`);
+  if (!/\b(check|verif|test)/i.test(decided)) problems.push(`${name}: say how each requirement will be checked`);
   // Each build part names the R it builds, so a planned R that no part builds shows up before the build, not at the test.
   const parts = buildParts(decided);
   if (parts) {
@@ -243,8 +257,7 @@ function scope(projectRoot, planText) {
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(projectRoot, "package.json"), "utf8"));
     const deps = Object.keys(Object.assign({}, pkg.dependencies, pkg.devDependencies));
-    // Only the pick counts: what follows "instead of", "alternatives" or "switch to" names what was not chosen.
-    const picked = decided.replace(/\b(instead of|rather than|picked over|over|vs\.?|versus|alternatives?|not picked|switch(?:es)? to|move to)\b[^.;\n]*/gi, "");
+    const picked = pickedText(decided);
     const extra = deps.filter((dep) => !new RegExp(`(^|[^\\w@/-])${dep.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}\\b`, "i").test(picked));
     if (extra.length) notes.push(`packages not in the plan: ${extra.join(", ")}`);
   } catch (error) {
@@ -304,7 +317,10 @@ function main(argv = process.argv.slice(2)) {
   }
   console.log(`Cards: ${result.cards.length} (${result.cards.map((card) => `${card.name} ~${card.tokens}`).join(", ") || "none"}). Handoffs: ${result.handoffs.length}.`);
   if (result.ok) console.log("All cards and handoffs have their fields and sections.");
-  else for (const problem of result.problems) console.log(`- ${problem}`);
+  else {
+    for (const problem of result.problems) console.log(`- ${problem}`);
+    if (result.problems.length > 1) console.log("Fix all of them in one edit, then run this once more.");
+  }
   if (built) console.log(result.outside.length ? `Outside the plan (put under ## Open in checks.md and tell the user; do not delete to pass):\n${result.outside.map((note) => `- ${note}`).join("\n")}` : "Built within the plan: no files, packages or addresses outside it.");
   return result.ok ? 0 : 1;
 }
