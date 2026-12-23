@@ -412,5 +412,6 @@ test("plan.md: paragraphs under a Stack heading count, and a service only named 
   const plan = "## Decided\n- R1 book, on a phone\n### Stack\nNode http and node:sqlite, over a cloud database (needs an account).\nWould switch to Supabase when there are two studios.\n### Files\n- server.js\n### How it is verified\nR1 by its steps\n## Open\n## Evidence\nR1: user\n## Next\n";
   assert.deepEqual(checkPlan("plan.md", plan).problems, []);
   assert.deepEqual(checkPlan("plan.md", plan.replace("### Files", "- Later: payments with Stripe\n### Files")).problems, []);
+  assert.deepEqual(checkPlan("plan.md", plan.replace(/^### /gm, "## ")).problems, [], "level-2 headings between Decided and Open are part of the plan");
   assert.match(checkPlan("plan.md", plan.replace("Node http and node:sqlite", "Supabase")).problems.join(), /needs a local stand-in/);
 });
