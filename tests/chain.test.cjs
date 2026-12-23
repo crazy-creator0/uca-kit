@@ -405,3 +405,12 @@ test("plan.md: the alternatives and the switch may sit in a list under the stack
   assert.deepEqual(checkPlan("plan.md", plan).problems, []);
   assert.match(checkPlan("plan.md", plan.replace(", picked over React", "")).problems.join(), /names no alternative/);
 });
+
+// 23 Dec 2026: this check cost Haiku up to six runs on one plan, so a sound plan in another shape must pass at once.
+test("plan.md: paragraphs under a Stack heading count, and a service only named as the alternative needs no stand-in", () => {
+  const { checkPlan } = require("../scripts/uca-chain-check.cjs");
+  const plan = "## Decided\n- R1 book, on a phone\n### Stack\nNode http and node:sqlite, over a cloud database (needs an account).\nWould switch to Supabase when there are two studios.\n### Files\n- server.js\n### How it is verified\nR1 by its steps\n## Open\n## Evidence\nR1: user\n## Next\n";
+  assert.deepEqual(checkPlan("plan.md", plan).problems, []);
+  assert.deepEqual(checkPlan("plan.md", plan.replace("### Files", "- Later: payments with Stripe\n### Files")).problems, []);
+  assert.match(checkPlan("plan.md", plan.replace("Node http and node:sqlite", "Supabase")).problems.join(), /needs a local stand-in/);
+});
