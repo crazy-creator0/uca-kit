@@ -30,25 +30,25 @@ function inFolder(fn) {
 }
 
 function eachLook(fn) {
-  for (const [subject, text] of Object.entries(SUBJECTS)) for (const kind of ["page", "scene"]) for (let seed = 1; seed <= 60; seed += 1) {
-    const looks = look.makeLooks(look.parseThings(text), kind, seed);
-    fn(looks, `${subject} ${kind} seed ${seed}`);
+  for (const [subject, text] of Object.entries(SUBJECTS)) for (const [kind, mood] of [["page", "calm"], ["page", "bold"], ["tool", "calm"], ["tool", "bold"], ["scene"]]) for (let seed = 1; seed <= 60; seed += 1) {
+    const looks = look.makeLooks(look.parseThings(text), kind, seed, mood);
+    fn(looks, `${subject} ${kind} ${mood || ""} seed ${seed}`);
   }
 }
 
 test("every look reads: text 7:1, buttons 3:1 on the ground, and text on each surface 4.5:1", () => {
   eachLook((looks, where) => {
-    for (const { colors } of looks) {
+    for (const { colors, mood } of looks) {
       assert.ok(look.contrast(colors.ink, colors.ground) >= 7, `${where}: ink`);
       assert.ok(look.contrast(colors.action, colors.ground) >= 3, `${where}: action`);
-      for (const [text, surface] of [["action-ink", "action"], ["block-ink", "block"], ["good", "ground"], ["bad", "ground"]]) assert.ok(look.contrast(colors[text], colors[surface]) >= 4.5, `${where}: ${text}`);
+      for (const [text, surface] of [["action-ink", "action"], ["good", "ground"], ["bad", "ground"], ...(mood ? [["ink", "surface"], ["quiet", "ground"], ["quiet", "surface"], ["action", "surface"], ["brand-ink", "brand"], ["good", "surface"], ["bad", "surface"]] : [["block-ink", "block"]])]) assert.ok(look.contrast(colors[text], colors[surface]) >= 4.5, `${where}: ${text}`);
       for (const hex of Object.values(colors)) assert.match(hex, /^#[0-9a-f]{6}$/);
     }
   });
 });
 
 test("no look uses a ground models fall back on, and the check for that can fail", () => {
-  eachLook((looks, where) => { for (const { colors } of looks) assert.equal(look.isTrainedGround(colors.ground), false, `${where}: ${colors.ground}`); });
+  eachLook((looks, where) => { for (const { colors, ground } of looks) assert.equal(look.isTrainedGround(ground === "band" ? colors.brand : colors.ground), false, `${where}: ${colors.ground}`); });
   for (const hex of ["#F4EFE6", "#FBF7EE", "#FFFFFF", "#0E1116", "#7C3AED"]) assert.equal(look.isTrainedGround(hex), true, hex);
 });
 
@@ -58,9 +58,9 @@ test("the three looks differ in ground, typeface and layout; a seed repeats them
     assert.equal(looks.length, 3);
     for (const key of ["ground", "layout"]) assert.equal(new Set(looks.map((item) => item[key])).size, 3, `${where}: ${key}`);
     assert.equal(new Set(looks.map((item) => item.type.split(",")[0])).size, 3, `${where}: type`);
-    if (where.startsWith("yoga page")) first.add(looks[0].colors.ground);
+    if (where.startsWith("yoga page calm")) first.add(looks[0].colors.ground + looks[0].colors.brand);
   });
-  assert.ok(first.size >= 6, `only ${first.size} first grounds in 60 seeds`);
+  assert.ok(first.size >= 5, `only ${first.size} first grounds in 60 seeds`);
   const things = look.parseThings(SUBJECTS.yoga);
   assert.deepEqual(look.makeLooks(things, "page", 7), look.makeLooks(things, "page", 7));
 });
@@ -71,7 +71,18 @@ test("things that cannot make a look are refused with what to change", () => {
   assert.match(problem("mat #1F6F78, copper #B4552D"), /2 thing\(s\) given; name 3 or 4/);
   assert.match(problem("paper #F4EFE6, ink #111111, mat #1F6F78"), /Fewer than two things/);
   assert.match(problem("clay #A5492C, brick #A63A2B, copper #B4552D"), /close to each other/);
+  assert.match(problem("brass #C8922E, clay #C0621F, lime peel #B9C420"), /Every thing is yellow, orange or brown/);
   assert.equal(problem(SUBJECTS.yoga), null);
+});
+
+test("a calm page keeps to one hue and a button color, and a warm thing is a block of color, never the pale or dark ground", () => {
+  eachLook((looks, where) => {
+    for (const { mood, ground, colors } of looks.filter((item) => item.mood)) {
+      const [page, brand] = [look.toLch(colors.ground), look.toLch(colors.brand)];
+      if (ground !== "band") assert.ok(page.H <= 38 || page.H >= 112, `${where}: ground ${colors.ground}`);
+      if (ground !== "band" && mood === "calm") assert.ok(Math.min(Math.abs(page.H - brand.H), 360 - Math.abs(page.H - brand.H)) < 15, `${where}: ${colors.ground} and ${colors.brand}`);
+    }
+  });
 });
 
 test("the command writes a preview with the product's own words, then look.css and only the fonts it uses", () => {
@@ -111,10 +122,10 @@ test("every layout arrives built: its starter uses only classes and variables th
       const body = look.starterBody(item, { name: "Shop", rows: [{ title: "One", note: "first" }, { title: "Two", note: "" }] });
       for (const [, names] of body.matchAll(/class="([^"]+)"/g)) for (const name of names.split(" ")) assert.ok(css.includes(`.${name}`), `${item.layout}: .${name}`);
       for (const [, name] of `${body}${css}`.matchAll(/var\(--([\w-]+)/g)) assert.ok(css.includes(`--${name}:`) || body.includes(`--${name}:`), `${item.layout}: --${name}`);
-      assert.match(css, /@media \(min-width: 760px\)|\.scene/, item.layout);
+      assert.match(css, /@media \(min-width: 760px\)|\.scene|\.stage/, item.layout);
     }
   });
-  assert.equal(seen.size, look.LAYOUTS.page.length + look.LAYOUTS.scene.length);
+  assert.equal(seen.size, Object.values(look.LAYOUTS).flat().length);
 });
 
 test("usage errors exit 2, a pick with no looks exits 1", () => {
@@ -124,6 +135,7 @@ test("usage errors exit 2, a pick with no looks exits 1", () => {
     assert.equal(run("--bogus", "1"), 2);
     assert.equal(run("--name", "X", "--things", SUBJECTS.yoga, "--kind", "poster"), 2);
     assert.equal(run("--name", "X", "--things", SUBJECTS.yoga, "--seed", "x"), 2);
+    assert.equal(run("--name", "X", "--things", SUBJECTS.yoga, "--mood", "loud"), 2);
     assert.equal(run("--pick", "1"), 1);
     assert.equal(run("--name", "X", "--things", SUBJECTS.yoga), 0);
     assert.equal(run("--pick", "4"), 2);
@@ -145,7 +157,7 @@ test("the design check notices a page that left the picked look, and passes one 
     assert.deepEqual(design.checkLook([page, css], dir), []);
     fs.writeFileSync(page, "<style>body{background:#ffffff}</style>");
     assert.equal(design.checkLook([page], dir)[0].rule, "look-not-used");
-    fs.writeFileSync(page, "<style>a{color:#00ff00}b{color:#ffffff}i{color:#0000ff}u{color:#ffff00}</style>");
+    fs.writeFileSync(page, "<style>a{color:#00ff00}b{color:#ff00ff}i{color:#0000ff}u{color:#ffff00}</style>");
     assert.equal(design.checkLook([page, css], dir)[0].rule, "off-look-colors");
   });
 });
@@ -158,7 +170,7 @@ test("the fonts ship with their licence, one copyright line each, in standard an
     assert.match(licence, new RegExp(`^${name.replace(".", "\\.")}: Copyright \\d{4} `, "m"), name);
     assert.equal(fs.readFileSync(path.join(FONTS, name)).toString("latin1", 0, 4), "wOF2", name);
   }
-  for (const type of look.TYPES) assert.ok(files.includes(`${type.file}.woff2`), type.file);
+  for (const type of [...look.TYPES, ...Object.values(look.PAGE_TYPES).flat()]) assert.ok(files.includes(`${type.file}.woff2`), type.file);
   for (const tier of ["lite", "standard", "full"]) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-look-"));
     try {

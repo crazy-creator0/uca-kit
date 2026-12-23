@@ -8,7 +8,8 @@ Changed
 - **The look comes from the subject, not from stored palettes.** New `scripts/uca-look.cjs` turns 3 or 4 real things from the subject and their colors into three different looks (ground, typeface, layout idea) with a preview; the user picks one in the plan. The picked look is written as `look.css`, its fonts and a working `index.html` in that layout, because a layout given as advice was dropped in both booking-app smoke runs. The 10 stored design directions are removed: 4 of the 7 kit example builds in this repo used one hex for hex, and 7 of the 10 had a cream, white or near-black ground.
 - **Fonts ship with the kit** (standard and max): six open-licence (SIL OFL 1.1) Latin fonts, 164 KB, in `.agents/skills/design-taste-discovery/fonts/`; only the picked ones are copied into a project.
 - **Design check:** new finding `cream-and-serif`; when a look was picked, `look-not-used`, `layout-dropped` and `off-look-colors`.
-- Not yet shown to look better: the blind test has not been scored.
+- **Pages and tools are calmer than scenes.** The first version (one style for everything: full-color grounds, poster type, edge-to-edge tiles) lost its blind test on 23 Dec: preferred in 3 of 12 pairs, 6 for the build without it, 3 the same; yoga pages 0 of 3, snake 0 of 3. It also cost 4.3 more tool calls per build. A page or `--kind tool` now gets one quiet ground, one surface, one block of full color and one button color, with ordinary, tidy layouts; yellow, orange and brown are only ever a block, not a ground; `--mood bold` is for loud subjects. `look.css` styles forms, rows and messages too. Logos and intros keep the first version (1 preferred, 0 against, 2 the same).
+- Not yet shown to look better: the second blind test has not been scored.
 
 ## 0.3.16 (2026-12-14)
 

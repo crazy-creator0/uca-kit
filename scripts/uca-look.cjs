@@ -2,9 +2,10 @@
 "use strict";
 
 // Turns three or four real things from the subject, each with its color, into three different looks, so the look does
-// not come from the model's habits. Chance picks the ground, typeface and layout idea; the colors are computed from
-// the things for contrast. No network, no packages. A user's own brand, reference or design system comes first: then
-// this script is not needed.
+// not come from the model's habits. Chance picks the ground, typeface and layout; the colors are computed from the
+// things for contrast. A page or tool gets one quiet ground, one surface, at most one large block of color and one
+// button color; a scene fills the frame. No network, no packages. A user's own brand, reference or design system comes
+// first: then this script is not needed.
 //
 //   node scripts/uca-look.cjs --name "The Practice Room" --things "marigold garland #F29A1F, rubber mat #1F6F78, copper bottle #B4552D" --rows "Morning Flow, Sat 7:00; Gentle Reset, Sat 18:00"
 //   node scripts/uca-look.cjs --pick 2 --out public
@@ -65,12 +66,17 @@ const distance = (a, b) => Math.hypot(...toLab(a).map((v, i) => v - toLab(b)[i])
 const hueGap = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
 const isPurpleBlue = ({ C, H }) => C > 0.04 && H >= 265 && H <= 312;
 
+// Pale, these are cream, peach and butter; dark, they are brown. They work as a block of full color, not as a ground.
+const isYellowish = ({ H }) => H > 38 && H < 115;
+
 // The grounds models fall back on: cream, off-white and white; near-black; purple-blue.
 function isTrainedGround(hex) {
   const color = toLch(hex);
-  return (color.L > 0.86 && color.C < 0.05) || (color.L < 0.26 && color.C < 0.05) || isPurpleBlue(color);
+  const pale = color.L > 0.86 && (color.C < 0.015 || (isYellowish(color) && color.C < 0.06));
+  return pale || (color.L < 0.26 && color.C < 0.05) || isPurpleBlue(color);
 }
 
+// Grounds for a scene.
 const GROUNDS = {
   // Light enough that dark text reads at 7:1.
   strong: ({ L, C, H }) => {
@@ -113,16 +119,34 @@ const TYPES = [
   { name: "Hepta Slab", file: "hepta-slab", family: "Hepta Slab", css: "font-weight: 800; letter-spacing: -0.03em; line-height: 1.05;", size: 0.78 },
   { name: "Caprasimo", file: "caprasimo", family: "Caprasimo", css: "font-weight: 400; letter-spacing: -0.01em; line-height: 1;", size: 0.88 }
 ];
+// Pages are read and used, so their titles are quieter than a scene's.
+const PAGE_TYPES = {
+  calm: [
+    { name: "Gabarito", file: "gabarito", family: "Gabarito", css: "font-weight: 600; letter-spacing: -0.01em; line-height: 1.1;", size: 1, round: 14 },
+    { name: "Familjen Grotesk", file: "familjen-grotesk", family: "Familjen Grotesk", css: "font-weight: 700; letter-spacing: -0.025em; line-height: 1.08;", size: 1.05, round: 6 },
+    { name: "Anybody", file: "anybody", family: "Anybody", css: "font-weight: 650; font-stretch: 112%; letter-spacing: -0.02em; line-height: 1.1;", size: 0.86, round: 10 },
+    { name: "Caprasimo", file: "caprasimo", family: "Caprasimo", css: "font-weight: 400; letter-spacing: -0.005em; line-height: 1.1;", size: 0.92, round: 18 }
+  ],
+  bold: [
+    { name: "Big Shoulders", file: "big-shoulders", family: "Big Shoulders", css: "font-weight: 800; letter-spacing: 0; line-height: 1;", size: 1.35, round: 4 },
+    { name: "Anybody, wide", file: "anybody", family: "Anybody", css: "font-weight: 800; font-stretch: 130%; letter-spacing: -0.02em; line-height: 1.05;", size: 0.86, round: 0 },
+    { name: "Hepta Slab", file: "hepta-slab", family: "Hepta Slab", css: "font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;", size: 0.88, round: 8 },
+    { name: "Gabarito, heavy", file: "gabarito", family: "Gabarito", css: "font-weight: 800; letter-spacing: -0.015em; line-height: 1.05;", size: 1.1, round: 20 }
+  ]
+};
+const MOODS = { calm: { pale: [0.95, 0.03], deep: [0.28, 0.055] }, bold: { pale: [0.89, 0.085], deep: [0.3, 0.1] } };
 const BODY = { file: "familjen-grotesk", family: "Familjen Grotesk" };
 
 const LAYOUTS = {
   page: [
-    { id: "counted", idea: "Draw what runs out or adds up as that many shapes, one full-width band per item; the shapes are the control." },
-    { id: "next", idea: "The next or current item fills two thirds of the screen at poster size with its action; the rest is a strip beside it." },
-    { id: "axis", idea: "Time, distance or amount is an axis across the screen; items sit where they fall, sized by how long or how much." },
-    { id: "place", idea: "The screen is a plan of the real place (floor, table, shelf, board); items sit where they are in life." },
-    { id: "sentence", idea: "The main task is one large sentence the user completes, with the inputs inside it; the results answer below." },
-    { id: "wall", idea: "Edge-to-edge tiles with no gaps, sized by importance; the biggest one holds the main action." }
+    { id: "agenda", idea: "One list in time or importance order: when or how much stands large at the left, the action sits at the right, and the item that matters now is bigger than the rest." },
+    { id: "split", idea: "A side of full color holds the name, the one number that matters and the main action; the list is beside it." },
+    { id: "counted", idea: "What runs out or adds up is drawn as that many small dots in each row, so the state shows without reading." }
+  ],
+  tool: [
+    { id: "stage", idea: "The board is the page: centered and as large as the window allows, with one thin line above for the name and numbers." },
+    { id: "desk", idea: "The board on one side, a side of full color on the other with the name, the numbers and the controls." },
+    { id: "frame", idea: "The page is full color and the board sits in it like a picture in a frame, with the numbers at its left and right." }
   ],
   scene: [
     { id: "horizon", idea: "A scene fills the frame edge to edge in near, middle and far layers; the name stands inside it." },
@@ -169,6 +193,7 @@ function problemWith(things) {
   if (things.length < 3) return `${things.length} thing(s) given; name 3 or 4 real things from the subject.`;
   const usable = things.filter((thing) => thing.color.C >= 0.045 && !isPurpleBlue(thing.color));
   if (usable.length < 2) return "Fewer than two things have a color that can fill a page (greys, creams and purple-blue cannot). Name others: what people there touch, wear, eat or stand on.";
+  if (usable.every((thing) => isYellowish(thing.color))) return "Every thing is yellow, orange or brown. Add one that is green, blue, red or pink.";
   if (!usable.some((a) => usable.some((b) => hueGap(a.color.H, b.color.H) >= 40))) return "The colors are all close to each other. Swap one for a thing of a different color.";
   return null;
 }
@@ -191,7 +216,56 @@ function makeLook(thing, ground, others, type, layout) {
   };
 }
 
-function makeLooks(things, kind, seed) {
+// The page palette: neutrals carry a little of the thing's hue; full color is kept for one block and the buttons.
+function makePageLook(thing, ground, others, type, layout, mood) {
+  const { H } = thing.color;
+  const deep = ground === "deep";
+  const [paleL, paleC] = MOODS[mood].pale;
+  const [deepL, deepC] = MOODS[mood].deep;
+  const bg = deep ? toHex(deepL, deepC, H) : ground === "pale" ? toHex(paleL, paleC, H) : toHex(0.975, isYellowish(thing.color) ? 0.002 : 0.008, H);
+  const surface = deep ? toHex(deepL + 0.07, deepC, H) : toHex(0.995, 0.003, H);
+  const byGap = [...others].filter((item) => item.color.C >= 0.045 && !isPurpleBlue(item.color)).sort((a, b) => hueGap(b.color.H, H) - hueGap(a.color.H, H));
+  const full = (color) => (isYellowish(color) ? toHex(0.8, Math.max(0.13, color.C), color.H) : toHex(deep ? 0.42 : Math.min(0.5, Math.max(0.38, color.L)), Math.max(0.09, color.C), color.H));
+  // Calm is one hue and a button color; bold brings a second thing in as the block.
+  const brandOf = ground === "band" || mood === "calm" ? thing : byGap[byGap.length - 1] || thing;
+  const brand = full(brandOf.color);
+  const both = (hue, chroma, start, step, min) => {
+    for (let L = start; L > 0.1 && L < 0.99; L += step) {
+      const hex = toHex(L, chroma, hue);
+      if (contrast(hex, bg) >= min && contrast(hex, surface) >= min) return hex;
+    }
+    return deep ? "#ffffff" : "#000000";
+  };
+  const [from, step] = deep ? [0.72, 0.01] : [0.58, -0.01];
+  // A yellow dark enough to be a button on a pale page is mud, so there the next thing is asked.
+  const able = byGap.filter((item) => deep || !isYellowish(item.color));
+  const actor = able.find((item) => item !== brandOf) || able[0] || (deep || !isYellowish(thing.color) ? thing : null);
+  const ink = deep ? toHex(0.96, 0.015, H) : toHex(0.23, 0.035, H);
+  const action = actor ? both(actor.color.H, Math.max(0.12, Math.min(0.19, actor.color.C)), from, step, 4.5) : ink;
+  const inkOn = (hex) => (contrast("#ffffff", hex) >= 4.5 ? "#ffffff" : toHex(0.2, 0.04, toLch(hex).H));
+  return {
+    thing: thing.name, ground, mood, type: type.name, layout: layout.id, idea: layout.idea, round: type.round,
+    colors: {
+      ground: bg, surface, ink, quiet: both(H, 0.03, deep ? 0.74 : 0.5, step, 4.5), line: deep ? toHex(deepL + 0.17, deepC, H) : toHex(ground === "pale" ? paleL - 0.08 : 0.89, 0.025, H),
+      brand, "brand-ink": inkOn(brand), action, "action-ink": inkOn(action), good: both(150, 0.12, from, step, 4.5), bad: both(27, 0.17, from, step, 4.5)
+    }
+  };
+}
+
+function makePageLooks(things, kind, seed, mood) {
+  const random = randomFrom(seed);
+  const usable = shuffled(things.filter((thing) => thing.color.C >= 0.045 && !isPurpleBlue(thing.color)), random);
+  const cool = usable.filter((thing) => !isYellowish(thing.color));
+  const types = shuffled(PAGE_TYPES[mood], random);
+  const layouts = shuffled(LAYOUTS[kind], random);
+  // The band takes a thing the two tinted grounds leave over: that is where a yellow or a brick is at its best.
+  const from = { pale: cool[0], deep: cool[1 % cool.length] };
+  from.band = usable.find((thing) => thing !== from.pale && thing !== from.deep) || usable.find((thing) => thing !== from.pale) || usable[0];
+  return shuffled(Object.keys(from), random).map((ground, i) => makePageLook(from[ground], ground, things.filter((item) => item !== from[ground]), types[i], layouts[i], mood));
+}
+
+function makeLooks(things, kind, seed, mood = "calm") {
+  if (kind !== "scene") return makePageLooks(things, kind, seed, mood);
   const random = randomFrom(seed);
   const usable = shuffled(things.filter((thing) => thing.color.C >= 0.045 && !isPurpleBlue(thing.color)), random);
   const types = shuffled(TYPES, random).filter((type, i, all) => all.findIndex((other) => other.file === type.file) === i);
@@ -208,7 +282,7 @@ function makeLooks(things, kind, seed) {
 }
 
 // ---------- the files a look turns into ----------
-const typeOf = (look) => TYPES.find((type) => type.name === look.type);
+const typeOf = (look) => (look.mood ? PAGE_TYPES[look.mood] : TYPES).find((type) => type.name === look.type);
 
 function fontFace(family, file, folder) {
   const range = file === "anybody" ? "font-weight: 100 900; font-stretch: 50% 150%;" : file === "gabarito" ? "font-weight: 400 900;" : file === "familjen-grotesk" ? "font-weight: 400 700;" : file === "caprasimo" ? "font-weight: 400;" : "font-weight: 800;";
@@ -217,18 +291,23 @@ function fontFace(family, file, folder) {
 
 function lookCss(look) {
   const type = typeOf(look);
-  const colors = Object.entries(look.colors).map(([name, hex]) => `  --${name}: ${hex};`).join("\n");
+  const colors = Object.entries(look.mood ? { ...look.colors, head: look.colors[look.ground === "band" ? "brand" : "ground"], "head-ink": look.colors[look.ground === "band" ? "brand-ink" : "ink"] } : look.colors).map(([name, hex]) => `  --${name}: ${hex};`).join("\n");
   return `/* Look from uca-look: ground from "${look.thing.replace(/\*\//g, "")}". Change colors here, not in the pages. */
 ${fontFace(type.family, type.file, "fonts")}
-${fontFace(BODY.family, BODY.file, "fonts")}
-:root {
+${type.file === BODY.file ? "" : `${fontFace(BODY.family, BODY.file, "fonts")}\n`}:root {
 ${colors}
   --display: "${type.family}", "Arial Black", sans-serif;
   --text: "${BODY.family}", "Trebuchet MS", sans-serif;
-  --type-size: ${type.size};
+  --type-size: ${type.size};${look.mood ? `\n  --round: ${look.round}px;` : ""}
 }
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--ground); color: var(--ink); font: 1.0625rem/1.4 var(--text); }
+${look.mood ? pageBase(type) : sceneBase(type)}
+/* Layout "${look.layout}": ${look.idea} */
+${LAYOUT_CSS[look.layout] || SCENE_CSS}
+`;
+}
+
+const sceneBase = (type) => `body { margin: 0; background: var(--ground); color: var(--ink); font: 1.0625rem/1.4 var(--text); }
 p { margin: .3em 0 0; }
 h1, h2, .display { margin: 0; font-family: var(--display); ${type.css} }
 h2 { font-size: calc(clamp(1.5rem, 2.4vw, 2.1rem) * var(--type-size)); }
@@ -236,59 +315,83 @@ button, .action { background: var(--action); color: var(--action-ink); font: 700
 .block { background: var(--block); color: var(--block-ink); --good: var(--block-ink); --bad: var(--block-ink); }
 .block button { background: var(--block-ink); color: var(--block); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-
-/* Layout "${look.layout}": ${look.idea} */
-${LAYOUT_CSS[look.layout] || SCENE_CSS}
 `;
-}
 
-// Each layout idea as working CSS and a starter page with the product's own rows, so the idea arrives built, not
-// described. The CSS is phone first; the wide arrangement starts at 760px.
+// Everything a small product needs, so its pages add little CSS of their own.
+const pageBase = (type) => `body { margin: 0; background: var(--ground); color: var(--ink); font: 1.0625rem/1.5 var(--text); font-variant-numeric: tabular-nums; }
+h1, h2, h3, .display { margin: 0; font-family: var(--display); ${type.css} text-wrap: balance; overflow-wrap: anywhere; }
+h1 { font-size: ${BIG(2, 4, 3.1)}; }
+h2 { font-size: calc(1.3rem * var(--type-size)); }
+p { margin: .2em 0 0; }
+.quiet { color: var(--quiet); }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+button, .action { background: var(--action); color: var(--action-ink); font: 600 1rem/1.2 var(--text); border: 1.5px solid var(--action); border-radius: calc(var(--round) * .7); min-height: 44px; padding: .6rem 1.15rem; cursor: pointer; }
+button.plain { background: none; color: inherit; border-color: currentColor; }
+button:disabled { background: none; color: var(--quiet); border-color: var(--line); cursor: default; }
+label { display: grid; gap: .3rem; font-weight: 600; }
+input, select, textarea { width: 100%; min-height: 44px; font: inherit; font-weight: 400; color: var(--ink); background: var(--surface); border: 1.5px solid var(--quiet); border-radius: calc(var(--round) * .7); padding: .5rem .8rem; }
+input:is([type=checkbox], [type=radio]) { width: 1.4rem; min-height: 1.4rem; padding: 0; accent-color: var(--action); }
+form { display: grid; gap: 1rem; }
+dialog, .panel { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--round); padding: 1.5rem; }
+.side { background: var(--brand); color: var(--brand-ink); }
+:is(.side, .head) > * { max-width: 100%; }
+.side :is(button, .action) { background: var(--brand-ink); color: var(--brand); border-color: var(--brand-ink); }
+.side button.plain, .head button.plain { background: none; color: inherit; border-color: currentColor; }
+.side :is(.quiet, .good, .bad) { color: inherit; }
+.figure { margin: 0; }
+.figure b { display: block; font: 1rem/1 var(--display); ${type.css} font-size: calc(2.6rem * var(--type-size)); }
+.head { background: var(--head); color: var(--head-ink); padding: clamp(1.5rem, 4vw, 3rem) max(1.25rem, calc((100% - 60rem) / 2)) clamp(1.25rem, 3vw, 2.25rem); }
+.body { padding: 1.5rem max(1.25rem, calc((100% - 60rem) / 2)) 4rem; display: grid; gap: 1.5rem; }
+.rows { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--round); }
+.rows > li { padding: 1.1rem clamp(1.1rem, 2.5vw, 1.75rem); display: grid; gap: .4rem 1.75rem; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.rows > li + li { border-top: 1px solid var(--line); }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
+:is(.side, .head) :focus-visible { outline-color: currentColor; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }`;
+
+// Each layout as working CSS and a starter page with the product's own rows, so it arrives built, not described. The
+// CSS is phone first; the wide arrangement starts at 760px.
 const BIG = (min, vw, max) => `calc(clamp(${min}rem, ${vw}vw, ${max}rem) * var(--type-size))`;
 const LAYOUT_CSS = {
-  counted: `h1 { font-size: ${BIG(2.6, 7, 6)}; padding: 1.25rem clamp(1rem, 3vw, 3rem) .75rem; }
-.bands { list-style: none; margin: 0; padding: 0; }
-.bands > li { display: grid; gap: .75rem 1.5rem; padding: 1.1rem clamp(1rem, 3vw, 3rem); border-top: 3px solid; align-items: center; }
-.units { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
-.units > * { height: clamp(2.75rem, 9vh, 5.5rem); border: 3px solid var(--ink); }
-.units > .taken { background: var(--ink); }
-.units > .next { background: var(--block); }
-@media (min-width: 760px) { .bands > li { grid-template-columns: minmax(12rem, 1fr) 3fr auto; } }`,
-  next: `main { min-height: 100svh; display: grid; }
-.lead { padding: clamp(1.25rem, 3.5vw, 3.5rem); align-content: center; display: grid; gap: 1.25rem; justify-items: start; }
-.lead h1 { font-size: ${BIG(3.6, 13, 12)}; overflow-wrap: anywhere; }
-.lead p { font-size: clamp(1.15rem, 2vw, 1.6rem); margin: 0; }
-.lead button { font-size: 1.4rem; padding: 1rem 1.75rem; }
-.strip { list-style: none; margin: 0; padding: 0; display: grid; }
-.strip > li { padding: 1.25rem clamp(1.25rem, 2.5vw, 2rem); border-bottom: 3px solid; align-content: center; }
-@media (min-width: 760px) { main { grid-template-columns: 2fr 1fr; } }`,
-  axis: `h1 { font-size: ${BIG(2.6, 7, 6)}; padding: 1.25rem clamp(1rem, 3vw, 3rem) .75rem; }
-.axis { list-style: none; margin: 0; padding: 0 clamp(1rem, 3vw, 3rem) 2rem; display: grid; gap: 6px; border-top: 5px solid; }
-.axis > li { padding: 1rem; min-height: calc(var(--long) * 3rem); }
-@media (min-width: 760px) { .axis { grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(8.5rem, auto); } .axis > li { grid-column: var(--at) / span var(--long); min-height: 0; } }`,
-  place: `h1 { font-size: ${BIG(2.6, 7, 6)}; padding: 1.25rem clamp(1rem, 3vw, 3rem) .75rem; }
-.plan { list-style: none; margin: 0 clamp(1rem, 3vw, 3rem) 2rem; padding: 10px; display: grid; gap: 10px; border: 6px solid; }
-.plan > li { padding: 1rem; min-height: 6rem; }
-@media (min-width: 760px) { .plan { grid-template: repeat(6, minmax(5.5rem, 13vh)) / repeat(12, 1fr); } .plan > li { grid-column: var(--x) / span var(--w); grid-row: var(--y) / span var(--h); min-height: 0; } }`,
-  sentence: `body { min-height: 100svh; display: grid; grid-template: 1fr auto / minmax(0, 1fr); }
-.ask { min-width: 0; padding: clamp(1.25rem, 4vw, 4rem); align-content: center; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; justify-items: start; }
-.ask h1 { font-size: ${BIG(2, 5.5, 5)}; line-height: 1.25; }
-.ask :is(input, select) { font: inherit; color: inherit; background: none; border: 0; border-bottom: .07em solid; padding: 0; max-width: 100%; border-radius: 0; field-sizing: content; }
-.ask > * { max-width: 100%; }
-.ask button { font-size: 1.4rem; padding: 1rem 1.75rem; }
-.answers { list-style: none; margin: 0; padding: 1.75rem clamp(1.25rem, 4vw, 4rem); display: grid; gap: 1.25rem 2.5rem; }
-@media (min-width: 760px) { .answers { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); } }`,
-  wall: `.wall { list-style: none; margin: 0; padding: 0; min-height: 100svh; display: grid; grid-auto-rows: minmax(9rem, auto); }
-.wall > li { padding: clamp(1.1rem, 2.5vw, 2.25rem); }
-.wall > li:nth-child(4n + 2) { background: var(--block); color: var(--block-ink); }
-.wall > li:nth-child(4n + 3) { background: var(--action); color: var(--action-ink); }
-.wall > li:nth-child(4n + 4) { background: var(--ink); color: var(--ground); }
-.wall button { margin-top: 1.25rem; }
-.wall > li:first-child h1 { font-size: ${BIG(3.2, 8.5, 9)}; overflow-wrap: anywhere; }
-@media (min-width: 760px) { .wall { grid-template-columns: 1fr 1fr 1.2fr; } .wall > li:first-child { grid-column: span 2; grid-row: span 2; } .wall > li:nth-child(4n + 4) { grid-column: span 3; } }`
+  agenda: `.agenda .when { grid-column: 1 / -1; font-weight: 600; color: var(--quiet); }
+.agenda > .now { padding-block: 1.75rem; }
+.agenda > .now h2 { font-size: calc(1.9rem * var(--type-size)); }
+.agenda > .now .when { color: var(--ink); }
+.agenda > li:not(.now) button { background: none; color: var(--action); }
+@media (min-width: 760px) { .agenda > li { grid-template-columns: 11rem minmax(0, 1fr) auto; } .agenda .when { grid-column: auto; font-size: 1.15rem; } }`,
+  split: `.split > .side { padding: clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2.75rem); display: grid; gap: 1.25rem; align-content: start; justify-items: start; }
+.split > .body { padding: clamp(1.25rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3.5rem) 4rem; align-content: start; }
+.split > .body > * { width: 100%; max-width: 52rem; }
+@media (min-width: 760px) { .split { display: grid; grid-template-columns: minmax(17rem, 30%) minmax(0, 1fr); } .split > .side { position: sticky; top: 0; height: 100svh; overflow: auto; grid-template-rows: auto 1fr auto; } .split > .side > .figure { align-self: end; } }`,
+  counted: `.counted > li > button { grid-row: 1; grid-column: 2; }
+.dots { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.dots > * { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid var(--action); }
+.dots > .taken { background: var(--action); }
+@media (min-width: 760px) { .counted > li { grid-template-columns: minmax(0, 1fr) minmax(0, 14rem) auto; } .dots { grid-column: auto; } .counted > li > button { grid-column: 3; } }`,
+  stage: `.stage { min-height: 100svh; padding: 0 1.25rem 1.5rem; display: grid; gap: 1rem; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; }
+.stage > * { width: min(100%, calc((100svh - 13rem) * var(--ratio))); min-width: min(100%, 20rem); }
+.stage > .bar { justify-self: stretch; width: auto; margin-inline: -1.25rem; padding: .9rem max(1.25rem, calc((100% - 60rem) / 2)); background: var(--head); color: var(--head-ink); display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; align-items: baseline; }
+.stage > .bar h1 { margin-right: auto; font-size: calc(1.9rem * var(--type-size)); }
+.stage > .bar .figure { display: flex; gap: .5rem; align-items: baseline; }
+.stage > .bar .figure b { order: 1; font-size: calc(1.5rem * var(--type-size)); }`,
+  desk: `.desk > .body { padding: 1.25rem; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; }
+.desk .board { width: min(100%, calc((100svh - 3rem) * var(--ratio))); }
+.desk > .side { padding: 1.25rem clamp(1.25rem, 3vw, 2.5rem); display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; }
+@media (min-width: 760px) { .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 24%); min-height: 100svh; } .desk > .side { order: 1; padding-block: 2.5rem; flex-direction: column; align-items: start; } .desk > .side > .tools { margin-top: auto; } }
+@media (max-width: 759px) { .desk h1 { width: 100%; font-size: calc(1.6rem * var(--type-size)); } .desk .figure b { font-size: calc(1.5rem * var(--type-size)); } .desk > .side { padding-block: 1rem; } }`,
+  frame: `.frame { min-height: 100svh; padding: 1.25rem; display: grid; gap: 1rem 2.5rem; grid-template-columns: 1fr 1fr; align-content: center; }
+.frame > :is(h1, .board, .tools) { grid-column: 1 / -1; justify-self: center; text-align: center; }
+.frame > .board { width: min(100%, calc((100svh - 13rem) * var(--ratio))); border: 0; }
+@media (min-width: 760px) { .frame { grid-template-columns: 1fr auto 1fr; align-items: center; } .frame > .board { grid-column: 2; grid-row: 2; width: min(60vw, calc((100svh - 13rem) * var(--ratio))); } .frame > .figure { grid-row: 2; } .frame > .figure:first-of-type { text-align: right; } }`
 };
+const BOARD_CSS = `
+:root { --ratio: 1; } /* width divided by height of the board */
+.board { display: block; aspect-ratio: var(--ratio); background: var(--surface); border: 1px solid var(--line); border-radius: var(--round); }
+.tools { display: flex; flex-wrap: wrap; gap: .75rem; }`;
+for (const id of ["stage", "desk", "frame"]) LAYOUT_CSS[id] += BOARD_CSS;
 // The class each layout is recognized by; a page without it left the layout.
-const MARK = { counted: "bands", next: "strip", axis: "axis", place: "plan", sentence: "ask", wall: "wall" };
+const MARK = { agenda: "agenda", split: "split", counted: "dots", stage: "stage", desk: "desk", frame: "frame" };
 const SCENE_CSS = `.scene { position: relative; height: 100svh; overflow: hidden; }
 .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scene > h1 { position: absolute; margin: 0; left: 4vw; right: 4vw; bottom: 5vh; font-size: ${BIG(2.6, 11, 11)}; }`;
@@ -318,14 +421,16 @@ function starterBody(look, state) {
   const words = (row, tag = "h2") => `<${tag}>${escapeHtml(row.title)}</${tag}>${row.note ? `<p>${escapeHtml(row.note)}</p>` : ""}`;
   const button = "<button>Go</button>";
   const list = (cls, items, each) => `<ul class="${cls}">\n${items.map((row, i) => `  ${each(row, i)}`).join("\n")}\n</ul>`;
-  const spots = [[1, 1, 5, 3], [6, 1, 3, 3], [9, 1, 4, 6], [1, 4, 8, 3]];
+  const head = `<header class="head"><h1>${name}</h1><p>One line that says what to do here.</p></header>`;
+  const figures = '<p class="figure"><b>12</b> Now</p>\n<p class="figure"><b>48</b> Best</p>';
+  const tools = (cls = "") => `<div class="tools"><button${cls}>Go</button></div>`;
   switch (look.layout) {
-    case "counted": return `<h1>${name}</h1>\n${list("bands", rows, (row, i) => `<li><div>${words(row)}</div><div class="units">${Array.from({ length: 10 }, (_, n) => `<i${n < 8 - i * 2 ? ' class="taken"' : n === Math.max(0, 8 - i * 2) ? ' class="next"' : ""}></i>`).join("")}</div>${button}</li>`)}`;
-    case "next": return `<main>\n<section class="lead"><p>${name}</p>${words(rows[0], "h1")}${button}</section>\n${list("strip block", rows.slice(1), (row) => `<li>${words(row)}</li>`)}\n</main>`;
-    case "axis": return `<h1>${name}</h1>\n${list("axis", rows, (row, i) => `<li class="block" style="--at:${1 + ((i * 3) % 9)};--long:${3 + (i % 2)}">${words(row)}</li>`)}`;
-    case "place": return `<h1>${name}</h1>\n${list("plan", rows.slice(0, 4), (row, i) => `<li class="block" style="--x:${spots[i][0]};--y:${spots[i][1]};--w:${spots[i][2]};--h:${spots[i][3]}">${words(row)}</li>`)}`;
-    case "sentence": return `<form class="ask"><p>${name}</p><h1><input aria-label="first" value="${escapeHtml(rows[0].title)}"> <input aria-label="second" value="${escapeHtml(rows[0].note || rows[1].title)}"></h1>${button}</form>\n${list("answers block", rows.slice(1, 4), (row) => `<li>${words(row)}</li>`)}`;
-    case "wall": return list("wall", [{ title: state.name, note: rows[0].title }, ...rows.slice(0, 3)], (row, i) => `<li>${words(row, i ? "h2" : "h1")}${i ? "" : button}</li>`);
+    case "agenda": return `${head}\n<main class="body">\n${list("rows agenda", rows, (row, i) => `<li${i ? "" : ' class="now"'}><span class="when">${escapeHtml(row.note || row.title)}</span><div><h2>${escapeHtml(row.title)}</h2></div>${button}</li>`)}\n</main>`;
+    case "split": return `<div class="split">\n<header class="side"><h1>${name}</h1><p>One line that says what to do here.</p><p class="figure"><b>${rows.length}</b> The number that matters</p></header>\n<main class="body">\n${list("rows", rows, (row) => `<li><div>${words(row)}</div>${button}</li>`)}\n</main>\n</div>`;
+    case "counted": return `${head}\n<main class="body">\n${list("rows counted", rows, (row, i) => `<li><div>${words(row)}</div><div class="dots" role="img" aria-label="${Math.max(1, 8 - i * 2)} of 10">${Array.from({ length: 10 }, (_, n) => `<i${n < Math.max(1, 8 - i * 2) ? ' class="taken"' : ""}></i>`).join("")}</div>${button}</li>`)}\n</main>`;
+    case "stage": return `<main class="stage">\n<header class="bar"><h1>${name}</h1>${figures}</header>\n<canvas class="board"></canvas>\n${tools()}\n</main>`;
+    case "desk": return `<main class="desk">\n<div class="side"><h1>${name}</h1>${figures}\n${tools()}</div>\n<div class="body"><canvas class="board"></canvas></div>\n</main>`;
+    case "frame": return `<main class="frame side">\n<h1>${name}</h1>\n${figures}\n<canvas class="board"></canvas>\n${tools()}\n</main>`;
     default: return `<main class="scene">\n<svg viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCENES[look.layout]}</svg>\n<h1${SCENE_NAME[look.layout] ? ` style="${SCENE_NAME[look.layout]}"` : ""}>${name}</h1>\n</main>`;
   }
 }
@@ -349,7 +454,7 @@ function copyFonts(files, folder) {
 }
 
 function options(argv) {
-  const known = new Set(["--name", "--things", "--rows", "--kind", "--seed", "--pick", "--out"]);
+  const known = new Set(["--name", "--things", "--rows", "--kind", "--mood", "--seed", "--pick", "--out"]);
   const found = {};
   for (let i = 0; i < argv.length; i += 2) {
     if (!known.has(argv[i]) || argv[i + 1] === undefined) return null;
@@ -358,7 +463,7 @@ function options(argv) {
   return found;
 }
 
-const USAGE = `Usage: node scripts/uca-look.cjs --name "<product>" --things "<thing> #hex, <thing> #hex, <thing> #hex" [--rows "<title>, <detail>; ..."] [--kind page|scene]
+const USAGE = `Usage: node scripts/uca-look.cjs --name "<product>" --things "<thing> #hex, <thing> #hex, <thing> #hex" [--rows "<title>, <when or how much>; ..."] [--kind page|tool|scene] [--mood calm|bold]
        node scripts/uca-look.cjs --pick <1-3> --out <folder of the page>
 Three looks from the subject's own things, with a preview; then the picked one as look.css and fonts.`;
 
@@ -382,9 +487,9 @@ function pick(found, root, io) {
   if (started) fs.writeFileSync(page, starterPage(look, state, "look.css"));
   fs.writeFileSync(path.join(root, WORK, "picked.json"), `${JSON.stringify(look, null, 2)}\n`);
   const shown = path.relative(root, path.join(out, "look.css")).split(path.sep).join("/");
-  io.out(`Wrote ${shown} (colors, type and the "${look.layout}" layout) and fonts/ beside it. Variables: ${Object.keys(look.colors).map((name) => `--${name}`).join(", ")}, --display, --text; add no other color.
+  io.out(`Wrote ${shown} (colors, type and the "${look.layout}" layout) and fonts/ beside it. Variables: ${Object.keys(look.colors).map((name) => `--${name}`).join(", ")}, --display, --text${look.mood ? ", --round" : ""}; add no other color.${look.mood ? "\nIt also styles forms, messages (.good, .bad, .quiet), .panel, dialog and .rows: write only the CSS that is missing. Full color stays in one place (.side or .head)." : ""}
 Layout: ${look.idea}
-${started ? `Wrote ${path.posix.join(path.posix.dirname(shown), "index.html")}, a working start in this layout: edit it into the main screen, do not replace it.` : "There is an index.html already: move its main screen onto the markup below."} Keep its list and item classes when a script renders the real data, one item per <li>, and keep it full width; the design check looks for them. If the layout cannot hold the main task, say so and arrange for the task.
+${started ? `Wrote ${path.posix.join(path.posix.dirname(shown), "index.html")}, a working start in this layout: edit it into the main screen, do not replace it.` : "There is an index.html already: move its main screen onto the markup below."} Keep its classes when a script renders the real data; the design check looks for them. If the layout cannot hold the main task, say so and arrange for the task.
 
 ${starterBody(look, state)}`);
   return 0;
@@ -398,7 +503,8 @@ function run(argv, root = process.cwd(), io = { out: (text) => console.log(text)
   const found = options(argv);
   if (found && found.pick) return pick(found, root, io);
   const kind = (found && found.kind) || "page";
-  if (!found || !found.name || !found.things || !LAYOUTS[kind]) {
+  const mood = (found && found.mood) || "calm";
+  if (!found || !found.name || !found.things || !LAYOUTS[kind] || !MOODS[mood]) {
     io.err(USAGE);
     return 2;
   }
@@ -417,7 +523,7 @@ function run(argv, root = process.cwd(), io = { out: (text) => console.log(text)
     const [title, ...rest] = text.split(",");
     return { title: title.trim(), note: rest.join(",").trim() };
   });
-  const state = { name: found.name, kind, seed, rows: rows.length ? rows : [{ title: found.name, note: "" }], looks: makeLooks(things, kind, seed) };
+  const state = { name: found.name, kind, seed, rows: rows.length ? rows : [{ title: found.name, note: "" }], looks: makeLooks(things, kind, seed, mood) };
   const work = path.join(root, WORK);
   copyFonts([...new Set([...state.looks.map((look) => typeOf(look).file), BODY.file])], path.join(work, "fonts"));
   fs.writeFileSync(path.join(work, "looks.json"), `${JSON.stringify(state, null, 2)}\n`);
@@ -433,4 +539,4 @@ function run(argv, root = process.cwd(), io = { out: (text) => console.log(text)
 
 if (require.main === module) process.exitCode = run(process.argv.slice(2));
 
-module.exports = { GROUNDS, LAYOUTS, MARK, TYPES, contrast, distance, isTrainedGround, lookCss, makeLooks, parseThings, problemWith, run, starterBody, starterPage, toLch };
+module.exports = { GROUNDS, LAYOUTS, MARK, PAGE_TYPES, TYPES, contrast, distance, isTrainedGround, lookCss, makeLooks, parseThings, problemWith, run, starterBody, starterPage, toLch };
