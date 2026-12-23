@@ -28,7 +28,7 @@ const path = require("node:path");
 
 const MAX_READ_BYTES = 400_000;
 const MAX_FILES = 3000;
-const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".next", ".nuxt", "coverage", ".venv", "venv", "__pycache__", "target", "vendor", ".uca", ".agents", ".claude", ".cursor", ".opencode", ".idea", ".vscode", ".cache"]);
+const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".next", ".nuxt", "coverage", ".venv", "venv", "__pycache__", "target", "vendor", ".uca", ".uca-workspace", ".agents", ".claude", ".cursor", ".opencode", ".idea", ".vscode", ".cache"]);
 const SKIP_PATH = /(^|\/)(tests?|__tests__|spec|e2e|fixtures?|__fixtures__|mocks?)(\/|$)/;
 const PAGE = /\.html?$/i;
 const APP_CODE = /\.(jsx|tsx|js|ts|mjs)$/;

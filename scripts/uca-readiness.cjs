@@ -145,7 +145,7 @@ function hasCode(root) {
       seen += 1;
       if (entry.isSymbolicLink()) continue;
       if (entry.isDirectory()) {
-        if (!["node_modules", ".git", "dist", "build", ".venv", "venv", "__pycache__", ".agents", ".uca"].includes(entry.name)) stack.push(path.join(dir, entry.name));
+        if (!["node_modules", ".git", "dist", "build", ".venv", "venv", "__pycache__", ".agents", ".uca", ".uca-workspace"].includes(entry.name)) stack.push(path.join(dir, entry.name));
       } else if (/\.([cm]?[jt]sx?|py)$/.test(entry.name)) return true;
     }
   }
