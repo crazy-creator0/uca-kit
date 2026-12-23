@@ -357,13 +357,13 @@ test("a feature asked after a build goes into plan.md as its next R when a plan 
   assert.match(read(".agents/workflows/feature-development.md"), /If `\.uca\/chain\/plan\.md` exists, they become its next R, marked "\(changed\)", in a part, with a checks\.md line\./);
 });
 
-// v0.4 thin slice (15 Dec 2026): the plan talk stays in the user's chat; Builder and Tester run as capped subagents
-// that read only their card and the handoffs. One generic line, no host-specific agent files.
-test("with subagents, the build runs by the Conductor card: Builder and Tester as capped subagents, the Planner in the chat", () => {
+// 23 Dec 2026: Builder and Tester as subagents lost to one context (benchmarks/agent-eval/v0.4-conductor), so no build
+// step sends a model to the Conductor card. The card stays for a user who asks for the split.
+test("a build stays in one context; the Conductor card is only for a user who asks", () => {
   const conductor = read(".agents/cards/conductor.md");
   assert.match(conductor, /Planner in this chat, then the user's "go ahead"/);
   assert.match(conductor, /Builder and Tester each run as one subagent, given only its card path, `\.uca\/chain\/` and its part; at most 30 tool calls; it ends after writing its handoff\. You read only that handoff; subagents never call each other\./);
-  for (const file of [".agents/workflows/new-project/steps.md", ".agents/workflows/new-project/small.md", ".agents/packs/new-app.md", ".agents/packs/small-build.md"]) assert.match(read(file), /If your tool can start subagents, run the build from here by `\.agents\/cards\/conductor\.md`\./, file);
+  for (const file of [".agents/workflows/new-project/steps.md", ".agents/workflows/new-project/small.md", ".agents/packs/new-app.md", ".agents/packs/small-build.md"]) assert.doesNotMatch(read(file), /cards\/conductor|subagent/, file);
 });
 
 // v0.4 run proof (23 Dec 2026): "R2 | script | PASS" for a check that never ran used to pass.
