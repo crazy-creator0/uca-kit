@@ -707,9 +707,21 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
         report.pass(where);
         if (focus.button) report.note(`after line ${step.number}, keyboard focus stays on ${focus.tag}: Space or Enter will press it again`);
       } else if (step.kind === "type") {
-        await page.fill(step.selector, step.text, { timeout: 3000 }).catch((error) => {
-          // "type #form input Asha" reads "#form" as the selector and "input Asha" as the text.
-          if (/not an <?input|not an input|HTMLInputElement/i.test(String(error.message))) throw new Error(`${step.selector} is not a field: name it with no space, such as #name or [name=phone]`);
+        // "type #form [name=phone] 98400" and "type [placeholder="Your name"] Asha": a selector may hold spaces, so the
+        // shortest one that names a field wins (23 Dec: this cost three of five Haiku builds a check round).
+        const words = `${step.selector} ${step.text}`.split(" ");
+        const choices = words.slice(1).map((_, index) => ({ selector: words.slice(0, index + 1).join(" "), text: words.slice(index + 1).join(" ") }));
+        const at = await settle(() => page.evaluate((selectors) => selectors.findIndex((selector) => {
+          try {
+            const target = document.querySelector(selector);
+            return Boolean(target) && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable);
+          } catch {
+            return false;
+          }
+        }), choices.map((choice) => choice.selector)), (found) => found >= 0);
+        const field = choices[at] || step;
+        await page.fill(field.selector, field.text, { timeout: 3000 }).catch((error) => {
+          if (/not an <?input|not an input|HTMLInputElement/i.test(String(error.message))) throw new Error(`${step.selector} is not a field; name one, such as #name or [name=phone]`);
           throw error;
         });
         report.pass(where);

@@ -133,21 +133,40 @@ async function startServer(command, cwd, url) {
     exited = true;
   });
   const until = Date.now() + START_WAIT_MS;
+  // "--page /owner" with no address: the port comes from PORT= in the start command or from what the app prints.
+  const address = () => {
+    if (!url.startsWith("/")) return url;
+    const port = (/\bPORT=["']?(\d{2,5})/.exec(command) || /(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1?\]):(\d{2,5})/.exec(log.join("")) || [])[1];
+    return port ? `http://localhost:${port}${url}` : null;
+  };
   while (Date.now() < until && !exited) {
-    if (await reachable(url)) return { child, ok: true, log };
+    const full = address();
+    if (full && await reachable(full)) return { child, ok: true, log, url: full };
     await new Promise((resolve) => setTimeout(resolve, 300));
   }
-  return { child, ok: false, log, exited };
+  return { child, ok: false, log, exited, url: address() || `${url} (no port seen: give the full address, http://localhost:PORT${url})` };
 }
 
-function stopServer(child) {
-  if (!child || child.exitCode !== null) return;
-  try {
-    if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
-    else process.kill(-child.pid, "SIGTERM");
-  } catch {
-    // Already stopped.
+// Stops the app and everything it started, then lets go of its pipes: an app that is slow to stop, or that went to the
+// background, kept this command from ending (23 Dec: one Haiku build hung for minutes).
+async function stopServer(child) {
+  if (!child) return;
+  const signal = (name) => {
+    try {
+      process.kill(-child.pid, name);
+      return true;
+    } catch {
+      return false; // Already stopped.
+    }
+  };
+  if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
+  else if (signal("SIGTERM")) {
+    for (let waited = 0; waited < 2000 && signal(0); waited += 100) await new Promise((resolve) => setTimeout(resolve, 100));
+    signal("SIGKILL");
   }
+  child.stdout.destroy();
+  child.stderr.destroy();
+  child.unref();
 }
 
 function readState(root) {
@@ -330,11 +349,11 @@ async function round(options, root) {
   try {
     if (options.start) {
       server = await startServer(options.start, dir, options.page);
-      if (server.ok) add("start", "PASS", `${options.start}, ${options.page} answers`);
-      else add("start", "FAIL", server.exited ? `${options.start} exited before ${options.page} answered` : `${options.page} did not answer in ${START_WAIT_MS / 1000} s`, tail(server.log.join("")));
+      if (server.ok) add("start", "PASS", `${options.start}, ${server.url} answers`);
+      else add("start", "FAIL", server.exited ? `${options.start} exited before ${server.url} answered` : `${server.url} did not answer in ${START_WAIT_MS / 1000} s`, tail(server.log.join("")));
     }
     if (pageOption && (!server || server.ok)) {
-      const page = /^https?:/.test(pageOption) ? pageOption : path.resolve(dir, pageOption);
+      const page = server ? server.url : /^https?:/.test(pageOption) ? pageOption : path.resolve(dir, pageOption);
       const args = [page];
       if (options.steps) args.push("--steps", path.resolve(root, options.steps));
       const result = runScript("uca-page-check.cjs", args, dir);
@@ -352,7 +371,7 @@ async function round(options, root) {
       }
     } else if (options.page) add("page", "SKIP", "the app did not start");
   } finally {
-    stopServer(server && server.child);
+    await stopServer(server && server.child);
   }
 
   if (options.ui.length) {
