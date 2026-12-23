@@ -69,6 +69,8 @@ test("a start command needs the page to wait for, and unknown flags are usage er
   assert.throws(() => parseArgs(["--fast"]), /Unknown argument/);
   assert.equal(run(["--fast"], os.tmpdir()).status, 2);
   assert.deepEqual(parseArgs(["--ui", "a", "--ui", "b", "--readiness"]).ui, ["a", "b"]);
+  const bare = parseArgs(["--ui", "--readiness"]);
+  assert.deepEqual([bare.ui, bare.readiness], [[null], true], "--ui with no path means the app's folder");
 });
 
 test("the new-build steps run the round as one command and keep every check", () => {

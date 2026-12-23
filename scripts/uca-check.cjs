@@ -36,7 +36,7 @@ function usage() {
   return `uca-check — one check round in one command, one short report
 
   node scripts/uca-check.cjs [--dir <app folder>] [--start "<start command>"] [--page <url or file>]
-       [--steps <steps file>] [--test "<test command>"] [--ui <file or folder>] [--readiness]
+       [--steps <steps file>] [--test "<test command>"] [--ui [file or folder]] [--readiness]
 
   --dir        the app's folder (default: here); tests, start and readiness run there
   --start      the command that starts the app; it is stopped when the round ends
@@ -44,7 +44,7 @@ function usage() {
                found by itself; an app that needs starting is reported as page NOT RUN)
   --steps      the user's steps for the page check (see uca-page-check.cjs --help)
   --test       the test command (default: npm test when package.json declares one)
-  --ui         UI files or folder for the design check
+  --ui         UI files or folder for the design check (no path: the app's folder)
   --readiness  also run readiness (once at the finish, not every round)
 
 A check that fails in two rounds in a row goes to .uca/private/next.md; move on and report it.
@@ -60,9 +60,10 @@ function parseArgs(argv) {
     if (arg === "--help" || arg === "-h") options.help = true;
     else if (arg === "--readiness") options.readiness = true;
     else if (arg === "--ui") {
-      const value = argv[++index];
-      if (!value) throw new UsageError("--ui needs a file or folder.");
-      options.ui.push(value);
+      // With no path it means the app's own folder: a missing path used to cost a whole round (23 Dec, Haiku).
+      const value = argv[index + 1];
+      if (value && !value.startsWith("--")) index += 1;
+      options.ui.push(value && !value.startsWith("--") ? value : null);
     } else if (takes[arg]) {
       const value = argv[++index];
       if (!value) throw new UsageError(`${arg} needs a value.`);
@@ -349,7 +350,7 @@ async function round(options, root) {
   }
 
   if (options.ui.length) {
-    const result = runScript("uca-design-check.cjs", options.ui.map((item) => path.resolve(root, item)), dir);
+    const result = runScript("uca-design-check.cjs", options.ui.map((item) => (item === null ? dir : path.resolve(root, item))), dir);
     if (!result) add("design", "SKIP", "uca-design-check.cjs is not installed");
     else if (result.code === 0) add("design", "PASS", "no template tells found");
     else add("design", result.code === 2 ? "SKIP" : "FAIL", result.code === 2 ? "nothing to check" : "findings: fix each or give a product reason", tail(result.output, 8));

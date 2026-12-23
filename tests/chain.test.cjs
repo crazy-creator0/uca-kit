@@ -383,6 +383,7 @@ test("checks.md: a PASS needs a run in runs.md behind it, the last one for that 
   assert.deepEqual(check("R1 play | page check | PASS", runs("page | PASS | untagged | ")), [], "an untagged file counts only when all of it passed");
   assert.match(check("R1 play | page check | PASS", runs("page | FAIL | untagged | ")).join(), /put a "# R1" line/);
   assert.deepEqual(check("R1 play | script | PASS", runs("page | PASS | R1 | ")), [], "page steps are a script too");
+  assert.deepEqual(check("R2 sees name | page check | PASS\nR2 sees phone | page check | FAIL: digits", runs("page | FAIL | R1 | R2")), [], "R2 already says FAIL, so its passing part may stay");
   assert.deepEqual(check("R1 look | one look | PASS\nR2 x | read | NOT RUN", []), [], "a look leaves no run");
 });
 
@@ -396,4 +397,11 @@ test("run proof applies where uca-check is installed, and runs.md is not a hando
   assert.match(check(dir).problems.join(), /PASS for R1 has no run behind it/);
   write(".uca/chain/runs.md", "# Runs\n- 2026-12-23T07:00:00Z | tests | PASS |  |  | npm test\n");
   assert.deepEqual(check(dir).problems, []);
+});
+
+test("plan.md: the alternatives and the switch may sit in a list under the stack line", () => {
+  const { checkPlan } = require("../scripts/uca-chain-check.cjs");
+  const plan = "## Decided\nR1 play, on a phone\nStack:\n- one HTML file, picked over React\n- switch when it needs shared data\nCheck: steps\n## Open\n## Evidence\nR1: user\n## Next\n";
+  assert.deepEqual(checkPlan("plan.md", plan).problems, []);
+  assert.match(checkPlan("plan.md", plan.replace(", picked over React", "")).problems.join(), /names no alternative/);
 });
