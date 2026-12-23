@@ -73,7 +73,7 @@ All numbers come from the CHANGELOG contracts and `benchmarks/agent-eval/`.
 - **G1, requirement to build part.** Each part of the build order names the R it builds ("2. Booking form (R1, R3)"). The chain check fails a plan where an R is in no part.
 - **G2, scope guard.** `uca-chain-check --built` lists files, packages and page addresses that the plan does not name. It only reports and never fails, so a model is never pushed to delete a file just to pass.
 - **G3, changes after "go ahead".** A change becomes an edited or new R in plan.md marked "(changed)". The chain check names an R that left the plan without a "(dropped by the user)" mark.
-- **Thin slice wiring.** If the host can start subagents, the build runs by `.agents/cards/conductor.md`: Builder and Tester each run as a capped subagent (at most 30 tool calls) that sees only its card, `.uca/chain/` and its part. The Planner stays in the user's chat. A host with no subagents falls back to one context.
+- **Thin slice wiring (off since 23 Dec 2026, see the Conductor result below).** If the host can start subagents, the build runs by `.agents/cards/conductor.md`: Builder and Tester each run as a capped subagent (at most 30 tool calls) that sees only its card, `.uca/chain/` and its part. The Planner stays in the user's chat. A host with no subagents falls back to one context.
 - **checks.md result column.** A verdict is read from the result cell only, so a note like "FAIL: breaks R3" doesn't count as a verdict for R3, and table rows, bold or lowercase verdicts parse the same.
 
 **On `kit/v0.4-levels` (unmerged, verify passes on Linux):**
@@ -91,7 +91,7 @@ A/B on the v0.4 spec work (Claude Haiku as a mid-class stand-in, 3 runs per prom
 | Yoga booking | 15/15 / 15/15 | 37.0 / 26.3 (−29%) |
 | Yoga + a change sent mid-build | not scored | 34.5 / 51.7 (+50%) |
 
-The Conductor itself has **not** been measured: the sandbox could not start subagents, so every v0.4 arm ran the one-context fallback.
+Measured on 23 Dec 2026: Builder and Tester as subagents cost more tool calls than one context, with the same blind passes on the small game, so the build no longer starts them (`benchmarks/agent-eval/v0.4-conductor/RESULTS.md`).
 
 ## Known gaps
 
