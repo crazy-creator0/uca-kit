@@ -77,7 +77,8 @@ function checkPlan(name, text) {
   if (!decided.trim()) return { name, problems };
   if (!/\bR1\b/.test(decided)) problems.push(`${name}: no requirements: number them R1, R2... in the user's words`);
   if (!/\b(phone|laptop|desktop|computer|tablet|device)s?\b/i.test(decided)) problems.push(`${name}: say who uses it and on which devices the data must be seen`);
-  const stack = decided.split(/\r?\n/).filter((line) => /\bstack\b/i.test(line)).join(" ");
+  // The stack line and the list right under it: a plan often puts the alternatives there (23 Dec, Haiku snake run).
+  const stack = [listAfter(decided, /^\W*stack\b/i) || "", ...decided.split(/\r?\n/).filter((line) => /\bstack\b/i.test(line))].join(" ").replace(/\s+/g, " ").trim();
   if (!stack) problems.push(`${name}: no stack line`);
   else {
     if (!/\b(instead of|over|vs\.?|versus|rather than|alternative)\b/i.test(stack)) problems.push(`${name}: the stack line names no alternative it was picked over`);
@@ -181,6 +182,8 @@ function scriptProof(runs) {
 }
 function checkRuns(name, text, runs) {
   const reasons = new Map();
+  // An R that already has a FAIL line is reported as failing: its other lines may say which part of it passed.
+  const admitted = new Set(section(text, "## Decided").split(/\r?\n/).filter((line) => verdictOf((line.split(/(?<!\\)\|/)[2] || "").trim()) === "FAIL").flatMap((line) => line.split("|")[0].match(/\bR\d+\b/g) || []));
   for (const line of section(text, "## Decided").split(/\r?\n/)) {
     const cells = line.trim().replace(/^[-*]\s+/, "").replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((cell) => cell.trim());
     if (cells.length >= 4 && /^\d+$/.test(cells[0]) && /\bR\d+\b/.test(cells[1])) cells.shift();
@@ -190,6 +193,7 @@ function checkRuns(name, text, runs) {
     const ids = item.match(/\bR\d+\b/g) || [];
     const reasonFor = (id) => {
       const page = pageProof(runs, id);
+      if (admitted.has(id) && runs.some((run) => run.failed.includes(id))) return "";
       return kind === "page check" || !page ? page : scriptProof(runs);
     };
     const found = ids.length ? ids.map((id) => [id, reasonFor(id)]) : [[`"${item}"`, runs.some((run) => run.check === "page" || kind === "script") ? "" : "no check of that kind ran"]];

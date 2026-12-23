@@ -707,7 +707,11 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
         report.pass(where);
         if (focus.button) report.note(`after line ${step.number}, keyboard focus stays on ${focus.tag}: Space or Enter will press it again`);
       } else if (step.kind === "type") {
-        await page.fill(step.selector, step.text, { timeout: 3000 });
+        await page.fill(step.selector, step.text, { timeout: 3000 }).catch((error) => {
+          // "type #form input Asha" reads "#form" as the selector and "input Asha" as the text.
+          if (/not an <?input|not an input|HTMLInputElement/i.test(String(error.message))) throw new Error(`${step.selector} is not a field: name it with no space, such as #name or [name=phone]`);
+          throw error;
+        });
         report.pass(where);
       } else if (step.kind === "press") {
         await page.keyboard.press(step.key);
