@@ -5,7 +5,10 @@
 // width, run the design check and (at the finish) readiness, stop the app, and print one short report.
 //
 //   node scripts/uca-check.cjs [--dir <app folder>] [--start "<start command>"] [--page <url or file>]
-//        [--steps <steps file>] [--test "<test command>"] [--ui <file or folder>] [--readiness]
+//        [--steps <steps file>] [--test "<test command>"] [--ui [file or folder]] [--readiness] [--finish]
+//
+// --finish is the last round of a medium or large build: it also writes the routine files that are missing, runs
+// readiness and checks .uca/chain/checks.md, so the finish is one command and not six (uca-finish.cjs).
 //
 // Every check that applies runs, even after an earlier one fails, so one round shows every failure.
 // A check that fails in two rounds in a row is written to .uca/private/next.md as a known weak spot, and the
@@ -25,6 +28,8 @@ const STEP_TIMEOUT_MS = 180000;
 const TAIL_LINES = 6;
 const STATE_FILE = path.join(".uca", "private", "check-state.json");
 const NEXT_FILE = path.join(".uca", "private", "next.md");
+const RUNS_FILE = path.join(".uca", "chain", "runs.md");
+const RUNS_KEPT = 20;
 const ROUND_CAP = 3;
 const CAP_RESET_MS = 60 * 60 * 1000;
 
@@ -34,16 +39,20 @@ function usage() {
   return `uca-check — one check round in one command, one short report
 
   node scripts/uca-check.cjs [--dir <app folder>] [--start "<start command>"] [--page <url or file>]
-       [--steps <steps file>] [--test "<test command>"] [--ui <file or folder>] [--readiness]
+       [--steps <steps file>] [--test "<test command>"] [--ui [file or folder]] [--readiness] [--finish]
 
   --dir        the app's folder (default: here); tests, start and readiness run there
-  --start      the command that starts the app; it is stopped when the round ends
+  --start      the command that starts the app; it is stopped when the round ends. Settings go in front, and
+               test data in .uca-workspace/ can be cleared first, the same on every system:
+               "rm -f .uca-workspace/check.db*; PORT=3000 node server.js"
   --page       the page to check, http://localhost:PORT/path or an HTML file (left out: index.html is
                found by itself; an app that needs starting is reported as page NOT RUN)
   --steps      the user's steps for the page check (see uca-page-check.cjs --help)
   --test       the test command (default: npm test when package.json declares one)
-  --ui         UI files or folder for the design check
+  --ui         UI files or folder for the design check (no path: the app's folder)
   --readiness  also run readiness (once at the finish, not every round)
+  --finish     the whole finish in this round: writes .gitignore, .env.example, PROJECT.md and
+               .uca/private/next.md when missing, runs readiness, and checks .uca/chain/
 
 A check that fails in two rounds in a row goes to .uca/private/next.md; move on and report it.
 After three rounds in a row with a failure, it does not run again for an hour (only --readiness does).
@@ -51,16 +60,18 @@ Exit codes: 0 passed, 1 a check failed, 2 usage error.`;
 }
 
 function parseArgs(argv) {
-  const options = { dir: ".", start: null, page: null, steps: null, test: null, ui: [], readiness: false, help: false };
+  const options = { dir: ".", start: null, page: null, steps: null, test: null, ui: [], readiness: false, finish: false, help: false };
   const takes = { "--dir": "dir", "--start": "start", "--page": "page", "--steps": "steps", "--test": "test" };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--help" || arg === "-h") options.help = true;
     else if (arg === "--readiness") options.readiness = true;
+    else if (arg === "--finish") options.finish = options.readiness = true;
     else if (arg === "--ui") {
-      const value = argv[++index];
-      if (!value) throw new UsageError("--ui needs a file or folder.");
-      options.ui.push(value);
+      // With no path it means the app's own folder: a missing path used to cost a whole round (23 Dec, Haiku).
+      const value = argv[index + 1];
+      if (value && !value.startsWith("--")) index += 1;
+      options.ui.push(value && !value.startsWith("--") ? value : null);
     } else if (takes[arg]) {
       const value = argv[++index];
       if (!value) throw new UsageError(`${arg} needs a value.`);
@@ -75,8 +86,47 @@ function tail(text, count = TAIL_LINES) {
   return String(text || "").split(/\r?\n/).map((line) => line.trimEnd()).filter(Boolean).slice(-count);
 }
 
-function runCommand(command, cwd) {
-  const result = spawnSync(command, { cwd, shell: true, encoding: "utf8", timeout: STEP_TIMEOUT_MS, env: { ...process.env, CI: "1" } });
+// One start or test command, the same on every system. Models write "rm -f .uca-workspace/check.db; PORT=3000 node
+// server.js" everywhere, and cmd.exe has no ";": there rm got the whole line as file names and deleted server.js
+// (23 Dec 2026, a Haiku run on Windows). So the clean-up and the settings in front are done here, never by a shell, and
+// a command that would still delete something is refused.
+//   returns { command, env, remove: [files] }; throws UsageError
+const SCRATCH = ".uca-workspace";
+function prepareCommand(text, cwd, platform = process.platform) {
+  let rest = text.trim();
+  const remove = [];
+  const env = {};
+  const scratch = path.resolve(cwd, SCRATCH) + path.sep;
+  for (let match; (match = /^rm\s+((?:-[a-zA-Z]+\s+)*)([^;&|]+?)\s*(?:;|&&)\s*/.exec(rest)); rest = rest.slice(match[0].length)) {
+    for (const name of match[2].split(/\s+/)) {
+      const target = path.resolve(cwd, name.replace(/^["']|["']$/g, ""));
+      if (!target.startsWith(scratch) || /[$`~]/.test(name)) throw new UsageError(`Not run: "rm ${match[2]}". A command here may only clear files in ${SCRATCH}/.`);
+      remove.push(target);
+    }
+  }
+  for (let match; (match = /^([A-Za-z_]\w*)=("[^"$`]*"|'[^']*'|[^\s"'$`;&|<>()]*)\s+(?=\S)/.exec(rest)); rest = rest.slice(match[0].length)) env[match[1]] = match[2].replace(/^(["'])([\s\S]*)\1$/, "$2");
+  const bare = rest.replace(/"[^"]*"|'[^']*'/g, '""');
+  if (/(?:^|[\s;&|(])(?:rm|del|erase|rd|rmdir|unlink|shred|Remove-Item)(?=\s|$)/i.test(bare)) throw new UsageError(`Not run: this command deletes files: ${rest}. Clear test data first, as in "rm -f ${SCRATCH}/check.db; PORT=3000 node server.js".`);
+  if (platform === "win32" && /;|\$\(|`|(?:&&|\|\|)\s*\w+=/.test(bare)) throw new UsageError(`Not run: Windows cannot run ${rest}. Give one command with its settings in front, as in "PORT=3000 node server.js"; join two with &&.`);
+  return { command: rest, env, remove };
+}
+// A name may end in * for the files a database keeps beside it (check.db, check.db-wal). Files only, never a folder.
+function clearFiles(files) {
+  for (const file of files) {
+    const dir = path.dirname(file);
+    const name = path.basename(file);
+    const names = !fs.existsSync(dir) ? [] : name.endsWith("*") ? fs.readdirSync(dir).filter((entry) => name.length > 1 && entry.startsWith(name.slice(0, -1))) : [name];
+    for (const entry of names) {
+      const full = path.join(dir, entry);
+      if (fs.existsSync(full) && fs.lstatSync(full).isFile()) fs.unlinkSync(full);
+    }
+  }
+}
+
+function runCommand(text, cwd) {
+  const { command, env, remove } = prepareCommand(text, cwd);
+  clearFiles(remove);
+  const result = spawnSync(command, { cwd, shell: true, encoding: "utf8", timeout: STEP_TIMEOUT_MS, env: { ...process.env, CI: "1", ...env } });
   const output = `${result.stdout || ""}\n${result.stderr || ""}`;
   if (result.error && result.error.code === "ETIMEDOUT") return { code: 1, output: `${output}\nstopped after ${STEP_TIMEOUT_MS / 1000} s` };
   return { code: result.status === null ? 1 : result.status, output };
@@ -114,9 +164,11 @@ function reachable(url) {
   });
 }
 
-async function startServer(command, cwd, url) {
+async function startServer(text, cwd, url) {
   const log = [];
-  const child = spawn(command, { cwd, shell: true, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"] });
+  const { command, env, remove } = prepareCommand(text, cwd);
+  clearFiles(remove);
+  const child = spawn(command, { cwd, shell: true, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...env } });
   child.stdout.on("data", (chunk) => log.push(String(chunk)));
   child.stderr.on("data", (chunk) => log.push(String(chunk)));
   let exited = false;
@@ -124,21 +176,40 @@ async function startServer(command, cwd, url) {
     exited = true;
   });
   const until = Date.now() + START_WAIT_MS;
+  // "--page /owner" with no address: the port comes from PORT= in the start command or from what the app prints.
+  const address = () => {
+    if (!url.startsWith("/")) return url;
+    const port = (/\bPORT=["']?(\d{2,5})/.exec(text) || /(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1?\]):(\d{2,5})/.exec(log.join("")) || [])[1];
+    return port ? `http://localhost:${port}${url}` : null;
+  };
   while (Date.now() < until && !exited) {
-    if (await reachable(url)) return { child, ok: true, log };
+    const full = address();
+    if (full && await reachable(full)) return { child, ok: true, log, url: full };
     await new Promise((resolve) => setTimeout(resolve, 300));
   }
-  return { child, ok: false, log, exited };
+  return { child, ok: false, log, exited, url: address() || `${url} (no port seen: give the full address, http://localhost:PORT${url})` };
 }
 
-function stopServer(child) {
-  if (!child || child.exitCode !== null) return;
-  try {
-    if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
-    else process.kill(-child.pid, "SIGTERM");
-  } catch {
-    // Already stopped.
+// Stops the app and everything it started, then lets go of its pipes: an app that is slow to stop, or that went to the
+// background, kept this command from ending (23 Dec: one Haiku build hung for minutes).
+async function stopServer(child) {
+  if (!child) return;
+  const signal = (name) => {
+    try {
+      process.kill(-child.pid, name);
+      return true;
+    } catch {
+      return false; // Already stopped.
+    }
+  };
+  if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
+  else if (signal("SIGTERM")) {
+    for (let waited = 0; waited < 2000 && signal(0); waited += 100) await new Promise((resolve) => setTimeout(resolve, 100));
+    signal("SIGKILL");
   }
+  child.stdout.destroy();
+  child.stderr.destroy();
+  child.unref();
 }
 
 function readState(root) {
@@ -160,7 +231,12 @@ function recordRound(root, results, today = new Date().toISOString().slice(0, 10
       continue;
     }
     const entry = state[result.name] || { failedRounds: 0, written: false };
-    entry.failedRounds += 1;
+    // Fewer failing steps than last time is progress, not the same check failing again: it does not count as a second
+    // failed round (23 Dec: 32 failures down to 3 stopped a build with the fix for the 3 already known). The cap on
+    // rounds in a row still ends it.
+    const progress = entry.failures > 0 && result.failures > 0 && result.failures < entry.failures;
+    if (!progress) entry.failedRounds += 1;
+    entry.failures = result.failures;
     if (entry.failedRounds >= 2 && !entry.written) {
       appendWeakSpot(root, `- ${today} ${result.name}: failed in two check rounds: ${result.detail}`);
       entry.written = true;
@@ -198,6 +274,57 @@ function countRound(root, results, today = new Date().toISOString().slice(0, 10)
   return failed;
 }
 const CAP_TEXT = `Cap: ${ROUND_CAP} check rounds in a row had a failure, so this command will not run another round for an hour. Every check still failing is in .uca/private/next.md. Do not fix or re-check it with a script of your own: finish, and report each one under Still unknown.`;
+
+// Run proof (v0.4): each round leaves one line per check in .uca/chain/runs.md, written by this script and not by the
+// model, so uca-chain-check can refuse a PASS in checks.md that no run backs. Only a project with a saved plan gets one.
+function chainRoot(root) {
+  return [root, path.dirname(__dirname)].find((dir) => fs.existsSync(path.join(dir, ".uca", "chain", "plan.md"))) || null;
+}
+
+// Which requirements a steps file proves: the steps under a "# R2" comment line belong to R2. An R passes when it has
+// at least one expect line and none of its steps failed; an R with no expect line proves nothing and is left out.
+function requirementResults(stepsText, failedLines) {
+  const seen = new Map();
+  let ids = [];
+  stepsText.split(/\r?\n/).forEach((raw, index) => {
+    const line = raw.trim();
+    if (line.startsWith("#")) {
+      const named = line.match(/\bR\d+\b/g);
+      if (named) ids = named;
+      return;
+    }
+    if (!line) return;
+    for (const id of ids) {
+      const entry = seen.get(id) || { expects: 0, failed: false };
+      if (/^expect\s/.test(line)) entry.expects += 1;
+      if (failedLines.has(index + 1)) entry.failed = true;
+      seen.set(id, entry);
+    }
+  });
+  const entries = [...seen];
+  return {
+    passed: entries.filter(([, entry]) => entry.expects && !entry.failed).map(([id]) => id),
+    failed: entries.filter(([, entry]) => entry.failed).map(([id]) => id),
+    tagged: entries.length > 0
+  };
+}
+
+function failedStepLines(output) {
+  const lines = new Set([...output.matchAll(/^FAIL\s+line (\d+):/gm)].map((match) => Number(match[1])));
+  for (const match of output.matchAll(/^Also failing, lines: (.+)$/gm)) for (const number of match[1].match(/\d+/g) || []) lines.add(Number(number));
+  return lines;
+}
+
+function recordRuns(root, results, now = new Date().toISOString()) {
+  const chain = chainRoot(root);
+  const runs = results.filter((result) => result.run);
+  if (!chain || !runs.length) return;
+  const file = path.join(chain, RUNS_FILE);
+  const kept = fs.existsSync(file) ? fs.readFileSync(file, "utf8").split(/\r?\n/).filter((line) => line.startsWith("- ")) : [];
+  const clean = (text) => String(text).replace(/[|\r\n]+/g, " ").slice(0, 120);
+  for (const { run } of runs) kept.push(`- ${now} | ${run.check} | ${run.result} | ${run.passed || ""} | ${run.failed || ""} | ${clean(run.what)}`);
+  fs.writeFileSync(file, `# Runs\nWritten by uca-check, never by hand: time | check | result | R passed | R failed | what ran\n${kept.slice(-RUNS_KEPT).join("\n")}\n`);
+}
 
 function appendWeakSpot(root, line) {
   const file = path.join(root, NEXT_FILE);
@@ -237,11 +364,23 @@ function findPage(dir) {
   return null;
 }
 
+// What a page check proved. Without a browser, or with no steps, nothing the user does was run.
+function pageRun(result, options, root) {
+  if (result.code === 2) return null;
+  const ran = result.code !== 3 && !/static checks only/.test(result.output);
+  const what = `${options.steps ? `${options.steps}: ` : "layout only: "}${tail(result.output, 1)[0] || ""}`;
+  if (!ran || !options.steps) return { check: "page", result: ran ? "LAYOUT ONLY" : "NOT RUN", what };
+  const { passed, failed, tagged } = requirementResults(fs.readFileSync(path.resolve(root, options.steps), "utf8"), failedStepLines(result.output));
+  return { check: "page", result: result.code === 0 ? "PASS" : "FAIL", passed: tagged ? passed.join(" ") : "untagged", failed: failed.join(" "), what };
+}
+
 async function round(options, root) {
   const dir = path.resolve(root, options.dir);
   if (!fs.existsSync(dir)) throw new UsageError(`Not a folder: ${options.dir}`);
+  // Refused before anything runs, so a bad command never leaves a half-done round.
+  for (const command of [options.start, options.test]) if (command) prepareCommand(command, dir);
   const results = [];
-  const add = (name, status, detail, lines = []) => results.push({ name, status, detail, lines });
+  const add = (name, status, detail, lines = [], run = null) => results.push({ name, status, detail, lines, run });
   const found = options.page || options.skipRound ? null : findPage(dir);
   if (found && found.missing) add("page", "FAIL", found.missing);
   const pageOption = options.page || (found && found.page) || null;
@@ -251,40 +390,43 @@ async function round(options, root) {
     // Readiness only, after the round cap.
   } else if (test) {
     const result = runCommand(test, dir);
-    if (result.code === 0) add("tests", "PASS", test);
-    else add("tests", "FAIL", `${test} exited ${result.code}`, tail(result.output));
+    const run = { check: "tests", result: result.code === 0 ? "PASS" : "FAIL", what: test };
+    if (result.code === 0) add("tests", "PASS", test, [], run);
+    else add("tests", "FAIL", `${test} exited ${result.code}`, tail(result.output), run);
   } else add("tests", "SKIP", "no test command (declare one: readiness asks for it)");
 
   let server = null;
   try {
     if (options.start) {
       server = await startServer(options.start, dir, options.page);
-      if (server.ok) add("start", "PASS", `${options.start}, ${options.page} answers`);
-      else add("start", "FAIL", server.exited ? `${options.start} exited before ${options.page} answered` : `${options.page} did not answer in ${START_WAIT_MS / 1000} s`, tail(server.log.join("")));
+      if (server.ok) add("start", "PASS", `${options.start}, ${server.url} answers`);
+      else add("start", "FAIL", server.exited ? `${options.start} exited before ${server.url} answered` : `${server.url} did not answer in ${START_WAIT_MS / 1000} s`, tail(server.log.join("")));
     }
     if (pageOption && (!server || server.ok)) {
-      const page = /^https?:/.test(pageOption) ? pageOption : path.resolve(dir, pageOption);
+      const page = server ? server.url : /^https?:/.test(pageOption) ? pageOption : path.resolve(dir, pageOption);
       const args = [page];
       if (options.steps) args.push("--steps", path.resolve(root, options.steps));
       const result = runScript("uca-page-check.cjs", args, dir);
+      const run = result && pageRun(result, options, root);
       if (!result) add("page", "SKIP", "uca-page-check.cjs is not installed");
       else if (result.code === 0) {
         const browser = (/^browser: (.+)$/m.exec(result.output) || [])[1];
         const summary = (tail(result.output, 1)[0] || "passed").replace(/\.$/, "");
-        add("page", "PASS", `${found ? `${pageOption} (found by itself), ` : ""}${summary}${browser ? ` in ${browser}` : ""}${options.steps ? "" : "; layout only: the user's steps need --steps"}`);
+        add("page", "PASS", `${found ? `${pageOption} (found by itself), ` : ""}${summary}${browser ? ` in ${browser}` : ""}${options.steps ? "" : "; layout only: the user's steps need --steps"}`, [], run);
       }
-      else if (result.code === 3) add("page", "FAIL", "the page could not be opened; check it by reading the code instead", tail(result.output, 3));
+      else if (result.code === 3) add("page", "FAIL", "the page could not be opened; check it by reading the code instead", tail(result.output, 3), run);
       else {
         const failures = tail(result.output, 200).filter((line) => /^FAIL\b/.test(line));
-        add("page", "FAIL", failures.length ? failures[0].replace(/^FAIL\s+/, "") : `exit ${result.code}`, [...failures.slice(1, 8), ...tail(result.output, 1)]);
+        add("page", "FAIL", failures.length ? failures[0].replace(/^FAIL\s+/, "") : `exit ${result.code}`, [...failures.slice(1, 8), ...tail(result.output, 1)], run);
+        results[results.length - 1].failures = Number((/, (\d+) failed,/.exec(result.output) || [])[1]) || 0;
       }
     } else if (options.page) add("page", "SKIP", "the app did not start");
   } finally {
-    stopServer(server && server.child);
+    await stopServer(server && server.child);
   }
 
   if (options.ui.length) {
-    const result = runScript("uca-design-check.cjs", options.ui.map((item) => path.resolve(root, item)), dir);
+    const result = runScript("uca-design-check.cjs", options.ui.map((item) => (item === null ? dir : path.resolve(root, item))), dir);
     if (!result) add("design", "SKIP", "uca-design-check.cjs is not installed");
     else if (result.code === 0) add("design", "PASS", "no template tells found");
     else add("design", result.code === 2 ? "SKIP" : "FAIL", result.code === 2 ? "nothing to check" : "findings: fix each or give a product reason", tail(result.output, 8));
@@ -318,12 +460,31 @@ function render(results, stopped, failedRounds = 0) {
   return lines.join("\n");
 }
 
+function loadFinish() {
+  const file = path.join(__dirname, "uca-finish.cjs");
+  return fs.existsSync(file) ? require(file) : null;
+}
+
+// After the round: checks.md from the runs, and at the finish the chain check, so neither costs a call of its own.
+function closeRound(chain, finish, written, finishing) {
+  if (written.length) console.log(`Written from the plan, correct what is wrong: ${written.join(", ")}`);
+  const verdicts = chain && finish ? finish.draftChecks(chain) : null;
+  if (verdicts && verdicts.length) console.log(`.uca/chain/checks.md written: ${verdicts.join(", ")}. Add a line only for what no step can show.`);
+  if (!chain || !finishing) return;
+  const report = runScript("uca-chain-check.cjs", [chain, "--built"], chain);
+  if (report) console.log(report.output.trim().split(/\r?\n/).slice(1).join("\n"));
+}
+
 async function main(argv, root = process.cwd()) {
   const options = parseArgs(argv);
   if (options.help) {
     console.log(usage());
     return 0;
   }
+  const chain = chainRoot(root);
+  const finish = loadFinish();
+  const dir = path.resolve(root, options.dir);
+  const written = options.finish && finish && fs.existsSync(dir) ? finish.writeFiles(chain || root, dir) : [];
   if (roundsFailed(root) >= ROUND_CAP) {
     if (!options.readiness) {
       console.log(`Not run. ${CAP_TEXT}`);
@@ -331,11 +492,14 @@ async function main(argv, root = process.cwd()) {
     }
     const results = await round({ ...options, start: null, page: null, steps: null, test: "true", ui: [], skipRound: true }, root);
     console.log(render(results.filter((result) => result.name === "readiness"), []));
+    closeRound(chain, finish, written, options.finish);
     return results.some((result) => result.name === "readiness" && result.status === "FAIL") ? 1 : 0;
   }
   const results = await round(options, root);
+  recordRuns(root, results);
   const stopped = recordRound(root, results);
   console.log(render(results, stopped, countRound(root, results)));
+  closeRound(chain, finish, written, options.finish);
   return results.some((result) => result.status === "FAIL") ? 1 : 0;
 }
 
@@ -351,4 +515,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { parseArgs, recordRound, countRound, roundsFailed, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };
+module.exports = { parseArgs, prepareCommand, clearFiles, recordRound, countRound, roundsFailed, recordRuns, requirementResults, failedStepLines, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };

@@ -58,6 +58,15 @@ function section(text, heading) {
   const end = lines.findIndex((line, index) => index > start && line.startsWith("## "));
   return lines.slice(start + 1, end === -1 ? undefined : end).join("\n");
 }
+// What a plan decided: from "## Decided" up to the next of the four sections. A "## Stack" or "## Files" heading in
+// between is part of it (23 Dec: Haiku wrote them as headings and was told twice that they were missing).
+function decidedOf(planText) {
+  const lines = planText.split(/\r?\n/);
+  const start = lines.findIndex((line) => line.trim() === "## Decided");
+  if (start === -1) return "";
+  const end = lines.findIndex((line, index) => index > start && HANDOFF_SECTIONS.includes(line.trim()));
+  return lines.slice(start + 1, end === -1 ? undefined : end).join("\n");
+}
 // The build order: a "Build order:" or "Parts:" line, its own text and the list lines right after it. null when the plan has none.
 function buildParts(decided) {
   const lines = decided.split(/\r?\n/);
@@ -71,28 +80,43 @@ function buildParts(decided) {
   }
   return out.join("\n");
 }
+// Only the pick counts: what follows "instead of", "alternatives" or "switch to" names what was not chosen.
+function pickedText(decided) {
+  return decided.replace(/\b(instead of|rather than|picked over|over|vs\.?|versus|alternatives?|not picked|switch(?:es)? to|move to)\b[^.;\n]*/gi, "");
+}
+function underHeading(decided, heading) {
+  const lines = decided.split(/\r?\n/);
+  const start = lines.findIndex((line) => heading.test(line));
+  if (start === -1) return "";
+  const end = lines.findIndex((line, index) => index > start && /^#/.test(line));
+  return lines.slice(start, end === -1 ? undefined : end).join("\n");
+}
 function checkPlan(name, text) {
   const problems = [];
-  const decided = section(text, "## Decided");
+  const decided = decidedOf(text);
   if (!decided.trim()) return { name, problems };
   if (!/\bR1\b/.test(decided)) problems.push(`${name}: no requirements: number them R1, R2... in the user's words`);
   if (!/\b(phone|laptop|desktop|computer|tablet|device)s?\b/i.test(decided)) problems.push(`${name}: say who uses it and on which devices the data must be seen`);
-  const stack = decided.split(/\r?\n/).filter((line) => /\bstack\b/i.test(line)).join(" ");
+  // The stack line with the list or, under a heading, the paragraphs that follow it: a plan often puts the alternatives
+  // there (23 Dec: three of five Haiku builds rewrote a sound plan for this, one ran this check six times).
+  const stack = [listAfter(decided, /^\W*stack\b/i) || "", underHeading(decided, /^#{2,}\s.*\bstack\b/i), ...decided.split(/\r?\n/).filter((line) => /\bstack\b/i.test(line))].join(" ").replace(/\s+/g, " ").trim();
   if (!stack) problems.push(`${name}: no stack line`);
   else {
-    if (!/\b(instead of|over|vs\.?|versus|rather than|alternative)\b/i.test(stack)) problems.push(`${name}: the stack line names no alternative it was picked over`);
-    if (!/\b(switch|move to|change to|outgrow|until)\b/i.test(stack)) problems.push(`${name}: the stack line does not say what would make you switch`);
+    if (!/\b(instead of|over|vs\.?|versus|rather than|alternative)\b/i.test(stack)) problems.push(`${name}: the stack line names no alternative it was picked over, e.g. "Stack: Node http instead of Express; switch when there are two servers"`);
+    if (!/\b(switch|move to|change to|outgrow|until)\b/i.test(stack)) problems.push(`${name}: the stack line does not say what would make you switch, e.g. "switch when there are two servers"`);
   }
-  if (OUTSIDE.test(decided) && !/\b(local|stand-in|stand in|offline|on this computer|fallback)\b/i.test(decided)) problems.push(`${name}: an outside service needs a local stand-in so the main task works with no account`);
+  // Only the pick can need a stand-in, not "over a cloud database" or "switch to Supabase later".
+  const picked = pickedText(decided).split(/\r?\n/).filter((line) => !/^\W*(later|not planned|out)\b/i.test(line)).join("\n");
+  if (OUTSIDE.test(picked) && !/\b(local|stand-in|stand in|offline|on this computer|fallback)\b/i.test(decided)) problems.push(`${name}: an outside service needs a local stand-in so the main task works with no account`);
   // A plan with a server names its files, so the build can be held to them (10 Dec: 2 of 5 saved plans dropped the list).
   if (/\b(server|http|express|api)\b/i.test(stack) && !/^\W*files\b/im.test(decided)) problems.push(`${name}: a plan with a server lists the files you will create (a "Files:" line)`);
-  if (!/\bcheck/i.test(decided)) problems.push(`${name}: say how each requirement will be checked`);
+  if (!/\b(check|verif|test)/i.test(decided)) problems.push(`${name}: say how each requirement will be checked`);
   // Each build part names the R it builds, so a planned R that no part builds shows up before the build, not at the test.
   const parts = buildParts(decided);
   if (parts) {
     const built = new Set(parts.match(/\bR\d+\b/g) || []);
     if (!built.size) problems.push(`${name}: each build part names the requirements it builds, e.g. "2. Booking form (R1, R3)"`);
-    else for (const id of new Set(decided.match(/\bR\d+\b/g))) if (!built.has(id)) problems.push(`${name}: ${id} is in no build part: add it to the part that builds it`);
+    else for (const id of new Set(decided.split(/\r?\n/).filter((line) => !/\(dropped/i.test(line)).join("\n").match(/\bR\d+\b/g))) if (!built.has(id)) problems.push(`${name}: ${id} is in no build part: add it to the part that builds it`);
   }
   if (!section(text, "## Evidence").trim()) problems.push(`${name}: Evidence is empty: say where each requirement came from (the user's words, a file, assumed)`);
   return { name, problems };
@@ -119,7 +143,7 @@ function checkChecks(name, text, planText = "") {
   const problems = [];
   const covered = new Set();
   const rejected = new Set();
-  const planDecided = section(planText, "## Decided");
+  const planDecided = decidedOf(planText);
   const known = new Set(planDecided.match(/\bR\d+\b/g) || []);
   const wanted = new Set(planDecided.split(/\r?\n/).filter((line) => !/\(dropped/i.test(line)).join("\n").match(/\bR\d+\b/g) || []);
   let verdicts = 0;
@@ -152,6 +176,55 @@ function checkChecks(name, text, planText = "") {
   return { name, problems };
 }
 
+// runs.md is written by uca-check, one line per check it ran. A PASS for an R stands only when a run backs it: the
+// project's tests passed on their last run (script), or the steps under "# R2" passed the last time they ran (page
+// check). "one look" leaves no run, so it is not held to this. A check with no R only needs some run of its kind.
+function parseRuns(text) {
+  return text.split(/\r?\n/).filter((line) => line.startsWith("- ")).map((line) => {
+    const [time, check, result, passed = "", failed = "", what = ""] = line.slice(2).split("|").map((cell) => cell.trim());
+    const ids = (cell) => cell.match(/\bR\d+\b/g) || [];
+    return { time, check, result, untagged: passed === "untagged", passed: ids(passed), failed: ids(failed), what };
+  });
+}
+function lastRun(runs, test) {
+  return runs.filter(test).pop();
+}
+function pageProof(runs, id) {
+  const pages = runs.filter((run) => run.check === "page" && /^(PASS|FAIL)$/.test(run.result));
+  const own = lastRun(pages, (run) => run.passed.includes(id) || run.failed.includes(id));
+  if (own) return own.failed.includes(id) ? `its steps failed in the last page check` : "";
+  const last = pages[pages.length - 1];
+  if (!last) return "no page check ran its steps in a browser";
+  if (last.untagged) return last.result === "PASS" ? "" : `the last page check failed; put a "# ${id}" line above its steps so a pass can be told apart`;
+  return `no steps under a "# ${id}" line with an expect ran in the page check`;
+}
+function scriptProof(runs) {
+  const last = lastRun(runs, (run) => run.check === "tests");
+  if (!last) return "no test command ran (own script: --test \"node <script>\")";
+  return last.result === "PASS" ? "" : "the last test run failed";
+}
+function checkRuns(name, text, runs) {
+  const reasons = new Map();
+  // An R that already has a FAIL line is reported as failing: its other lines may say which part of it passed.
+  const admitted = new Set(section(text, "## Decided").split(/\r?\n/).filter((line) => verdictOf((line.split(/(?<!\\)\|/)[2] || "").trim()) === "FAIL").flatMap((line) => line.split("|")[0].match(/\bR\d+\b/g) || []));
+  for (const line of section(text, "## Decided").split(/\r?\n/)) {
+    const cells = line.trim().replace(/^[-*]\s+/, "").replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((cell) => cell.trim());
+    if (cells.length >= 4 && /^\d+$/.test(cells[0]) && /\bR\d+\b/.test(cells[1])) cells.shift();
+    const [item = "", level = "", result] = cells;
+    const kind = level.replace(/[*_\x60]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+    if (verdictOf(result) !== "PASS" || !/^(script|page check)$/.test(kind)) continue;
+    const ids = item.match(/\bR\d+\b/g) || [];
+    const reasonFor = (id) => {
+      const page = pageProof(runs, id);
+      if (admitted.has(id) && runs.some((run) => run.failed.includes(id))) return "";
+      return kind === "page check" || !page ? page : scriptProof(runs);
+    };
+    const found = ids.length ? ids.map((id) => [id, reasonFor(id)]) : [[`"${item}"`, runs.some((run) => run.check === "page" || kind === "script") ? "" : "no check of that kind ran"]];
+    for (const [id, reason] of found) if (reason) reasons.set(reason, [...new Set([...(reasons.get(reason) || []), id])]);
+  }
+  return [...reasons].map(([reason, ids]) => `${name}: PASS for ${ids.join(", ")} has no run behind it: ${reason}. Run it with node scripts/uca-check.cjs, or mark it NOT RUN`);
+}
+
 // --built: what was built that the approved plan does not name (files, packages, addresses the pages load).
 // A report for the user, never a failure: a file outside the plan may be right, so it is shown, not deleted.
 const SKIP_DIRS = new Set(["node_modules", ".git", ".agents", ".claude", ".opencode", "scripts", ".uca", ".uca-workspace", "data", "dist", "build", "coverage"]);
@@ -178,7 +251,7 @@ function listAfter(decided, label) {
   return out.join("\n");
 }
 function scope(projectRoot, planText) {
-  const decided = section(planText, "## Decided");
+  const decided = decidedOf(planText);
   if (!decided.trim()) return [];
   const notes = [];
   const files = walk(projectRoot);
@@ -193,8 +266,7 @@ function scope(projectRoot, planText) {
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(projectRoot, "package.json"), "utf8"));
     const deps = Object.keys(Object.assign({}, pkg.dependencies, pkg.devDependencies));
-    // Only the pick counts: what follows "instead of", "alternatives" or "switch to" names what was not chosen.
-    const picked = decided.replace(/\b(instead of|rather than|picked over|over|vs\.?|versus|alternatives?|not picked|switch(?:es)? to|move to)\b[^.;\n]*/gi, "");
+    const picked = pickedText(decided);
     const extra = deps.filter((dep) => !new RegExp(`(^|[^\\w@/-])${dep.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}\\b`, "i").test(picked));
     if (extra.length) notes.push(`packages not in the plan: ${extra.join(", ")}`);
   } catch (error) {
@@ -212,13 +284,17 @@ function check(projectRoot, { built = false } = {}) {
   const cardsDir = path.join(projectRoot, ".agents", "cards");
   const chainDir = path.join(projectRoot, ".uca", "chain");
   const cards = listMarkdown(cardsDir).filter((name) => name !== "FORMAT.md").map((name) => checkCard(name, fs.readFileSync(path.join(cardsDir, name), "utf8")));
-  const handoffs = listMarkdown(chainDir).map((name) => {
+  const handoffs = listMarkdown(chainDir).filter((name) => name !== "runs.md").map((name) => {
     const text = fs.readFileSync(path.join(chainDir, name), "utf8");
     const result = checkHandoff(name, text);
     if (name === "plan.md") result.problems.push(...checkPlan(name, text).problems);
     if (name === "checks.md") {
       const plan = path.join(chainDir, "plan.md");
       result.problems.push(...checkChecks(name, text, fs.existsSync(plan) ? fs.readFileSync(plan, "utf8") : "").problems);
+      // Held to the runs only where uca-check can write them; lite and a copied card have no such script.
+      const runsFile = path.join(chainDir, "runs.md");
+      const hasRuns = fs.existsSync(runsFile);
+      if (hasRuns || fs.existsSync(path.join(projectRoot, "scripts", "uca-check.cjs"))) result.problems.push(...checkRuns(name, text, hasRuns ? parseRuns(fs.readFileSync(runsFile, "utf8")) : []));
     }
     return result;
   });
@@ -250,11 +326,14 @@ function main(argv = process.argv.slice(2)) {
   }
   console.log(`Cards: ${result.cards.length} (${result.cards.map((card) => `${card.name} ~${card.tokens}`).join(", ") || "none"}). Handoffs: ${result.handoffs.length}.`);
   if (result.ok) console.log("All cards and handoffs have their fields and sections.");
-  else for (const problem of result.problems) console.log(`- ${problem}`);
+  else {
+    for (const problem of result.problems) console.log(`- ${problem}`);
+    if (result.problems.length > 1) console.log("Fix all of them in one edit, then run this once more.");
+  }
   if (built) console.log(result.outside.length ? `Outside the plan (put under ## Open in checks.md and tell the user; do not delete to pass):\n${result.outside.map((note) => `- ${note}`).join("\n")}` : "Built within the plan: no files, packages or addresses outside it.");
   return result.ok ? 0 : 1;
 }
 
 if (require.main === module) process.exitCode = main();
 
-module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkChecks, checkHandoff, checkPlan, scope };
+module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkChecks, checkHandoff, checkPlan, checkRuns, decidedOf, pageProof, parseRuns, scope, section, verdictOf };

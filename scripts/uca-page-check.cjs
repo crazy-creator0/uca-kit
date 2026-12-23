@@ -707,7 +707,23 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
         report.pass(where);
         if (focus.button) report.note(`after line ${step.number}, keyboard focus stays on ${focus.tag}: Space or Enter will press it again`);
       } else if (step.kind === "type") {
-        await page.fill(step.selector, step.text, { timeout: 3000 });
+        // "type #form [name=phone] 98400" and "type [placeholder="Your name"] Asha": a selector may hold spaces, so the
+        // shortest one that names a field wins (23 Dec: this cost three of five Haiku builds a check round).
+        const words = `${step.selector} ${step.text}`.split(" ");
+        const choices = words.slice(1).map((_, index) => ({ selector: words.slice(0, index + 1).join(" "), text: words.slice(index + 1).join(" ") }));
+        const at = await settle(() => page.evaluate((selectors) => selectors.findIndex((selector) => {
+          try {
+            const target = document.querySelector(selector);
+            return Boolean(target) && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable);
+          } catch {
+            return false;
+          }
+        }), choices.map((choice) => choice.selector)), (found) => found >= 0);
+        const field = choices[at] || step;
+        await page.fill(field.selector, field.text, { timeout: 3000 }).catch((error) => {
+          if (/not an <?input|not an input|HTMLInputElement/i.test(String(error.message))) throw new Error(`${step.selector} is not a field; name one, such as #name or [name=phone]`);
+          throw error;
+        });
         report.pass(where);
       } else if (step.kind === "press") {
         await page.keyboard.press(step.key);
@@ -766,7 +782,10 @@ function makeReport() {
       const shown = important.length > MAX_LINES ? important.slice(0, MAX_LINES) : lines.length > MAX_LINES ? important : lines;
       for (const line of shown) out(line.kind ? `${line.kind.padEnd(4)}  ${line.text}` : line.text);
       const hidden = lines.length - shown.length;
-      if (hidden > 0) out(`(${hidden} more line(s) not shown, all of them passes or headings)`);
+      // A cut list still names every failing step, so nothing downstream can take a hidden failure for a pass.
+      const cut = important.slice(MAX_LINES).filter((line) => line.kind === "FAIL").map((line) => (/^line (\d+):/.exec(line.text) || [])[1]).filter(Boolean);
+      if (cut.length) out(`Also failing, lines: ${cut.join(", ")}`);
+      if (hidden > 0) out(`(${hidden} more line(s) not shown${cut.length ? "" : ", none of them a failing step"})`);
       const verdict = failed ? "FAILED" : this.staticOnly ? "STATIC ONLY (nothing was run in a browser)" : "PASSED";
       out(`${verdict}: ${passed} passed, ${failed} failed, ${notes} note(s).`);
     }

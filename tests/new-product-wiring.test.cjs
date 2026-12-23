@@ -296,7 +296,9 @@ test("0.3.11 request fixes: pack pointer first, one readiness round, no script s
   assert.match(finish, /backlog, in `\.uca\/private\/next\.md`/);
   const steps = read(".agents/workflows/new-project/steps.md");
   assert.match(steps, /never open their source/);
-  assert.match(steps, /Readiness runs at the finish \(Senior finish item 10\), not here\./);
+  // 23 Dec 2026: --finish runs readiness inside the check round, so it is still never a call of its own.
+  assert.match(steps, /`--finish` also runs readiness and writes the routine files that are missing/);
+  assert.match(finish, /The `--finish` round already ran readiness/);
   assert.equal((steps.match(/uca-readiness\.cjs \./g) || []).length, 0, "Steps no longer runs readiness itself");
   assert.match(read(".agents/skills/testing-and-code-review/parts/user-check.md"), /a tool that fails once to open the page or start is not available, so go down a level/);
   assert.match(steps, /`\.uca\/private\/next\.md`, beside a `\.gitignore` holding `\*`[^\n]*never in the README or PROJECT\.md/);

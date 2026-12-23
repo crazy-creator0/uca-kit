@@ -297,11 +297,11 @@ test("checks.md: only valid item cells cover planned requirements", () => {
   }
 });
 
-test("both build paths write the steps file from the plan before the build and save checks.md after the check round", () => {
+test("both build paths write the steps file from the plan before the build and the check round writes checks.md", () => {
   for (const file of ["steps.md", "small.md"]) {
     const text = fs.readFileSync(path.join(root, ".agents", "workflows", "new-project", file), "utf8");
     assert.match(text, /first write the steps file \(`\.uca-workspace\/steps\.txt`\)/i, file);
-    assert.match(text, /save the Checks lines to `\.uca\/chain\/checks\.md` \("Check it like the user"\)/i, file);
+    assert.match(text, /The round writes a line per requirement to `\.uca\/chain\/checks\.md`; add only what no step can show/, file);
   }
 });
 
@@ -349,8 +349,8 @@ test("a change after go ahead is written into plan.md, and an R dropped from the
   const dropped = plan.replace("(changed 15 Dec)", "(dropped by the user 15 Dec)");
   assert.deepEqual(checkChecks("checks.md", checks.replace("R3 waitlist | page check | PASS\n", ""), dropped).problems, []);
   assert.deepEqual(checkChecks("checks.md", checks, dropped).problems, []);
-  for (const file of [".agents/workflows/new-project/steps.md", ".agents/workflows/new-project/small.md", ".agents/packs/new-app.md", ".agents/packs/small-build.md"]) assert.match(read(file), /A change after "go ahead": add or edit its R in `plan\.md`, marked "\(changed\)"; rebuild and re-check only its part\./, file);
-  assert.match(read(".agents/cards/conductor.md"), /then edit that R in `plan\.md`, marked "\(changed\)", and rebuild only its part/);
+  for (const file of [".agents/workflows/new-project/steps.md", ".agents/workflows/new-project/small.md", ".agents/packs/new-app.md", ".agents/packs/small-build.md"]) assert.match(read(file), /A change after "go ahead": add or edit its R in `plan\.md`, marked "\(changed\)"; rebuild its part, add its steps to the same steps file and check once\./, file);
+  assert.match(read(".agents/cards/conductor.md"), /then edit that R in `plan\.md`, marked "\(changed\)", and rebuild only its part; its steps join the same steps file/);
 });
 
 test("a feature asked after a build goes into plan.md as its next R when a plan exists", () => {
@@ -364,4 +364,54 @@ test("with subagents, the build runs by the Conductor card: Builder and Tester a
   assert.match(conductor, /Planner in this chat, then the user's "go ahead"/);
   assert.match(conductor, /Builder and Tester each run as one subagent, given only its card path, `\.uca\/chain\/` and its part; at most 30 tool calls; it ends after writing its handoff\. You read only that handoff; subagents never call each other\./);
   for (const file of [".agents/workflows/new-project/steps.md", ".agents/workflows/new-project/small.md", ".agents/packs/new-app.md", ".agents/packs/small-build.md"]) assert.match(read(file), /If your tool can start subagents, run the build from here by `\.agents\/cards\/conductor\.md`\./, file);
+});
+
+// v0.4 run proof (23 Dec 2026): "R2 | script | PASS" for a check that never ran used to pass.
+test("checks.md: a PASS needs a run in runs.md behind it, the last one for that R", () => {
+  const { checkRuns, parseRuns } = require("../scripts/uca-chain-check.cjs");
+  const runs = (...lines) => parseRuns(lines.map((line) => `- 2026-12-23T07:00:00Z | ${line} | what`).join("\n"));
+  const check = (rows, list) => checkRuns("checks.md", `## Decided\n${rows}\n`, list);
+  assert.match(check("R1 play | script | PASS\nR2 score | script | PASS", []).join("\n"), /^checks\.md: PASS for R1, R2 has no run behind it: no test command ran .*mark it NOT RUN$/, "one message, not one per R");
+  assert.deepEqual(check("R1 play | script | PASS", runs("tests | PASS |  | ")), []);
+  assert.match(check("R1 play | script | PASS", runs("tests | PASS |  | ", "tests | FAIL |  | ")).join(), /last test run failed/);
+  assert.deepEqual(check("R1 play | page check | PASS\nR2 score | page check | FAIL: 0", runs("page | FAIL | R1 | R2")), [], "R1 stands although the round failed on R2");
+  assert.match(check("R2 score | page check | PASS", runs("page | PASS | R1 R2 | ", "page | FAIL | R1 | R2")).join(), /its steps failed in the last page check/);
+  assert.deepEqual(check("R1 play | page check | PASS", runs("page | FAIL |  | R1", "page | PASS | R1 | ", "page | PASS | R4 | ")), [], "a later file for another R does not undo it");
+  assert.match(check("R3 pause | page check | PASS", runs("page | PASS | R1 | ")).join(), /no steps under a "# R3" line/);
+  assert.match(check("R1 play | page check | PASS", runs("page | NOT RUN |  | ")).join(), /no page check ran its steps in a browser/);
+  assert.match(check("R1 play | page check | PASS", runs("page | LAYOUT ONLY |  | ")).join(), /no page check ran its steps in a browser/);
+  assert.deepEqual(check("R1 play | page check | PASS", runs("page | PASS | untagged | ")), [], "an untagged file counts only when all of it passed");
+  assert.match(check("R1 play | page check | PASS", runs("page | FAIL | untagged | ")).join(), /put a "# R1" line/);
+  assert.deepEqual(check("R1 play | script | PASS", runs("page | PASS | R1 | ")), [], "page steps are a script too");
+  assert.deepEqual(check("R2 sees name | page check | PASS\nR2 sees phone | page check | FAIL: digits", runs("page | FAIL | R1 | R2")), [], "R2 already says FAIL, so its passing part may stay");
+  assert.deepEqual(check("R1 look | one look | PASS\nR2 x | read | NOT RUN", []), [], "a look leaves no run");
+});
+
+test("run proof applies where uca-check is installed, and runs.md is not a handoff", () => {
+  const { check } = require("../scripts/uca-chain-check.cjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-runs-"));
+  const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true }); fs.writeFileSync(path.join(dir, file), text); };
+  write(".uca/chain/checks.md", "## Decided\nR1 play | script | PASS\n## Open\n## Evidence\n## Next\n");
+  assert.deepEqual(check(dir).problems, [], "lite has no uca-check, so nothing to hold it to");
+  write("scripts/uca-check.cjs", "");
+  assert.match(check(dir).problems.join(), /PASS for R1 has no run behind it/);
+  write(".uca/chain/runs.md", "# Runs\n- 2026-12-23T07:00:00Z | tests | PASS |  |  | npm test\n");
+  assert.deepEqual(check(dir).problems, []);
+});
+
+test("plan.md: the alternatives and the switch may sit in a list under the stack line", () => {
+  const { checkPlan } = require("../scripts/uca-chain-check.cjs");
+  const plan = "## Decided\nR1 play, on a phone\nStack:\n- one HTML file, picked over React\n- switch when it needs shared data\nCheck: steps\n## Open\n## Evidence\nR1: user\n## Next\n";
+  assert.deepEqual(checkPlan("plan.md", plan).problems, []);
+  assert.match(checkPlan("plan.md", plan.replace(", picked over React", "")).problems.join(), /names no alternative/);
+});
+
+// 23 Dec 2026: this check cost Haiku up to six runs on one plan, so a sound plan in another shape must pass at once.
+test("plan.md: paragraphs under a Stack heading count, and a service only named as the alternative needs no stand-in", () => {
+  const { checkPlan } = require("../scripts/uca-chain-check.cjs");
+  const plan = "## Decided\n- R1 book, on a phone\n### Stack\nNode http and node:sqlite, over a cloud database (needs an account).\nWould switch to Supabase when there are two studios.\n### Files\n- server.js\n### How it is verified\nR1 by its steps\n## Open\n## Evidence\nR1: user\n## Next\n";
+  assert.deepEqual(checkPlan("plan.md", plan).problems, []);
+  assert.deepEqual(checkPlan("plan.md", plan.replace("### Files", "- Later: payments with Stripe\n### Files")).problems, []);
+  assert.deepEqual(checkPlan("plan.md", plan.replace(/^### /gm, "## ")).problems, [], "level-2 headings between Decided and Open are part of the plan");
+  assert.match(checkPlan("plan.md", plan.replace("Node http and node:sqlite", "Supabase")).problems.join(), /needs a local stand-in/);
 });

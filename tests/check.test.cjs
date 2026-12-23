@@ -69,6 +69,8 @@ test("a start command needs the page to wait for, and unknown flags are usage er
   assert.throws(() => parseArgs(["--fast"]), /Unknown argument/);
   assert.equal(run(["--fast"], os.tmpdir()).status, 2);
   assert.deepEqual(parseArgs(["--ui", "a", "--ui", "b", "--readiness"]).ui, ["a", "b"]);
+  const bare = parseArgs(["--ui", "--readiness"]);
+  assert.deepEqual([bare.ui, bare.readiness], [[null], true], "--ui with no path means the app's folder");
 });
 
 test("the new-build steps run the round as one command and keep every check", () => {
@@ -137,4 +139,96 @@ test("three rounds in a row with a failure is the cap: the fourth does not run, 
   const capped = run([], root);
   assert.equal(capped.status, 1);
   assert.match(capped.stdout, /^Not run\. Cap:/);
+});
+
+// v0.4 run proof (23 Dec 2026): a text check cannot prove a check ran, so uca-check leaves the record itself.
+const PLAN = "## Decided\nR1 add one\nR2 show the total\n## Open\n## Evidence\n## Next\n";
+const runsOf = (root) => fs.readFileSync(path.join(root, ".uca", "chain", "runs.md"), "utf8");
+
+test("steps under a # R2 line belong to R2; an R with no expect line proves nothing", () => {
+  const { requirementResults, failedStepLines } = require(SCRIPT);
+  const steps = "open /\n# R1 add\nclick #add\nexpect text 1\n# R2, R3: total\nexpect text #total 5\n# a plain comment\nexpect visible #x\n# R4\nclick #y\n";
+  assert.deepEqual(requirementResults(steps, new Set([6])), { passed: ["R1"], failed: ["R2", "R3"], tagged: true });
+  assert.deepEqual(requirementResults(steps, new Set([8])).failed, ["R2", "R3"], "a plain comment does not end R2");
+  assert.deepEqual(requirementResults("click #a\nexpect text 1\n", new Set()), { passed: [], failed: [], tagged: false });
+  assert.deepEqual([...failedStepLines("ok    line 2: click\nFAIL  line 6: expect text (x)\nAlso failing, lines: 8, 12\n")], [6, 8, 12]);
+});
+
+test("a round is recorded in runs.md only when the project has a saved plan", () => {
+  const none = folder({ "package.json": JSON.stringify({ scripts: { test: "node -e \"process.exit(0)\"" } }) });
+  run([], none);
+  assert.equal(fs.existsSync(path.join(none, ".uca", "chain")), false);
+  const root = folder({ ".uca/chain/plan.md": PLAN });
+  run(["--test", "node -e \"process.exit(0)\""], root);
+  run(["--test", "node -e \"process.exit(3)\""], root);
+  const lines = runsOf(root).split("\n").filter((line) => line.startsWith("- "));
+  assert.equal(lines.length, 2, "older rounds stay");
+  assert.match(lines[0], /\| tests \| PASS \|/);
+  assert.match(lines[1], /\| tests \| FAIL \|/);
+});
+
+test("with a browser, runs.md names the R that passed and the R that failed; with none, it says NOT RUN", () => {
+  const page = '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title></head><body><button id="add" onclick="n.textContent=1">Add</button><p id="n">0</p><p id="total">0</p></body></html>';
+  const root = folder({ ".uca/chain/plan.md": PLAN, "index.html": page, "steps.txt": "# R1\nclick #add\nexpect text #n 1\n# R2\nexpect text #total 5\n" });
+  run(["--page", "index.html", "--steps", "steps.txt"], root);
+  const line = runsOf(root).split("\n").find((item) => item.includes("| page |"));
+  if (/NOT RUN/.test(line)) return assert.match(line, /\| page \| NOT RUN \| {2}\| {2}\|/);
+  assert.match(line, /\| page \| FAIL \| R1 \| R2 \|/);
+});
+
+test("--page /path finds the port, and an app that will not stop does not hang the round", { skip: process.platform === "win32" && "signals" }, () => {
+  const server = 'process.on("SIGTERM", () => {}); require("http").createServer((q, r) => r.end("<p>hi</p>")).listen(0, function () { console.log("on http://localhost:" + this.address().port); });';
+  const root = folder({ "server.js": server });
+  const started = Date.now();
+  const result = run(["--start", "node server.js", "--page", "/owner"], root);
+  assert.match(result.stdout, /PASS start: node server\.js, http:\/\/localhost:\d+\/owner answers/);
+  assert.ok(Date.now() - started < 60000);
+  assert.match(run(["--start", "node -e \"setTimeout(() => {}, 1000)\"", "--page", "/"], root).stdout, /no port seen: give the full address/);
+});
+
+test("type accepts a selector with spaces: the shortest one that names a field", () => {
+  const page = '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title></head><body><form id="f"><input name="who" aria-label="who" placeholder="Your name" oninput="o.textContent=this.value"></form><p id="o"></p></body></html>';
+  const root = folder({ "index.html": page, ".uca/chain/plan.md": PLAN, "s.txt": '# R1\ntype #f input Asha Rao\nexpect text #o Asha Rao\n# R2\ntype [placeholder="Your name"] Maya K\nexpect text #o Maya K\n' });
+  const out = run(["--page", "index.html", "--steps", "s.txt"], root).stdout;
+  if (/static|NOT RUN/i.test(runsOf(root))) return;
+  assert.match(out, /PASS page/);
+  assert.match(runsOf(root), /\| R1 R2 \|/);
+});
+
+// 23 Dec 2026, Haiku on Windows: cmd.exe has no ";", so rm took the rest of the start command as file names and
+// deleted the user's server.js. Nothing in front of the command reaches a shell now, on any system.
+test("a start command clears only .uca-workspace, and never passes the rest of the line to rm", () => {
+  const { prepareCommand, clearFiles } = require(SCRIPT);
+  const root = folder({ "server.js": "x", ".uca-workspace/check.db": "x", ".uca-workspace/check.db-wal": "x", ".uca-workspace/steps.txt": "x" });
+  for (const platform of ["win32", "linux", "darwin"]) {
+    const line = 'rm -f .uca-workspace/check.db*; OWNER_PASSWORD="a b" DB_PATH=.uca-workspace/check.db PORT=3000 node server.js';
+    const ready = prepareCommand(line, root, platform);
+    assert.equal(ready.command, "node server.js", platform);
+    assert.deepEqual(ready.env, { OWNER_PASSWORD: "a b", DB_PATH: ".uca-workspace/check.db", PORT: "3000" });
+    for (const bad of ["rm -f server.js; node x.js", "rm -rf .uca-workspace/../server.js; node x.js", "rm -rf .uca-workspace; node x.js", "rm -f $HOME/x; node x.js", "node a.js && rm -f server.js", "del server.js & node x.js", "rm -f .uca-workspace/check.db node server.js"]) assert.throws(() => prepareCommand(bad, root, platform), /Not run/, `${platform}: ${bad}`);
+    assert.equal(prepareCommand('node -e "a; b"', root, platform).command, 'node -e "a; b"', "a quoted ; is the program's own");
+    assert.equal(prepareCommand("npm start", root, platform).command, "npm start");
+  }
+  assert.throws(() => prepareCommand("npm run seed; node server.js", root, "win32"), /Windows cannot run/);
+  clearFiles(prepareCommand("rm -f .uca-workspace/check.db*; node server.js", root).remove);
+  assert.deepEqual(fs.readdirSync(path.join(root, ".uca-workspace")), ["steps.txt"]);
+  assert.ok(fs.existsSync(path.join(root, "server.js")));
+  assert.equal(run(["--start", "rm -f server.js; node server.js", "--page", "http://localhost:3999/"], root).status, 2);
+  assert.ok(fs.existsSync(path.join(root, "server.js")));
+});
+
+test("settings in front of a test command reach it", () => {
+  const root = folder({ "t.js": "process.exit(process.env.A === 'b c' ? 0 : 1)" });
+  assert.match(run(["--test", 'A="b c" node t.js'], root).stdout, /PASS tests/);
+});
+
+test("a round with fewer failing steps is progress and does not stop the check; the same count does, and the cap still holds", () => {
+  const { countRound, roundsFailed, ROUND_CAP } = require(SCRIPT);
+  const root = folder({});
+  const page = (failures) => [{ name: "page", status: "FAIL", detail: "x", lines: [], failures }];
+  assert.deepEqual(recordRound(root, page(32)), []);
+  assert.deepEqual(recordRound(root, page(3)), [], "32 to 3 is progress");
+  assert.deepEqual(recordRound(root, page(3)), ["page"], "3 to 3 is not");
+  for (let round = 0; round < 3; round += 1) countRound(root, page(9 - round));
+  assert.ok(roundsFailed(root) >= ROUND_CAP);
 });
