@@ -194,3 +194,30 @@ test("type accepts a selector with spaces: the shortest one that names a field",
   assert.match(out, /PASS page/);
   assert.match(runsOf(root), /\| R1 R2 \|/);
 });
+
+// 23 Dec 2026, Haiku on Windows: cmd.exe has no ";", so rm took the rest of the start command as file names and
+// deleted the user's server.js. Nothing in front of the command reaches a shell now, on any system.
+test("a start command clears only .uca-workspace, and never passes the rest of the line to rm", () => {
+  const { prepareCommand, clearFiles } = require(SCRIPT);
+  const root = folder({ "server.js": "x", ".uca-workspace/check.db": "x", ".uca-workspace/check.db-wal": "x", ".uca-workspace/steps.txt": "x" });
+  for (const platform of ["win32", "linux", "darwin"]) {
+    const line = 'rm -f .uca-workspace/check.db*; OWNER_PASSWORD="a b" DB_PATH=.uca-workspace/check.db PORT=3000 node server.js';
+    const ready = prepareCommand(line, root, platform);
+    assert.equal(ready.command, "node server.js", platform);
+    assert.deepEqual(ready.env, { OWNER_PASSWORD: "a b", DB_PATH: ".uca-workspace/check.db", PORT: "3000" });
+    for (const bad of ["rm -f server.js; node x.js", "rm -rf .uca-workspace/../server.js; node x.js", "rm -rf .uca-workspace; node x.js", "rm -f $HOME/x; node x.js", "node a.js && rm -f server.js", "del server.js & node x.js", "rm -f .uca-workspace/check.db node server.js"]) assert.throws(() => prepareCommand(bad, root, platform), /Not run/, `${platform}: ${bad}`);
+    assert.equal(prepareCommand('node -e "a; b"', root, platform).command, 'node -e "a; b"', "a quoted ; is the program's own");
+    assert.equal(prepareCommand("npm start", root, platform).command, "npm start");
+  }
+  assert.throws(() => prepareCommand("npm run seed; node server.js", root, "win32"), /Windows cannot run/);
+  clearFiles(prepareCommand("rm -f .uca-workspace/check.db*; node server.js", root).remove);
+  assert.deepEqual(fs.readdirSync(path.join(root, ".uca-workspace")), ["steps.txt"]);
+  assert.ok(fs.existsSync(path.join(root, "server.js")));
+  assert.equal(run(["--start", "rm -f server.js; node server.js", "--page", "http://localhost:3999/"], root).status, 2);
+  assert.ok(fs.existsSync(path.join(root, "server.js")));
+});
+
+test("settings in front of a test command reach it", () => {
+  const root = folder({ "t.js": "process.exit(process.env.A === 'b c' ? 0 : 1)" });
+  assert.match(run(["--test", 'A="b c" node t.js'], root).stdout, /PASS tests/);
+});
