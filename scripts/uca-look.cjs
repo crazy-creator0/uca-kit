@@ -79,7 +79,7 @@ const GROUNDS = {
     return toHex(lightness, Math.max(C, 0.13), H);
   },
   deep: ({ C, H }) => toHex(0.33, Math.max(C, 0.09), H),
-  tinted: ({ C, H }) => (H > 50 && H < 115 ? toHex(0.89, 0.14, H) : toHex(0.87, Math.min(0.1, Math.max(C, 0.075)), H))
+  tinted: ({ C, H }) => (H > 50 && H < 115 ? toHex(0.89, 0.14, H) : toHex(0.85, Math.min(0.12, Math.max(C, 0.09)), H))
 };
 
 // Moves lightness away from the ground until the text reads.
@@ -97,7 +97,7 @@ function standOut(color, against, min, most) {
   for (let step = 0; step <= most; step += 0.01) {
     for (const L of [color.L + step, color.L - step]) {
       if (L < 0.2 || L > 0.95 || (color.H > 45 && color.H < 115 && L < 0.66)) continue; // dark yellow turns to mud
-      const hex = toHex(L, Math.max(color.C, 0.08), color.H);
+      const hex = toHex(L, Math.max(color.C, 0.12), color.H);
       if (against.every((other) => contrast(hex, other) >= min && distance(hex, other) >= 0.2)) return hex;
     }
   }
@@ -180,7 +180,9 @@ function makeLook(thing, ground, others, type, layout) {
   const picks = (against, min, most, skip) => byGap.filter((item) => item !== skip && item.color.C >= 0.045).map((item) => ({ item, hex: standOut(item.color, against, min, most) })).find((pick) => pick.hex);
   const first = picks([bg], 3, 0.14); // moved further than this, a color stops being the thing's own; the ink is the better button
   const action = first ? first.hex : ink;
-  const other = picks([bg, action], 1.25, 0.3, first && first.item);
+  // On a pale ground the big blocks are strong; on the others they only need to part from it and from the button.
+  const wanted = ground === "tinted" ? [2.6, 1.6, 1.25] : [1.8, 1.25];
+  const other = wanted.map((min) => picks([bg], min, 0.3, first && first.item)).find(Boolean);
   const block = other ? other.hex : toHex(toLch(bg).L + (luminance(bg) > 0.18 ? -0.12 : 0.14), toLch(bg).C, thing.color.H);
   const inkOn = (hex) => readable(hex, toLch(hex).H, 0.04, 4.5);
   return {
@@ -195,10 +197,10 @@ function makeLooks(things, kind, seed) {
   const types = shuffled(TYPES, random).filter((type, i, all) => all.findIndex((other) => other.file === type.file) === i);
   const layouts = shuffled(LAYOUTS[kind], random);
   const grounds = shuffled(Object.keys(GROUNDS), random);
-  // A deep yellow or orange is brown, so the deep ground goes to a thing of another color when there is one.
+  // A deep yellow, orange or brick is brown, so the deep ground goes to a thing of another color when there is one.
   const deepAt = grounds.indexOf("deep") % usable.length;
-  const cooler = usable.findIndex((thing) => thing.color.H < 45 || thing.color.H > 115);
-  if (cooler !== -1 && usable[deepAt].color.H >= 45 && usable[deepAt].color.H <= 115) [usable[deepAt], usable[cooler]] = [usable[cooler], usable[deepAt]];
+  const cooler = usable.findIndex((thing) => thing.color.H < 25 || thing.color.H > 115);
+  if (cooler !== -1 && usable[deepAt].color.H >= 25 && usable[deepAt].color.H <= 115) [usable[deepAt], usable[cooler]] = [usable[cooler], usable[deepAt]];
   return grounds.map((ground, i) => {
     const thing = usable[i % usable.length];
     return makeLook(thing, ground, things.filter((item) => item !== thing), types[i], layouts[i]);
@@ -225,53 +227,119 @@ ${colors}
   --text: "${BODY.family}", "Trebuchet MS", sans-serif;
   --type-size: ${type.size};
 }
-body { background: var(--ground); color: var(--ink); font-family: var(--text); }
-h1, h2, .display { font-family: var(--display); ${type.css} }
-button, .action { background: var(--action); color: var(--action-ink); font: 700 1.05rem var(--text); border: 0; min-height: 44px; }
-.block { background: var(--block); color: var(--block-ink); }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 1.0625rem/1.4 var(--text); }
+p { margin: .3em 0 0; }
+h1, h2, .display { margin: 0; font-family: var(--display); ${type.css} }
+h2 { font-size: calc(clamp(1.5rem, 2.4vw, 2.1rem) * var(--type-size)); }
+button, .action { background: var(--action); color: var(--action-ink); font: 700 1.05rem var(--text); border: 0; min-height: 44px; padding: .7rem 1.2rem; cursor: pointer; }
+.block { background: var(--block); color: var(--block-ink); --good: var(--block-ink); --bad: var(--block-ink); }
+.block button { background: var(--block-ink); color: var(--block); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* Layout "${look.layout}": ${look.idea} */
+${LAYOUT_CSS[look.layout] || SCENE_CSS}
 `;
 }
 
+// Each layout idea as working CSS and a starter page with the product's own rows, so the idea arrives built, not
+// described. The CSS is phone first; the wide arrangement starts at 760px.
+const BIG = (min, vw, max) => `calc(clamp(${min}rem, ${vw}vw, ${max}rem) * var(--type-size))`;
+const LAYOUT_CSS = {
+  counted: `h1 { font-size: ${BIG(2.6, 7, 6)}; padding: 1.25rem clamp(1rem, 3vw, 3rem) .75rem; }
+.bands { list-style: none; margin: 0; padding: 0; }
+.bands > li { display: grid; gap: .75rem 1.5rem; padding: 1.1rem clamp(1rem, 3vw, 3rem); border-top: 3px solid; align-items: center; }
+.units { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
+.units > * { height: clamp(2.75rem, 9vh, 5.5rem); border: 3px solid var(--ink); }
+.units > .taken { background: var(--ink); }
+.units > .next { background: var(--block); }
+@media (min-width: 760px) { .bands > li { grid-template-columns: minmax(12rem, 1fr) 3fr auto; } }`,
+  next: `main { min-height: 100svh; display: grid; }
+.lead { padding: clamp(1.25rem, 3.5vw, 3.5rem); align-content: center; display: grid; gap: 1.25rem; justify-items: start; }
+.lead h1 { font-size: ${BIG(3.6, 13, 12)}; overflow-wrap: anywhere; }
+.lead p { font-size: clamp(1.15rem, 2vw, 1.6rem); margin: 0; }
+.lead button { font-size: 1.4rem; padding: 1rem 1.75rem; }
+.strip { list-style: none; margin: 0; padding: 0; display: grid; }
+.strip > li { padding: 1.25rem clamp(1.25rem, 2.5vw, 2rem); border-bottom: 3px solid; align-content: center; }
+@media (min-width: 760px) { main { grid-template-columns: 2fr 1fr; } }`,
+  axis: `h1 { font-size: ${BIG(2.6, 7, 6)}; padding: 1.25rem clamp(1rem, 3vw, 3rem) .75rem; }
+.axis { list-style: none; margin: 0; padding: 0 clamp(1rem, 3vw, 3rem) 2rem; display: grid; gap: 6px; border-top: 5px solid; }
+.axis > li { padding: 1rem; min-height: calc(var(--long) * 3rem); }
+@media (min-width: 760px) { .axis { grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(8.5rem, auto); } .axis > li { grid-column: var(--at) / span var(--long); min-height: 0; } }`,
+  place: `h1 { font-size: ${BIG(2.6, 7, 6)}; padding: 1.25rem clamp(1rem, 3vw, 3rem) .75rem; }
+.plan { list-style: none; margin: 0 clamp(1rem, 3vw, 3rem) 2rem; padding: 10px; display: grid; gap: 10px; border: 6px solid; }
+.plan > li { padding: 1rem; min-height: 6rem; }
+@media (min-width: 760px) { .plan { grid-template: repeat(6, minmax(5.5rem, 13vh)) / repeat(12, 1fr); } .plan > li { grid-column: var(--x) / span var(--w); grid-row: var(--y) / span var(--h); min-height: 0; } }`,
+  sentence: `body { min-height: 100svh; display: grid; grid-template: 1fr auto / minmax(0, 1fr); }
+.ask { min-width: 0; padding: clamp(1.25rem, 4vw, 4rem); align-content: center; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; justify-items: start; }
+.ask h1 { font-size: ${BIG(2, 5.5, 5)}; line-height: 1.25; }
+.ask :is(input, select) { font: inherit; color: inherit; background: none; border: 0; border-bottom: .07em solid; padding: 0; max-width: 100%; border-radius: 0; field-sizing: content; }
+.ask > * { max-width: 100%; }
+.ask button { font-size: 1.4rem; padding: 1rem 1.75rem; }
+.answers { list-style: none; margin: 0; padding: 1.75rem clamp(1.25rem, 4vw, 4rem); display: grid; gap: 1.25rem 2.5rem; }
+@media (min-width: 760px) { .answers { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); } }`,
+  wall: `.wall { list-style: none; margin: 0; padding: 0; min-height: 100svh; display: grid; grid-auto-rows: minmax(9rem, auto); }
+.wall > li { padding: clamp(1.1rem, 2.5vw, 2.25rem); }
+.wall > li:nth-child(4n + 2) { background: var(--block); color: var(--block-ink); }
+.wall > li:nth-child(4n + 3) { background: var(--action); color: var(--action-ink); }
+.wall > li:nth-child(4n + 4) { background: var(--ink); color: var(--ground); }
+.wall button { margin-top: 1.25rem; }
+.wall > li:first-child h1 { font-size: ${BIG(3.2, 8.5, 9)}; overflow-wrap: anywhere; }
+@media (min-width: 760px) { .wall { grid-template-columns: 1fr 1fr 1.2fr; } .wall > li:first-child { grid-column: span 2; grid-row: span 2; } .wall > li:nth-child(4n + 4) { grid-column: span 3; } }`
+};
+// The class each layout is recognized by; a page without it left the layout.
+const MARK = { counted: "bands", next: "strip", axis: "axis", place: "plan", sentence: "ask", wall: "wall" };
+const SCENE_CSS = `.scene { position: relative; height: 100svh; overflow: hidden; }
+.scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene > h1 { position: absolute; margin: 0; left: 4vw; right: 4vw; bottom: 5vh; font-size: ${BIG(2.6, 11, 11)}; }`;
+
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// A rough drawing of each layout idea with the product's own words: arrangement, type and color, not the final page.
-function drawing(look, name, rows) {
-  const row = (i) => rows[i % rows.length];
-  const head = (item) => `<b class="d">${escapeHtml(item.title)}</b>`;
-  const note = (item) => `<small>${escapeHtml(item.note)}</small>`;
-  const title = (size) => `<div class="d" style="font-size:calc(${size}px * var(--size))">${escapeHtml(name)}</div>`;
-  const button = `<span class="a">${escapeHtml(row(0).title)}</span>`;
-  const box = (style, inner, cls = "") => `<div class="${cls}" style="position:absolute;${style}">${inner}</div>`;
+const SCENES = {
+  horizon: `<circle cx="680" cy="190" r="110" fill="var(--action)"/><path d="M0 330Q200 220 420 320T960 260V600H0Z" fill="var(--block)"/><path d="M0 460Q260 360 520 450T960 420V600H0Z" fill="var(--ink)"/>`,
+  macro: `<circle cx="800" cy="300" r="460" fill="var(--block)"/><circle cx="830" cy="300" r="230" fill="var(--action)"/>`,
+  crowd: Array.from({ length: 40 }, (_, i) => `<path transform="translate(${(i % 8) * 122 + 6} ${Math.floor(i / 8) * 122 + 6})" d="M0 55Q0 0 55 0H110V55Q110 110 55 110H0Z" fill="var(--${i === 13 ? "action" : "block"})"/>`).join(""),
+  letters: `<path d="M-20 470L980 390V500L-20 580Z" fill="var(--action)"/>`,
+  inside: `<path d="M0 0H960V600H0Z" fill="var(--ink)"/><path d="M60 600V380Q60 40 480 40T900 380V600Z" fill="var(--block)"/>`
+};
+
+// Where the name sits in each scene, so it never crosses two colors it cannot both be read on.
+const SCENE_NAME = {
+  horizon: "color:var(--ground);bottom:4vh",
+  macro: "right:auto;bottom:auto;top:0;padding:4vh 3vw 3vh 4vw;left:0;background:var(--ground)",
+  crowd: "right:auto;left:0;bottom:0;padding:3vh 4vw;background:var(--ground)",
+  letters: "bottom:auto;top:5vh;font-size:calc(min(16vw, 32vh) * var(--type-size))",
+  inside: "color:var(--block-ink);text-align:center;bottom:30vh"
+};
+
+function starterBody(look, state) {
+  const rows = Array.from({ length: Math.max(4, Math.min(state.rows.length, 8)) }, (_, i) => state.rows[i % state.rows.length]);
+  const name = escapeHtml(state.name);
+  const words = (row, tag = "h2") => `<${tag}>${escapeHtml(row.title)}</${tag}>${row.note ? `<p>${escapeHtml(row.note)}</p>` : ""}`;
+  const button = "<button>Go</button>";
+  const list = (cls, items, each) => `<ul class="${cls}">\n${items.map((row, i) => `  ${each(row, i)}`).join("\n")}\n</ul>`;
+  const spots = [[1, 1, 5, 3], [6, 1, 3, 3], [9, 1, 4, 6], [1, 4, 8, 3]];
   switch (look.layout) {
-    case "counted": return box("left:40px;top:28px", title(64)) + [0, 1, 2, 3].map((i) => box(`left:0;right:0;top:${130 + i * 118}px;height:118px;border-top:3px solid;display:flex;gap:24px;align-items:center;padding:0 40px`, `<div style="width:300px">${head(row(i))}<br>${note(row(i))}</div>${Array.from({ length: 9 }, (_, n) => `<i style="flex:1;height:70px;border:3px solid;background:${n < 8 - i * 2 ? "currentColor" : n === 8 - i * 2 ? "var(--block)" : "none"}"></i>`).join("")}`)).join("");
-    case "next": return box("left:40px;top:36px;width:560px", `<p>${escapeHtml(name)}</p><div class="d" style="font-size:calc(140px * var(--size));overflow-wrap:anywhere">${escapeHtml(row(0).title)}</div><p style="font-size:24px;margin:20px 0">${escapeHtml(row(0).note)}</p>${button}`) + box("right:0;top:0;bottom:0;width:300px;display:grid", [1, 2, 3].map((i) => `<div style="padding:24px;border-bottom:3px solid;align-content:center;display:grid">${head(row(i))}${note(row(i))}</div>`).join(""), "b");
-    case "axis": return box("left:40px;top:28px", title(54)) + box("left:0;right:0;top:330px;border-top:5px solid", "") + [0, 1, 2, 3].map((i) => box(`left:${40 + i * 225}px;${i % 2 ? "top:350px" : `top:${315 - 150 - i * 15}px`};width:${150 + ((i * 37) % 60)}px;height:${150 + i * 15}px;padding:16px`, head(row(i)) + "<br>" + note(row(i)), i === 0 ? "a2" : "b")).join("");
-    case "place": return box("left:40px;top:28px", title(54)) + box("left:40px;right:40px;top:130px;bottom:40px;border:5px solid", "") + [[70, 160, 260, 180], [370, 160, 180, 180], [590, 160, 300, 400], [70, 380, 480, 180]].map(([x, y, w, h], i) => box(`left:${x}px;top:${y}px;width:${w}px;height:${h}px;padding:18px`, head(row(i)) + "<br>" + note(row(i)), i === 2 ? "a2" : "b")).join("");
-    case "sentence": return box("left:40px;top:36px;right:40px", `<p>${escapeHtml(name)}</p><div class="d" style="font-size:calc(76px * var(--size));line-height:1.35"><u>${escapeHtml(row(0).title)}</u><br><u>${escapeHtml(row(0).note)}</u></div><p style="margin-top:28px">${button}</p>`) + box("left:0;right:0;bottom:0;height:170px;padding:0 40px;display:flex;gap:40px;align-items:center", [1, 2, 3].map((i) => `<div style="flex:1">${head(row(i))}<br>${note(row(i))}</div>`).join(""), "b");
-    case "wall": return box("left:0;top:0;width:580px;height:400px;padding:36px", `${title(86)}<p style="margin:20px 0">${escapeHtml(row(0).note)}</p>${button}`) + box("left:580px;top:0;right:0;height:230px;padding:28px", head(row(1)) + "<br>" + note(row(1)), "b") + box("left:580px;top:230px;right:0;bottom:0;padding:28px", head(row(2)) + "<br>" + note(row(2)), "a2") + box("left:0;top:400px;width:580px;bottom:0;padding:28px;background:var(--ink);color:var(--ground)", head(row(3)) + "<br>" + note(row(3)));
-    case "horizon": return box("left:560px;top:70px;width:210px;height:210px;border-radius:50%", "", "a2") + `<svg viewBox="0 0 960 600" style="position:absolute;inset:0"><path d="M0 330Q200 220 420 320T960 260V600H0Z" fill="var(--block)"/><path d="M0 460Q260 360 520 450T960 420V600H0Z" fill="var(--ink)"/></svg>` + box("left:40px;bottom:34px;color:var(--ground)", title(92));
-    case "macro": return box("left:330px;top:-140px;width:900px;height:900px;border-radius:50%", "", "b") + box("left:560px;top:90px;width:460px;height:460px;border-radius:50%", "", "a2") + box("left:40px;top:40px;width:420px", title(100));
-    case "crowd": return `<div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);gap:10px;padding:10px">${Array.from({ length: 40 }, (_, i) => `<i style="border-radius:50% 0;background:var(--${i === 21 ? "action" : "block"})"></i>`).join("")}</div>` + box("left:0;bottom:0;padding:18px 40px;background:var(--ground)", title(76));
-    case "letters": return box("left:20px;top:60px;right:0", `<div class="d" style="font-size:calc(210px * var(--size));overflow-wrap:anywhere">${escapeHtml(name)}</div>`) + box("left:-40px;right:-40px;top:300px;height:90px;transform:rotate(-7deg)", "", "a2");
-    default: return box("inset:0;background:var(--ink)", "") + box("left:60px;right:60px;top:40px;height:760px;border-radius:50% 50% 0 0", "", "b") + box("left:0;right:0;top:230px;text-align:center;color:var(--block-ink)", title(96));
+    case "counted": return `<h1>${name}</h1>\n${list("bands", rows, (row, i) => `<li><div>${words(row)}</div><div class="units">${Array.from({ length: 10 }, (_, n) => `<i${n < 8 - i * 2 ? ' class="taken"' : n === Math.max(0, 8 - i * 2) ? ' class="next"' : ""}></i>`).join("")}</div>${button}</li>`)}`;
+    case "next": return `<main>\n<section class="lead"><p>${name}</p>${words(rows[0], "h1")}${button}</section>\n${list("strip block", rows.slice(1), (row) => `<li>${words(row)}</li>`)}\n</main>`;
+    case "axis": return `<h1>${name}</h1>\n${list("axis", rows, (row, i) => `<li class="block" style="--at:${1 + ((i * 3) % 9)};--long:${3 + (i % 2)}">${words(row)}</li>`)}`;
+    case "place": return `<h1>${name}</h1>\n${list("plan", rows.slice(0, 4), (row, i) => `<li class="block" style="--x:${spots[i][0]};--y:${spots[i][1]};--w:${spots[i][2]};--h:${spots[i][3]}">${words(row)}</li>`)}`;
+    case "sentence": return `<form class="ask"><p>${name}</p><h1><input aria-label="first" value="${escapeHtml(rows[0].title)}"> <input aria-label="second" value="${escapeHtml(rows[0].note || rows[1].title)}"></h1>${button}</form>\n${list("answers block", rows.slice(1, 4), (row) => `<li>${words(row)}</li>`)}`;
+    case "wall": return list("wall", [{ title: state.name, note: rows[0].title }, ...rows.slice(0, 3)], (row, i) => `<li>${words(row, i ? "h2" : "h1")}${i ? "" : button}</li>`);
+    default: return `<main class="scene">\n<svg viewBox="0 0 960 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCENES[look.layout]}</svg>\n<h1${SCENE_NAME[look.layout] ? ` style="${SCENE_NAME[look.layout]}"` : ""}>${name}</h1>\n</main>`;
   }
 }
 
+function starterPage(look, state, css) {
+  return `<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(state.name)}</title>\n<link rel="stylesheet" href="${css}"></head>\n<body>\n${starterBody(look, state)}\n</body>\n</html>\n`;
+}
+
 function previewHtml(state) {
-  const panels = state.looks.map((look, i) => {
-    const type = typeOf(look);
-    const vars = Object.entries(look.colors).map(([name, hex]) => `--${name}:${hex}`).join(";");
-    return `<section><h2>Look ${i + 1}: ${escapeHtml(look.thing)}, ${escapeHtml(type.name)}</h2><div class="p" style="${vars};--size:${type.size};--f:'${type.family}'"><style>.p${i} .d{${type.css}}</style><div class="p${i}">${drawing(look, state.name, state.rows)}</div></div><p>${escapeHtml(look.idea)}</p></section>`;
-  }).join("\n");
-  const faces = [...new Set(state.looks.map((look) => typeOf(look).file))].map((file) => fontFace(TYPES.find((type) => type.file === file).family, file, "fonts")).join("\n");
+  const panels = state.looks.map((look, i) => `<section><h2>Look ${i + 1}: ${escapeHtml(look.thing)}, ${escapeHtml(look.type)}</h2><p>${escapeHtml(look.idea)}</p><div><iframe title="Look ${i + 1}, laptop" src="look-${i + 1}.html" width="1120" height="700"></iframe><iframe title="Look ${i + 1}, phone" src="look-${i + 1}.html" width="360" height="700"></iframe></div></section>`).join("\n");
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Three looks for ${escapeHtml(state.name)}</title>
-<style>${faces}
-${fontFace(BODY.family, BODY.file, "fonts")}
-*{box-sizing:border-box}body{margin:0;padding:24px;background:#777;color:#fff;font:18px/1.4 "${BODY.family}",sans-serif}section{max-width:960px;margin:0 auto 48px}h2{font-size:20px;margin:0 0 10px}
-.p{position:relative;width:960px;height:600px;overflow:hidden;background:var(--ground);color:var(--ink)}.p p{margin:0 0 12px}.d{font-family:var(--f);display:inline-block}b.d{font-size:calc(28px * var(--size))}
-.a,.a2{background:var(--action);color:var(--action-ink)}.a{display:inline-block;padding:14px 24px;font-weight:700}.b{background:var(--block);color:var(--block-ink)}small{font-size:16px}u{text-decoration-thickness:4px;text-underline-offset:8px}</style>
-<p style="max-width:960px;margin:0 auto 24px">Three rough drawings: color, type and arrangement, not the finished page. Say which one you want, or what to change.</p>
+<style>${fontFace(BODY.family, BODY.file, "fonts")}
+body{margin:0;padding:24px;background:#777;color:#fff;font:18px/1.4 "${BODY.family}",sans-serif}section{margin:0 0 48px}h2{font-size:20px;margin:0}p{margin:4px 0 12px}div{display:flex;gap:20px;overflow-x:auto}iframe{border:0;flex:none}</style>
+<p>Three starting points: color, type and arrangement, not the finished page. Say which one you want, or what to change.</p>
 ${panels}</html>\n`;
 }
 
@@ -309,9 +377,16 @@ function pick(found, root, io) {
   const out = path.resolve(root, found.out || ".");
   copyFonts([typeOf(look).file, BODY.file], path.join(out, "fonts"));
   fs.writeFileSync(path.join(out, "look.css"), lookCss(look));
+  const page = path.join(out, "index.html");
+  const started = !fs.existsSync(page);
+  if (started) fs.writeFileSync(page, starterPage(look, state, "look.css"));
   fs.writeFileSync(path.join(root, WORK, "picked.json"), `${JSON.stringify(look, null, 2)}\n`);
   const shown = path.relative(root, path.join(out, "look.css")).split(path.sep).join("/");
-  io.out(`Wrote ${shown} and fonts/ beside it. Link it first; use its variables (${Object.keys(look.colors).map((name) => `--${name}`).join(", ")}, --display, --text) and add no other color.\nLayout: ${look.idea} If it cannot hold the main task, keep the colors and type and arrange for the task.`);
+  io.out(`Wrote ${shown} (colors, type and the "${look.layout}" layout) and fonts/ beside it. Variables: ${Object.keys(look.colors).map((name) => `--${name}`).join(", ")}, --display, --text; add no other color.
+Layout: ${look.idea}
+${started ? `Wrote ${path.posix.join(path.posix.dirname(shown), "index.html")}, a working start in this layout: edit it into the main screen, do not replace it.` : "There is an index.html already: move its main screen onto the markup below."} Keep its list and item classes when a script renders the real data, one item per <li>, and keep it full width; the design check looks for them. If the layout cannot hold the main task, say so and arrange for the task.
+
+${starterBody(look, state)}`);
   return 0;
 }
 
@@ -346,12 +421,16 @@ function run(argv, root = process.cwd(), io = { out: (text) => console.log(text)
   const work = path.join(root, WORK);
   copyFonts([...new Set([...state.looks.map((look) => typeOf(look).file), BODY.file])], path.join(work, "fonts"));
   fs.writeFileSync(path.join(work, "looks.json"), `${JSON.stringify(state, null, 2)}\n`);
+  state.looks.forEach((look, i) => {
+    fs.writeFileSync(path.join(work, `look-${i + 1}.css`), lookCss(look));
+    fs.writeFileSync(path.join(work, `look-${i + 1}.html`), starterPage(look, state, `look-${i + 1}.css`));
+  });
   fs.writeFileSync(path.join(work, "preview.html"), previewHtml(state));
   state.looks.forEach((look, i) => io.out(`Look ${i + 1}: ${look.ground} ${look.thing} ground ${look.colors.ground}, buttons ${look.colors.action}, ${look.type}. ${look.idea}`));
-  io.out(`Preview: ${WORK.split(path.sep).join("/")}/preview.html (seed ${seed}). Put the three in the plan for the user to pick; no pick means look 1. Then: node scripts/uca-look.cjs --pick <n> --out <folder of the page>`);
+  io.out(`Preview: ${WORK.split(path.sep).join("/")}/preview.html (seed ${seed}). Put the three, each with its layout, in the plan for the user to pick; no pick means look 1. Then: node scripts/uca-look.cjs --pick <n> --out <folder of the page>`);
   return 0;
 }
 
 if (require.main === module) process.exitCode = run(process.argv.slice(2));
 
-module.exports = { GROUNDS, LAYOUTS, TYPES, contrast, distance, isTrainedGround, lookCss, makeLooks, parseThings, problemWith, run, toLch };
+module.exports = { GROUNDS, LAYOUTS, MARK, TYPES, contrast, distance, isTrainedGround, lookCss, makeLooks, parseThings, problemWith, run, starterBody, starterPage, toLch };

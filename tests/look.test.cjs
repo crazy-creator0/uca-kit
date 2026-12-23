@@ -78,18 +78,43 @@ test("the command writes a preview with the product's own words, then look.css a
   inFolder((dir, run, lines) => {
     assert.equal(run("--name", "A <b> & Sons", "--things", SUBJECTS.yoga, "--rows", "Morning Flow, Sat 7:00; Slow <i>, Sun", "--seed", "3"), 0);
     const work = path.join(dir, ".uca-workspace", "look");
-    const preview = fs.readFileSync(path.join(work, "preview.html"), "utf8");
-    assert.match(preview, /Morning Flow/);
-    assert.doesNotMatch(preview, /A <b>|Slow <i>/);
-    assert.doesNotMatch(preview, /https?:/);
-    for (const [, file] of preview.matchAll(/url\("fonts\/([\w-]+\.woff2)"\)/g)) assert.ok(fs.existsSync(path.join(work, "fonts", file)), file);
+    let all = "";
+    for (const name of fs.readdirSync(work).filter((name) => /\.(html|css)$/.test(name))) all += fs.readFileSync(path.join(work, name), "utf8");
+    assert.match(all, /Morning Flow/);
+    assert.doesNotMatch(all, /A <b>|Slow <i>/);
+    assert.doesNotMatch(all, /https?:/);
+    for (const [, file] of all.matchAll(/url\("fonts\/([\w-]+\.woff2)"\)/g)) assert.ok(fs.existsSync(path.join(work, "fonts", file)), file);
+    for (const [, file] of all.matchAll(/(?:src|href)="(look-\d\.\w+)"/g)) assert.ok(fs.existsSync(path.join(work, file)), file);
     assert.match(lines.out.at(-1), /no pick means look 1/);
     assert.equal(run("--pick", "2", "--out", "public"), 0);
     const css = fs.readFileSync(path.join(dir, "public", "look.css"), "utf8");
     const used = [...css.matchAll(/url\("fonts\/([\w-]+\.woff2)"\)/g)].map((found) => found[1]).sort();
+    const page = path.join(dir, "public", "index.html");
+    assert.match(fs.readFileSync(page, "utf8"), /href="look\.css"/);
+    fs.writeFileSync(page, "mine");
+    assert.equal(run("--pick", "1", "--out", "public"), 0);
+    assert.equal(fs.readFileSync(page, "utf8"), "mine", "a page that exists is never replaced");
+    fs.rmSync(path.join(dir, "public"), { recursive: true });
+    assert.equal(run("--pick", "2", "--out", "public"), 0);
     assert.deepEqual(fs.readdirSync(path.join(dir, "public", "fonts")).sort(), ["OFL.txt", ...used].sort());
     assert.deepEqual(design.checkText(css), []);
   });
+});
+
+test("every layout arrives built: its starter uses only classes and variables that look.css defines", () => {
+  const seen = new Set();
+  eachLook((looks) => {
+    for (const item of looks) {
+      if (seen.has(item.layout)) continue;
+      seen.add(item.layout);
+      const css = look.lookCss(item);
+      const body = look.starterBody(item, { name: "Shop", rows: [{ title: "One", note: "first" }, { title: "Two", note: "" }] });
+      for (const [, names] of body.matchAll(/class="([^"]+)"/g)) for (const name of names.split(" ")) assert.ok(css.includes(`.${name}`), `${item.layout}: .${name}`);
+      for (const [, name] of `${body}${css}`.matchAll(/var\(--([\w-]+)/g)) assert.ok(css.includes(`--${name}:`) || body.includes(`--${name}:`), `${item.layout}: --${name}`);
+      assert.match(css, /@media \(min-width: 760px\)|\.scene/, item.layout);
+    }
+  });
+  assert.equal(seen.size, look.LAYOUTS.page.length + look.LAYOUTS.scene.length);
 });
 
 test("usage errors exit 2, a pick with no looks exits 1", () => {
@@ -111,7 +136,13 @@ test("the design check notices a page that left the picked look, and passes one 
     run("--pick", "1", "--out", "public");
     const css = path.join(dir, "public", "look.css");
     assert.deepEqual(design.checkLook([css], dir), []);
+    const start = path.join(dir, "public", "index.html");
+    assert.deepEqual(design.checkLook([css, start], dir), []);
     const page = path.join(dir, "page.html");
+    fs.writeFileSync(page, "<main class=\"cards\"></main>");
+    assert.equal(design.checkLook([page, css], dir)[0].rule, "layout-dropped");
+    fs.writeFileSync(path.join(dir, "app.js"), `list.className = "${look.MARK[JSON.parse(fs.readFileSync(path.join(dir, ".uca-workspace", "look", "picked.json"), "utf8")).layout]}";`);
+    assert.deepEqual(design.checkLook([page, css], dir), []);
     fs.writeFileSync(page, "<style>body{background:#ffffff}</style>");
     assert.equal(design.checkLook([page], dir)[0].rule, "look-not-used");
     fs.writeFileSync(page, "<style>a{color:#00ff00}b{color:#ffffff}i{color:#0000ff}u{color:#ffff00}</style>");

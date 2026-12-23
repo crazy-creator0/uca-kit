@@ -8,7 +8,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { distance, toLch } = require("./uca-look.cjs");
+const { MARK, distance, toLch } = require("./uca-look.cjs");
 
 const EXTENSIONS = new Set([".html", ".htm", ".css", ".scss", ".jsx", ".tsx", ".vue", ".svelte", ".astro"]);
 const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".next", ".nuxt", "coverage", ".agents", ".claude"]);
@@ -341,6 +341,11 @@ function checkLook(files, root = process.cwd()) {
   const own = Object.values(look.colors);
   const why = "The user picked this look in the plan. Use the variables in look.css, or ask before changing it.";
   if (!text.includes(look.colors.ground)) return [{ rule: "look-not-used", line: 1, evidence: `ground ${look.colors.ground} (${look.thing}) is in no checked file`, why }];
+  // Markup can come from any source file, so the class is looked for in the pages and in the scripts beside them.
+  const mark = MARK[look.layout];
+  const nearby = files.flatMap((file) => { try { return fs.readdirSync(path.dirname(file)).filter((name) => /\.(?:[cm]?js|ts)$/.test(name)).map((name) => path.join(path.dirname(file), name)); } catch { return []; } });
+  const markup = [...files.filter((file) => !/\.s?css$/.test(file)), ...new Set(nearby)].map((file) => fs.readFileSync(file, "utf8")).join("\n");
+  if (mark && markup && !new RegExp(`["'\`\\s.]${mark}["'\`\\s]`).test(markup)) return [{ rule: "layout-dropped", line: 1, evidence: `no element has the class "${mark}" of the picked layout`, why: `The user picked the layout too: ${look.idea} Build the main screen on the starter markup that uca-look --pick printed.` }];
   const strangers = [...new Set([...matches(text, /#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/i)].map((hex) => longHex(hex[0])))].filter((hex) => own.every((color) => distance(hex, color) > 0.12));
   return strangers.length >= 4 ? [{ rule: "off-look-colors", line: 1, evidence: `${strangers.length} colors outside the look: ${strangers.slice(0, 5).join(", ")}`, why }] : [];
 }

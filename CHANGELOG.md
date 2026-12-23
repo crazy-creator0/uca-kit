@@ -5,9 +5,9 @@ All notable changes are listed here. The project is early-stage, and nothing bel
 ## Unreleased
 
 Changed
-- **The look comes from the subject, not from stored palettes.** New `scripts/uca-look.cjs` turns 3 or 4 real things from the subject and their colors into three different looks (ground, typeface, layout idea) with a preview; the user picks one in the plan. The 10 stored design directions are removed: 4 of the 7 kit example builds in this repo used one hex for hex, and 7 of the 10 had a cream, white or near-black ground.
+- **The look comes from the subject, not from stored palettes.** New `scripts/uca-look.cjs` turns 3 or 4 real things from the subject and their colors into three different looks (ground, typeface, layout idea) with a preview; the user picks one in the plan. The picked look is written as `look.css`, its fonts and a working `index.html` in that layout, because a layout given as advice was dropped in both booking-app smoke runs. The 10 stored design directions are removed: 4 of the 7 kit example builds in this repo used one hex for hex, and 7 of the 10 had a cream, white or near-black ground.
 - **Fonts ship with the kit** (standard and max): six open-licence (SIL OFL 1.1) Latin fonts, 164 KB, in `.agents/skills/design-taste-discovery/fonts/`; only the picked ones are copied into a project.
-- **Design check:** new finding `cream-and-serif`; when a look was picked, `look-not-used` and `off-look-colors`.
+- **Design check:** new finding `cream-and-serif`; when a look was picked, `look-not-used`, `layout-dropped` and `off-look-colors`.
 - Not yet shown to look better: the blind test has not been scored.
 
 ## 0.3.16 (2026-12-14)
