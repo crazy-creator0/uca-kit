@@ -12,8 +12,8 @@
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "small build standard": {
-    "tokens": 4268,
-    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
+    "tokens": 4288,
+    "reason": "v0.4 (23 Dec 2026), +20: a `# R1` line above each requirement's steps, so uca-check can record which R a page check proved and uca-chain-check refuses a PASS with no run behind it; and a change after go ahead adds its steps to the same steps file and is checked once (15 Dec: 're-check only its part' led 2 of 3 Haiku runs to extra steps files and rounds, +50% calls). +26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
   },
   "task bug standard": {
     "tokens": 2212,
@@ -24,12 +24,12 @@
     "reason": "v0.4 G3 (15 Dec 2026): the feature workflow's first step adds: if .uca/chain/plan.md exists, the new acceptance criteria become its next R, marked (changed), in a part, with a checks.md line. Haiku sandbox, waitlist asked after a finished yoga build: without it the change went into checks.md with no R and plan.md was left as it was (1 run); with it plan.md got R4 (changed), part 7 and an R4 verdict (1 run)."
   },
   "task newApp standard": {
-    "tokens": 6334,
-    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
+    "tokens": 6355,
+    "reason": "v0.4 (23 Dec 2026), +20: a `# R1` line above each requirement's steps, so uca-check can record which R a page check proved and uca-chain-check refuses a PASS with no run behind it; and a change after go ahead adds its steps to the same steps file and is checked once (15 Dec: 're-check only its part' led 2 of 3 Haiku runs to extra steps files and rounds, +50% calls). +26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
   },
   "task smallBuild standard": {
-    "tokens": 4268,
-    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
+    "tokens": 4288,
+    "reason": "v0.4 (23 Dec 2026), +20: a `# R1` line above each requirement's steps, so uca-check can record which R a page check proved and uca-chain-check refuses a PASS with no run behind it; and a change after go ahead adds its steps to the same steps file and is checked once (15 Dec: 're-check only its part' led 2 of 3 Haiku runs to extra steps files and rounds, +50% calls). +26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
   },
   "task brandPiece standard": {
     "tokens": 2383,
@@ -44,8 +44,8 @@
     "reason": "v0.4 G1 (15 Dec 2026): R-NEW (same words on every tier, +5) and the full plan block (+19 on a new app) ask each build part to name the R it builds, so uca-chain-check flags a planned requirement that no part builds before the build starts instead of at the test. Cost to done checked in the v0.4 A/B before release."
   },
   "small build full": {
-    "tokens": 4416,
-    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
+    "tokens": 4436,
+    "reason": "v0.4 (23 Dec 2026), +20: a `# R1` line above each requirement's steps, so uca-check can record which R a page check proved and uca-chain-check refuses a PASS with no run behind it; and a change after go ahead adds its steps to the same steps file and is checked once (15 Dec: 're-check only its part' led 2 of 3 Haiku runs to extra steps files and rounds, +50% calls). +26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
   },
   "task bug full": {
     "tokens": 2360,
@@ -56,12 +56,12 @@
     "reason": "v0.4 G3 (15 Dec 2026): the feature workflow's first step adds: if .uca/chain/plan.md exists, the new acceptance criteria become its next R, marked (changed), in a part, with a checks.md line. Haiku sandbox, waitlist asked after a finished yoga build: without it the change went into checks.md with no R and plan.md was left as it was (1 run); with it plan.md got R4 (changed), part 7 and an R4 verdict (1 run)."
   },
   "task newApp full": {
-    "tokens": 6482,
-    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
+    "tokens": 6503,
+    "reason": "v0.4 (23 Dec 2026), +20: a `# R1` line above each requirement's steps, so uca-check can record which R a page check proved and uca-chain-check refuses a PASS with no run behind it; and a change after go ahead adds its steps to the same steps file and is checked once (15 Dec: 're-check only its part' led 2 of 3 Haiku runs to extra steps files and rounds, +50% calls). +26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
   },
   "task smallBuild full": {
-    "tokens": 4416,
-    "reason": "+26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
+    "tokens": 4436,
+    "reason": "v0.4 (23 Dec 2026), +20: a `# R1` line above each requirement's steps, so uca-check can record which R a page check proved and uca-chain-check refuses a PASS with no run behind it; and a change after go ahead adds its steps to the same steps file and is checked once (15 Dec: 're-check only its part' led 2 of 3 Haiku runs to extra steps files and rounds, +50% calls). +26 since 0.3.16: the checks.md level cell holds only the level name (only script, page check or one look can PASS; notes after the result), so the checker needs no word lists (15-16 Dec)"
   },
   "task brandPiece full": {
     "tokens": 2531,

@@ -25,6 +25,8 @@ const STEP_TIMEOUT_MS = 180000;
 const TAIL_LINES = 6;
 const STATE_FILE = path.join(".uca", "private", "check-state.json");
 const NEXT_FILE = path.join(".uca", "private", "next.md");
+const RUNS_FILE = path.join(".uca", "chain", "runs.md");
+const RUNS_KEPT = 20;
 const ROUND_CAP = 3;
 const CAP_RESET_MS = 60 * 60 * 1000;
 
@@ -199,6 +201,57 @@ function countRound(root, results, today = new Date().toISOString().slice(0, 10)
 }
 const CAP_TEXT = `Cap: ${ROUND_CAP} check rounds in a row had a failure, so this command will not run another round for an hour. Every check still failing is in .uca/private/next.md. Do not fix or re-check it with a script of your own: finish, and report each one under Still unknown.`;
 
+// Run proof (v0.4): each round leaves one line per check in .uca/chain/runs.md, written by this script and not by the
+// model, so uca-chain-check can refuse a PASS in checks.md that no run backs. Only a project with a saved plan gets one.
+function chainRoot(root) {
+  return [root, path.dirname(__dirname)].find((dir) => fs.existsSync(path.join(dir, ".uca", "chain", "plan.md"))) || null;
+}
+
+// Which requirements a steps file proves: the steps under a "# R2" comment line belong to R2. An R passes when it has
+// at least one expect line and none of its steps failed; an R with no expect line proves nothing and is left out.
+function requirementResults(stepsText, failedLines) {
+  const seen = new Map();
+  let ids = [];
+  stepsText.split(/\r?\n/).forEach((raw, index) => {
+    const line = raw.trim();
+    if (line.startsWith("#")) {
+      const named = line.match(/\bR\d+\b/g);
+      if (named) ids = named;
+      return;
+    }
+    if (!line) return;
+    for (const id of ids) {
+      const entry = seen.get(id) || { expects: 0, failed: false };
+      if (/^expect\s/.test(line)) entry.expects += 1;
+      if (failedLines.has(index + 1)) entry.failed = true;
+      seen.set(id, entry);
+    }
+  });
+  const entries = [...seen];
+  return {
+    passed: entries.filter(([, entry]) => entry.expects && !entry.failed).map(([id]) => id),
+    failed: entries.filter(([, entry]) => entry.failed).map(([id]) => id),
+    tagged: entries.length > 0
+  };
+}
+
+function failedStepLines(output) {
+  const lines = new Set([...output.matchAll(/^FAIL\s+line (\d+):/gm)].map((match) => Number(match[1])));
+  for (const match of output.matchAll(/^Also failing, lines: (.+)$/gm)) for (const number of match[1].match(/\d+/g) || []) lines.add(Number(number));
+  return lines;
+}
+
+function recordRuns(root, results, now = new Date().toISOString()) {
+  const chain = chainRoot(root);
+  const runs = results.filter((result) => result.run);
+  if (!chain || !runs.length) return;
+  const file = path.join(chain, RUNS_FILE);
+  const kept = fs.existsSync(file) ? fs.readFileSync(file, "utf8").split(/\r?\n/).filter((line) => line.startsWith("- ")) : [];
+  const clean = (text) => String(text).replace(/[|\r\n]+/g, " ").slice(0, 120);
+  for (const { run } of runs) kept.push(`- ${now} | ${run.check} | ${run.result} | ${run.passed || ""} | ${run.failed || ""} | ${clean(run.what)}`);
+  fs.writeFileSync(file, `# Runs\nWritten by uca-check, never by hand: time | check | result | R passed | R failed | what ran\n${kept.slice(-RUNS_KEPT).join("\n")}\n`);
+}
+
 function appendWeakSpot(root, line) {
   const file = path.join(root, NEXT_FILE);
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -237,11 +290,21 @@ function findPage(dir) {
   return null;
 }
 
+// What a page check proved. Without a browser, or with no steps, nothing the user does was run.
+function pageRun(result, options, root) {
+  if (result.code === 2) return null;
+  const ran = result.code !== 3 && !/static checks only/.test(result.output);
+  const what = `${options.steps ? `${options.steps}: ` : "layout only: "}${tail(result.output, 1)[0] || ""}`;
+  if (!ran || !options.steps) return { check: "page", result: ran ? "LAYOUT ONLY" : "NOT RUN", what };
+  const { passed, failed, tagged } = requirementResults(fs.readFileSync(path.resolve(root, options.steps), "utf8"), failedStepLines(result.output));
+  return { check: "page", result: result.code === 0 ? "PASS" : "FAIL", passed: tagged ? passed.join(" ") : "untagged", failed: failed.join(" "), what };
+}
+
 async function round(options, root) {
   const dir = path.resolve(root, options.dir);
   if (!fs.existsSync(dir)) throw new UsageError(`Not a folder: ${options.dir}`);
   const results = [];
-  const add = (name, status, detail, lines = []) => results.push({ name, status, detail, lines });
+  const add = (name, status, detail, lines = [], run = null) => results.push({ name, status, detail, lines, run });
   const found = options.page || options.skipRound ? null : findPage(dir);
   if (found && found.missing) add("page", "FAIL", found.missing);
   const pageOption = options.page || (found && found.page) || null;
@@ -251,8 +314,9 @@ async function round(options, root) {
     // Readiness only, after the round cap.
   } else if (test) {
     const result = runCommand(test, dir);
-    if (result.code === 0) add("tests", "PASS", test);
-    else add("tests", "FAIL", `${test} exited ${result.code}`, tail(result.output));
+    const run = { check: "tests", result: result.code === 0 ? "PASS" : "FAIL", what: test };
+    if (result.code === 0) add("tests", "PASS", test, [], run);
+    else add("tests", "FAIL", `${test} exited ${result.code}`, tail(result.output), run);
   } else add("tests", "SKIP", "no test command (declare one: readiness asks for it)");
 
   let server = null;
@@ -267,16 +331,17 @@ async function round(options, root) {
       const args = [page];
       if (options.steps) args.push("--steps", path.resolve(root, options.steps));
       const result = runScript("uca-page-check.cjs", args, dir);
+      const run = result && pageRun(result, options, root);
       if (!result) add("page", "SKIP", "uca-page-check.cjs is not installed");
       else if (result.code === 0) {
         const browser = (/^browser: (.+)$/m.exec(result.output) || [])[1];
         const summary = (tail(result.output, 1)[0] || "passed").replace(/\.$/, "");
-        add("page", "PASS", `${found ? `${pageOption} (found by itself), ` : ""}${summary}${browser ? ` in ${browser}` : ""}${options.steps ? "" : "; layout only: the user's steps need --steps"}`);
+        add("page", "PASS", `${found ? `${pageOption} (found by itself), ` : ""}${summary}${browser ? ` in ${browser}` : ""}${options.steps ? "" : "; layout only: the user's steps need --steps"}`, [], run);
       }
-      else if (result.code === 3) add("page", "FAIL", "the page could not be opened; check it by reading the code instead", tail(result.output, 3));
+      else if (result.code === 3) add("page", "FAIL", "the page could not be opened; check it by reading the code instead", tail(result.output, 3), run);
       else {
         const failures = tail(result.output, 200).filter((line) => /^FAIL\b/.test(line));
-        add("page", "FAIL", failures.length ? failures[0].replace(/^FAIL\s+/, "") : `exit ${result.code}`, [...failures.slice(1, 8), ...tail(result.output, 1)]);
+        add("page", "FAIL", failures.length ? failures[0].replace(/^FAIL\s+/, "") : `exit ${result.code}`, [...failures.slice(1, 8), ...tail(result.output, 1)], run);
       }
     } else if (options.page) add("page", "SKIP", "the app did not start");
   } finally {
@@ -334,6 +399,7 @@ async function main(argv, root = process.cwd()) {
     return results.some((result) => result.name === "readiness" && result.status === "FAIL") ? 1 : 0;
   }
   const results = await round(options, root);
+  recordRuns(root, results);
   const stopped = recordRound(root, results);
   console.log(render(results, stopped, countRound(root, results)));
   return results.some((result) => result.status === "FAIL") ? 1 : 0;
@@ -351,4 +417,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { parseArgs, recordRound, countRound, roundsFailed, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };
+module.exports = { parseArgs, recordRound, countRound, roundsFailed, recordRuns, requirementResults, failedStepLines, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };

@@ -152,6 +152,52 @@ function checkChecks(name, text, planText = "") {
   return { name, problems };
 }
 
+// runs.md is written by uca-check, one line per check it ran. A PASS for an R stands only when a run backs it: the
+// project's tests passed on their last run (script), or the steps under "# R2" passed the last time they ran (page
+// check). "one look" leaves no run, so it is not held to this. A check with no R only needs some run of its kind.
+function parseRuns(text) {
+  return text.split(/\r?\n/).filter((line) => line.startsWith("- ")).map((line) => {
+    const [time, check, result, passed = "", failed = "", what = ""] = line.slice(2).split("|").map((cell) => cell.trim());
+    const ids = (cell) => cell.match(/\bR\d+\b/g) || [];
+    return { time, check, result, untagged: passed === "untagged", passed: ids(passed), failed: ids(failed), what };
+  });
+}
+function lastRun(runs, test) {
+  return runs.filter(test).pop();
+}
+function pageProof(runs, id) {
+  const pages = runs.filter((run) => run.check === "page" && /^(PASS|FAIL)$/.test(run.result));
+  const own = lastRun(pages, (run) => run.passed.includes(id) || run.failed.includes(id));
+  if (own) return own.failed.includes(id) ? `its steps failed in the last page check` : "";
+  const last = pages[pages.length - 1];
+  if (!last) return "no page check ran its steps in a browser";
+  if (last.untagged) return last.result === "PASS" ? "" : `the last page check failed; put a "# ${id}" line above its steps so a pass can be told apart`;
+  return `no steps under a "# ${id}" line with an expect ran in the page check`;
+}
+function scriptProof(runs) {
+  const last = lastRun(runs, (run) => run.check === "tests");
+  if (!last) return "no test command ran (own script: --test \"node <script>\")";
+  return last.result === "PASS" ? "" : "the last test run failed";
+}
+function checkRuns(name, text, runs) {
+  const reasons = new Map();
+  for (const line of section(text, "## Decided").split(/\r?\n/)) {
+    const cells = line.trim().replace(/^[-*]\s+/, "").replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((cell) => cell.trim());
+    if (cells.length >= 4 && /^\d+$/.test(cells[0]) && /\bR\d+\b/.test(cells[1])) cells.shift();
+    const [item = "", level = "", result] = cells;
+    const kind = level.replace(/[*_\x60]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+    if (verdictOf(result) !== "PASS" || !/^(script|page check)$/.test(kind)) continue;
+    const ids = item.match(/\bR\d+\b/g) || [];
+    const reasonFor = (id) => {
+      const page = pageProof(runs, id);
+      return kind === "page check" || !page ? page : scriptProof(runs);
+    };
+    const found = ids.length ? ids.map((id) => [id, reasonFor(id)]) : [[`"${item}"`, runs.some((run) => run.check === "page" || kind === "script") ? "" : "no check of that kind ran"]];
+    for (const [id, reason] of found) if (reason) reasons.set(reason, [...new Set([...(reasons.get(reason) || []), id])]);
+  }
+  return [...reasons].map(([reason, ids]) => `${name}: PASS for ${ids.join(", ")} has no run behind it: ${reason}. Run it with node scripts/uca-check.cjs, or mark it NOT RUN`);
+}
+
 // --built: what was built that the approved plan does not name (files, packages, addresses the pages load).
 // A report for the user, never a failure: a file outside the plan may be right, so it is shown, not deleted.
 const SKIP_DIRS = new Set(["node_modules", ".git", ".agents", ".claude", ".opencode", "scripts", ".uca", ".uca-workspace", "data", "dist", "build", "coverage"]);
@@ -212,13 +258,17 @@ function check(projectRoot, { built = false } = {}) {
   const cardsDir = path.join(projectRoot, ".agents", "cards");
   const chainDir = path.join(projectRoot, ".uca", "chain");
   const cards = listMarkdown(cardsDir).filter((name) => name !== "FORMAT.md").map((name) => checkCard(name, fs.readFileSync(path.join(cardsDir, name), "utf8")));
-  const handoffs = listMarkdown(chainDir).map((name) => {
+  const handoffs = listMarkdown(chainDir).filter((name) => name !== "runs.md").map((name) => {
     const text = fs.readFileSync(path.join(chainDir, name), "utf8");
     const result = checkHandoff(name, text);
     if (name === "plan.md") result.problems.push(...checkPlan(name, text).problems);
     if (name === "checks.md") {
       const plan = path.join(chainDir, "plan.md");
       result.problems.push(...checkChecks(name, text, fs.existsSync(plan) ? fs.readFileSync(plan, "utf8") : "").problems);
+      // Held to the runs only where uca-check can write them; lite and a copied card have no such script.
+      const runsFile = path.join(chainDir, "runs.md");
+      const hasRuns = fs.existsSync(runsFile);
+      if (hasRuns || fs.existsSync(path.join(projectRoot, "scripts", "uca-check.cjs"))) result.problems.push(...checkRuns(name, text, hasRuns ? parseRuns(fs.readFileSync(runsFile, "utf8")) : []));
     }
     return result;
   });
@@ -257,4 +307,4 @@ function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) process.exitCode = main();
 
-module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkChecks, checkHandoff, checkPlan, scope };
+module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkChecks, checkHandoff, checkPlan, checkRuns, parseRuns, scope };

@@ -27,6 +27,7 @@ const GENERATED = {
   ".uca/chain/architecture.md": "the structure the Architect step writes in the user's project (new-project step 3, Architect card); M2, 10 Dec 2026",
   ".uca/chain/plan.md": "the build plan a lite model writes in the user's project and reads after a restart (lite AGENTS.md); also the Planner card's handoff",
   ".uca/chain/checks.md": "the Tester card's handoff, written in the user's project after a check (.agents/cards/tester.md)",
+  ".uca/chain/runs.md": "one line per check that ran, written by scripts/uca-check.cjs in the user's project; uca-chain-check reads it",
   ".uca/private/next.md": "the next milestone, backlog and weak spots a medium or large build writes in the user's project, kept out of git (new-project Steps 10)",
   "SKILL.md": "the generic file name of a skill, not a path"
 };
