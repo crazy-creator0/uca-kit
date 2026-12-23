@@ -133,10 +133,10 @@ test("uca-read prints one section by the start of its heading, any case", () => 
 });
 
 test("uca-read lists a reference file's sections with their first line, so the model reads only the ones it picks", () => {
-  const result = runRead(["design-taste-discovery/directions", "--list"]);
+  const result = runRead(["design-taste-discovery/review", "--list"]);
   assert.equal(result.code, 0);
-  assert.match(result.out, /^## Ledger — Fits: money, invoices/m);
-  assert.ok(result.out.length * 4 < read(".agents/skills/design-taste-discovery/directions.md").length);
+  assert.match(result.out, /^## Review checklist \(Step 7\) — Check each item/m);
+  assert.ok(result.out.length * 4 < read(".agents/skills/design-taste-discovery/review.md").length);
 });
 
 test("uca-read takes names, never paths, and reports usage errors with exit 2", () => {
@@ -249,7 +249,7 @@ test("new-project sizes the closing message and never cuts Still unknown", () =>
 });
 
 const { partFiles, readWhole, resolve: resolveKit, withoutFrontmatter: stripFront } = require("../scripts/uca-read.cjs");
-const SPLIT = ["new-project", "audit", "stack-migration", "design-taste-discovery", "testing-and-code-review", "frontend-engineering", "design-taste-discovery/directions"];
+const SPLIT = ["new-project", "audit", "stack-migration", "design-taste-discovery", "testing-and-code-review", "frontend-engineering"];
 
 test("split skills and workflows list their parts in the first 25 lines, so a model without Node can find them", () => {
   for (const name of SPLIT) {
@@ -272,7 +272,7 @@ test("every part file is listed by exactly one Parts list, so nothing in a parts
       listed.add(relative);
     }
   }
-  const folders = [".agents/workflows/new-project", ".agents/workflows/audit", ".agents/workflows/stack-migration", ".agents/skills/design-taste-discovery/parts", ".agents/skills/design-taste-discovery/directions", ".agents/skills/testing-and-code-review/parts", ".agents/skills/frontend-engineering/parts"];
+  const folders = [".agents/workflows/new-project", ".agents/workflows/audit", ".agents/workflows/stack-migration", ".agents/skills/design-taste-discovery/parts", ".agents/skills/testing-and-code-review/parts", ".agents/skills/frontend-engineering/parts"];
   for (const folder of folders) for (const name of fs.readdirSync(path.join(ROOT, folder))) assert.ok(listed.has(`${folder}/${name}`), `${folder}/${name} is in no Parts list`);
 });
 
@@ -305,8 +305,8 @@ test("a small build has its own short path, and it keeps what the full path chec
   const design = read(".agents/skills/design-taste-discovery/parts/small.md");
   assert.match(design, /A substantial new UI gets Steps 1 to 8\./);
   for (const kept of [
-    /never "Item 1" or lorem ipsum/, /read only that one \(`--section "<name>"`\)/, /one signature element from the domain/,
-    /named typefaces, not the framework default/, /hex for background, text, one accent and status colors/,
+    /never "Item 1" or lorem ipsum/, /node scripts\/uca-look\.cjs --name/, /one signature element from the domain/,
+    /use only those colors and typefaces/, /not the subject's obvious symbol/,
     /no hero with a headline and two buttons/, /uca-design-check\.cjs/, /Evidence is text first/, /Never claim a look you did not take\./
   ]) assert.match(design, kept);
 });

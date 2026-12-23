@@ -2,6 +2,14 @@
 
 All notable changes are listed here. The project is early-stage, and nothing below has been benchmarked against real models.
 
+## Unreleased
+
+Changed
+- **The look comes from the subject, not from stored palettes.** New `scripts/uca-look.cjs` turns 3 or 4 real things from the subject and their colors into three different looks (ground, typeface, layout idea) with a preview; the user picks one in the plan. The 10 stored design directions are removed: 4 of the 7 kit example builds in this repo used one hex for hex, and 7 of the 10 had a cream, white or near-black ground.
+- **Fonts ship with the kit** (standard and max): six open-licence (SIL OFL 1.1) Latin fonts, 164 KB, in `.agents/skills/design-taste-discovery/fonts/`; only the picked ones are copied into a project.
+- **Design check:** new finding `cream-and-serif`; when a look was picked, `look-not-used` and `off-look-colors`.
+- Not yet shown to look better: the blind test has not been scored.
+
 ## 0.3.16 (2026-12-14)
 
 Groundwork for v0.4, built as four milestones on one branch and shipped as one release. The plan the user approves is now saved and checked, the build follows it, and the finish report cannot call a check PASS that it never ran. Instructions are shorter on every tier. Request cost went up, not down, and the kit's design steps are off for now.

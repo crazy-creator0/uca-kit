@@ -80,7 +80,9 @@ test("standard and full report four task paths, each lighter than reading the sa
     // 193 tokens and the ratio moved from 0.59 to 0.60 with the small build unchanged. Cap 0.6 to 0.61.
     // 11 Dec 2026: the kit's design steps left both packs; new app fell by 2,001 and small build by 768, so the
     // ratio rose to about 0.68 while both paths got shorter. Cap 0.61 to 0.69.
-    assert.ok(rows[tier].taskPaths.smallBuild.readFirst < 0.69 * rows[tier].taskPaths.newApp.readFirst, `${tier}: small build`);
+    // 23 Dec 2026: the stored design directions are gone (uca-look.cjs instead), so new app fell by 130 and small
+    // build by 12; both are shorter and the ratio is 0.694. Cap 0.69 to 0.7.
+    assert.ok(rows[tier].taskPaths.smallBuild.readFirst < 0.7 * rows[tier].taskPaths.newApp.readFirst, `${tier}: small build`);
     // 2 Dec 2026: Small build carries the outline rule and the page-check command inline, because a mid-size model
     // did not follow the pointers to them in one of two runs (benchmarks/agent-eval/v0.4-chain). Cap 4,700 to 4,750.
     // 3 Dec 2026: the plan asks "Is this plan OK?" with stack options, servers are stopped, teaching content covers the

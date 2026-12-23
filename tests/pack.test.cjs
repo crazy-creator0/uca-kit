@@ -91,14 +91,13 @@ test("a new build starts with no setting, fixes readiness items in scope, and ke
 });
 
 // 11 Dec 2026: the facts-to-concepts step lost the design blind test, so the brand pack keeps only function.
-test("a logo, intro or animation gets its own short pack: only what was asked, frames, fix once; the idea is the model's", () => {
+test("a logo, intro or animation gets its own short pack: only what was asked, frames, fix once; the idea comes from uca-look", () => {
   const text = read(".agents/packs/brand-piece.md");
   assert.doesNotMatch(text, /5 facts about the subject|3 one-line concepts/);
-  assert.match(text, /your idea in one line/);
+  assert.match(text, /your idea in one line, from `node scripts\/uca-look\.cjs --kind scene/);
   assert.match(text, /no placeholder for a fact nobody gave/);
   assert.match(text, /download nothing/);
   assert.match(text, /`frame 500`, `frame 1500`, `frame 3000`, `frame 5000`, `motion reduce`/);
   assert.match(text, /name the weakest frame, fix that one thing, run once more/);
-  assert.ok(!/design-taste-discovery\/directions/.test(text), "no design-direction list in the brand pack");
   assert.ok(text.length < read(".agents/packs/small-build.md").length / 2, "the brand pack is less than half the small-build pack");
 });

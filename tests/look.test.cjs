@@ -1,0 +1,164 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const look = require("../scripts/uca-look.cjs");
+const design = require("../scripts/uca-design-check.cjs");
+const cli = require("../bin/cli.cjs");
+
+const root = path.join(__dirname, "..");
+const FONTS = path.join(root, ".agents", "skills", "design-taste-discovery", "fonts");
+const SUBJECTS = {
+  yoga: "marigold garland #F29A1F, rubber mat #1F6F78, copper bottle #B4552D, rose sherbet #E77A9B",
+  tea: "kurinji flower #5B4B9A, brass kettle #C8922E, wet tea slope #3F7A3A, red tin roof #A63A2B",
+  fees: "blue ink #2B4FA0, red margin line #D8434E, brown book cover #A9743F, neem leaf #4E7A33",
+  pale: "cream shirt #F4EFE6, grey steel #888888, turmeric #E3A81B, sky #7FB7E6"
+};
+
+function inFolder(fn) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-look-"));
+  const lines = { out: [], err: [] };
+  const io = { out: (text) => lines.out.push(text), err: (text) => lines.err.push(text) };
+  try {
+    return fn(dir, (...argv) => look.run(argv, dir, io), lines);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function eachLook(fn) {
+  for (const [subject, text] of Object.entries(SUBJECTS)) for (const kind of ["page", "scene"]) for (let seed = 1; seed <= 60; seed += 1) {
+    const looks = look.makeLooks(look.parseThings(text), kind, seed);
+    fn(looks, `${subject} ${kind} seed ${seed}`);
+  }
+}
+
+test("every look reads: text 7:1, buttons 3:1 on the ground, and text on each surface 4.5:1", () => {
+  eachLook((looks, where) => {
+    for (const { colors } of looks) {
+      assert.ok(look.contrast(colors.ink, colors.ground) >= 7, `${where}: ink`);
+      assert.ok(look.contrast(colors.action, colors.ground) >= 3, `${where}: action`);
+      for (const [text, surface] of [["action-ink", "action"], ["block-ink", "block"], ["good", "ground"], ["bad", "ground"]]) assert.ok(look.contrast(colors[text], colors[surface]) >= 4.5, `${where}: ${text}`);
+      for (const hex of Object.values(colors)) assert.match(hex, /^#[0-9a-f]{6}$/);
+    }
+  });
+});
+
+test("no look uses a ground models fall back on, and the check for that can fail", () => {
+  eachLook((looks, where) => { for (const { colors } of looks) assert.equal(look.isTrainedGround(colors.ground), false, `${where}: ${colors.ground}`); });
+  for (const hex of ["#F4EFE6", "#FBF7EE", "#FFFFFF", "#0E1116", "#7C3AED"]) assert.equal(look.isTrainedGround(hex), true, hex);
+});
+
+test("the three looks differ in ground, typeface and layout; a seed repeats them and other seeds spread them", () => {
+  const first = new Set();
+  eachLook((looks, where) => {
+    assert.equal(looks.length, 3);
+    for (const key of ["ground", "layout"]) assert.equal(new Set(looks.map((item) => item[key])).size, 3, `${where}: ${key}`);
+    assert.equal(new Set(looks.map((item) => item.type.split(",")[0])).size, 3, `${where}: type`);
+    if (where.startsWith("yoga page")) first.add(looks[0].colors.ground);
+  });
+  assert.ok(first.size >= 6, `only ${first.size} first grounds in 60 seeds`);
+  const things = look.parseThings(SUBJECTS.yoga);
+  assert.deepEqual(look.makeLooks(things, "page", 7), look.makeLooks(things, "page", 7));
+});
+
+test("things that cannot make a look are refused with what to change", () => {
+  const problem = (text) => look.problemWith(look.parseThings(text));
+  assert.match(problem("rubber mat, copper #B4552D"), /"rubber mat" needs a name and a hex color/);
+  assert.match(problem("mat #1F6F78, copper #B4552D"), /2 thing\(s\) given; name 3 or 4/);
+  assert.match(problem("paper #F4EFE6, ink #111111, mat #1F6F78"), /Fewer than two things/);
+  assert.match(problem("clay #A5492C, brick #A63A2B, copper #B4552D"), /close to each other/);
+  assert.equal(problem(SUBJECTS.yoga), null);
+});
+
+test("the command writes a preview with the product's own words, then look.css and only the fonts it uses", () => {
+  inFolder((dir, run, lines) => {
+    assert.equal(run("--name", "A <b> & Sons", "--things", SUBJECTS.yoga, "--rows", "Morning Flow, Sat 7:00; Slow <i>, Sun", "--seed", "3"), 0);
+    const work = path.join(dir, ".uca-workspace", "look");
+    const preview = fs.readFileSync(path.join(work, "preview.html"), "utf8");
+    assert.match(preview, /Morning Flow/);
+    assert.doesNotMatch(preview, /A <b>|Slow <i>/);
+    assert.doesNotMatch(preview, /https?:/);
+    for (const [, file] of preview.matchAll(/url\("fonts\/([\w-]+\.woff2)"\)/g)) assert.ok(fs.existsSync(path.join(work, "fonts", file)), file);
+    assert.match(lines.out.at(-1), /no pick means look 1/);
+    assert.equal(run("--pick", "2", "--out", "public"), 0);
+    const css = fs.readFileSync(path.join(dir, "public", "look.css"), "utf8");
+    const used = [...css.matchAll(/url\("fonts\/([\w-]+\.woff2)"\)/g)].map((found) => found[1]).sort();
+    assert.deepEqual(fs.readdirSync(path.join(dir, "public", "fonts")).sort(), ["OFL.txt", ...used].sort());
+    assert.deepEqual(design.checkText(css), []);
+  });
+});
+
+test("usage errors exit 2, a pick with no looks exits 1", () => {
+  inFolder((dir, run) => {
+    assert.equal(run(), 2);
+    assert.equal(run("--name", "X"), 2);
+    assert.equal(run("--bogus", "1"), 2);
+    assert.equal(run("--name", "X", "--things", SUBJECTS.yoga, "--kind", "poster"), 2);
+    assert.equal(run("--name", "X", "--things", SUBJECTS.yoga, "--seed", "x"), 2);
+    assert.equal(run("--pick", "1"), 1);
+    assert.equal(run("--name", "X", "--things", SUBJECTS.yoga), 0);
+    assert.equal(run("--pick", "4"), 2);
+  });
+});
+
+test("the design check notices a page that left the picked look, and passes one that uses it", () => {
+  inFolder((dir, run) => {
+    run("--name", "X", "--things", SUBJECTS.yoga, "--seed", "3");
+    run("--pick", "1", "--out", "public");
+    const css = path.join(dir, "public", "look.css");
+    assert.deepEqual(design.checkLook([css], dir), []);
+    const page = path.join(dir, "page.html");
+    fs.writeFileSync(page, "<style>body{background:#ffffff}</style>");
+    assert.equal(design.checkLook([page], dir)[0].rule, "look-not-used");
+    fs.writeFileSync(page, "<style>a{color:#00ff00}b{color:#ffffff}i{color:#0000ff}u{color:#ffff00}</style>");
+    assert.equal(design.checkLook([page, css], dir)[0].rule, "off-look-colors");
+  });
+});
+
+test("the fonts ship with their licence, one copyright line each, in standard and full, and not in lite", () => {
+  const licence = fs.readFileSync(path.join(FONTS, "OFL.txt"), "utf8");
+  assert.match(licence, /SIL OPEN FONT LICENSE Version 1\.1/);
+  const files = fs.readdirSync(FONTS).filter((name) => name.endsWith(".woff2"));
+  for (const name of files) {
+    assert.match(licence, new RegExp(`^${name.replace(".", "\\.")}: Copyright \\d{4} `, "m"), name);
+    assert.equal(fs.readFileSync(path.join(FONTS, name)).toString("latin1", 0, 4), "wOF2", name);
+  }
+  for (const type of look.TYPES) assert.ok(files.includes(`${type.file}.woff2`), type.file);
+  for (const tier of ["lite", "standard", "full"]) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-look-"));
+    try {
+      assert.equal(cli.installKit({ packageRoot: root, projectRoot: dir, platform: "generic", tier }).errors, 0);
+      const has = tier !== "lite";
+      assert.equal(fs.existsSync(path.join(dir, "scripts", "uca-look.cjs")), has, tier);
+      for (const name of files) {
+        const installed = path.join(dir, ".agents", "skills", "design-taste-discovery", "fonts", name);
+        assert.equal(fs.existsSync(installed), has, `${tier}: ${name}`);
+        if (has) assert.ok(fs.readFileSync(installed).equals(fs.readFileSync(path.join(FONTS, name))), name);
+      }
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test("no stored palette is left in the design skill for a model to copy", () => {
+  const folder = path.join(root, ".agents", "skills", "design-taste-discovery");
+  const texts = fs.readdirSync(folder, { recursive: true }).map(String).filter((name) => name.endsWith(".md"));
+  assert.ok(texts.length >= 5);
+  for (const name of texts) assert.doesNotMatch(fs.readFileSync(path.join(folder, name), "utf8"), /#[0-9A-Fa-f]{6}\b/, name);
+});
+
+test("each pack runs the script once, with the user's own brand first where a product can have one", () => {
+  const pack = (name) => fs.readFileSync(path.join(root, ".agents", "packs", `${name}.md`), "utf8");
+  for (const name of ["small-build", "new-app"]) {
+    assert.match(pack(name), /the user's brand or reference comes first/);
+    assert.match(pack(name), /no pick is look 1/);
+  }
+  for (const name of ["small-build", "new-app", "brand-piece"]) assert.equal(pack(name).split("scripts/uca-look.cjs").length, 2, name);
+  assert.match(pack("brand-piece"), /--kind scene/);
+  assert.match(pack("brand-piece"), /never a small mark on a plain ground/);
+});

@@ -9,7 +9,7 @@ const check = require("../scripts/uca-design-check.cjs");
 
 const fixture = (name) => fs.readFileSync(path.join(__dirname, "fixtures", "design", name), "utf8");
 const ruleIds = (text) => new Set(check.checkText(text).map((finding) => finding.rule));
-const ALL = ["default-typeface", "purple-blue-gradient", "glow-or-blob", "generic-copy", "three-up-cards", "emoji-icons", "uniform-rounding-and-shadow", "no-design-tokens", "numbered-section-labels", "grid-paper-background", "status-panel", "stock-lines"];
+const ALL = ["default-typeface", "purple-blue-gradient", "glow-or-blob", "generic-copy", "three-up-cards", "emoji-icons", "uniform-rounding-and-shadow", "no-design-tokens", "cream-and-serif", "numbered-section-labels", "grid-paper-background", "status-panel", "stock-lines"];
 
 test("a typical template page trips every rule, each with a line and evidence", () => {
   const findings = check.checkText(fixture("template.html"));
@@ -45,6 +45,13 @@ test("each rule fires on its own tell and not on a near miss", () => {
   assert.ok(ruleIds("<h2>🚀 Fast</h2><h2>✨ Easy</h2>").has("emoji-icons"));
   assert.ok(!ruleIds("<h2>🚀 Fast</h2>").has("emoji-icons"));
   assert.ok(!ruleIds("<!-- 🚀 ✨ --><p>text</p>").has("emoji-icons"));
+});
+
+test("cream with a serif is found through a variable, and neither one alone is", () => {
+  assert.ok(ruleIds(':root { --paper: #f4efe6; } body { background: var(--paper); font-family: "Newsreader", serif; }').has("cream-and-serif"));
+  assert.ok(!ruleIds('body { background: #f4efe6; font-family: "Gabarito", sans-serif; }').has("cream-and-serif"));
+  assert.ok(!ruleIds('body { background: #ffd1a2; font-family: "Newsreader", serif; }').has("cream-and-serif"));
+  assert.ok(!ruleIds('.note { background: #f4efe6; } body { background: #0a636d; font-family: "Newsreader", serif; }').has("cream-and-serif"));
 });
 
 test("hue detection separates purple, blue and grey", () => {

@@ -90,7 +90,7 @@ The user's real prompt was "create cafe management file" (no article). Findings 
 
 ### Taste engine: direction library and a validated brief
 
-- `design-taste-discovery` now has a library of ten original, domain-matched directions (`directions.md`: type, hex colors, shape, layout, a signature idea, motion, what to avoid). The skill requires the model to shortlist two by domain, pick one, change at least two attributes using real objects or words from the domain, add a signature element and a deliberate departure, and never use a direction unchanged. Motion detail moved to `motion.md` so the skill file stays under its size limit (about 8.4 KB).
+- `design-taste-discovery` takes its look from the subject: `scripts/uca-look.cjs` turns 3 or 4 real things and their colors into three looks with a preview, and the user picks (it replaced a library of ten stored directions, which models copied unchanged). Wording and script checks only: no blind score yet.
 - The accepted brief is saved as `DESIGN.md`, and `node scripts/uca-design-check.cjs --brief DESIGN.md` rejects vague fields (adjectives only, fewer than four hex values, no named typeface, no number for spacing, no named stack, a too-short job, signature or departure).
 - Risk, stated plainly: a fixed library can become the next template. The mitigations (adapt, derive from the domain, depart on purpose) are instructions; nothing has measured whether models follow them or whether different users get visibly different results.
 - Not measured: screen quality. That needs the scoring rounds on real models.
