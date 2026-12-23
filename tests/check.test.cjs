@@ -118,6 +118,22 @@ test("with no --page, index.html is checked by itself and an app that needs star
   assert.doesNotMatch(run([], api).stdout, /page:/);
 });
 
+// 23 Dec: one Haiku build ran two rounds without --start, and was told to stop fixing a page that had never opened.
+test("a page that never opened because the command lacked --start is not one of the two failed rounds", () => {
+  const app = () => folder({ "package.json": JSON.stringify({ scripts: { start: "node server.js" } }), "index.html": "<p>x</p>" });
+  for (const [args, says] of [[[], /add --start "npm start"/], [["--page", "http://localhost:9/"], /FAIL page: NOT RUN: nothing answers at http:\/\/localhost:9\/; add --start/]]) {
+    const root = app();
+    for (let time = 0; time < 2; time += 1) {
+      const result = run(args, root);
+      assert.equal(result.status, 1, "still a failure, never a silent pass");
+      assert.match(result.stdout, says);
+      assert.doesNotMatch(result.stdout, /Stop: page/);
+    }
+    assert.ok(!fs.existsSync(path.join(root, ".uca", "private", "next.md")));
+    assert.match(run(args, root).stdout, /Cap: 3 check rounds/, "the cap still ends it");
+  }
+});
+
 test("three rounds in a row with a failure is the cap: the fourth does not run, each failure is in next.md, and an hour or a pass starts over", () => {
   const { countRound, roundsFailed, ROUND_CAP } = require(SCRIPT);
   assert.equal(ROUND_CAP, 3);
