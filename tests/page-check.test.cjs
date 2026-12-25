@@ -294,6 +294,24 @@ test("without Playwright page errors, console errors and overflow are caught, an
   assert.equal(after, before);
 });
 
+// 23 Dec benchmark: three of three kit booking apps passed "expect text Booked" while the message was off the phone screen.
+test("expect seen fails on text the user would have to scroll to, in both browsers' drivers", async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-seen-"));
+  const page = path.join(dir, "index.html");
+  fs.writeFileSync(page, "<!doctype html><html lang=\"en\"><title>x</title><p id=\"top\"></p><div style=\"height:3000px\">List</div><button onclick=\"document.querySelector('#top').textContent='Booked above';document.querySelector('#near').textContent='Booked near'\">Book</button><p id=\"near\"></p><div style=\"height:3000px\"></div><p>Far below</p></html>");
+  const steps = path.join(dir, "steps.txt");
+  fs.writeFileSync(steps, "click button\nexpect text Booked above\nexpect seen Booked near\nexpect seen Booked above\nexpect seen Far below\nexpect seen Nowhere\n");
+  for (const env of [{}, { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" }]) {
+    const result = await run([page, "--widths", "390", "--steps", steps], process.cwd(), env);
+    if (result.code === 3 || /static checks only/.test(result.out)) return t.skip("no browser here");
+    assert.match(result.out, /ok\s+line 2: expect text "Booked above"/);
+    assert.match(result.out, /ok\s+line 3: expect seen "Booked near"/);
+    assert.match(result.out, /FAIL\s+line 4: expect seen "Booked above".*off screen \(\d+ px above the window\)/);
+    assert.match(result.out, /FAIL\s+line 5: expect seen "Far below".*off screen \(\d+ px below the window\)/);
+    assert.match(result.out, /FAIL\s+line 6: expect seen "Nowhere".*not on the page/);
+  }
+});
+
 // 9 Dec 2026 design eval: a kit build spent 22 shell calls on its own headless-Chrome scripts, because the page check
 // could not show a moment of an animation or test reduced motion, and the headless clock froze the animation.
 test("frame and motion reduce parse, with limits", () => {
