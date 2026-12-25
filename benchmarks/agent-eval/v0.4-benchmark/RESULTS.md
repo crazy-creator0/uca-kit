@@ -5,10 +5,10 @@
 | Mean per build, after fix turns | Kit | No kit | Superpowers |
 | --- | --- | --- | --- |
 | Booking app: tool calls | 76.7 | 39.3 | 94.7 |
-| Booking app: USD | 0.72 | 0.13 | 0.79 |
+| Booking app: USD, whole session | 0.40 | 0.06 | 0.45 |
 | Booking app: minutes | 19.6 | 3.6 | 7.3 |
 | Expense tracker: tool calls | 38.7 | 12.0 | 10.0 |
-| Expense tracker: USD | 0.14 | 0.02 | 0.02 |
+| Expense tracker: USD | at most 0.14 | 0.02 | 0.02 |
 | Expense tracker: minutes | 5.8 | 1.8 | 1.3 |
 | **Both prompts: tool calls** | **57.7** | **25.7** | **52.3** |
 | Model requests, both prompts | 43.0 | 16.5 | 31.2 |
@@ -60,4 +60,5 @@ The benchmarked commit has none of these fixes, and their effect on cost has not
 - The maker of the kit ran the test. Scoring was blind with shuffled names, but a page's style can hint at its arm.
 - The re-check after the fix turns had a different tester than the first round, so its quality scores are not compared. One no-kit confirmation is partly cut off at the bottom of the phone screen; its message can be read, so it counts as a pass.
 - Fix turns ran two days after the builds, so they started without a warm cache; that raises their USD in every arm, most for long sessions. USD is Claude Code's own estimate.
+- The script added up the USD of every turn, but the numbers show that Claude Code gives the running total of a resumed session (in 9 of 9 booking builds each turn's figure is higher than the one before, however small the turn). So the booking row uses the last figure of each session. The kit's expense builds had two turns and only their sum was kept, so that figure is too high by the first turn. Tool calls and requests were counted one by one and are not affected.
 - One superpowers booking build is a second try; the first was cut off and does not count.

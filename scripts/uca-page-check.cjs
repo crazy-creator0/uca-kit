@@ -31,7 +31,8 @@
 // another path); it never installs anything. Without any browser it runs static checks on a local HTML file and says
 // the steps were not run. It opens local pages only: a file, or localhost,
 // 127.0.0.1 or [::1]. It prints selectors, counts and positions, not page text, apart from text the steps name and,
-// when a text check on a named element fails, up to 40 characters of that one element's text.
+// when a text check on a named element fails, up to 40 characters of that one element's text; when "expect seen" finds
+// nothing, up to 80 characters of the page's status or alert area.
 // Exit codes: 0 every check passed, 1 a check failed, 2 usage error, 3 the page could not be opened.
 
 const fs = require("node:fs");
@@ -679,7 +680,9 @@ function findSeen(text) {
     if (nearest === null || Math.abs(off) < Math.abs(nearest)) nearest = Math.round(off);
   }
   if (nearest !== null) return { state: "off", off: nearest };
-  return { state: shows(document.body) ? "off" : "none", off: 0 };
+  // What a message area says instead, so a wrong class name in the step does not look like a missing message.
+  const says = [...document.querySelectorAll("[role=status], [role=alert], [aria-live], output")].map((area) => (area.innerText || "").replace(/\s+/g, " ").trim()).filter(Boolean).pop() || "";
+  return { state: shows(document.body) ? "off" : "none", off: 0, says };
 }
 
 // Steps run on the current device's page; "device" opens a separate browser context, as a second phone or laptop.
@@ -774,7 +777,7 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
       } else if (step.kind === "expect-seen") {
         const found = await settle(() => page.evaluate(findSeen, step.text), (seen) => seen.state === "seen");
         const side = found.off ? ` (${Math.abs(found.off)} px ${found.off < 0 ? "above" : "below"} the window)` : "";
-        report.check(found.state === "seen", where, found.state === "off" ? `on the page but off screen${side}: the user does not see it` : "not on the page");
+        report.check(found.state === "seen", where, found.state === "off" ? `on the page but off screen${side}: the user does not see it` : `not on the page${found.says ? `; its message area says "${found.says.slice(0, SHOWN_TEXT * 2)}"` : ""}`);
       } else if (step.kind === "expect-visible") {
         const visible = await settle(() => page.isVisible(step.selector), Boolean);
         report.check(visible, where, "not visible");
