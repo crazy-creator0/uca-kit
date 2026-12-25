@@ -443,6 +443,12 @@ async function round(options, root) {
         const summary = (tail(result.output, 1)[0] || "passed").replace(/\.$/, "");
         add("page", "PASS", `${found ? `${pageOption} (found by itself), ` : ""}${summary}${browser ? ` in ${browser}` : ""}${options.steps ? "" : "; layout only: the user's steps need --steps"}`, [], run);
       }
+      else if (result.code === 2) {
+        // The steps file or the address was refused before the page opened: say why, and do not count it as a failed round.
+        const why = tail(result.output, 200).filter((line) => line.trim() && !/^Run with --help/.test(line));
+        wrongCommand(`NOT RUN: ${(why[0] || "usage error").replace(/^Error:\s*/, "")}`);
+        results[results.length - 1].lines = why.slice(1, 8);
+      }
       else if (result.code === 3) add("page", "FAIL", "the page could not be opened; check it by reading the code instead", tail(result.output, 3), run);
       else {
         const failures = tail(result.output, 200).filter((line) => /^FAIL\b/.test(line));

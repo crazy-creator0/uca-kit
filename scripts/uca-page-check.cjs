@@ -10,6 +10,7 @@
 //   click <selector>               type <selector> <text>        press <key>          wait <ms, at most 2000>
 //   expect text <text>             expect text <selector> <text> (a selector starts with #, . or [)
 //   (text checks pass when only letter case differs, since CSS can change it on screen, and say so)
+//   expect seen <text>             (inside the part of the page the user sees now, without scrolling)
 //   expect visible <selector>      expect count <selector> <n>   expect focus <selector>
 //   device <name> [width]          (a second device: its own browser, cookies and storage, such as the owner's laptop;
 //                                   later steps run there; "device <name>" again goes back to a device already opened;
@@ -40,7 +41,7 @@ const { pathToFileURL } = require("node:url");
 const MAX_WAIT_MS = 2000;
 const MAX_FRAME_MS = 60000;
 const MAX_FRAMES = 8;
-const MAX_STEPS = 60;
+const MAX_STEPS = 150;
 const MAX_LINES = 20;
 const DEFAULT_WIDTHS = [390, 1280];
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
@@ -55,10 +56,11 @@ const FORMS = [
   `  wait <ms, at most ${MAX_WAIT_MS}>`,
   "  expect text <text>                (anywhere on the page)",
   "  expect text <selector> <text>     (in that element; the selector starts with #, . or [)",
+  "  expect seen <text>                (inside the window without scrolling: use it for \"it worked\" messages)",
   "  expect visible <selector>",
   "  expect count <selector> <n>",
   "  expect focus <selector>",
-  "  (each expect text, visible and count looks again for up to 3 s, so no wait is needed after a click)",
+  "  (each expect text, seen, visible and count looks again for up to 3 s, so no wait is needed after a click)",
   "  device <name> [width]             (a second device with its own cookies and storage; \"main\" is the first)",
   "  open <path>                       (another page of the same local site, such as /owner)",
   "  answer <text>                     (text for the next prompt dialog; confirm dialogs are accepted)",
@@ -136,6 +138,7 @@ function parseSteps(text) {
       else steps.push({ number, kind: "wait", ms });
     } else if ((match = /^expect\s+text\s+([#.[]\S*)\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-text-in", selector: match[1], text: match[2] });
     else if ((match = /^expect\s+text\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-text", text: match[1] });
+    else if ((match = /^expect\s+seen\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-seen", text: match[1] });
     else if ((match = /^expect\s+visible\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-visible", selector: match[1] });
     else if ((match = /^expect\s+count\s+(.+)\s+(\d+)$/.exec(line))) steps.push({ number, kind: "expect-count", selector: match[1], count: Number(match[2]) });
     else if ((match = /^expect\s+focus\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-focus", selector: match[1] });
@@ -166,6 +169,7 @@ function describe(step) {
     case "wait": return `wait ${step.ms}`;
     case "expect-text": return `expect text "${step.text}"`;
     case "expect-text-in": return `expect text ${step.selector} "${step.text}"`;
+    case "expect-seen": return `expect seen "${step.text}"`;
     case "expect-visible": return `expect visible ${step.selector}`;
     case "expect-count": return `expect count ${step.selector} ${step.count}`;
     case "expect-focus": return `expect focus ${step.selector}`;
@@ -657,6 +661,27 @@ async function settle(look, ok) {
   return seen;
 }
 
+// Where the text is against the window: a message below or above it is on the page, yet the user never sees it (23 Dec:
+// three of three booking apps passed "expect text Booked" with the message off screen).
+function findSeen(text) {
+  const wanted = text.toLowerCase();
+  const shows = (element) => (element.innerText || "").toLowerCase().includes(wanted);
+  let nearest = null;
+  for (const element of document.body.querySelectorAll("*")) {
+    if (!shows(element) || [...element.children].some(shows)) continue;
+    if (getComputedStyle(element).visibility === "hidden") continue;
+    const box = element.getBoundingClientRect();
+    if (!box.width || !box.height) continue;
+    const off = box.top < 0 ? box.top : Math.max(0, box.bottom - innerHeight);
+    // Half of a tall block is enough when its first line is in view; a short message must be whole, give or take 4 px.
+    const inView = box.top >= -4 && (off <= 4 || (box.height > innerHeight / 2 && box.top < innerHeight / 2));
+    if (inView && box.right > 0 && box.left < innerWidth) return { state: "seen" };
+    if (nearest === null || Math.abs(off) < Math.abs(nearest)) nearest = Math.round(off);
+  }
+  if (nearest !== null) return { state: "off", off: nearest };
+  return { state: shows(document.body) ? "off" : "none", off: 0 };
+}
+
 // Steps run on the current device's page; "device" opens a separate browser context, as a second phone or laptop.
 async function runSteps(main, steps, report, session = { answer: "", pageErrors: [], consoleErrors: [], refused: [] }) {
   const devices = new Map([["main", main]]);
@@ -746,6 +771,10 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
         if (!found.exists) report.fail(where, `no element matches ${step.selector}`);
         else if (found.match === "case") report.pass(`${where} (on screen in other letter case, as CSS can show it)`);
         else report.check(Boolean(found.match), where, `${step.selector} shows "${found.shown}"`);
+      } else if (step.kind === "expect-seen") {
+        const found = await settle(() => page.evaluate(findSeen, step.text), (seen) => seen.state === "seen");
+        const side = found.off ? ` (${Math.abs(found.off)} px ${found.off < 0 ? "above" : "below"} the window)` : "";
+        report.check(found.state === "seen", where, found.state === "off" ? `on the page but off screen${side}: the user does not see it` : "not on the page");
       } else if (step.kind === "expect-visible") {
         const visible = await settle(() => page.isVisible(step.selector), Boolean);
         report.check(visible, where, "not visible");
