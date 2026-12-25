@@ -262,3 +262,12 @@ test("a page address given as --ui, or changed by Git Bash as --page, never leav
   assert.equal(page("http://localhost:3000/Git/x"), "http://localhost:3000/Git/x");
   assert.equal(parseArgs(["--page", "C:/work/Git/index.html"]).page, "C:/work/Git/index.html", "with no --start a page can be a file");
 });
+
+test("a steps file that is refused says why, and is not one of the two failed rounds", () => {
+  const root = folder({ "index.html": "<!doctype html><html lang=\"en\"><title>x</title><p>hi</p></html>", "steps.txt": "expect text hi\n".repeat(151) });
+  for (let round = 0; round < 2; round += 1) {
+    const result = run(["--steps", "steps.txt"], root);
+    assert.match(result.stdout, /FAIL page: NOT RUN: Steps file: at most 150 steps, got 151/);
+    assert.doesNotMatch(result.stdout, /failed in two rounds/);
+  }
+});

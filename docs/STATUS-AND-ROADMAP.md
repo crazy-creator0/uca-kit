@@ -93,6 +93,8 @@ A/B on the v0.4 spec work (Claude Haiku as a mid-class stand-in, 3 runs per prom
 
 Measured on 23 Dec 2026: Builder and Tester as subagents cost more tool calls than one context, with the same blind passes on the small game, so the build no longer starts them (`benchmarks/agent-eval/v0.4-conductor/RESULTS.md`).
 
+The v0.4 benchmark (23 to 25 Dec 2026, Haiku, 18 builds) missed its cost bar: 57.7 tool calls to a working app with the kit, 25.7 without, 52.3 with superpowers; first passes were equal, 3 of 6 each (`benchmarks/agent-eval/v0.4-benchmark/RESULTS.md`).
+
 ## Known gaps
 
 | Goal point | Gap |
