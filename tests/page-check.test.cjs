@@ -298,7 +298,7 @@ test("without Playwright page errors, console errors and overflow are caught, an
 test("expect seen fails on text the user would have to scroll to, in both browsers' drivers", async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-seen-"));
   const page = path.join(dir, "index.html");
-  fs.writeFileSync(page, "<!doctype html><html lang=\"en\"><title>x</title><p id=\"top\"></p><div style=\"height:3000px\">List</div><button onclick=\"document.querySelector('#top').textContent='Booked above';document.querySelector('#near').textContent='Booked near'\">Book</button><p id=\"near\"></p><div style=\"height:3000px\"></div><p>Far below</p></html>");
+  fs.writeFileSync(page, "<!doctype html><html lang=\"en\"><title>x</title><p id=\"top\"></p><div style=\"height:3000px\">List</div><button onclick=\"document.querySelector('#top').textContent='Booked above';document.querySelector('#near').textContent='Booked near'\">Book</button><p id=\"near\" role=\"status\"></p><div style=\"height:3000px\"></div><p>Far below</p></html>");
   const steps = path.join(dir, "steps.txt");
   fs.writeFileSync(steps, "click button\nexpect text Booked above\nexpect seen Booked near\nexpect seen Booked above\nexpect seen Far below\nexpect seen Nowhere\n");
   for (const env of [{}, { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" }]) {
@@ -308,7 +308,7 @@ test("expect seen fails on text the user would have to scroll to, in both browse
     assert.match(result.out, /ok\s+line 3: expect seen "Booked near"/);
     assert.match(result.out, /FAIL\s+line 4: expect seen "Booked above".*off screen \(\d+ px above the window\)/);
     assert.match(result.out, /FAIL\s+line 5: expect seen "Far below".*off screen \(\d+ px below the window\)/);
-    assert.match(result.out, /FAIL\s+line 6: expect seen "Nowhere".*not on the page/);
+    assert.match(result.out, /FAIL\s+line 6: expect seen "Nowhere".*not on the page; its message area says "Booked near"/);
   }
 });
 
