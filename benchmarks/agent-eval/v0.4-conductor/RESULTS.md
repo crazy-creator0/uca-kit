@@ -27,3 +27,4 @@ Scored by one Sonnet tester in a browser, kit files removed and names shuffled. 
 - On the larger app the one finished "on" build cost less money (0.125 against 0.169 and 0.209), since each subagent carries a shorter context. One run proves nothing; worth a test on a bigger project.
 - Batch used fewer calls (34.5 against 52) and less money (0.106 against 0.189) with 2 of 2 blind passes, but its two apps scored lower on quality (2 and 3 against 4 and 3). Two runs per arm are a first look, not a result.
 - One model, one host, one tester. The computer's home folder also held a copy of the kit, which all arms could load. One batch run was restarted after a cut-off; its numbers are of the second try only.
+- Correction, 25 Dec: the USD figures add up the turns of one session, but Claude Code appears to report a running total, so they are too high for every build with more than one turn. The decision rests on calls, which are counted one by one.
