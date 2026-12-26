@@ -83,16 +83,17 @@ test("the design review checks with text first and caps looks at two pictures, w
   assert.match(evidence, /Do not claim visual inspection when only source code was checked\./);
 });
 
-// The trained look (27 Nov): with and without the kit, one prompt gave nearly the same page.
+// The look comes from a script, not the model's habit (23 Dec): stored directions were copied hex for hex.
 // Wording checks: they show the step is written down, not that a model follows it.
-test("the brief starts from the model's own default look and changes three parts of it", () => {
+test("the brief takes its look from the user, or from the subject's own things through the script", () => {
   const dir = path.join(__dirname, "..", ".agents", "skills", "design-taste-discovery");
   const small = fs.readFileSync(path.join(dir, "parts", "small.md"), "utf8");
   const brief = fs.readFileSync(path.join(dir, "parts", "brief.md"), "utf8");
   for (const text of [small, brief]) {
-    assert.match(text, /default look in one line|\*\*Default:\*\* the page you would build with no brief/);
-    assert.match(text, /change three parts of it with things from the domain/);
-    assert.match(text, /one concrete fact about this business \(invent one if fictional\)/);
+    assert.match(text, /the user's brand/);
+    assert.match(text, /node scripts\/uca-look\.cjs --name/);
+    assert.match(text, /not the subject's obvious symbol/);
+    assert.match(text, /the user picks/);
   }
   for (const sign of ["01 / About", "status or log card beside the hero", "row of three stats", "faint grid background", "holds up"]) assert.ok(small.includes(sign), sign);
 });
@@ -103,11 +104,4 @@ test("R-NEW leaves the look to the model in every tier, word for word", () => {
   assert.doesNotMatch(rule("lite"), /default look/);
   assert.equal(rule("standard"), rule("lite"));
   assert.equal(rule("full"), rule("lite"));
-});
-
-test("directions give a kind of signature, not a device to copy", () => {
-  const dir = path.join(__dirname, "..", ".agents", "skills", "design-taste-discovery");
-  assert.match(fs.readFileSync(path.join(dir, "directions.md"), "utf8"), /take yours from the domain, never the example itself/);
-  const all = fs.readdirSync(path.join(dir, "directions")).map((name) => fs.readFileSync(path.join(dir, "directions", name), "utf8")).join("\n");
-  assert.doesNotMatch(all, /rotated label/);
 });

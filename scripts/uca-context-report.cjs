@@ -21,10 +21,9 @@ const GUARDRAILS = ["anti-ai-slop", "anti-hallucination"];
 const TASK_PATHS = {
   bug: [["debugging", "read-first"]],
   feature: [["feature-development", "full"], ["backend-api", "read-first"]],
-  // A new build reads its pack (.agents/packs/, built by uca-pack.cjs from the sections it holds) in one read, then
-  // the design directions it picks: two for a new app, one for a small build.
-  newApp: [["pack:new-app", "full"], ["design-taste-discovery/directions", "Ledger"], ["design-taste-discovery/directions", "Chalkboard"]],
-  smallBuild: [["pack:small-build", "full"], ["design-taste-discovery/directions", "Ledger"]],
+  // A new build reads its pack (.agents/packs/, built by uca-pack.cjs from the sections it holds) in one read.
+  newApp: [["pack:new-app", "full"]],
+  smallBuild: [["pack:small-build", "full"]],
   brandPiece: [["pack:brand-piece", "full"]],
   audit: [["audit", "full"], ["testing-and-code-review", "read-first"], ["testing-and-code-review", "Check it like the user"]]
 };
