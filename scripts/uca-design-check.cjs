@@ -8,8 +8,10 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
+const { MARK, distance, toLch } = require("./uca-look.cjs");
+
 const EXTENSIONS = new Set([".html", ".htm", ".css", ".scss", ".jsx", ".tsx", ".vue", ".svelte", ".astro"]);
-const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".next", ".nuxt", "coverage", ".agents", ".claude"]);
+const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".next", ".nuxt", "coverage", ".agents", ".claude", ".uca", ".uca-workspace"]);
 const MAX_FILES = 400;
 const MAX_BYTES = 400_000;
 
@@ -30,6 +32,21 @@ function hueOf(hex) {
   h *= 60;
   return h < 0 ? h + 360 : h;
 }
+
+// The page's own ground: the background of html, body or :root, a variable followed once.
+function pageGround(text) {
+  for (const block of matches(text, /(?:^|[}\s;>])(?:html|body|:root)\b[^{}]*\{([^}]*)\}/i)) {
+    const found = /background(?:-color)?\s*:\s*([^;}]+)/i.exec(block[1]);
+    if (!found) continue;
+    const variable = /var\(\s*(--[\w-]+)/.exec(found[1]);
+    const value = variable ? (new RegExp(`${variable[1]}\\s*:\\s*([^;}]+)`).exec(text) || [])[1] || "" : found[1];
+    const hex = /#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/i.exec(value);
+    if (hex) return { hex: longHex(hex[0]), index: block.index };
+  }
+  return null;
+}
+
+const longHex = (hex) => (hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join("")}` : hex).toLowerCase();
 
 function lineOf(text, index) {
   return text.slice(0, index).split("\n").length;
@@ -191,6 +208,18 @@ const RULES = [
     }
   },
   {
+    id: "cream-and-serif",
+    why: "Cream paper with a serif is where models land once purple gradients are avoided. Take the ground from a real thing in the subject (scripts/uca-look.cjs), unless the user asked for this.",
+    check(text) {
+      const ground = pageGround(text);
+      if (!ground) return [];
+      const { L, C, H } = toLch(ground.hex);
+      const cream = L > 0.9 && C >= 0.008 && C < 0.05 && H > 45 && H < 115;
+      const serif = /(?:font(?:-family)?|--[\w-]+)\s*:[^;}]*(?:[^-]\bserif\b|georgia|newsreader|fraunces|playfair|lora)/i.test(text.replace(/sans-serif/gi, ""));
+      return cream && serif ? [{ line: lineOf(text, ground.index), evidence: `ground ${ground.hex} with a serif` }] : [];
+    }
+  },
+  {
     id: "no-design-tokens",
     why: "Many literal colors and no variables: the palette was not defined once. Write the brief's hex values as tokens.",
     check(text) {
@@ -300,6 +329,27 @@ function checkText(text) {
   return findings.sort((a, b) => a.line - b.line || a.rule.localeCompare(b.rule));
 }
 
+// When the user picked a look, the pages must use it: look.css linked or its ground color present, and few strangers.
+function checkLook(files, root = process.cwd()) {
+  let look;
+  try {
+    look = JSON.parse(fs.readFileSync(path.join(root, ".uca-workspace", "look", "picked.json"), "utf8"));
+  } catch {
+    return [];
+  }
+  const text = files.map((file) => fs.readFileSync(file, "utf8")).join("\n");
+  const own = Object.values(look.colors);
+  const why = "The user picked this look in the plan. Use the variables in look.css, or ask before changing it.";
+  if (!text.includes(look.colors.ground)) return [{ rule: "look-not-used", line: 1, evidence: `ground ${look.colors.ground} (${look.thing}) is in no checked file`, why }];
+  // Markup can come from any source file, so the class is looked for in the pages and in the scripts beside them.
+  const mark = MARK[look.layout];
+  const nearby = files.flatMap((file) => { try { return fs.readdirSync(path.dirname(file)).filter((name) => /\.(?:[cm]?js|ts)$/.test(name)).map((name) => path.join(path.dirname(file), name)); } catch { return []; } });
+  const markup = [...files.filter((file) => !/\.s?css$/.test(file)), ...new Set(nearby)].map((file) => fs.readFileSync(file, "utf8")).join("\n");
+  if (mark && markup && !new RegExp(`["'\`\\s.]${mark}["'\`\\s]`).test(markup)) return [{ rule: "layout-dropped", line: 1, evidence: `no element has the class "${mark}" of the picked layout`, why: `The user picked the layout too: ${look.idea} Build the main screen on the starter markup that uca-look --pick printed.` }];
+  const strangers = [...new Set([...matches(text, /#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/i)].map((hex) => longHex(hex[0])))].filter((hex) => own.every((color) => distance(hex, color) > 0.12));
+  return strangers.length >= 4 ? [{ rule: "off-look-colors", line: 1, evidence: `${strangers.length} colors outside the look: ${strangers.slice(0, 5).join(", ")}`, why }] : [];
+}
+
 function run(argv, io = { out: (text) => console.log(text), err: (text) => console.error(text) }) {
   const briefAt = argv.indexOf("--brief");
   if (briefAt !== -1) return runBrief(argv[briefAt + 1] || "DESIGN.md", io);
@@ -316,6 +366,8 @@ function run(argv, io = { out: (text) => console.log(text), err: (text) => conso
     return 2;
   }
   const report = files.map((file) => ({ file: path.relative(process.cwd(), file) || file, findings: checkText(fs.readFileSync(file, "utf8")) }));
+  const lookFindings = checkLook(files);
+  if (lookFindings.length) report.push({ file: "look.css", findings: lookFindings });
   const total = report.reduce((sum, item) => sum + item.findings.length, 0);
   if (json) {
     io.out(JSON.stringify({ filesChecked: files.length, findings: total, report }, null, 2));
@@ -329,4 +381,4 @@ function run(argv, io = { out: (text) => console.log(text), err: (text) => conso
 
 if (require.main === module) process.exitCode = run(process.argv.slice(2));
 
-module.exports = { BRIEF_FIELDS, RULES, checkBrief, checkText, hueOf, parseBrief, run };
+module.exports = { BRIEF_FIELDS, RULES, checkBrief, checkLook, checkText, hueOf, parseBrief, run };

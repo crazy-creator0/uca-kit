@@ -9,7 +9,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const AGENTS_DIR = path.join(__dirname, "..", ".agents");
-// A skill or workflow name, or a skill's own reference file such as "design-taste-discovery/directions".
+// A skill or workflow name, or a skill's own reference file such as "design-taste-discovery/review".
 const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/;
 
 function resolve(name, agentsDir = AGENTS_DIR) {
@@ -122,7 +122,7 @@ Usage:
   node scripts/uca-read.cjs <name> --full                the whole file
 
 <name> is a skill (debugging), a workflow (new-project) or a skill's reference file
-(design-taste-discovery/directions). Paths are not accepted.
+(design-taste-discovery/review). Paths are not accepted.
 Set UCA_READ_LOG to a file, or create an empty .uca/read-log.jsonl in the project, to log each
 read's name, section and estimated tokens (no text). Off by default.
 `;

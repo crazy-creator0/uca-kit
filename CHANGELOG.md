@@ -2,6 +2,17 @@
 
 All notable changes are listed here. The project is early-stage, and nothing below has been benchmarked against real models.
 
+## Unreleased
+
+Changed
+- **The look comes from the subject, not from stored palettes.** New `scripts/uca-look.cjs` turns 3 or 4 real things from the subject and their colors into three different looks (ground, typeface, layout idea) with a preview; the user picks one in the plan. The picked look is written as `look.css`, its fonts and a working `index.html` in that layout, because a layout given as advice was dropped in both booking-app smoke runs. The 10 stored design directions are removed: 4 of the 7 kit example builds in this repo used one hex for hex, and 7 of the 10 had a cream, white or near-black ground.
+- **Fonts ship with the kit** (standard and max): six open-licence (SIL OFL 1.1) Latin fonts, 164 KB, in `.agents/skills/design-taste-discovery/fonts/`; only the picked ones are copied into a project.
+- **Design check:** new finding `cream-and-serif`; when a look was picked, `look-not-used`, `layout-dropped` and `off-look-colors`.
+- **Pages and tools are calmer than scenes.** The first version (one style for everything: full-color grounds, poster type, edge-to-edge tiles) lost its blind test on 23 Dec: preferred in 3 of 12 pairs, 6 for the build without it, 3 the same; yoga pages 0 of 3, snake 0 of 3. It also cost 4.3 more tool calls per build. A page or `--kind board` now gets one quiet ground, one surface, one block of full color and one button color, with ordinary, tidy layouts; yellow, orange and brown are only ever a block, not a ground; `--mood bold` is for loud subjects. `look.css` styles forms, rows and messages too. Logos and intros keep the first version (1 preferred, 0 against, 2 the same).
+- **Looks, evidence:** second blind test, 23 Dec: 16 fresh builds (Haiku and Sonnet; yoga, fees, snake, plant watering), 8 pairs scored by the maintainer: the new look preferred in 7, the build without it in 1. After four fixes the tests showed (the design check read the looks that were not picked, a board could outgrow the window, `--kind tool` was taken for any tool, two buttons squeezed a name on a phone), 8 more builds: all do their main task, both boards fit the window; looks were not scored again.
+- **Known gap, cost:** the look costs 3.75 more tool calls per build than 0.3.16's main branch without it (158 against 128 in 8 builds) and about 8.5 percent more tokens; the limit set before the test was 3. One Haiku booking app made 19 of the extra calls, part of them check rounds that do not concern the look. Measured before this was merged with the new check round, so not measured together.
+- **Limits:** one scorer who had seen the first test, one model family, 8 pairs, no small or free model; the older builds were not run again for the last comparison. When a model shows the looks but never runs `--pick`, the design check says nothing (1 of 8 builds).
+
 ## 0.3.16 (2026-12-14)
 
 Groundwork for v0.4, built as four milestones on one branch and shipped as one release. The plan the user approves is now saved and checked, the build follows it, and the finish report cannot call a check PASS that it never ran. Instructions are shorter on every tier. Request cost went up, not down, and the kit's design steps are off for now.

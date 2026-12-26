@@ -15,8 +15,8 @@ const PACKS_DIR = path.join(AGENTS_DIR, "packs");
 
 // A hand edit to a pack fails the sync test (tests/pack.test.cjs); edit the source sections, then rerun this script.
 // Each part is [name, how]: how is "read-first", "list", "full" or a section heading, as uca-read takes them.
-// The kit's design steps are off in the packs (11 Dec 2026, after the design blind test): the model uses its own
-// taste; phone width, labels, states, the page check and the design check stay. design-taste-discovery stays installed.
+// The look comes from scripts/uca-look.cjs (one line in each pack); the written design steps stay out of the packs since
+// the 11 Dec 2026 blind test. design-taste-discovery stays installed for a style request.
 const PACKS = {
   "small-build": {
     title: "Small build",
@@ -62,8 +62,7 @@ function inPack(text, parts) {
 function build(name, agentsDir = AGENTS_DIR) {
   const pack = PACKS[name];
   const body = pack.parts.map((part) => inPack(partText(part, agentsDir), pack.parts)).join("\n\n");
-  const directions = pack.parts.some(([n]) => n === "design-taste-discovery/directions") ? ' Read only the design direction you pick: `node scripts/uca-read.cjs design-taste-discovery/directions --section "<name>"`.' : "";
-  const header = `# Pack: ${pack.title}\nEvery section this task reads, in order; do not open them again, or any other skill, profile or workflow file.${directions}`;
+  const header = `# Pack: ${pack.title}\nEvery section this task reads, in order; do not open them again, or any other skill, profile or workflow file.`;
   return `${header}\n\n${body}\n`;
 }
 
