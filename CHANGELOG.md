@@ -2,6 +2,32 @@
 
 All notable changes are listed here. The project is early-stage, and each entry states what was measured, on which models, and what was not.
 
+## 0.4.1 (2026-12-26)
+
+Fewer tool calls for a small app. In a sandbox test with Claude Haiku a build took 20.75 calls instead of 32.5, and no blind pass was lost. Part of that comes from doing less: a small app gets at most 6 unit tests, and one look instead of a choice of three. A check round can no longer stay open for ever.
+
+Release contract
+- **Claim:** (1) `uca-chain-check` repairs the layout of `plan.md` itself (heading form, section order, a missing Open or Next) and stops only for missing content. (2) `uca-look ... --out <folder>` writes the look in one command, with no choice of three, and prints the starting page, the Node version, a line per requirement for the steps file and the accepted steps. (3) `uca-check` reads the steps file before the app starts, reads a file or folder given as `--page` as an address, gives every part of a round a time limit and stops what it started. (4) The page check gets `upload <selector> <file>` and `reload`, `type` works on a select, and a failed step says what the page has instead. (5) `--finish` prints what the files it wrote say, so none is opened again. (6) A small app (up to 3 screens, no payments, no outside service) stays in few files with one test file of at most 6 tests.
+- **Boundaries:** universal: node scripts and instruction text, no host feature and no host name. Standard and max; lite is unchanged.
+- **Evidence:** `benchmarks/agent-eval/v0.4.1-light/`: 4 Haiku builds per arm (2 booking apps, 2 expense apps), scored blind. Tool calls per build 32.5 with 0.4.0, 27.25 with (1) to (5), 20.75 with all six. Every requirement passes at the first try in 3 of 4, 3 of 4 and 4 of 4. Fixture tests for each script change, run with Playwright and with an installed Chrome.
+- **Limits:** a small sandbox test with helper agents: one model, 4 builds per arm, no later change, no fix turn and no arm without the kit. The 0.4.0 benchmark (57.7 calls against 25.7 without the kit) has not been repeated, so **this does not show that the kit now meets its cost bar**. (1) to (5) alone missed the bar set for them (20 percent). Fewer unit tests means less is checked by a test: a rule that no step and no test covers can be wrong without a sign. The new process handling was tested on Linux only.
+- **Cost:** standard new app 6,464 tokens (6,419), max 6,612 (6,567). Standard small build 4,345 (4,329), max 4,493 (4,477). Lite and always-on unchanged. Reasons in `tests/cost-baseline.json`.
+- **Rollback:** install `#v0.4.0`. In this repository, the light path is the single commit titled "feat: light path for a small app"; revert it and rebuild the packs with `node scripts/uca-pack.cjs`.
+
+Fixed
+- **`uca-check` could stay open for ever:** a folder given as `--page` left the app running and the command waiting, and so did a test that never ended or left a server open. A test command now gets 60 seconds (`--limit <seconds>` for a long suite).
+- A page opened as a file could lose its `localStorage` on reload in headless Chromium; the check puts it back once and loads again.
+- "Failed to load resource" now names the file.
+- One of the kit's own browser tests counted other tests' browser folders and failed now and then on CI.
+
+Changed
+- Three looks are still offered for a large build, or when you ask to choose. A picked look works as before.
+- Removed from the instructions, because the scripts do it: the scorecard line for `next.md`, and writing the finish files by hand.
+
+uca-audit and checks
+- What ran, on this commit: `node tests/verify.cjs` (exit code checked), `node scripts/uca-pack.cjs --check` (packs up to date), the cost ratchet (73 of 73, every number with its reason), `npm pack --dry-run` (137 files, version 0.4.1), and uca-audit: `node scripts/uca-readiness.cjs .` (Gold, 25 of 26, with 1 item for a person to confirm, as in 0.4.0), `node scripts/uca-audit-check.cjs .` (0 findings in 202 files), `node scripts/uca-wiring-check.cjs .` (one item for a person: the redirect page `demo/docs/index.html` has no link to it, by design), `node scripts/uca-chain-check.cjs` (pass, 5 cards), the design check on the demo page (the one finding named in 0.4.0).
+- Not covered: a full hand review of every script, and the full test suite on Windows, where a few tests are known to fail (`docs/STATUS-AND-ROADMAP.md`).
+
 ## 0.4.0 (2026-12-26)
 
 The plan, the build and the checks now form one chain that a script can check: every requirement has a build part, steps and a recorded run, or it is not a PASS. New builds get a look made from their own subject. A start command with `rm` can no longer delete project files on Windows. The kit still costs more than no kit: with Claude Haiku it took about twice the tool calls to reach a working app.

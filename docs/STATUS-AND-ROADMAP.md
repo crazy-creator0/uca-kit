@@ -38,9 +38,9 @@ These rules have held for every release and are worth keeping:
 
 ## Where it stands (26 Dec 2026)
 
-- **Released:** v0.4.0 (26 Dec 2026). One agent works the plan, build and test cards in one context; separate subagents were measured and lost.
+- **Released:** v0.4.1 (26 Dec 2026). One agent works the plan, build and test cards in one context; separate subagents were measured and lost.
 
-### What works today (v0.4.0)
+### What works today (v0.4.1)
 
 - **Plan before code.** Every new-build path shows a plan and waits for "go ahead". The plan lists the requirements as R1, R2… in the user's words, who uses it on which devices, the main task steps, the stack with what it beat and when to switch, the files, and how each requirement will be checked.
 - **The plan is saved and checked.** It goes to `.uca/chain/plan.md` word for word, and `scripts/uca-chain-check.cjs` checks it before the user sees it.
@@ -60,6 +60,7 @@ All numbers come from the CHANGELOG contracts and `benchmarks/agent-eval/`.
 | Release | Result |
 | --- | --- |
 | 0.4.0 | 18 Haiku builds, blind: every app passes after at most one fix turn in every arm. **But** the kit needed 57.7 tool calls per app, no kit 25.7 and superpowers 52.3; first passes were equal, 3 of 6 each. |
+| 0.4.1 | 4 Haiku sandbox builds per arm, blind: 20.75 tool calls per build against 32.5 with 0.4.0, every requirement passing in 4 of 4 against 3 of 4. **But** no arm without the kit ran, and the 0.4.0 benchmark has not been repeated. |
 | 0.3.16 | 20 apps, blind: false PASS 0 of 10 (1 of 10 before); apps passing every blind check 9 of 10 (6 of 10 before); quality 3.95 vs 3.55. **But** Haiku tool calls on the booking app went up 44% (37 vs 26), and the kit's design steps were switched off after losing a blind look test. |
 | 0.3.15 | A 4B local model stopped at the plan in 6 of 9 tries (1 of 9 before). **Gate 4 not met:** with Haiku, the kit took about 46 requests to done against about 33 without it. |
 | 0.3.12 | Kit apps met every requirement blind in 6 of 6, against 2 of 6 without the kit. |
