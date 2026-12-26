@@ -36,18 +36,17 @@ These rules have held for every release and are worth keeping:
 - **`node tests/verify.cjs` before every commit,** and the cost ratchet (`tests/cost-baseline.json`) must pass; any rise in tokens needs a written reason in that file.
 - **Two fixes in a row on the same tool: stop** and re-check the goal before a third.
 
-## Where it stands (16 Dec 2026)
+## Where it stands (26 Dec 2026)
 
-- **Released:** v0.3.16 (14 Dec 2026).
-- **On `main`, not yet released:** the v0.4 spec work (G1 to G3 and the thin-slice line, described below), plus the first `checks.md` result-column fix.
-- **On branch `kit/v0.4-levels`, not merged:** the `checks.md` "level cell holds only the level" rule, Windows fixes, and LF line endings for every checkout (details below).
-- **Not started:** everything from the v0.4 thin-slice runs onward.
+- **Released:** v0.4.0 (26 Dec 2026). One agent works the plan, build and test cards in one context; separate subagents were measured and lost.
 
-### What works today (v0.3.16)
+### What works today (v0.4.0)
 
 - **Plan before code.** Every new-build path shows a plan and waits for "go ahead". The plan lists the requirements as R1, R2… in the user's words, who uses it on which devices, the main task steps, the stack with what it beat and when to switch, the files, and how each requirement will be checked.
 - **The plan is saved and checked.** It goes to `.uca/chain/plan.md` word for word, and `scripts/uca-chain-check.cjs` checks it before the user sees it.
 - **The build follows the plan.** In 11 of 11 runs, the stack, storage, packages and network loads matched the plan.
+- **A PASS needs a recorded run.** `uca-check` writes `.uca/chain/runs.md`, and the chain check refuses a PASS with no run behind it.
+- **The look comes from the subject.** `scripts/uca-look.cjs` offers three looks from the subject's own things and colors.
 - **Checks are saved and can't be faked by reading.** The check round writes `.uca/chain/checks.md` (PASS, FAIL or NOT RUN per requirement), and a check that only read the code can never be PASS.
 - **One check round, one command.** `scripts/uca-check.cjs` runs tests, the page check at phone and laptop width, and stops the app. After 3 failing rounds in a row it refuses a 4th within the hour.
 - **A page check any model can read.** `scripts/uca-page-check.cjs` drives a real browser from a plain steps file (Playwright, or an installed Chrome, Edge or Chromium).
@@ -60,15 +59,16 @@ All numbers come from the CHANGELOG contracts and `benchmarks/agent-eval/`.
 
 | Release | Result |
 | --- | --- |
+| 0.4.0 | 18 Haiku builds, blind: every app passes after at most one fix turn in every arm. **But** the kit needed 57.7 tool calls per app, no kit 25.7 and superpowers 52.3; first passes were equal, 3 of 6 each. |
 | 0.3.16 | 20 apps, blind: false PASS 0 of 10 (1 of 10 before); apps passing every blind check 9 of 10 (6 of 10 before); quality 3.95 vs 3.55. **But** Haiku tool calls on the booking app went up 44% (37 vs 26), and the kit's design steps were switched off after losing a blind look test. |
 | 0.3.15 | A 4B local model stopped at the plan in 6 of 9 tries (1 of 9 before). **Gate 4 not met:** with Haiku, the kit took about 46 requests to done against about 33 without it. |
 | 0.3.12 | Kit apps met every requirement blind in 6 of 6, against 2 of 6 without the kit. |
 | 0.3.11 | Codex booking app: 55 to 16 requests (43 without the kit). Big Pickle: 26 requests against 62 without the kit. |
 | 0.3.9 | First agent chain **lost** (7 user turns against 5) and was reverted. |
 
-### Half-built work
+### Built for v0.4
 
-**On `main` (v0.4 spec, unreleased):**
+**The spec work:**
 
 - **G1, requirement to build part.** Each part of the build order names the R it builds ("2. Booking form (R1, R3)"). The chain check fails a plan where an R is in no part.
 - **G2, scope guard.** `uca-chain-check --built` lists files, packages and page addresses that the plan does not name. It only reports and never fails, so a model is never pushed to delete a file just to pass.
@@ -76,7 +76,7 @@ All numbers come from the CHANGELOG contracts and `benchmarks/agent-eval/`.
 - **Thin slice wiring (off since 23 Dec 2026, see the Conductor result below).** If the host can start subagents, the build runs by `.agents/cards/conductor.md`: Builder and Tester each run as a capped subagent (at most 30 tool calls) that sees only its card, `.uca/chain/` and its part. The Planner stays in the user's chat. A host with no subagents falls back to one context.
 - **checks.md result column.** A verdict is read from the result cell only, so a note like "FAIL: breaks R3" doesn't count as a verdict for R3, and table rows, bold or lowercase verdicts parse the same.
 
-**On `kit/v0.4-levels` (unmerged, verify passes on Linux):**
+**Result levels and Windows:**
 
 - **The level cell holds only the level used:** `script`, `page check`, `one look`, `read` or `hand over`. Notes go after the verdict ("PASS: 23 of 23"). Only the first three can be PASS. This replaced two keyword lists that read notes both ways (for example, "script, never ran" was accepted and "script: 3 pending orders checked" was rejected).
 - **Windows:** card sizes ignore CRLF, a `- C:/...` file line no longer ends the plan's Files list, and `.gitattributes` makes every text file check out with LF on every system. On a CRLF copy, 27 tests failed on the base commit and 28 on the branch. All pass with LF.
@@ -100,11 +100,11 @@ The v0.4 benchmark (23 to 25 Dec 2026, Haiku, 18 builds) missed its cost bar: 57
 | Goal point | Gap |
 | --- | --- |
 | Less total cost | The kit still costs more requests than no kit on Haiku (gate 4). The mid-build change prompt costs 50% more calls on v0.4. The likely cause is the "rebuild and re-check only its part" line, which led to extra steps files and check rounds. |
-| A proper way, not the usual way | Design steps are off. The blind look test was lost: the kit's builds were a small mark on a plain background, while builds without the kit filled the screen with a scene. |
-| Model classes | No Big Pickle or small-model run on 0.3.16 or v0.4. Small local models hit host timeouts before the kit's rules act. |
+| A proper way, not the usual way | The new look was preferred in 7 of 8 blind pairs, but on the release benchmark's booking app a tester scored the kit 2.7 of 5 and no kit 4.0. |
+| Model classes | No Big Pickle, Sonnet or small-model run on v0.4; the look test used Haiku and Sonnet. Small local models hit host timeouts before the kit's rules act. |
 | Zero stress | User turns were not measured in the sandbox ("go ahead" was given up front). |
 | Quality first | The test prompts are too easy: every app passed every requirement in both arms. Blind testers found silent wrong input (a comma decimal, "84,50", became 8450.00) and owner lockouts in apps that passed their own checks. |
-| Honest checks | A text check can't prove that a check actually ran. `script \| PASS` written for a check that never ran still passes (see v0.4 step 3 below). |
+| Honest checks | A PASS now needs a recorded run, but the model still writes the steps: a step that asks too little passes. In the release benchmark that hid an off-screen confirmation in 3 of 3 booking apps (`expect seen` now catches it when it is used). |
 
 ## Roadmap, v0.4 to v0.8
 

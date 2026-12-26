@@ -160,7 +160,7 @@ const CHECKS = [
 ];
 
 const NOT_VERIFIED = [
-  "Benchmark runs with real models: EVALUATION.md status is \"designed, not run\". No model has been scored.",
+  "Benchmark runs with real models: EVALUATION.md status is \"designed, not run\". No model has been scored on that task set; app builds were, in benchmarks/agent-eval/.",
   "Compatibility with real IDEs and coding tools: docs/TOOL-COMPATIBILITY.md rows stay \"untested\" until someone tries them.",
   "Whether the rewritten design skill produces less templated screens: needs real runs and a person looking at them.",
   "Task success per token: needs the benchmark runs."
