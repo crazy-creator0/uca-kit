@@ -362,8 +362,8 @@ const IMPORT = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta
 <label id="pick" for="file">Import a file</label><input id="file" type="file" hidden><div id="drop"><input name="second" type="file" aria-label="second"></div>
 <p id="msg" role="status"></p><ul id="rows"></ul><label>Category <select id="cat"><option value="f">Food</option><option value="h">Household</option></select></label><button id="go">Save it</button><p id="tel">+919840012345</p>
 <script>
-const rows = JSON.parse(sessionStorage.rows || "[]"); const show = () => { document.querySelector("#rows").innerHTML = rows.map((row) => "<li>" + row + "</li>").join(""); };
-for (const input of document.querySelectorAll("input")) input.addEventListener("change", async () => { let added = 0; for (const row of (await input.files[0].text()).trim().split("\\n")) if (!rows.includes(row)) { rows.push(row); added += 1; } sessionStorage.rows = JSON.stringify(rows); show(); msg.textContent = added + " added"; input.value = ""; });
+const rows = JSON.parse(localStorage.rows || "[]"); const show = () => { document.querySelector("#rows").innerHTML = rows.map((row) => "<li>" + row + "</li>").join(""); };
+for (const input of document.querySelectorAll("input")) input.addEventListener("change", async () => { let added = 0; for (const row of (await input.files[0].text()).trim().split("\\n")) if (!rows.includes(row)) { rows.push(row); added += 1; } localStorage.rows = JSON.stringify(rows); show(); msg.textContent = added + " added"; input.value = ""; });
 cat.onchange = () => { msg.textContent = "moved to " + cat.value; }; show();
 </script></body></html>`;
 test("upload gives a file input its file, a select takes its option, reload keeps what was saved; both drivers agree", { skip: !installed && !browserAvailable() && "no browser here" }, async () => {
@@ -382,7 +382,7 @@ test("upload gives a file input its file, a select takes its option, reload keep
   }
   fs.writeFileSync(steps, "type #nmae Asha\nclick #save\nupload #go next.csv\nexpect text +91 98400 12345\ntype #cat Travel\nexpect visible #file\n");
   for (const env of drivers) {
-    const out = (await run(["import.html", "--steps", ".uca-workspace/steps.txt", "--widths", "390"], dir, env)).out;
+    const out = (await run(["import.html", "--steps", ".uca-workspace/steps.txt", "--widths", "390"], dir, { ...env, UCA_PAGE_CHECK_WAIT_MS: "400" })).out;
     assert.match(out, /line 1: type #nmae \(nothing matches; the page has #cat\)/, out);
     assert.match(out, /line 2: click #save \(nothing matches; the page has #go\)/);
     assert.match(out, /line 3: upload #go \(.*/);
@@ -399,7 +399,29 @@ test("other words for the same step are read as that step, and a wrong steps fil
   const dir = project();
   fs.writeFileSync(path.join(dir, "steps.txt"), "expect visible #nothing\n".repeat(40));
   const started = Date.now();
-  const result = await run(["game.html", "--steps", "steps.txt", "--widths", "390"], dir);
+  const result = await run(["game.html", "--steps", "steps.txt", "--widths", "390"], dir, { UCA_PAGE_CHECK_WAIT_MS: "1000" });
   assert.equal(result.code, 1);
   assert.ok(Date.now() - started < 45000, `${Date.now() - started} ms`);
+});
+
+// 26 Dec 2026: a select far down the page was changed without scrolling to it, so its message counted as off screen; and
+// "404" with no file name left a build with two missing fonts it could not find.
+test("a select is scrolled to before it changes, and a missing file is named; both drivers agree", { skip: !installed && !browserAvailable() && "no browser here" }, async () => {
+  const dir = project();
+  const site = require("node:http").createServer((request, response) => {
+    if (request.url !== "/") return response.writeHead(404).end();
+    response.writeHead(200, { "content-type": "text/html" }).end('<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title><link rel="icon" href="data:,"></head><body><div style="height:3000px"></div><select id="cat" aria-label="Category" onchange="msg.textContent=\'Category saved.\'"><option>Food</option><option>Travel</option></select><p id="msg"></p><img alt="" src="/missing.png?key=1"></body></html>');
+  });
+  await new Promise((resolve) => site.listen(0, "127.0.0.1", resolve));
+  try {
+    fs.writeFileSync(path.join(dir, "s.txt"), "type #cat Travel\nexpect seen Category saved.\n");
+    for (const env of [...(browserAvailable() ? [{}] : []), ...(installed ? [{ UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" }] : [])]) {
+      const { out } = await run([`http://127.0.0.1:${site.address().port}/`, "--steps", "s.txt", "--widths", "390"], dir, env);
+      assert.doesNotMatch(out, /FAIL\s+line/, out);
+      assert.match(out, /no console errors \(Failed to load resource[^\n]*\/missing\.png\)/);
+    }
+  } finally {
+    site.closeAllConnections();
+    site.close();
+  }
 });
