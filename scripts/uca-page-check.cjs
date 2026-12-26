@@ -355,7 +355,7 @@ class DevtoolsPage {
       this.emit("console", { type: () => "error", text: () => text });
     } else if (method === "Log.entryAdded" && params.entry.level === "error" && !/\/favicon\.ico(\?|$)/.test(params.entry.url || "")) {
       // Chrome asks for /favicon.ico on its own; Playwright's browser does not, so a missing one is not reported.
-      this.emit("console", { type: () => "error", text: () => params.entry.text });
+      this.emit("console", { type: () => "error", text: () => params.entry.text, location: () => ({ url: params.entry.url || "" }) });
     }
   }
 
@@ -385,6 +385,13 @@ class DevtoolsPage {
     loaded.catch(() => {});
     const result = await this.send("Page.navigate", { url });
     if (result.errorText) throw new Error(`${result.errorText} at ${url}`);
+    await loaded;
+  }
+
+  async reload({ timeout = 15000 } = {}) {
+    const loaded = this.waitFor("load", timeout);
+    loaded.catch(() => {});
+    await this.send("Page.reload");
     await loaded;
   }
 
@@ -694,15 +701,17 @@ function watchPage(page, session) {
     // A request the app refused on purpose (a full class: 409, a bad name: 400) is logged by the browser as an error.
     // It is a note, not a failure; a missing file (404) and server errors (5xx) still fail.
     const refused = /Failed to load resource: the server responded with a status of (4(?!04)\d\d)/.exec(text);
+    // "Failed to load resource" does not say which file: name it, without its query.
+    const address = /^Failed to load resource/.test(text) && message.location ? message.location().url.split("?")[0].slice(-80) : "";
     if (refused) session.refused.push(refused[1]);
-    else session.consoleErrors.push(text);
+    else session.consoleErrors.push(address ? `${text}: ${address}` : text);
   });
 }
 
 // An expect line waits for the page the way a person would: it looks again every 100 ms for up to 3 seconds, so text
 // that arrives after a fetch is not a false failure. The last look is what the report shows.
-const EXPECT_WAIT_MS = 3000;
-async function settle(look, ok, wait = EXPECT_WAIT_MS) {
+const expectWait = () => Number(process.env.UCA_PAGE_CHECK_WAIT_MS) || 3000; // Shorter only in the kit's own tests.
+async function settle(look, ok, wait = expectWait()) {
   const until = Date.now() + wait;
   let seen = await look();
   while (!ok(seen) && Date.now() < until) {
@@ -733,6 +742,22 @@ function findSeen(text) {
   // What a message area says instead, so a wrong class name in the step does not look like a missing message.
   const says = [...document.querySelectorAll("[role=status], [role=alert], [aria-live], output")].map((area) => (area.innerText || "").replace(/\s+/g, " ").trim()).filter(Boolean).pop() || "";
   return { state: shows(document.body) ? "off" : "none", off: 0, says };
+}
+
+// Headless Chromium sometimes hands a file:// page an empty localStorage after a reload (26 Dec 2026, in some tries; none
+// over http). What was stored is put back and the page loaded again; an app that clears its own store still fails.
+async function reloadPage(page) {
+  const stored = page.url().startsWith("file:") ? await page.evaluate(() => ({ ...localStorage })) : {};
+  await page.reload({ waitUntil: "load", timeout: 15000 });
+  for (let attempt = 0; attempt < 3 && Object.keys(stored).length; attempt += 1) {
+    const lost = await page.evaluate((items) => {
+      if (localStorage.length) return false;
+      for (const [key, value] of Object.entries(items)) localStorage.setItem(key, value);
+      return true;
+    }, stored);
+    if (!lost) return;
+    await page.reload({ waitUntil: "load", timeout: 15000 });
+  }
 }
 
 // What the page has instead of an element a step names, so the next edit of the steps file is the last one.
@@ -770,7 +795,7 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
   // Once five steps have failed the page is not where the steps think it is: the rest look only briefly, so a wrong
   // steps file ends in seconds and not in minutes.
   let missed = 0;
-  const patience = () => (missed < 5 ? EXPECT_WAIT_MS : 300);
+  const patience = () => (missed < 5 ? expectWait() : 300);
   const ask = (look, ok) => settle(look, ok, patience());
   const failedBefore = report.failed;
   for (const step of steps) {
@@ -836,6 +861,8 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
           const options = await page.evaluate((selector) => [...document.querySelector(selector).options].map((option) => ({ label: option.label.trim(), value: option.value })), field.selector);
           const option = options.find((item) => item.label === field.text) || options.find((item) => item.value === field.text) || options.find((item) => item.label.toLowerCase().includes(field.text.toLowerCase()));
           if (!option) throw new Error(`no option "${field.text}"; it has ${options.slice(0, 6).map((item) => item.label).join(", ")}`);
+          // The user has the select in front of them when they change it; so has every message that shows beside it.
+          await page.evaluate((selector) => document.querySelector(selector).scrollIntoView({ block: "center" }), field.selector);
           await page.selectOption(field.selector, option.label ? { label: option.label } : { value: option.value });
           report.pass(where);
           continue;
@@ -859,7 +886,7 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
         await page.setInputFiles("[data-uca-upload]", step.full);
         report.pass(where);
       } else if (step.kind === "reload") {
-        await page.goto(page.url(), { waitUntil: "load", timeout: 15000 });
+        await reloadPage(page);
         report.pass(where);
       } else if (step.kind === "press") {
         await page.keyboard.press(step.key);
