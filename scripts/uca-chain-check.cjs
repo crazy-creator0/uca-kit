@@ -232,6 +232,15 @@ function parseRuns(text) {
     return { time, check, result, untagged: passed === "untagged", passed: ids(passed), failed: ids(failed), what };
   });
 }
+// The look is made after "go ahead", so the plan has to carry it: in the 0.4.1 run on Windows four of
+// six builds forgot it once the user had answered and made a plain page in their own colors. New pages only: an existing page keeps its look.
+const LOOK_LINE = /^\W*(look|brand|visual style)\b[^:\n]*:|\buca-look\b/im;
+const LOOK_COMMAND = `node scripts/uca-look.cjs --name "<product>" --things "<thing> #hex, ..." --rows "<title>, <when or how much>; ..." --out <page folder>`;
+function needsLook(projectRoot, planText) {
+  if (!/\.html\b|\bhtml (page|file)/i.test(decidedOf(planText)) || !fs.existsSync(path.join(projectRoot, "scripts", "uca-look.cjs"))) return false;
+  return !walk(projectRoot).some((file) => /\.(html|css|jsx|tsx|vue|svelte)$/.test(file));
+}
+
 function lastRun(runs, test) {
   return runs.filter(test).pop();
 }
@@ -334,7 +343,10 @@ function check(projectRoot, { built = false } = {}) {
   const handoffs = listMarkdown(chainDir).filter((name) => name !== "runs.md").map((name) => {
     const text = fs.readFileSync(path.join(chainDir, name), "utf8");
     const result = checkHandoff(name, text);
-    if (name === "plan.md") result.problems.push(...checkPlan(name, text).problems);
+    if (name === "plan.md") {
+      result.problems.push(...checkPlan(name, text).problems);
+      if (needsLook(projectRoot, text) && !LOOK_LINE.test(decidedOf(text))) result.problems.push(`${name}: no look for the page: add "Look: <thing> #hex, <thing> #hex, <thing> #hex" with 3 or 4 real things from the subject, or "Look: <the user's brand>"`);
+    }
     if (name === "checks.md") {
       const plan = path.join(chainDir, "plan.md");
       result.problems.push(...checkChecks(name, text, fs.existsSync(plan) ? fs.readFileSync(plan, "utf8") : "").problems);
@@ -380,8 +392,10 @@ function main(argv = process.argv.slice(2)) {
   }
   console.log(`Cards: ${result.cards.length} (${result.cards.map((card) => `${card.name} ~${card.tokens}`).join(", ") || "none"}). Handoffs: ${result.handoffs.length}.`);
   if (repaired.length) console.log(`Layout of plan.md repaired, nothing to do: ${repaired.join("; ")}.`);
-  if (result.ok) console.log("All cards and handoffs have their fields and sections.");
-  else {
+  if (result.ok) {
+    console.log("All cards and handoffs have their fields and sections.");
+    if (fs.existsSync(planPath) && needsLook(path.resolve(dir), fs.readFileSync(planPath, "utf8"))) console.log(`After "go ahead", before the first page (not when the user has a brand): ${LOOK_COMMAND}`);
+  } else {
     for (const problem of result.problems) console.log(`- ${problem}`);
     if (result.problems.length > 1) console.log("Fix all of them in one edit, then run this once more.");
   }
