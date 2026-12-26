@@ -468,9 +468,10 @@ function options(argv) {
   return found;
 }
 
-const USAGE = `Usage: node scripts/uca-look.cjs --name "<product>" --things "<thing> #hex, <thing> #hex, <thing> #hex" [--rows "<title>, <when or how much>; ..."] [--kind page|board|scene] [--mood calm|bold]
+const USAGE = `Usage: node scripts/uca-look.cjs --name "<product>" --things "<thing> #hex, <thing> #hex, <thing> #hex" [--rows "<title>, <when or how much>; ..."] [--kind page|board|scene] [--mood calm|bold] [--out <folder of the page>]
        node scripts/uca-look.cjs --pick <1-3> --out <folder of the page>
-Three looks from the subject's own things, with a preview; then the picked one as look.css and fonts.`;
+With --out: the first look at once, as look.css and fonts. Without: three looks from the subject's own things, with a
+preview; then --pick writes the picked one.`;
 
 function pick(found, root, io) {
   const file = path.join(root, WORK, "looks.json");
@@ -488,15 +489,17 @@ function pick(found, root, io) {
   copyFonts([typeOf(look).file, BODY.file], path.join(out, "fonts"));
   fs.writeFileSync(path.join(out, "look.css"), lookCss(look));
   const page = path.join(out, "index.html");
-  const started = !fs.existsSync(page);
+  // One command for the whole look prints the page instead of writing it: several hosts refuse to write over a file the
+  // model has not read, which cost a call of its own.
+  const started = !found.once && !fs.existsSync(page);
   if (started) fs.writeFileSync(page, starterPage(look, state, "look.css"));
   fs.writeFileSync(path.join(root, WORK, "picked.json"), `${JSON.stringify(look, null, 2)}\n`);
   const shown = path.relative(root, path.join(out, "look.css")).split(path.sep).join("/");
   io.out(`Wrote ${shown} (colors, type and the "${look.layout}" layout) and fonts/ beside it. Variables: ${Object.keys(look.colors).map((name) => `--${name}`).join(", ")}, --display, --text${look.mood ? ", --round, --page" : ""}; add no other color.${look.mood ? `\nIt also styles forms, messages (.good, .bad, .quiet), .panel, dialog and .rows: write only the CSS that is missing. Full color stays in one place (.side or .head). Change the content width with --page, so titles and lists stay on one edge.${state.kind === "board" ? " Give on-screen direction keys the class touch: they are hidden where there is a mouse and room, and the board keeps the window." : ""}` : ""}
 Layout: ${look.idea}
-${started ? `Wrote ${path.posix.join(path.posix.dirname(shown), "index.html")}, a working start in this layout: edit it into the main screen, do not replace it.` : "There is an index.html already: move its main screen onto the markup below."} Keep its classes when a script renders the real data; the design check looks for them. If the layout cannot hold the main task, say so and arrange for the task.
+${found.once ? "Start the main screen from this page, real content in place of the samples." : started ? `Wrote ${path.posix.join(path.posix.dirname(shown), "index.html")}, a working start in this layout: edit it into the main screen, do not replace it.` : "There is an index.html already: move its main screen onto the markup below."} Keep its classes when a script renders the real data; the design check looks for them. If the layout cannot hold the main task, say so and arrange for the task.
 
-${starterBody(look, state)}`);
+${found.once ? starterPage(look, state, "look.css") : starterBody(look, state)}`);
   io.out(stepsHint(root));
   return 0;
 }
@@ -541,6 +544,12 @@ function run(argv, root = process.cwd(), io = { out: (text) => console.log(text)
   });
   const state = { name: found.name, kind, seed, rows: rows.length ? rows : [{ title: found.name, note: "" }], looks: makeLooks(things, kind, seed, mood) };
   const work = path.join(root, WORK);
+  if (found.out && kind !== "scene") {
+    // The light path (v0.4.1): no choice of three, the first look goes straight to the page's folder.
+    fs.mkdirSync(work, { recursive: true });
+    fs.writeFileSync(path.join(work, "looks.json"), `${JSON.stringify(state, null, 2)}\n`);
+    return pick({ pick: 1, out: found.out, once: true }, root, io);
+  }
   copyFonts([...new Set([...state.looks.map((look) => typeOf(look).file), BODY.file])], path.join(work, "fonts"));
   fs.writeFileSync(path.join(work, "looks.json"), `${JSON.stringify(state, null, 2)}\n`);
   state.looks.forEach((look, i) => {
