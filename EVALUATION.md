@@ -1,6 +1,6 @@
 # Evaluating UCA Kit
 
-Status: **designed, not run.** The snapshot, task checks and scoring script are built and tested, but no model has been run against them. No results exist yet, so this kit makes no claim about token savings, accuracy, or support for any model. Add a claim to the README only after a run is recorded in `benchmarks/results/` with its limits stated.
+Status: **designed, not run.** The snapshot, task checks and scoring script are built and tested, but no model has been run against them. No results exist for this task set, so the kit makes no claim from it about token savings, accuracy, or support for any model. App builds were measured separately: `benchmarks/agent-eval/v0.4-benchmark/RESULTS.md`. Add a claim to the README only after a run is recorded in `benchmarks/results/` with its limits stated.
 
 ## Question
 

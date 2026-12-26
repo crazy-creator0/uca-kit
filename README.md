@@ -22,7 +22,7 @@ It is designed to help developers plan before coding, understand unfamiliar code
 
 **What it is not.**
 - **Not a guarantee.** A model follows instructions, and a model can ignore them. The scripts are checks you can run yourself.
-- **Not benchmarked.** No scored runs against real models have been published. The procedure for running your own is in `benchmarks/senior/README.md`.
+- **Benchmarked once, on one model, and it costs more.** With Claude Haiku (18 builds, scored blind), the kit needed about twice the tool calls of plain Claude Code to reach a working app (57.7 against 25.7; superpowers 52.3). First passes were equal, 3 of 6 in each arm. Numbers and limits: `benchmarks/agent-eval/v0.4-benchmark/RESULTS.md`. The procedure for running your own is in `benchmarks/senior/README.md`.
 - **Not tested on every tool.** `docs/TOOL-COMPATIBILITY.md` marks every host as untested until someone records a versioned test.
 - **Not an audit.** The Senior Bar check and the design check read text. They cannot tell whether code is correct or secure.
 - **Not affiliated with, endorsed by, or sponsored by** the products it names, such as Claude Code, Cursor, GitHub Copilot, Gemini CLI, OpenAI Codex, OpenCode, Windsurf, Devin and JetBrains. The names say which tools the installed files are meant for. Product names belong to their owners.
@@ -34,7 +34,7 @@ It is designed to help developers plan before coding, understand unfamiliar code
    ```
 2. Pin a release if you want a fixed version. Without a tag you get the current `main`. Releases are listed in [CHANGELOG.md](CHANGELOG.md):
    ```bash
-   npx --yes github:crazy-creator0/uca-kit#v0.3.16 init . --platform generic
+   npx --yes github:crazy-creator0/uca-kit#v0.4.0 init . --platform generic
    ```
 3. Know what it does. The installer copies files into the folder you give it, prints each one, and records a hash of each in `.uca/manifest.json`. It makes no network requests and starts no other programs. `npx` downloads the package from GitHub before the installer runs. `uninstall` removes only the files it installed and never one you edited.
 4. Know what the scripts do. Two helper scripts call read-only `git` commands to list files. The handoff guard runs only the check command you configure, and the project scanner runs a command only when you name it with `--verify`. Nothing is sent anywhere. The package has no dependencies and no install-time scripts. `tests/package-boundary.test.cjs` checks this while the code runs, not only by reading it.
