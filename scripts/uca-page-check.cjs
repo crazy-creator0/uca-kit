@@ -16,6 +16,8 @@
 //                                   later steps run there; "device <name>" again goes back to a device already opened;
 //                                   the first device is "main")
 //   open <path>                    (another page of the same local site, such as /owner)
+//   upload <selector> <file>       (gives a file input that file, such as the CSV the user imports; from the project folder)
+//   reload                         (loads the page again, to see that what was saved is still there)
 //   answer <text>                  (the text for the next prompt dialog; confirm and alert dialogs are accepted)
 //   frame <ms>                     (a picture of the page with every CSS, Web Animations and SVG animation set to
 //                                   <ms> from its own start and paused there, saved in .uca-workspace/frames/; the
@@ -32,7 +34,8 @@
 // the steps were not run. It opens local pages only: a file, or localhost,
 // 127.0.0.1 or [::1]. It prints selectors, counts and positions, not page text, apart from text the steps name and,
 // when a text check on a named element fails, up to 40 characters of that one element's text; when "expect seen" finds
-// nothing, up to 80 characters of the page's status or alert area.
+// nothing, up to 80 characters of the page's status or alert area. When a step names an element the page does not have,
+// it lists up to 6 that it has: their id or name, or a button's label.
 // Exit codes: 0 every check passed, 1 a check failed, 2 usage error, 3 the page could not be opened.
 
 const fs = require("node:fs");
@@ -52,7 +55,8 @@ const NO_BROWSER_NEXT = "Do not write your own browser script: list the steps un
 // Every accepted line, as the help and the error for an unknown line print them.
 const FORMS = [
   "  click <selector>",
-  "  type <selector> <text>",
+  "  type <selector> <text>            (in a select: the option's text)",
+  "  upload <selector> <file>          (a file input; the path is from the project folder)",
   "  press <key>",
   `  wait <ms, at most ${MAX_WAIT_MS}>`,
   "  expect text <text>                (anywhere on the page)",
@@ -64,6 +68,7 @@ const FORMS = [
   "  (each expect text, seen, visible and count looks again for up to 3 s, so no wait is needed after a click)",
   "  device <name> [width]             (a second device with its own cookies and storage; \"main\" is the first)",
   "  open <path>                       (another page of the same local site, such as /owner)",
+  "  reload                            (the same page again, to see that what was saved is still there)",
   "  answer <text>                     (text for the next prompt dialog; confirm dialogs are accepted)",
   `  frame <ms, at most ${MAX_FRAME_MS}>              (a picture with every animation set to that time, in .uca-workspace/frames/)`,
   "  motion reduce                     (the page asks for reduced motion from here on, then reloads)"
@@ -121,25 +126,32 @@ function resolveTarget(target, cwd = process.cwd()) {
   return { url: pathToFileURL(file).href, file };
 }
 
+// Words models use for a step this check already has: read as that step, not refused (each refusal cost a round).
+const SAME_STEP = [[/^(?:goto|go to|visit|navigate(?: to)?)\s+/i, "open "], [/^open\s+https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?=\/|$)/i, "open "], [/^open\s*$/i, "open /"], [/^(?:fill|select|choose)\s+/i, "type "]];
+const unquoted = (text) => (/^(["'])[^"']+\1$/.test(text) ? text.slice(1, -1) : text);
+
 function parseSteps(text) {
   const steps = [];
   const errors = [];
   const unknown = [];
   text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").split("\n").forEach((raw, index) => {
-    const line = raw.trim();
+    let line = raw.trim();
     if (!line || line.startsWith("#")) return;
+    for (const [pattern, word] of SAME_STEP) line = line.replace(pattern, word);
     const number = index + 1;
     let match;
     if ((match = /^click\s+(.+)$/.exec(line))) steps.push({ number, kind: "click", selector: match[1] });
-    else if ((match = /^type\s+(\S+)\s+(.+)$/.exec(line))) steps.push({ number, kind: "type", selector: match[1], text: match[2] });
+    else if ((match = /^type\s+(\S+)\s+(.+)$/.exec(line))) steps.push({ number, kind: "type", selector: match[1], text: unquoted(match[2]) });
+    else if ((match = /^upload\s+(\S+)\s+(.+)$/.exec(line))) steps.push({ number, kind: "upload", selector: match[1], file: match[2] });
+    else if (/^reload$/.test(line)) steps.push({ number, kind: "reload" });
     else if ((match = /^press\s+(\S+)$/.exec(line))) steps.push({ number, kind: "press", key: match[1] });
     else if ((match = /^wait\s+(\d+)$/.exec(line))) {
       const ms = Number(match[1]);
       if (ms > MAX_WAIT_MS) errors.push(`line ${number}: wait is at most ${MAX_WAIT_MS} ms`);
       else steps.push({ number, kind: "wait", ms });
-    } else if ((match = /^expect\s+text\s+([#.[]\S*)\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-text-in", selector: match[1], text: match[2] });
-    else if ((match = /^expect\s+text\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-text", text: match[1] });
-    else if ((match = /^expect\s+seen\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-seen", text: match[1] });
+    } else if ((match = /^expect\s+text\s+([#.[]\S*)\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-text-in", selector: match[1], text: unquoted(match[2]) });
+    else if ((match = /^expect\s+text\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-text", text: unquoted(match[1]) });
+    else if ((match = /^expect\s+seen\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-seen", text: unquoted(match[1]) });
     else if ((match = /^expect\s+visible\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-visible", selector: match[1] });
     else if ((match = /^expect\s+count\s+(.+)\s+(\d+)$/.exec(line))) steps.push({ number, kind: "expect-count", selector: match[1], count: Number(match[2]) });
     else if ((match = /^expect\s+focus\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-focus", selector: match[1] });
@@ -162,10 +174,28 @@ function parseSteps(text) {
   return { steps, errors };
 }
 
+// A steps file ready to run: parsed, with every file to upload found. uca-check calls it before it starts the app, so
+// a wrong line costs no round.
+function readSteps(file, cwd) {
+  const { steps, errors } = parseSteps(fs.readFileSync(file, "utf8"));
+  const bases = [cwd, path.dirname(file), path.dirname(path.dirname(file))];
+  for (const step of steps.filter((item) => item.kind === "upload")) {
+    // A selector may hold spaces, as in "upload #import input[type=file] bank.csv": the split that names a real file wins.
+    const words = `${step.selector} ${step.file}`.split(/\s+/);
+    const choices = words.slice(1).flatMap((_, index) => bases.map((base) => ({ selector: words.slice(0, index + 1).join(" "), full: path.resolve(base, unquoted(words.slice(index + 1).join(" "))) })));
+    const found = choices.find(({ full }) => fs.existsSync(full) && fs.statSync(full).isFile());
+    if (found) Object.assign(step, found);
+    else errors.push(`line ${step.number}: no such file to upload: ${step.file}`);
+  }
+  return { steps, errors };
+}
+
 function describe(step) {
   switch (step.kind) {
     case "click": return `click ${step.selector}`;
     case "type": return `type ${step.selector}`;
+    case "upload": return `upload ${step.selector}`;
+    case "reload": return "reload";
     case "press": return `press ${step.key}`;
     case "wait": return `wait ${step.ms}`;
     case "expect-text": return `expect text "${step.text}"`;
@@ -425,6 +455,26 @@ class DevtoolsPage {
     else await this.press("Delete");
   }
 
+  async selectOption(selector, { label, value }) {
+    const chosen = await this.evaluate(`({ selector, label, value }) => {
+      const element = (${findAll.toString()})(selector)[0];
+      const option = [...element.options].find((item) => (label === undefined ? item.value === value : item.label.trim() === label));
+      if (!option) return false;
+      element.value = option.value;
+      element.dispatchEvent(new Event("input", { bubbles: true }));
+      element.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    }`, { selector, label, value });
+    if (!chosen) throw new Error("no such option");
+    await this.settle();
+  }
+
+  async setInputFiles(selector, file) {
+    const { result } = await this.send("Runtime.evaluate", { expression: `(${findAll.toString()})(${JSON.stringify(selector)})[0]` });
+    await this.send("DOM.setFileInputFiles", { files: [file], objectId: result.objectId });
+    await this.settle();
+  }
+
   async press(combo) {
     const parts = combo.split("+").filter(Boolean);
     const main = keyDefinition(parts.pop() || combo);
@@ -652,8 +702,8 @@ function watchPage(page, session) {
 // An expect line waits for the page the way a person would: it looks again every 100 ms for up to 3 seconds, so text
 // that arrives after a fetch is not a false failure. The last look is what the report shows.
 const EXPECT_WAIT_MS = 3000;
-async function settle(look, ok) {
-  const until = Date.now() + EXPECT_WAIT_MS;
+async function settle(look, ok, wait = EXPECT_WAIT_MS) {
+  const until = Date.now() + wait;
   let seen = await look();
   while (!ok(seen) && Date.now() < until) {
     await new Promise((resolve) => setTimeout(resolve, 100));
@@ -685,12 +735,46 @@ function findSeen(text) {
   return { state: shows(document.body) ? "off" : "none", off: 0, says };
 }
 
+// What the page has instead of an element a step names, so the next edit of the steps file is the last one.
+function pageHas(kind) {
+  const wanted = { type: "input:not([type=hidden]):not([type=file]), textarea, select", upload: "input[type=file]", click: "button, a[href], [role=button], summary, input[type=submit]" }[kind] || "main [id], body > [id]";
+  const names = [...document.querySelectorAll(wanted)].filter((element) => kind === "upload" || element.getClientRects().length).map((element) => {
+    if (element.id) return `#${element.id}`;
+    if (element.getAttribute("name")) return `[name=${element.getAttribute("name")}]`;
+    const label = (element.innerText || element.value || "").replace(/\s+/g, " ").trim();
+    return kind === "click" && label ? `text=${label.slice(0, 30)}` : "";
+  });
+  return [...new Set(names.filter(Boolean))].slice(0, 6);
+}
+async function whyNot(page, step) {
+  const count = await page.locator(step.selector).count().catch(() => 0);
+  if (count) return `${count === 1 ? "it is on the page" : `${count} match, the first is used`}, but hidden, disabled or covered`;
+  const has = await page.evaluate(pageHas, step.kind);
+  return `nothing matches; the page has ${has.length ? has.join(", ") : "no such element with an id or name"}`;
+}
+// The same words in another form ("+91 98400 12345" typed, "+919840012345" shown): say how the page writes it.
+function findOtherForm({ selector, text }) {
+  const plain = (value) => value.toLowerCase().replace(/[\s()\-.,'’"]+/g, "");
+  const wanted = plain(text);
+  const root = selector ? document.querySelector(selector) : document.body;
+  if (!root || wanted.length < 3) return "";
+  const line = (root.innerText || "").split("\n").find((item) => plain(item).includes(wanted));
+  return line ? line.replace(/\s+/g, " ").trim().slice(0, 60) : "";
+}
+
 // Steps run on the current device's page; "device" opens a separate browser context, as a second phone or laptop.
 async function runSteps(main, steps, report, session = { answer: "", pageErrors: [], consoleErrors: [], refused: [] }) {
   const devices = new Map([["main", main]]);
   let page = main;
   let deviceName = "main";
+  // Once five steps have failed the page is not where the steps think it is: the rest look only briefly, so a wrong
+  // steps file ends in seconds and not in minutes.
+  let missed = 0;
+  const patience = () => (missed < 5 ? EXPECT_WAIT_MS : 300);
+  const ask = (look, ok) => settle(look, ok, patience());
+  const failedBefore = report.failed;
   for (const step of steps) {
+    missed = report.failed - failedBefore;
     const where = `line ${step.number}: ${describe(step)}`;
     try {
       if (step.kind === "device") {
@@ -730,7 +814,7 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
         session.answer = step.text;
         report.pass(where);
       } else if (step.kind === "click") {
-        await page.click(step.selector, { timeout: 3000 });
+        await page.click(step.selector, { timeout: patience() });
         const focus = await page.evaluate(focusFacts);
         report.pass(where);
         if (focus.button) report.note(`after line ${step.number}, keyboard focus stays on ${focus.tag}: Space or Enter will press it again`);
@@ -739,7 +823,7 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
         // shortest one that names a field wins (23 Dec: this cost three of five Haiku builds a check round).
         const words = `${step.selector} ${step.text}`.split(" ");
         const choices = words.slice(1).map((_, index) => ({ selector: words.slice(0, index + 1).join(" "), text: words.slice(index + 1).join(" ") }));
-        const at = await settle(() => page.evaluate((selectors) => selectors.findIndex((selector) => {
+        const at = await ask(() => page.evaluate((selectors) => selectors.findIndex((selector) => {
           try {
             const target = document.querySelector(selector);
             return Boolean(target) && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable);
@@ -748,10 +832,34 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
           }
         }), choices.map((choice) => choice.selector)), (found) => found >= 0);
         const field = choices[at] || step;
-        await page.fill(field.selector, field.text, { timeout: 3000 }).catch((error) => {
+        if (at >= 0 && await page.evaluate((selector) => document.querySelector(selector).tagName === "SELECT", field.selector)) {
+          const options = await page.evaluate((selector) => [...document.querySelector(selector).options].map((option) => ({ label: option.label.trim(), value: option.value })), field.selector);
+          const option = options.find((item) => item.label === field.text) || options.find((item) => item.value === field.text) || options.find((item) => item.label.toLowerCase().includes(field.text.toLowerCase()));
+          if (!option) throw new Error(`no option "${field.text}"; it has ${options.slice(0, 6).map((item) => item.label).join(", ")}`);
+          await page.selectOption(field.selector, option.label ? { label: option.label } : { value: option.value });
+          report.pass(where);
+          continue;
+        }
+        await page.fill(field.selector, field.text, { timeout: patience() }).catch((error) => {
           if (/not an <?input|not an input|HTMLInputElement/i.test(String(error.message))) throw new Error(`${step.selector} is not a field; name one, such as #name or [name=phone]`);
           throw error;
         });
+        report.pass(where);
+      } else if (step.kind === "upload") {
+        // The step may name the label or the drop area; the file goes to the input that belongs to it.
+        const mark = await ask(() => page.evaluate((selector) => {
+          const named = document.querySelector(selector);
+          const input = named && (named.matches("input[type=file]") ? named : named.control || named.querySelector("input[type=file]"));
+          if (!input || input.type !== "file") return false;
+          for (const old of document.querySelectorAll("[data-uca-upload]")) old.removeAttribute("data-uca-upload");
+          input.setAttribute("data-uca-upload", "");
+          return true;
+        }, step.selector), Boolean);
+        if (!mark) throw new Error("no file input");
+        await page.setInputFiles("[data-uca-upload]", step.full);
+        report.pass(where);
+      } else if (step.kind === "reload") {
+        await page.goto(page.url(), { waitUntil: "load", timeout: 15000 });
         report.pass(where);
       } else if (step.kind === "press") {
         await page.keyboard.press(step.key);
@@ -760,29 +868,37 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
         await page.waitForTimeout(step.ms);
         report.pass(where);
       } else if (step.kind === "expect-text") {
-        const found = await settle(() => page.evaluate((text) => { const shown = document.body.innerText; return shown.includes(text) ? "exact" : shown.toLowerCase().includes(text.toLowerCase()) ? "case" : ""; }, step.text), (seen) => seen === "exact");
+        const found = await ask(() => page.evaluate((text) => { const shown = document.body.innerText; return shown.includes(text) ? "exact" : shown.toLowerCase().includes(text.toLowerCase()) ? "case" : ""; }, step.text), (seen) => seen === "exact");
         if (found === "case") report.pass(`${where} (on screen in other letter case, as CSS can show it)`);
-        else report.check(Boolean(found), where, "not on the page");
+        else if (found) report.pass(where);
+        else {
+          const other = await page.evaluate(findOtherForm, { text: step.text });
+          report.fail(where, other ? `the page writes it "${other}"` : "not on the page");
+        }
       } else if (step.kind === "expect-text-in") {
-        const found = await settle(() => page.evaluate(({ selector, text, max }) => {
+        const found = await ask(() => page.evaluate(({ selector, text, max }) => {
           const target = document.querySelector(selector);
           if (!target) return { exists: false };
           const shown = (target.innerText || target.textContent || "").replace(/\s+/g, " ").trim();
           const match = shown.includes(text) ? "exact" : shown.toLowerCase().includes(text.toLowerCase()) ? "case" : "";
           return { exists: true, match, shown: shown.slice(0, max) + (shown.length > max ? "…" : "") };
         }, { selector: step.selector, text: step.text, max: SHOWN_TEXT }), (seen) => seen.exists && seen.match === "exact");
-        if (!found.exists) report.fail(where, `no element matches ${step.selector}`);
+        if (!found.exists) report.fail(where, await whyNot(page, step));
         else if (found.match === "case") report.pass(`${where} (on screen in other letter case, as CSS can show it)`);
-        else report.check(Boolean(found.match), where, `${step.selector} shows "${found.shown}"`);
+        else if (found.match) report.pass(where);
+        else {
+          const other = await page.evaluate(findOtherForm, step);
+          report.fail(where, other ? `the page writes it "${other}"` : `${step.selector} shows "${found.shown}"`);
+        }
       } else if (step.kind === "expect-seen") {
-        const found = await settle(() => page.evaluate(findSeen, step.text), (seen) => seen.state === "seen");
+        const found = await ask(() => page.evaluate(findSeen, step.text), (seen) => seen.state === "seen");
         const side = found.off ? ` (${Math.abs(found.off)} px ${found.off < 0 ? "above" : "below"} the window)` : "";
         report.check(found.state === "seen", where, found.state === "off" ? `on the page but off screen${side}: the user does not see it` : `not on the page${found.says ? `; its message area says "${found.says.slice(0, SHOWN_TEXT * 2)}"` : ""}`);
       } else if (step.kind === "expect-visible") {
-        const visible = await settle(() => page.isVisible(step.selector), Boolean);
-        report.check(visible, where, "not visible");
+        const visible = await ask(() => page.isVisible(step.selector), Boolean);
+        report.check(visible, where, visible ? "" : `not visible: ${await whyNot(page, step)}`);
       } else if (step.kind === "expect-count") {
-        const count = await settle(() => page.locator(step.selector).count(), (seen) => seen === step.count);
+        const count = await ask(() => page.locator(step.selector).count(), (seen) => seen === step.count);
         report.check(count === step.count, where, `found ${count}`);
       } else if (step.kind === "expect-focus") {
         const focused = await page.evaluate((selector) => { const target = document.querySelector(selector); return Boolean(target) && document.activeElement === target; }, step.selector);
@@ -790,7 +906,10 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
         report.check(focused, where, `focus is on ${focus.tag}`);
       }
     } catch (error) {
-      report.fail(where, String(error.message || error).split("\n")[0].slice(0, 100));
+      const message = String(error.message || error).split("\n")[0].slice(0, 160);
+      const lost = step.selector && /Timeout|exceeded|no file input/.test(message);
+      const why = lost ? await whyNot(page, step).catch(() => "") : "";
+      report.fail(where, why || message);
     }
   }
   for (const [name, opened] of devices) if (name !== "main") await opened.context().close().catch(() => {});
@@ -838,7 +957,7 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
     if (options.steps) {
       const stepsFile = path.resolve(cwd, options.steps);
       if (!fs.existsSync(stepsFile)) throw new Error(`No such steps file: ${options.steps}`);
-      const parsed = parseSteps(fs.readFileSync(stepsFile, "utf8"));
+      const parsed = readSteps(stepsFile, cwd);
       if (parsed.errors.length) throw new Error(`Steps file: ${parsed.errors.slice(0, 5).join("; ")}`);
       steps = parsed.steps;
     }
@@ -903,4 +1022,4 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
 
 if (require.main === module) main().then((code) => { process.exitCode = code; });
 
-module.exports = { main, parseArgs, parseSteps, resolveTarget, staticChecks, browserCandidates, findBrowser, keyDefinition };
+module.exports = { main, parseArgs, parseSteps, readSteps, resolveTarget, staticChecks, browserCandidates, findBrowser, keyDefinition };

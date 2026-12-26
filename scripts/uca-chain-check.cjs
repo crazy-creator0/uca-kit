@@ -2,7 +2,8 @@
 "use strict";
 
 // Checks the agent chain's files: every card in .agents/cards/ has its fields and stays small, and every
-// handoff in .uca/chain/ has its four sections in order. Reads only; never writes, never runs anything.
+// handoff in .uca/chain/ has its four sections in order. It runs nothing, and writes only plan.md: a layout slip there
+// (a heading in another form, sections out of order, no Open or Next) is repaired and named, not sent back.
 //   node scripts/uca-chain-check.cjs [project dir] [--built] [--json]
 // Exit 0: all good. 1: something to fix (each problem is named). 2: usage error.
 
@@ -46,6 +47,48 @@ function checkHandoff(name, text) {
   const present = found.filter((index) => index !== -1);
   if (present.some((value, index) => index > 0 && value < present[index - 1])) problems.push(`${name}: sections must come in the order ${HANDOFF_SECTIONS.join(", ")}`);
   return { name, problems };
+}
+
+// The layout of plan.md, put right without a word of its content changed: "# Decided:" or "**Decided**" becomes
+// "## Decided", the four sections come in order, and a missing Open or Next is added as "- none". Evidence is never
+// made up: it is the one section only the writer can fill. (4 of 6 benchmark builds ran this check twice.)
+function repairPlan(text) {
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  const repaired = [];
+  let fenced = false;
+  const lines = text.split(/\r?\n/).map((line) => {
+    if (/^\s*(\x60{3}|~~~)/.test(line)) fenced = !fenced;
+    const match = !fenced && (/^\s*#{1,4}\s*\**(?:\d+[.)]\s*)?(decided|open|evidence|next)\b(?: (?:questions?|steps?))?\s*:?\**\s*:?\s*$/i.exec(line) || /^\s*\*\*(decided|open|evidence|next)(?: (?:questions?|steps?))?\s*:?\*\*\s*:?\s*$/i.exec(line));
+    if (!match) return line;
+    const heading = `## ${match[1][0].toUpperCase()}${match[1].slice(1).toLowerCase()}`;
+    if (line.trimEnd() !== heading) repaired.push(`"${line.trim()}" is now "${heading}"`);
+    return heading;
+  });
+  const at = (heading) => lines.findIndex((line) => line === heading);
+  if (at("## Decided") === -1) {
+    const first = lines.findIndex((line) => /\bR1\b/.test(line));
+    const next = Math.min(...HANDOFF_SECTIONS.map(at).filter((index) => index !== -1), lines.length);
+    if (first === -1 || first > next) return { text, repaired: [] };
+    const title = lines.findIndex((line) => /^# \S/.test(line));
+    lines.splice(title !== -1 && title < first ? title + 1 : 0, 0, "", "## Decided");
+    repaired.push('added "## Decided"');
+  }
+  // Each section keeps everything up to the next of the four, a "## Stack" heading of its own included.
+  const starts = lines.flatMap((line, index) => (HANDOFF_SECTIONS.includes(line) ? [index] : []));
+  const blocks = starts.map((start, index) => ({ heading: lines[start], body: lines.slice(start, starts[index + 1]) }));
+  const order = blocks.map((block) => HANDOFF_SECTIONS.indexOf(block.heading));
+  if (new Set(order).size !== order.length) return { text, repaired: [] }; // The same section twice: which one counts is the writer's call.
+  if (order.some((value, index) => index > 0 && value < order[index - 1])) repaired.push("sections put in order");
+  for (const heading of ["## Open", "## Next"]) {
+    if (blocks.some((block) => block.heading === heading)) continue;
+    blocks.push({ heading, body: [heading, "- none", ""] });
+    repaired.push(`added "${heading}"`);
+  }
+  if (!repaired.length) return { text, repaired };
+  blocks.sort((a, b) => HANDOFF_SECTIONS.indexOf(a.heading) - HANDOFF_SECTIONS.indexOf(b.heading));
+  const body = blocks.map((block) => block.body.join(eol).trimEnd()).join(eol + eol);
+  const head = lines.slice(0, starts[0]).join(eol).trimEnd();
+  return { text: `${head ? head + eol + eol : ""}${body}${eol}`, repaired };
 }
 
 // plan.md is what the user approves, so its Decided section is checked for the fields a sound plan needs. Each
@@ -102,19 +145,22 @@ function checkPlan(name, text) {
   const stack = [listAfter(decided, /^\W*stack\b/i) || "", underHeading(decided, /^#{2,}\s.*\bstack\b/i), ...decided.split(/\r?\n/).filter((line) => /\bstack\b/i.test(line))].join(" ").replace(/\s+/g, " ").trim();
   if (!stack) problems.push(`${name}: no stack line`);
   else {
-    if (!/\b(instead of|over|vs\.?|versus|rather than|alternative)\b/i.test(stack)) problems.push(`${name}: the stack line names no alternative it was picked over, e.g. "Stack: Node http instead of Express; switch when there are two servers"`);
-    if (!/\b(switch|move to|change to|outgrow|until)\b/i.test(stack)) problems.push(`${name}: the stack line does not say what would make you switch, e.g. "switch when there are two servers"`);
+    if (!/\b(instead of|over|vs\.?|versus|rather than|alternatives?|rejected|not picked)\b/i.test(stack)) problems.push(`${name}: the stack line names no alternative it was picked over, e.g. "Stack: Node http instead of Express; switch when there are two servers"`);
+    if (!/\b(switch\w*|mov(?:e|ing) to|chang(?:e|ing) to|upgrade|revisit|outgrow\w*|until)\b/i.test(stack)) problems.push(`${name}: the stack line does not say what would make you switch, e.g. "switch when there are two servers"`);
   }
   // Only the pick can need a stand-in, not "over a cloud database" or "switch to Supabase later".
   const picked = pickedText(decided).split(/\r?\n/).filter((line) => !/^\W*(later|not planned|out)\b/i.test(line)).join("\n");
   if (OUTSIDE.test(picked) && !/\b(local|stand-in|stand in|offline|on this computer|fallback)\b/i.test(decided)) problems.push(`${name}: an outside service needs a local stand-in so the main task works with no account`);
   // A plan with a server names its files, so the build can be held to them (10 Dec: 2 of 5 saved plans dropped the list).
-  if (/\b(server|http|express|api)\b/i.test(stack) && !/^\W*files\b/im.test(decided)) problems.push(`${name}: a plan with a server lists the files you will create (a "Files:" line)`);
+  const namesFiles = /^\W*files\b/im.test(decided) || new Set(decided.match(/[\w./-]+\.(?:m?js|cjs|jsx|tsx?|html|css|py)\b/g)).size >= 3;
+  if (/\b(server|http|express|api)\b/i.test(stack) && !namesFiles) problems.push(`${name}: a plan with a server lists the files you will create (a "Files:" line)`);
   if (!/\b(check|verif|test)/i.test(decided)) problems.push(`${name}: say how each requirement will be checked`);
   // Each build part names the R it builds, so a planned R that no part builds shows up before the build, not at the test.
   const parts = buildParts(decided);
   if (parts) {
+    // "R1-R4", "R1 to R4" and "R1…R4" name every one between.
     const built = new Set(parts.match(/\bR\d+\b/g) || []);
+    for (const [, from, to] of parts.matchAll(/\bR(\d+)\s*(?:-|–|—|\.{2,3}|…|to|through)\s*R?(\d+)\b/g)) for (let id = Number(from); id <= Math.min(Number(to), 99); id += 1) built.add(`R${id}`);
     if (!built.size) problems.push(`${name}: each build part names the requirements it builds, e.g. "2. Booking form (R1, R3)"`);
     else for (const id of new Set(decided.split(/\r?\n/).filter((line) => !/\(dropped/i.test(line)).join("\n").match(/\bR\d+\b/g))) if (!built.has(id)) problems.push(`${name}: ${id} is in no build part: add it to the part that builds it`);
   }
@@ -320,12 +366,20 @@ function main(argv = process.argv.slice(2)) {
       return 2;
     } else dir = arg;
   }
+  const planPath = path.join(path.resolve(dir), ".uca", "chain", "plan.md");
+  let repaired = [];
+  if (fs.existsSync(planPath)) {
+    const fixed = repairPlan(fs.readFileSync(planPath, "utf8"));
+    repaired = fixed.repaired;
+    if (repaired.length) fs.writeFileSync(planPath, fixed.text);
+  }
   const result = check(path.resolve(dir), { built });
   if (json) {
-    console.log(JSON.stringify(result, null, 2));
+    console.log(JSON.stringify({ ...result, repaired }, null, 2));
     return result.ok ? 0 : 1;
   }
   console.log(`Cards: ${result.cards.length} (${result.cards.map((card) => `${card.name} ~${card.tokens}`).join(", ") || "none"}). Handoffs: ${result.handoffs.length}.`);
+  if (repaired.length) console.log(`Layout of plan.md repaired, nothing to do: ${repaired.join("; ")}.`);
   if (result.ok) console.log("All cards and handoffs have their fields and sections.");
   else {
     for (const problem of result.problems) console.log(`- ${problem}`);
@@ -337,4 +391,4 @@ function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) process.exitCode = main();
 
-module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkChecks, checkHandoff, checkPlan, checkRuns, decidedOf, pageProof, parseRuns, scope, section, verdictOf };
+module.exports = { CARD_FIELDS, CARD_MAX_TOKENS, HANDOFF_SECTIONS, check, checkCard, checkChecks, checkHandoff, checkPlan, checkRuns, decidedOf, pageProof, parseRuns, repairPlan, scope, section, verdictOf };

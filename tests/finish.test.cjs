@@ -103,8 +103,17 @@ test("uca-check --finish does the whole finish in one command; a plain round wri
   assert.equal(fs.existsSync(path.join(dir, "PROJECT.md")), false);
   const out = run("--finish");
   assert.match(out, /readiness: /);
-  assert.match(out, /Written from the plan, correct what is wrong: \.gitignore, PROJECT\.md/);
+  assert.match(out, /Written from the plan: \.gitignore, PROJECT\.md/);
   assert.match(out, /Built within the plan|Outside the plan/);
+  // v0.4.1: what those files say is in the report; "nothing more to open" only when every check passed.
+  assert.match(out, /PROJECT\.md, Decisions[^\n]*\n  - Stack: Node http instead of Express/);
+  assert.match(out, /next\.md, Backlog:\n  - [^\n]*payments \(later\)/);
+  assert.doesNotMatch(out, /Nothing more to open/);
+  fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ scripts: { start: "node server.js", test: "node -e \"process.exit(0)\"" } }));
+  fs.writeFileSync(path.join(dir, "README.md"), "# Yoga booking\n\nRun `npm start`.\n");
+  const again = run("--finish");
+  assert.match(again, /PROJECT\.md: 1 decision\(s\), yours, not changed/);
+  assert.equal(/Nothing more to open or run/.test(again), !/^  FAIL/m.test(again), again);
 });
 
 // 23 Dec: a build with the look showed three seams: a main task with "instead of" became a decision, what was in the

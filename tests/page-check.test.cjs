@@ -145,7 +145,7 @@ test("in a browser, expect text <selector> <text> checks that element, names a m
   assert.doesNotMatch(result.out, /FAIL\s+line 2/);
   assert.doesNotMatch(result.out, /FAIL\s+line 3/);
   assert.match(result.out, /FAIL\s+line 4: expect text #score "5" \(#score shows "1"\)/);
-  assert.match(result.out, /FAIL\s+line 5: expect text #nothing "1" \(no element matches #nothing\)/);
+  assert.match(result.out, /FAIL\s+line 5: expect text #nothing "1" \(nothing matches; the page has /);
   // "1" is on the page (the score) but not in #state: the element form does not fall back to the whole page.
   assert.match(result.out, /FAIL\s+line 6: expect text #state "1" \(#state shows "RUNNING"\)/);
   // CSS shows "running" as RUNNING: both text forms pass and say the letter case differs.
@@ -355,4 +355,51 @@ test("frame on a page with no declared animation says the picture is the page as
   const result = await run(["game.html", "--steps", "steps.txt", "--widths", "390"], dir);
   assert.equal(result.code, 0, result.out + result.err);
   assert.match(result.out, /note\s+line 1: no CSS, Web Animations or SVG animation found: the picture shows the page as it is now/);
+});
+
+// v0.4.1: three of three expense builds wrote their own script to test an import, for want of an upload line.
+const IMPORT = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>t</title></head><body>
+<label id="pick" for="file">Import a file</label><input id="file" type="file" hidden><div id="drop"><input name="second" type="file" aria-label="second"></div>
+<p id="msg" role="status"></p><ul id="rows"></ul><label>Category <select id="cat"><option value="f">Food</option><option value="h">Household</option></select></label><button id="go">Save it</button><p id="tel">+919840012345</p>
+<script>
+const rows = JSON.parse(sessionStorage.rows || "[]"); const show = () => { document.querySelector("#rows").innerHTML = rows.map((row) => "<li>" + row + "</li>").join(""); };
+for (const input of document.querySelectorAll("input")) input.addEventListener("change", async () => { let added = 0; for (const row of (await input.files[0].text()).trim().split("\\n")) if (!rows.includes(row)) { rows.push(row); added += 1; } sessionStorage.rows = JSON.stringify(rows); show(); msg.textContent = added + " added"; input.value = ""; });
+cat.onchange = () => { msg.textContent = "moved to " + cat.value; }; show();
+</script></body></html>`;
+test("upload gives a file input its file, a select takes its option, reload keeps what was saved; both drivers agree", { skip: !installed && !browserAvailable() && "no browser here" }, async () => {
+  const dir = project();
+  fs.mkdirSync(path.join(dir, ".uca-workspace"));
+  fs.writeFileSync(path.join(dir, "import.html"), IMPORT);
+  fs.writeFileSync(path.join(dir, "bank october.csv"), "a\nb\n");
+  fs.writeFileSync(path.join(dir, ".uca-workspace", "next.csv"), "b\nc\n");
+  const steps = path.join(dir, ".uca-workspace", "steps.txt");
+  fs.writeFileSync(steps, "upload #file bank october.csv\nexpect seen 2 added\nupload #pick next.csv\nexpect seen 1 added\nupload #drop .uca-workspace/next.csv\nexpect seen 0 added\nupload #file \"bank october.csv\"\nexpect seen 0 added\nselect #cat Household\nexpect seen \"moved to h\"\nreload\nexpect count #rows li 3\n");
+  const drivers = [...(browserAvailable() ? [{}] : []), ...(installed ? [{ UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" }] : [])];
+  for (const env of drivers) {
+    const result = await run(["import.html", "--steps", ".uca-workspace/steps.txt", "--widths", "390"], dir, env);
+    assert.doesNotMatch(result.out, /FAIL\s+line/, result.out + result.err);
+    assert.match(result.out, /PASSED/);
+  }
+  fs.writeFileSync(steps, "type #nmae Asha\nclick #save\nupload #go next.csv\nexpect text +91 98400 12345\ntype #cat Travel\nexpect visible #file\n");
+  for (const env of drivers) {
+    const out = (await run(["import.html", "--steps", ".uca-workspace/steps.txt", "--widths", "390"], dir, env)).out;
+    assert.match(out, /line 1: type #nmae \(nothing matches; the page has #cat\)/, out);
+    assert.match(out, /line 2: click #save \(nothing matches; the page has #go\)/);
+    assert.match(out, /line 3: upload #go \(.*/);
+    assert.match(out, /line 4: [^\n]*\(the page writes it "\+919840012345"\)/);
+    assert.match(out, /line 5: type #cat \(no option "Travel"; it has Food, Household\)/);
+    assert.match(out, /line 6: [^\n]*hidden, disabled or covered/);
+  }
+});
+
+test("other words for the same step are read as that step, and a wrong steps file ends in seconds", { skip: !installed && !browserAvailable() && "no browser here" }, async () => {
+  const { steps, errors } = parseSteps("goto http://localhost:3000/owner\nvisit /\nopen http://127.0.0.1:3000\nfill #a \"Asha Rao\"\nexpect seen \"Booked.\"\nexpect text say \"hi\" now\n");
+  assert.deepEqual(errors, []);
+  assert.deepEqual(steps.map((step) => step.path || step.text), ["/owner", "/", "/", "Asha Rao", "Booked.", 'say "hi" now']);
+  const dir = project();
+  fs.writeFileSync(path.join(dir, "steps.txt"), "expect visible #nothing\n".repeat(40));
+  const started = Date.now();
+  const result = await run(["game.html", "--steps", "steps.txt", "--widths", "390"], dir);
+  assert.equal(result.code, 1);
+  assert.ok(Date.now() - started < 45000, `${Date.now() - started} ms`);
 });

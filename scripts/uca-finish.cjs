@@ -125,4 +125,18 @@ function writeFiles(chainRoot, dir) {
   return written;
 }
 
-module.exports = { MARK, draftChecks, projectCard, requirements, settings, writeFiles };
+// The part of the written files a model opened them for: the choices in PROJECT.md and what next.md leaves for later.
+function shortFiles(chainRoot, written) {
+  const items = (file, heading) => section(read(path.join(chainRoot, file)), heading).split(/\r?\n/).filter((line) => /^\s*[-*]\s/.test(line)).map((line) => `  ${line.trim()}`);
+  const out = [];
+  const decisions = items("PROJECT.md", "## Decisions");
+  if (written.includes("PROJECT.md")) out.push(decisions.length ? "PROJECT.md, Decisions (each: picked, instead of, why, trade-off, when to switch):" : "PROJECT.md has no Decisions yet: add one line per big choice (picked, instead of, why, trade-off, when to switch).", ...decisions);
+  else if (decisions.length) out.push(`PROJECT.md: ${decisions.length} decision(s), yours, not changed.`);
+  const later = items(path.join(".uca", "private", "next.md"), "## Backlog");
+  const weak = items(path.join(".uca", "private", "next.md"), "## Known weak spots");
+  if (later.length) out.push(`.uca/private/next.md, Backlog:`, ...later.slice(0, 6));
+  if (weak.length) out.push(`.uca/private/next.md, Known weak spots:`, ...weak.slice(0, 6));
+  return out;
+}
+
+module.exports = { MARK, draftChecks, projectCard, requirements, settings, shortFiles, writeFiles };
