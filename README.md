@@ -22,7 +22,7 @@ It is designed to help developers plan before coding, understand unfamiliar code
 
 **What it is not.**
 - **Not a guarantee.** A model follows instructions, and a model can ignore them. The scripts are checks you can run yourself.
-- **Benchmarked once, on one model, and it costs more.** With Claude Haiku (18 builds, scored blind), the kit needed about twice the tool calls of plain Claude Code to reach a working app (57.7 against 25.7; superpowers 52.3). First passes were equal, 3 of 6 in each arm. Numbers and limits: `benchmarks/agent-eval/v0.4-benchmark/RESULTS.md`. The procedure for running your own is in `benchmarks/senior/README.md`.
+- **Benchmarked on one model, and it costs more.** With Claude Haiku (18 builds, scored blind), the kit needed about twice the tool calls of plain Claude Code to reach a working app (57.7 against 25.7; superpowers 52.3). First passes were equal, 3 of 6 in each arm. Version 0.4.1 brought the kit to 43.8 calls and 6 of 6 first passes; the runs without the kit were not repeated. Numbers and limits: `benchmarks/agent-eval/v0.4-benchmark/RESULTS.md` and `benchmarks/agent-eval/v0.4.1-pc/RESULTS.md`. The procedure for running your own is in `benchmarks/senior/README.md`.
 - **Not tested on every tool.** `docs/TOOL-COMPATIBILITY.md` marks every host as untested until someone records a versioned test.
 - **Not an audit.** The Senior Bar check and the design check read text. They cannot tell whether code is correct or secure.
 - **Not affiliated with, endorsed by, or sponsored by** the products it names, such as Claude Code, Cursor, GitHub Copilot, Gemini CLI, OpenAI Codex, OpenCode, Windsurf, Devin and JetBrains. The names say which tools the installed files are meant for. Product names belong to their owners.

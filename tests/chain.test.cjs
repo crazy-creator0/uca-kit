@@ -444,3 +444,31 @@ test("plan.md: the command repairs its layout and keeps its content; missing con
   assert.match(bad.stdout, /names no alternative/);
   assert.match(bad.stdout, /missing "## Evidence"/, "where a requirement came from is never made up");
 });
+
+// 26 Dec 2026: 4 of 6 Haiku builds never ran uca-look once "go ahead" came in a later message.
+test("a plan for a new page names its look, and the check prints the command to run after go ahead", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-plan-look-"));
+  const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true }); fs.writeFileSync(path.join(dir, file), text); };
+  const run = () => spawnSync(process.execPath, [path.join(root, "scripts", "uca-chain-check.cjs"), dir], { encoding: "utf8" });
+  const plan = (extra) => write(".uca/chain/plan.md", `## Decided\n- R1 book on a phone\n- Stack: Node http over Express; switch at two servers\n- Files: server.js, public/index.html\n- Check: page check\n${extra}## Open\n## Evidence\n- user\n## Next\n`);
+  plan("");
+  assert.equal(run().status, 0, "uca-look is not installed (lite): nothing is asked");
+  write("scripts/uca-look.cjs", "");
+  const missing = run();
+  assert.equal(missing.status, 1);
+  assert.match(missing.stdout, /no look for the page: add "Look: <thing> #hex/);
+  plan("- Look: wooden bolster #a9713f, cork mat #c9a36b, brass bell #b58a2c\n");
+  const named = run();
+  assert.equal(named.status, 0, named.stdout);
+  assert.match(named.stdout, /After "go ahead", before the first page .*uca-look\.cjs --name .* --out <page folder>/);
+  plan("- **Look:** the user's brand, navy and white\n");
+  assert.equal(run().status, 0, "a brand is a look");
+  plan("");
+  write("public/index.html", "<h1>Book</h1>");
+  const existing = run();
+  assert.equal(existing.status, 0, "an existing page keeps its look");
+  assert.doesNotMatch(existing.stdout, /uca-look/);
+  fs.rmSync(path.join(dir, "public"), { recursive: true });
+  write(".uca/chain/plan.md", "## Decided\n- R1 a command line tool on a laptop\n- Stack: Node over Python; switch if they ask\n- Check: test\n## Open\n## Evidence\n- user\n## Next\n");
+  assert.equal(run().status, 0, "no page, no look");
+});
