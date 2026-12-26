@@ -385,7 +385,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 <section id="limits">
   <h2><span class="n">11</span>Limits</h2>
   <ul class="narrow">
-    <li><strong>Not benchmarked.</strong> No scored runs against real models have been published yet. The benchmark kit is in the repository for anyone to run.</li>
+    <li><strong>Benchmarked once, on one model, and it costs more.</strong> With Claude Haiku the kit needed about twice the tool calls of plain Claude Code to reach a working app, and first passes were equal. The numbers and limits are in the repository, under <code>benchmarks/agent-eval/v0.4-benchmark</code>.</li>
     <li><strong>Host support is untested.</strong> The compatibility table in <code>docs/TOOL-COMPATIBILITY.md</code> marks every tool as untested until someone records a versioned test.</li>
     <li><strong>Instructions are not enforcement.</strong> A model can ignore them. The scripts are checks you can run yourself.</li>
     <li><strong>The static checks are shallow.</strong> They read text. They cannot tell whether code is correct or secure.</li>

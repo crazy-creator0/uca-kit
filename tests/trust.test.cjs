@@ -27,7 +27,8 @@ test("the installer code makes no network requests and starts no other programs"
 test("README has the read-first section with limits, the not-affiliated line and a dry-run step", () => {
   const readme = read("README.md");
   assert.match(readme, /## Read this first/);
-  assert.match(readme, /Not benchmarked/);
+  assert.match(readme, /Benchmarked once, on one model, and it costs more/);
+  assert.match(readme, /v0\.4-benchmark\/RESULTS\.md/);
   assert.match(readme, /Not affiliated with, endorsed by, or sponsored by/);
   assert.match(readme, /init \. --dry-run/);
   assert.match(readme, /no dependencies and no install-time scripts/);
