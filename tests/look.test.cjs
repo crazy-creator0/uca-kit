@@ -112,6 +112,18 @@ test("the command writes a preview with the product's own words, then look.css a
   });
 });
 
+test("with --out the look is one command: files written, the page printed and not written, no preview", () => {
+  inFolder((dir, run, lines) => {
+    assert.equal(run("--name", "A <b> & Sons", "--things", SUBJECTS.yoga, "--rows", "Morning Flow, Sat 7:00", "--seed", "3", "--out", "public"), 0);
+    assert.deepEqual(fs.readdirSync(path.join(dir, "public")).sort(), ["fonts", "look.css"]);
+    const out = lines.out.join("\n");
+    assert.match(out, /<!doctype html>[\s\S]*href="look\.css"[\s\S]*Morning Flow[\s\S]*Steps lines:/);
+    assert.doesNotMatch(out, /A <b>|working start|index\.html already/);
+    assert.equal(fs.existsSync(path.join(dir, ".uca-workspace", "look", "preview.html")), false);
+    assert.equal(run("--pick", "2", "--out", "public"), 0, "another look can still be picked later");
+  });
+});
+
 test("every layout arrives built: its starter uses only classes and variables that look.css defines", () => {
   const seen = new Set();
   eachLook((looks) => {
@@ -218,6 +230,9 @@ test("each pack runs the script once, with the user's own brand first where a pr
   for (const name of ["small-build", "new-app"]) {
     assert.match(pack(name), /the user's brand or reference comes first/);
     assert.match(pack(name), /no pick is look 1/);
+    // v0.4.1, the maintainer's choice of 26 Dec: a small app does not stop to choose between three looks.
+    assert.match(pack(name), /after "go ahead", run once `node scripts\/uca-look\.cjs [^`]*--out <page folder>`/);
+    assert.match(pack(name), /user who wants to choose/);
   }
   for (const name of ["small-build", "new-app", "brand-piece"]) assert.equal(pack(name).split("scripts/uca-look.cjs").length, 2, name);
   assert.match(pack("brand-piece"), /--kind scene/);
