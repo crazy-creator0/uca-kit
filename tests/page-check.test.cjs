@@ -261,37 +261,38 @@ test("without Playwright two devices, a prompt, a confirm and Playwright's text 
 });
 
 test("without Playwright page errors, console errors and overflow are caught, and the browser profile is removed", { skip: !installed && "no Chrome, Edge or Chromium here" }, async () => {
-  const before = fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith("uca-page-check-browser-")).length;
+  // Its own temp folder: other test files open browsers at the same time, and theirs were counted here (CI, 26 Dec).
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "uca-profile-"));
+  const env = { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1", TMPDIR: temp, TEMP: temp, TMP: temp };
   const site = await bookingSite();
   try {
-    const boom = await run([`${site.url}#boom`, "--widths", "390"], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
+    const boom = await run([`${site.url}#boom`, "--widths", "390"], process.cwd(), env);
     assert.match(boom.out, /FAIL\s+no page errors \(missingFn is not defined\)/);
     assert.match(boom.out, /FAIL\s+no console errors \(planted console error\)/);
-    const wide = await run([`${site.url}#wide`, "--widths", "390"], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
+    const wide = await run([`${site.url}#wide`, "--widths", "390"], process.cwd(), env);
     assert.match(wide.out, /FAIL\s+no horizontal overflow \(\d+px wider than the window\)/);
     assert.match(wide.out, /ok\s+no console errors/);
     // 9 Dec: a page wider than the window that cannot scroll sideways (overflow-x clip) is a note, not a failure.
-    const clipped = await run([`${site.url}#clipped`, "--widths", "390"], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
+    const clipped = await run([`${site.url}#clipped`, "--widths", "390"], process.cwd(), env);
     assert.match(clipped.out, /note\s+no sideways scroll, but \d+px of the page is cut off by overflow-x hidden or clip/);
     assert.doesNotMatch(clipped.out, /FAIL\s+no horizontal overflow/);
     // 9 Dec gate-4 run: text that arrives after a fetch failed the step, and the model then wrote its own browser
     // script. An expect line now looks again for up to 3 s; text that never comes still fails.
     const steps = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "uca-late-")), "steps.txt");
     fs.writeFileSync(steps, "expect text #msg Booked later\nexpect text Never shown\n");
-    const late = await run([`${site.url}#late`, "--widths", "390", "--steps", steps], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
+    const late = await run([`${site.url}#late`, "--widths", "390", "--steps", steps], process.cwd(), env);
     assert.match(late.out, /ok\s+line 1: expect text #msg "Booked later"/);
     assert.match(late.out, /FAIL\s+line 2: expect text "Never shown"/);
     // 9 Dec: a request the app refuses on purpose (409) is a note; a missing file (404) still fails.
-    const refused = await run([`${site.url}#refused`, "--widths", "390"], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
+    const refused = await run([`${site.url}#refused`, "--widths", "390"], process.cwd(), env);
     assert.match(refused.out, /ok\s+no console errors/);
     assert.match(refused.out, /note\s+the app refused 1 request\(s\) \(status 409\)/);
-    const missing = await run([`${site.url}#missing`, "--widths", "390"], process.cwd(), { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" });
+    const missing = await run([`${site.url}#missing`, "--widths", "390"], process.cwd(), env);
     assert.match(missing.out, /FAIL\s+no console errors \(Failed to load resource: the server responded with a status of 404/);
   } finally {
     site.stop();
   }
-  const after = fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith("uca-page-check-browser-")).length;
-  assert.equal(after, before);
+  assert.deepEqual(fs.readdirSync(temp).filter((name) => name.startsWith("uca-page-check-browser-")), []);
 });
 
 // 23 Dec benchmark: three of three kit booking apps passed "expect text Booked" while the message was off the phone screen.
