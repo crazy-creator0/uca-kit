@@ -267,7 +267,50 @@ test("a steps file that is refused says why, and is not one of the two failed ro
   const root = folder({ "index.html": "<!doctype html><html lang=\"en\"><title>x</title><p>hi</p></html>", "steps.txt": "expect text hi\n".repeat(151) });
   for (let round = 0; round < 2; round += 1) {
     const result = run(["--steps", "steps.txt"], root);
-    assert.match(result.stdout, /FAIL page: NOT RUN: Steps file: at most 150 steps, got 151/);
+    assert.match(result.stdout, /FAIL page: NOT RUN, the app is not at fault\. Steps file: at most 150 steps, got 151/);
     assert.doesNotMatch(result.stdout, /failed in two rounds/);
   }
+});
+
+// 26 Dec 2026, v0.4.1: a Haiku build gave --page the folder "public". The address test threw, the app stayed up and
+// this command never ended; the model polled it for ten minutes.
+test("a --page that is a file, a folder or a bare port is read as an address, and the round ends", () => {
+  const page = (value) => parseArgs(["--start", "node server.js", "--page", value]).page;
+  assert.deepEqual(["public", "public/index.html", "public/owner.html", "localhost:3000/owner", ":3000", "3000/owner"].map(page), ["/", "/", "/owner.html", "http://localhost:3000/owner", "http://localhost:3000", "http://localhost:3000/owner"]);
+});
+
+test("a test command that never ends is stopped with everything it started, and the round goes on", () => {
+  const root = folder({ "hang.js": "const c = require('child_process').spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'inherit' }); require('fs').writeFileSync('pid', String(c.pid)); setInterval(() => {}, 1000);" });
+  const started = Date.now();
+  const result = run(["--test", "node hang.js", "--limit", "2"], root);
+  assert.match(result.stdout, /FAIL tests: node hang\.js did not end in 2 s and was stopped: close the server and timers/);
+  assert.ok(Date.now() - started < 20000);
+  // A stopped program keeps its number until the system clears it away, so look for a few seconds.
+  const pid = Number(fs.readFileSync(path.join(root, "pid"), "utf8"));
+  const alive = () => { try { return process.kill(pid, 0); } catch { return false; } };
+  for (const until = Date.now() + 5000; alive() && Date.now() < until;) spawnSync(process.execPath, ["-e", ""]);
+  assert.equal(alive(), false, "its child is gone too");
+});
+
+test("tests that pass but leave a program holding their output do not keep the round open", () => {
+  const root = folder({ "t.js": "require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 30000)'], { stdio: 'inherit' }).unref();" });
+  const started = Date.now();
+  assert.match(run(["--test", "node t.js"], root).stdout, /PASS tests/);
+  assert.ok(Date.now() - started < 15000);
+});
+
+test("a wrong steps file is named before the app starts, with every wrong line at once", () => {
+  const root = folder({ "server.js": "require('fs').writeFileSync('started', '1')", "s.txt": "# R1\nhover #a\nupload #file nope.csv\nclick #a\n" });
+  const out = run(["--start", "node server.js", "--page", "/", "--steps", "s.txt"], root).stdout;
+  assert.match(out, /FAIL page: NOT RUN, the app is not at fault\. Steps file: not a step: line 2: hover #a/);
+  assert.match(out, /line 3: no such file to upload: nope\.csv/);
+  assert.equal(fs.existsSync(path.join(root, "started")), false);
+  assert.match(run(["--start", "node server.js", "--page", "/", "--steps", "none.txt"], root).stdout, /no such steps file: none\.txt/);
+});
+
+test("steps that only look at the page pass, and the round says they prove little", () => {
+  const root = folder({ "index.html": '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title></head><body><p>hi</p></body></html>', "s.txt": "expect text hi\n" });
+  const out = run(["--page", "index.html", "--steps", "s.txt"], root).stdout;
+  if (/could not be opened|static/i.test(out)) return;
+  assert.match(out, /PASS page[\s\S]*the steps only look at the page: nothing is clicked, typed or uploaded/);
 });

@@ -128,6 +128,21 @@ test("every layout arrives built: its starter uses only classes and variables th
   assert.equal(seen.size, Object.values(look.LAYOUTS).flat().length);
 });
 
+test("the look makes the folders and, at the pick, prints the steps file's requirement lines", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-look-"));
+  const say = [];
+  const io = { out: (text) => say.push(text), err: (text) => say.push(text) };
+  assert.equal(look.run(["--name", "Yoga", "--things", "yoga mat #7a9e7e, cork block #c8a46e, brass bowl #a8842c", "--seed", "3"], dir, io), 0, say.join("\n"));
+  assert.ok(fs.existsSync(path.join(dir, ".uca", "chain")));
+  assert.match(say.join("\n"), new RegExp(`Node ${process.version.replace(/\./g, "\\.")}`));
+  fs.writeFileSync(path.join(dir, ".uca", "chain", "plan.md"), "## Decided\n- R1 book a class\n- R2: see bookings\n");
+  assert.equal(look.run(["--pick", "1", "--out", "public"], dir, io), 0);
+  assert.match(say.join("\n"), /# R1 book a class\n# R2 see bookings\nSteps lines: click <selector>; type <selector> <text>; upload <selector> <file>;/);
+  assert.ok(fs.existsSync(path.join(dir, ".uca-workspace")));
+  assert.equal(fs.existsSync(path.join(dir, ".uca-workspace", "steps.txt")), false, "a file the model has not read would refuse its own write");
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test("usage errors exit 2, a pick with no looks exits 1", () => {
   inFolder((dir, run) => {
     assert.equal(run(), 2);

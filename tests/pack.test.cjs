@@ -85,9 +85,10 @@ test("a new build starts with no setting, fixes readiness items in scope, and ke
   assert.match(read(".agents/skills/frontend-engineering/parts/stack.md"), /a secret the app needs \(an owner password\) is made on first start and printed once/);
   const finish = read(".agents/workflows/new-project/finish.md");
   assert.match(finish, /Below the target, fix every item it lists that is in scope \(a missing \.gitignore or test command is\)[^\n]*before the second run/);
-  assert.match(finish, /11\. \*\*Next steps kept\.\*\* Medium or large build: `\.uca\/private\/next\.md`/);
+  // v0.4.1: next.md and its .gitignore are written by uca-check --finish, so the scorecard line for them is gone.
+  assert.match(read(".agents/workflows/new-project/steps.md"), /next milestone, backlog and known weak spots stay in `\.uca\/private\/next\.md`/);
   const pack = build("new-app");
-  for (const text of ["made on first start and printed once", "before the second run", "Next steps kept"]) assert.ok(pack.includes(text), text);
+  for (const text of ["made on first start and printed once", "before the second run"]) assert.ok(pack.includes(text), text);
 });
 
 // 11 Dec 2026: the facts-to-concepts step lost the design blind test, so the brand pack keeps only function.

@@ -497,7 +497,18 @@ Layout: ${look.idea}
 ${started ? `Wrote ${path.posix.join(path.posix.dirname(shown), "index.html")}, a working start in this layout: edit it into the main screen, do not replace it.` : "There is an index.html already: move its main screen onto the markup below."} Keep its classes when a script renders the real data; the design check looks for them. If the layout cannot hold the main task, say so and arrange for the task.
 
 ${starterBody(look, state)}`);
+  io.out(stepsHint(root));
   return 0;
+}
+
+// What a build asked for with calls of its own right after the pick: the folder, and a line per requirement for the
+// steps file. The lines are printed, not written: several hosts refuse to write over a file the model has not read.
+function stepsHint(root) {
+  fs.mkdirSync(path.join(root, ".uca-workspace"), { recursive: true });
+  const finish = path.join(__dirname, "uca-finish.cjs");
+  const plan = path.join(root, ".uca", "chain", "plan.md");
+  const wanted = fs.existsSync(finish) && fs.existsSync(plan) ? [...require(finish).requirements(fs.readFileSync(plan, "utf8"))] : [];
+  return `\nNode ${process.version}. Next, in one reply: .uca-workspace/steps.txt (the folder is there)${wanted.length ? ` with these lines, each followed by its steps, and the app's files:\n${wanted.map(([id, text]) => `# ${id} ${text}`).join("\n")}` : " and the app's files."}\nSteps lines: click <selector>; type <selector> <text>; upload <selector> <file>; press <key>; reload; open </path>; device <name> <width>; answer <text>; expect seen <text> (a message that is on screen); expect text [#id] <text>; expect visible <selector>; expect count <selector> <n>.`;
 }
 
 function run(argv, root = process.cwd(), io = { out: (text) => console.log(text), err: (text) => console.error(text) }) {
@@ -537,8 +548,9 @@ function run(argv, root = process.cwd(), io = { out: (text) => console.log(text)
     fs.writeFileSync(path.join(work, `look-${i + 1}.html`), starterPage(look, state, `look-${i + 1}.css`));
   });
   fs.writeFileSync(path.join(work, "preview.html"), previewHtml(state));
+  fs.mkdirSync(path.join(root, ".uca", "chain"), { recursive: true });
   state.looks.forEach((look, i) => io.out(`Look ${i + 1}: ${look.ground} ${look.thing} ground ${look.colors.ground}, buttons ${look.colors.action}, ${look.type}. ${look.idea}`));
-  io.out(`Preview: ${WORK.split(path.sep).join("/")}/preview.html (seed ${seed}). Put the three, each with its layout, in the plan for the user to pick; no pick means look 1. Then: node scripts/uca-look.cjs --pick <n> --out <folder of the page>`);
+  io.out(`Preview: ${WORK.split(path.sep).join("/")}/preview.html (seed ${seed}). Put the three, each with its layout, in the plan for the user to pick; no pick means look 1. Then: node scripts/uca-look.cjs --pick <n> --out <folder of the page>\nNode ${process.version}. The folder for .uca/chain/plan.md is there: write the plan, then check it.`);
   return 0;
 }
 

@@ -415,3 +415,32 @@ test("plan.md: paragraphs under a Stack heading count, and a service only named 
   assert.deepEqual(checkPlan("plan.md", plan.replace(/^### /gm, "## ")).problems, [], "level-2 headings between Decided and Open are part of the plan");
   assert.match(checkPlan("plan.md", plan.replace("Node http and node:sqlite", "Supabase")).problems.join(), /needs a local stand-in/);
 });
+
+test("plan.md: the command repairs its layout and keeps its content; missing content still stops it", () => {
+  const { repairPlan } = chain;
+  const messy = "# Plan: Yoga\n\n### Evidence:\n- R1: the user\n\n**Decided**\n- R1 book\n## Stack\nNode http instead of Express; switches when it grows\n\n## Open questions\n1. Which look?\n";
+  const { text, repaired } = repairPlan(messy);
+  assert.deepEqual(text.split("\n").filter((line) => line.startsWith("#")), ["# Plan: Yoga", "## Decided", "## Stack", "## Open", "## Evidence", "## Next"]);
+  for (const line of ["- R1 book", "- R1: the user", "1. Which look?", "Node http instead of Express; switches when it grows"]) assert.equal(text.split(line).length, 2, line);
+  assert.equal(repaired.length, 5, repaired.join("; "));
+  assert.deepEqual(repairPlan(text), { text, repaired: [] }, "a repaired plan is left alone");
+  assert.match(repairPlan("# Plan\n- R1 book\n\n## Evidence\n- user\n").text, /^# Plan\n\n## Decided\n- R1 book\n\n## Open\n- none\n\n## Evidence/);
+  const twice = "## Decided\nR1\n## Decided\nR2\n";
+  assert.equal(repairPlan(twice).text, twice, "two Decided sections are not merged by guess");
+  assert.equal(repairPlan("```\n# Next\n```\n## Decided\nR1\n## Open\n## Evidence\n- x\n## Next\n").repaired.length, 0, "a heading in a code block is not one of the four");
+  assert.equal(repairPlan("## Decided\r\nR1\r\n## Evidence\r\n- x\r\n").text.replace(/\r\n/g, "").includes("\n"), false, "line endings kept");
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-plan-repair-"));
+  fs.mkdirSync(path.join(dir, ".uca", "chain"), { recursive: true });
+  const file = path.join(dir, ".uca", "chain", "plan.md");
+  const run = () => spawnSync(process.execPath, [path.join(root, "scripts", "uca-chain-check.cjs"), dir], { encoding: "utf8" });
+  fs.writeFileSync(file, "# Plan\n## Decided:\n- R1 book on a phone\n- Stack: one HTML file, alternatives: React; switching when two devices share data\n- Check: page check\n- Build order:\n  1. All (R1-R3)\n- R2 see\n- R3 cancel\n## Evidence\n- user\n");
+  const good = run();
+  assert.equal(good.status, 0, good.stdout);
+  assert.match(good.stdout, /Layout of plan\.md repaired, nothing to do: /);
+  fs.writeFileSync(file, "# Plan\n## Decided\n- R1 book on a phone\n- Stack: one HTML file\n");
+  const bad = run();
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /names no alternative/);
+  assert.match(bad.stdout, /missing "## Evidence"/, "where a requirement came from is never made up");
+});
