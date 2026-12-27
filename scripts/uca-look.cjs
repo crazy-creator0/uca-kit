@@ -327,7 +327,8 @@ p { margin: .2em 0 0; }
 .good { color: var(--good); }
 .bad { color: var(--bad); }
 button, .action { background: var(--action); color: var(--action-ink); font: 600 1rem/1.2 var(--text); border: 1.5px solid var(--action); border-radius: calc(var(--round) * .7); min-height: 44px; padding: .6rem 1.15rem; cursor: pointer; }
-button.plain { background: none; color: inherit; border-color: currentColor; }
+button:is(.plain, .quiet) { background: none; color: inherit; border-color: currentColor; }
+a { color: inherit; }
 button:disabled { background: none; color: var(--quiet); border-color: var(--line); cursor: default; }
 label { display: grid; gap: .3rem; font-weight: 600; }
 input, select, textarea { width: 100%; min-height: 44px; font: inherit; font-weight: 400; color: var(--ink); background: var(--surface); border: 1.5px solid var(--quiet); border-radius: calc(var(--round) * .7); padding: .5rem .8rem; }
@@ -338,7 +339,7 @@ dialog, .panel { background: var(--surface); color: var(--ink); border: 1px soli
 .side { background: var(--brand); color: var(--brand-ink); }
 :is(.side, .head) > * { max-width: 100%; }
 .side :is(button, .action) { background: var(--brand-ink); color: var(--brand); border-color: var(--brand-ink); }
-.side button.plain, .head button.plain { background: none; color: inherit; border-color: currentColor; }
+:is(.side, .head) button:is(.plain, .quiet) { background: none; color: inherit; border-color: currentColor; }
 .side :is(.quiet, .good, .bad) { color: inherit; }
 .figure { margin: 0; }
 .figure b { display: block; font: 1rem/1 var(--display); ${type.css} font-size: calc(2.6rem * var(--type-size)); }

@@ -90,6 +90,13 @@ test("a hidden form or panel stays hidden in every look", () => {
   for (const one of look.makeLooks(look.parseThings("yoga mat #7a9e7e, wood floor #c8a27a, morning sun #f2b88c"), "page", 7)) assert.match(look.lookCss(one), /^\[hidden\] \{ display: none !important; \}$/m);
 });
 
+// 27 Dec 2026, blind test: class="quiet" on a button gave grey text on the button color, and links kept the browser's blue on green.
+test("a quiet button and a link take the text color around them", () => {
+  const css = look.lookCss(look.makeLooks(look.parseThings("yoga mat #7a9e7e, wood floor #c8a27a, morning sun #f2b88c"), "page", 7)[0]);
+  assert.match(css, /^button:is\(\.plain, \.quiet\) \{ background: none; color: inherit;/m);
+  assert.match(css, /^a \{ color: inherit; \}$/m);
+});
+
 test("the command writes a preview with the product's own words, then look.css and only the fonts it uses", () => {
   inFolder((dir, run, lines) => {
     assert.equal(run("--name", "A <b> & Sons", "--things", SUBJECTS.yoga, "--rows", "Morning Flow, Sat 7:00; Slow <i>, Sun", "--seed", "3"), 0);
