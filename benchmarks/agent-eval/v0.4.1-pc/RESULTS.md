@@ -1,6 +1,6 @@
 # v0.4.1: the kit side of the v0.4 benchmark again (26 Dec 2026)
 
-**Short answer.** Tool calls to a working app fell from 57.7 to 43.8, and every requirement passed at the first try in 6 of 6 apps (3 of 6 with 0.4.0). Both bars were still missed: 40 calls, and a mean quality of 3.0. The kit still needs more calls than plain Claude Code (25.7 on 23 Dec).
+**Short answer.** Tool calls to a working app fell from 57.7 to 43.8, and every requirement passed at the first try in 6 of 6 apps (3 of 6 with 0.4.0). Both bars were still missed: 40 calls, and a mean quality of 3.0. The kit still needs more calls than plain Claude Code (25.7 on 23 Dec). These builds had mostly skipped the kit's look; with it back, the booking app takes 60.7 calls instead of 54.7 and passed in 2 of 3 builds (last table).
 
 Same runner, prompts, replies, change message and time limits as `../v0.4-benchmark/`, on the maintainer's Windows PC: Claude Code 2.1.357, Claude Haiku (claude-haiku-5-5), kit only, commit 7caf4d8, 3 builds per prompt. The bars were fixed before the runs.
 
@@ -36,6 +36,25 @@ No fix turn was needed. No check round hung on Windows, and no app was left runn
 Changed after these runs: a plan for a new page has to name its look, or `uca-chain-check` stops it, and the check prints the command to run after "go ahead". Five of these six plans do not name one.
 
 Sandbox check on 27 Dec: 6 Haiku helper builds of the booking app without the change, 3 per version, where "go ahead" comes only after the plan was shown. With the plan check all 3 made the look, without it 2 of 3. Tool calls 27, 28, 31 against 24, 26, 25. So the fault is rarer there than on Windows, 3 builds do not prove the fix, and the look costs a few calls. Quality was not scored. Screenshots showed two more faults: a form marked `hidden` stayed on screen in one app, because of the kit's `look.css` (fixed), and one app of the older version listed its classes without their names, a mistake in the app that its steps did not look for.
+
+## The booking app again, with the look (27 Dec)
+
+Same PC, runner, prompt and change, commit c44c253, 3 builds. The bars were fixed before the runs.
+
+| | With the plan check | Without it (26 Dec) | Bar |
+| --- | --- | --- | --- |
+| Builds that made the look | 3 of 3 | 0 of 3 | 3 of 3, met |
+| Tool calls | 60.7 (49 + 21, 28 + 32, 26 + 26) | 54.7 | 60, missed |
+| Every requirement passes, first try | 2 of 3 | 3 of 3 | 3 of 3, missed |
+| Quality, first try | 3.0 (3, 2, 4) | 2.3 | 3.0, met |
+
+The quality gain is not real: two of the 26 Dec apps were scored again beside these and got 3 and 3 (2 and 3 the day before), and an app without the kit got 4 as before. This tester had the prompt's own words. So the look came back, for about 6 more calls, and the score stayed where it was.
+
+Booking 2 failed. Its README starts the app with a settings file that has to be made first, and with 8 classes on the page the confirmation lands above the screen; its own steps only used a short list. The fix turn it needs was not run, so 60.7 is not a full cost to a working app.
+
+Fixed afterwards in the kit's `look.css`, tested by script only: a button with the class `quiet` had grey text on the button color ("Cancel class" could not be read), and links stayed blue on green.
+
+With the expense tracker of 26 Dec, the kit stands at 46.8 calls over both prompts, fix turns not counted (0.4.0: 54.0, no kit: 21.8).
 
 ## How it was scored
 

@@ -60,7 +60,7 @@ All numbers come from the CHANGELOG contracts and `benchmarks/agent-eval/`.
 | Release | Result |
 | --- | --- |
 | 0.4.0 | 18 Haiku builds, blind: every app passes after at most one fix turn in every arm. **But** the kit needed 57.7 tool calls per app, no kit 25.7 and superpowers 52.3; first passes were equal, 3 of 6 each. |
-| 0.4.1 | Kit side of the 0.4.0 benchmark again on Windows (6 Haiku builds, blind): 43.8 tool calls to a working app against 57.7, first-try passes 6 of 6 against 3 of 6. **But** still above no kit (25.7) and above its own bar of 40, and quality 2.8 against a bar of 3.0: four of six builds forgot the look. The plan check now asks for it; not measured yet. |
+| 0.4.1 | Kit side of the 0.4.0 benchmark again on Windows (9 Haiku builds, blind): booking app 60.7 tool calls against 69.3, expense tracker 33.0 against 38.7 (fix turns not counted), first-try passes 5 of 6 against 3 of 6. **But** still far above no kit (31.7 and 12.0) and above its own bars. Builds without the look were cheaper (43.8 over both apps); the plan check brought the look back for about 6 calls, and the score did not rise. |
 | 0.3.16 | 20 apps, blind: false PASS 0 of 10 (1 of 10 before); apps passing every blind check 9 of 10 (6 of 10 before); quality 3.95 vs 3.55. **But** Haiku tool calls on the booking app went up 44% (37 vs 26), and the kit's design steps were switched off after losing a blind look test. |
 | 0.3.15 | A 4B local model stopped at the plan in 6 of 9 tries (1 of 9 before). **Gate 4 not met:** with Haiku, the kit took about 46 requests to done against about 33 without it. |
 | 0.3.12 | Kit apps met every requirement blind in 6 of 6, against 2 of 6 without the kit. |
