@@ -333,6 +333,7 @@ label { display: grid; gap: .3rem; font-weight: 600; }
 input, select, textarea { width: 100%; min-height: 44px; font: inherit; font-weight: 400; color: var(--ink); background: var(--surface); border: 1.5px solid var(--quiet); border-radius: calc(var(--round) * .7); padding: .5rem .8rem; }
 input:is([type=checkbox], [type=radio]) { width: 1.4rem; min-height: 1.4rem; padding: 0; accent-color: var(--action); }
 form { display: grid; gap: 1rem; }
+[hidden] { display: none !important; }
 dialog, .panel { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--round); padding: 1.5rem; }
 .side { background: var(--brand); color: var(--brand-ink); }
 :is(.side, .head) > * { max-width: 100%; }

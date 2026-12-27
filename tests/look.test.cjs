@@ -85,6 +85,11 @@ test("a calm page keeps to one hue and a button color, and a warm thing is a blo
   });
 });
 
+// 27 Dec 2026: "form { display: grid }" won over the browser's own rule for hidden, so a sign-in form stayed on screen after sign-in.
+test("a hidden form or panel stays hidden in every look", () => {
+  for (const one of look.makeLooks(look.parseThings("yoga mat #7a9e7e, wood floor #c8a27a, morning sun #f2b88c"), "page", 7)) assert.match(look.lookCss(one), /^\[hidden\] \{ display: none !important; \}$/m);
+});
+
 test("the command writes a preview with the product's own words, then look.css and only the fonts it uses", () => {
   inFolder((dir, run, lines) => {
     assert.equal(run("--name", "A <b> & Sons", "--things", SUBJECTS.yoga, "--rows", "Morning Flow, Sat 7:00; Slow <i>, Sun", "--seed", "3"), 0);
