@@ -33,7 +33,9 @@ No fix turn was needed. No check round hung on Windows, and no app was left runn
 
 `uca-look` ran in 2 of 6 builds and in none of the three booking apps; on 23 Dec it ran in all three. This version moved the look to after "go ahead", and in a real session that answer comes in a later message: four builds had forgotten it by then, and made a cream page with green buttons, as the model does without the kit. The sandbox test gave the answer in advance, so it did not show this.
 
-Changed after these runs: a plan for a new page has to name its look, or `uca-chain-check` stops it, and the check prints the command to run after "go ahead". Five of these six plans do not name one. The effect on builds has not been measured.
+Changed after these runs: a plan for a new page has to name its look, or `uca-chain-check` stops it, and the check prints the command to run after "go ahead". Five of these six plans do not name one.
+
+Sandbox check on 27 Dec: 6 Haiku helper builds of the booking app without the change, 3 per version, where "go ahead" comes only after the plan was shown. With the plan check all 3 made the look, without it 2 of 3. Tool calls 27, 28, 31 against 24, 26, 25. So the fault is rarer there than on Windows, 3 builds do not prove the fix, and the look costs a few calls. Quality was not scored. Screenshots showed two more faults: a form marked `hidden` stayed on screen in one app, because of the kit's `look.css` (fixed), and one app of the older version listed its classes without their names, a mistake in the app that its steps did not look for.
 
 ## How it was scored
 
