@@ -350,10 +350,10 @@ async function firstStart(dir, startText) {
       // .env, so the password the owner put there did not log in).
       const example = path.join(copy, ".env.example");
       const settings = fs.existsSync(example) ? fs.readFileSync(example, "utf8") : "";
-      if (/^PORT=/m.test(settings)) {
+      if (/^#? ?PORT=/m.test(settings)) {
         await stopServer(server.child);
         const port = await freePort();
-        fs.writeFileSync(path.join(copy, ".env"), settings.replace(/^PORT=.*$/m, `PORT=${port}`));
+        fs.writeFileSync(path.join(copy, ".env"), settings.replace(/^#? ?PORT=.*$/m, `PORT=${port}`));
         server = await startServer(command, copy, `http://localhost:${port}/`, 5000);
         if (!server.ok) return {
           status: "FAIL",
