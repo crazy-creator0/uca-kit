@@ -2,6 +2,26 @@
 
 All notable changes are listed here. The project is early-stage, and each entry states what was measured, on which models, and what was not.
 
+## 0.5.0 (2026-12-28)
+
+Before a build is called done, the kit now attacks a copy of it. One request without a login could stop 7 of 9 booking apps that Claude Haiku had built with the kit. In a Windows run scored blind, 0 of 3 new apps could be stopped that way, against 2 of 3 from 0.4.1; guessing passwords was stopped in 3 of 3, against 1 of 3; tool calls did not rise. This is a short fixed list, not proof that an app is safe. The bar for normal use was missed: 2 of 3 apps passed every requirement at the first try.
+
+Release contract
+- **Claim:** (1) `scripts/uca-attack.cjs` copies the app and its test data to a temporary folder, starts the copy on this computer and tries a fixed list: odd requests that stop the server, private files, data and owner actions without a login, made-up login cookies, cookie settings, wrong passwords in a row (and whether they lock the owner out too), and code typed into a text field. Each way in is named with the request, the place and the fix. `uca-check --finish` runs it. It never touches the project's own data or any other address, and does not run an app whose data lives outside its folder. (2) `--finish` also starts the app the way its README says, with no settings, and checks that settings put in `.env` count. (3) The page check notes a message that is in view now but scrolls away with a longer list. (4) A plan with a booking, sign-up or order form says what happens when the same person sends it twice, or `uca-chain-check` stops it.
+- **Boundaries:** universal: node scripts and instruction text, no host feature and no host name. Standard and max; lite is unchanged.
+- **Evidence:** `benchmarks/agent-eval/v0.5-security/`. Windows, Haiku, 3 booking builds with a later change, scored blind beside 3 of 0.4.1: all three security bars met; 55.3 tool calls, was 60.7; the same person booking twice refused in 3 of 3, was 1 of 3; `.env` settings count in 3 of 3, was 2 of 3. Sandbox: 14 Haiku builds. Fixture tests for each change: one app with every hole on the list, one with none.
+- **Limits:** **the bar of 3 of 3 first-try passes was missed on Windows (2 of 3, the same as 0.4.1) and in both sandbox rounds for (2) to (4).** Those three stay because they name real faults at no extra calls; no gain in finished apps is shown for them. One Windows app takes "abc" as a phone number; another shows classes without dates and has a broken owner list, and no check of the kit saw it. Look 3.0, unchanged. One kind of app, one model, 3 builds per side. The attack list says nothing about hosting or packages with known holes.
+- **Cost:** standard new app 6,544 tokens (6,469), max 6,692 (6,617). Small build, lite and always-on unchanged. The finish takes about 3 to 10 seconds longer, up to 35 when a page has to be tried with typed code. Reasons in `tests/cost-baseline.json`.
+- **Rollback:** install `#v0.4.1`. In this repository, revert the commits whose titles begin with "Attack check" and rebuild the packs with `node scripts/uca-pack.cjs`.
+
+Fixed
+- **Old test data stayed without a word:** `rm -rf .uca-workspace/<folder>;` in a start command was accepted and did nothing, so the next round met the old bookings. It now clears that folder, still only inside `.uca-workspace/`.
+- `look.css` has a message area (class `notice`) that stays in the window, and the starting page uses it.
+
+uca-audit and checks
+- What ran, on this commit: `node tests/verify.cjs` (exit code checked), `node scripts/uca-pack.cjs --check` (packs up to date), the cost ratchet (73 of 73, every number with its reason), `npm pack --dry-run` (138 files, version 0.5.0), and uca-audit: `node scripts/uca-readiness.cjs .` (Gold, 25 of 26, with 1 item for a person to confirm), `node scripts/uca-audit-check.cjs .` (0 findings in 203 files), `node scripts/uca-wiring-check.cjs .` (one item for a person: the redirect page `demo/docs/index.html` has no link to it, by design), `node scripts/uca-chain-check.cjs` (pass, 5 cards).
+- Not covered: a full hand review of every script, and the full test suite on Windows, where a few tests are known to fail (`docs/STATUS-AND-ROADMAP.md`).
+
 ## 0.4.1 (2026-12-26)
 
 Fewer tool calls for a small app. On Windows with Claude Haiku, the booking app of the 0.4.0 benchmark took 60.7 calls instead of 69.3 and the expense tracker 33.0 instead of 38.7, fix turns not counted; 5 of these 6 apps passed every requirement at the first try (3 of 6 before). That is still far more than plain Claude Code (31.7 and 12.0), and the kit's own bars for cost were missed. Part of the saving comes from doing less: a small app gets at most 6 unit tests, and one look instead of a choice of three. A check round can no longer stay open for ever.
