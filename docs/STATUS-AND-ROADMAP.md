@@ -36,11 +36,11 @@ These rules have held for every release and are worth keeping:
 - **`node tests/verify.cjs` before every commit,** and the cost ratchet (`tests/cost-baseline.json`) must pass; any rise in tokens needs a written reason in that file.
 - **Two fixes in a row on the same tool: stop** and re-check the goal before a third.
 
-## Where it stands (26 Dec 2026)
+## Where it stands (28 Dec 2026)
 
-- **Released:** v0.4.1 (26 Dec 2026). One agent works the plan, build and test cards in one context; separate subagents were measured and lost.
+- **Released:** v0.5.0 (28 Dec 2026). One agent works the plan, build and test cards in one context; separate subagents were measured and lost.
 
-### What works today (v0.4.1)
+### What works today (v0.5.0)
 
 - **Plan before code.** Every new-build path shows a plan and waits for "go ahead". The plan lists the requirements as R1, R2… in the user's words, who uses it on which devices, the main task steps, the stack with what it beat and when to switch, the files, and how each requirement will be checked.
 - **The plan is saved and checked.** It goes to `.uca/chain/plan.md` word for word, and `scripts/uca-chain-check.cjs` checks it before the user sees it.
@@ -50,6 +50,7 @@ These rules have held for every release and are worth keeping:
 - **Checks are saved and can't be faked by reading.** The check round writes `.uca/chain/checks.md` (PASS, FAIL or NOT RUN per requirement), and a check that only read the code can never be PASS.
 - **One check round, one command.** `scripts/uca-check.cjs` runs tests, the page check at phone and laptop width, and stops the app. After 3 failing rounds in a row it refuses a 4th within the hour.
 - **A page check any model can read.** `scripts/uca-page-check.cjs` drives a real browser from a plain steps file (Playwright, or an installed Chrome, Edge or Chromium).
+- **The finished app is attacked, in a copy.** `scripts/uca-attack.cjs` tries a fixed list on this computer and names each way in with its fix.
 - **Three tiers:** lite for small local models (908 tokens always-on), standard (task packs, scripts, cards), and max/full (every skill).
 - **11 host platforms** install and are tested in CI.
 
@@ -59,6 +60,7 @@ All numbers come from the CHANGELOG contracts and `benchmarks/agent-eval/`.
 
 | Release | Result |
 | --- | --- |
+| 0.5.0 | 3 Haiku booking apps on Windows beside 3 of 0.4.1, blind: stopped by one request 0 of 3 against 2 of 3, password guessing stopped 3 of 3 against 1 of 3, 55.3 tool calls against 60.7. **But** first-try passes stayed at 2 of 3 and the look at 3.0. |
 | 0.4.0 | 18 Haiku builds, blind: every app passes after at most one fix turn in every arm. **But** the kit needed 57.7 tool calls per app, no kit 25.7 and superpowers 52.3; first passes were equal, 3 of 6 each. |
 | 0.4.1 | Kit side of the 0.4.0 benchmark again on Windows (9 Haiku builds, blind): booking app 60.7 tool calls against 69.3, expense tracker 33.0 against 38.7 (fix turns not counted), first-try passes 5 of 6 against 3 of 6. **But** still far above no kit (31.7 and 12.0) and above its own bars. Builds without the look were cheaper (43.8 over both apps); the plan check brought the look back for about 6 calls, and the score did not rise. |
 | 0.3.16 | 20 apps, blind: false PASS 0 of 10 (1 of 10 before); apps passing every blind check 9 of 10 (6 of 10 before); quality 3.95 vs 3.55. **But** Haiku tool calls on the booking app went up 44% (37 vs 26), and the kit's design steps were switched off after losing a blind look test. |
@@ -126,6 +128,8 @@ Each stage must pass its release contract before the next one is built. The full
 6. **Gate 4 (request cost against no kit):** the Builder writes each phase, the Tester checks once, and each agent is capped. The turn budget deferred from 0.3.x belongs here.
 
 ### v0.5: red and blue security
+
+Built in 0.5.0 as one script and a fix for each finding, not as two agents. The idea it came from:
 
 - **Red** attacks the user's own project, locally only. It writes a failing local test for each finding, never edits code, runs on demand (`/uca-security`), and never calls a project "virus-free".
 - **Blue** fixes each finding and keeps Red's test. Risky fixes are shown to the user first.
