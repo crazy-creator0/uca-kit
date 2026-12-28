@@ -57,7 +57,7 @@ function usage() {
   --test       the test command (default: npm test when package.json declares one)
   --ui         UI files or folder for the design check (no path: the app's folder)
   --readiness  also run readiness (once at the finish, not every round)
-  --finish     the whole finish in this round: writes .gitignore, .env.example, PROJECT.md and
+  --finish     the whole finish in this round: attacks a copy of the app (uca-attack.cjs), writes .gitignore, .env.example, PROJECT.md and
                .uca/private/next.md when missing, runs readiness, and checks .uca/chain/
   --limit      seconds the test command may take (default: ${TEST_LIMIT_S}); a round without it ends within 2 minutes
 
@@ -641,6 +641,11 @@ async function round(options, root) {
   if (options.finish && options.start && server && server.ok) {
     const first = await firstStart(dir, options.start);
     if (first) add("first start", first.status, first.detail, first.lines);
+    if (fs.existsSync(path.join(__dirname, "uca-attack.cjs"))) {
+      const { attack, lines } = require("./uca-attack.cjs");
+      const result = await attack({ dir, start: options.start, page: options.page, steps: options.steps && path.resolve(root, options.steps), limit: Math.min(45000, left()) });
+      add("attack", result.status, result.detail, lines(result));
+    }
   }
 
   if (options.ui.length) {
@@ -740,4 +745,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { firstStart, readmeStart, parseArgs, uiTarget, prepareCommand, clearFiles, recordRound, countRound, roundsFailed, recordRuns, requirementResults, failedStepLines, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };
+module.exports = { freePort, runScript, startServer, stopServer, firstStart, readmeStart, parseArgs, uiTarget, prepareCommand, clearFiles, recordRound, countRound, roundsFailed, recordRuns, requirementResults, failedStepLines, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };
