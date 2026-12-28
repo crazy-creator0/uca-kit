@@ -753,11 +753,15 @@ async function mayLeave({ text, from }) {
   const message = [...document.body.querySelectorAll("*")].find((element) => shows(element) && ![...element.children].some(shows) && element.getClientRects().length);
   if (!message || message.closest("dialog, [role=dialog]") || (document.activeElement !== document.body && document.activeElement.contains(message))) return false;
   for (let element = message; element && element !== document.body; element = element.parentElement) if (/fixed|sticky/.test(getComputedStyle(element).position)) return false;
+  // The app put the cursor in a field beside the message: the browser scrolled there, with a list of any length.
+  const field = document.activeElement;
+  if (field.matches("input, select, textarea") && Math.abs(field.getBoundingClientRect().top - message.getBoundingClientRect().top) < innerHeight / 2) return false;
   const at = message.getBoundingClientRect().top + scrollY;
   const between = [...document.querySelectorAll("ul, ol, tbody, [role=list], div, section")].some((list) => {
     if (list.contains(message)) return false;
     const rows = [...list.children].filter((row) => row.tagName === list.children[0].tagName && row.querySelector("button") && row.getClientRects().length);
-    if (rows.length < 2) return false;
+    // One row is enough in a real list: the check's own data often has one class where the studio has eight.
+    if (rows.length < (/^(UL|OL|TBODY)$/.test(list.tagName) || list.getAttribute("role") === "list" ? 1 : 2)) return false;
     const top = rows[0].getBoundingClientRect().top + scrollY;
     const bottom = rows[rows.length - 1].getBoundingClientRect().bottom + scrollY;
     return (at < top && from > top) || (at > bottom - 1 && from < bottom);

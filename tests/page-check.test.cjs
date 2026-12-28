@@ -432,12 +432,14 @@ test("a message across the list from the pressed button gets a note, one that st
   const steps = path.join(dir, "steps.txt");
   fs.writeFileSync(steps, "expect seen Classes\nclick #go\nexpect seen Booked\n");
   const row = "<li>A <button>Book</button></li>";
-  const page = ({ above = "", below = "", script = "" }) => `<!doctype html><html lang="en"><title>x</title><h1>Classes</h1>${above}<ul>${row}${row}</ul><button id="go">Book my place</button>${below}<script>document.querySelector("#go").onclick = () => { const m = document.querySelector("#m"); m.textContent = "Booked"; ${script} };</script></html>`;
+  const page = ({ above = "", below = "", script = "", rows = row + row }) => `<!doctype html><html lang="en"><title>x</title><h1>Classes</h1>${above}<ul>${rows}</ul><button id="go">Book my place</button>${below}<script>document.querySelector("#go").onclick = () => { const m = document.querySelector("#m"); m.textContent = "Booked"; ${script} };</script></html>`;
   const cases = [
     ["across", { above: '<p id="m"></p>' }, true],
+    ["one-row", { above: '<p id="m"></p>', rows: row }, true],
     ["fixed", { above: '<p id="m" style="position:fixed;bottom:0"></p>' }, false],
     ["scrolled", { above: '<p id="m"></p>', script: "m.scrollIntoView();" }, false],
     ["focused", { above: '<p id="m" tabindex="-1"></p>', script: "m.focus();" }, false],
+    ["field", { above: '<input id="name" aria-label="Name"><p id="m"></p>', script: 'document.querySelector("#name").focus();' }, false],
     ["beside", { below: '<p id="m"></p>' }, false]
   ];
   for (const env of [{}, { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" }]) for (const [name, parts, noted] of cases) {
