@@ -744,6 +744,32 @@ function findSeen(text) {
   return { state: shows(document.body) ? "off" : "none", off: 0, says };
 }
 
+// A message on the other side of a list from the button that was pressed is in view while the list is short and gone when
+// it is long (27 Dec 2026: seen with three classes, 150 px above the screen with eight). Held in place, focused or
+// scrolled to by the page's own script, it stays in view. "from" is where the pressed button was, in page coordinates.
+async function mayLeave({ text, from }) {
+  const wanted = text.toLowerCase();
+  const shows = (element) => (element.innerText || "").toLowerCase().includes(wanted);
+  const message = [...document.body.querySelectorAll("*")].find((element) => shows(element) && ![...element.children].some(shows) && element.getClientRects().length);
+  if (!message || message.closest("dialog, [role=dialog]") || (document.activeElement !== document.body && document.activeElement.contains(message))) return false;
+  for (let element = message; element && element !== document.body; element = element.parentElement) if (/fixed|sticky/.test(getComputedStyle(element).position)) return false;
+  const at = message.getBoundingClientRect().top + scrollY;
+  const between = [...document.querySelectorAll("ul, ol, tbody, [role=list], div, section")].some((list) => {
+    if (list.contains(message)) return false;
+    const rows = [...list.children].filter((row) => row.tagName === list.children[0].tagName && row.querySelector("button") && row.getClientRects().length);
+    if (rows.length < 2) return false;
+    const top = rows[0].getBoundingClientRect().top + scrollY;
+    const bottom = rows[rows.length - 1].getBoundingClientRect().bottom + scrollY;
+    return (at < top && from > top) || (at > bottom - 1 && from < bottom);
+  });
+  if (!between) return false;
+  for (const script of document.scripts) {
+    const code = script.src ? await fetch(script.src).then((answer) => answer.text()).catch(() => "") : script.textContent;
+    if (/scrollIntoView|scrollTo\b/.test(code)) return false;
+  }
+  return true;
+}
+
 // Headless Chromium sometimes hands a file:// page an empty localStorage after a reload (26 Dec 2026, in some tries; none
 // over http). What was stored is put back and the page loaded again; an app that clears its own store still fails.
 async function reloadPage(page) {
@@ -789,6 +815,8 @@ function findOtherForm({ selector, text }) {
 
 // Steps run on the current device's page; "device" opens a separate browser context, as a second phone or laptop.
 async function runSteps(main, steps, report, session = { answer: "", pageErrors: [], consoleErrors: [], refused: [] }) {
+  let leaves = false;
+  let pressed = null; // Where the last click was; null after a page is opened.
   const devices = new Map([["main", main]]);
   let page = main;
   let deviceName = "main";
@@ -813,12 +841,14 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
           devices.set(step.name, opened);
         } else if (step.width) await devices.get(step.name).setViewportSize({ width: step.width, height: 800 });
         page = devices.get(step.name);
+        pressed = null;
         deviceName = step.name;
         report.pass(where);
       } else if (step.kind === "open") {
         const url = new URL(step.path, session.url || page.url());
         if (session.url && url.origin !== new URL(session.url).origin) throw new Error("only pages of the same local site");
         await page.goto(url.href, { waitUntil: "load", timeout: 15000 });
+        pressed = null;
         report.pass(where);
       } else if (step.kind === "frame") {
         const moved = await page.evaluate(seekAnimations, step.ms);
@@ -839,7 +869,15 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
         session.answer = step.text;
         report.pass(where);
       } else if (step.kind === "click") {
+        const from = await page.evaluate((selector) => {
+          try {
+            return document.querySelector(selector).getBoundingClientRect().top + scrollY;
+          } catch {
+            return null;
+          }
+        }, step.selector);
         await page.click(step.selector, { timeout: patience() });
+        pressed = from;
         const focus = await page.evaluate(focusFacts);
         report.pass(where);
         if (focus.button) report.note(`after line ${step.number}, keyboard focus stays on ${focus.tag}: Space or Enter will press it again`);
@@ -920,6 +958,10 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
       } else if (step.kind === "expect-seen") {
         const found = await ask(() => page.evaluate(findSeen, step.text), (seen) => seen.state === "seen");
         const side = found.off ? ` (${Math.abs(found.off)} px ${found.off < 0 ? "above" : "below"} the window)` : "";
+        if (found.state === "seen" && !leaves && pressed !== null && await page.evaluate(mayLeave, { text: step.text, from: pressed })) {
+          leaves = true;
+          report.note(`${where}: in view now, but it scrolls away with the page: with a longer list the user will not see it. Hold a message in place (position: fixed, as class "notice" in look.css does); scroll to a form`);
+        }
         report.check(found.state === "seen", where, found.state === "off" ? `on the page but off screen${side}: the user does not see it` : `not on the page${found.says ? `; its message area says "${found.says.slice(0, SHOWN_TEXT * 2)}"` : ""}`);
       } else if (step.kind === "expect-visible") {
         const visible = await ask(() => page.isVisible(step.selector), Boolean);

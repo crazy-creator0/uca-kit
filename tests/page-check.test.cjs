@@ -425,3 +425,27 @@ test("a select is scrolled to before it changes, and a missing file is named; bo
     site.close();
   }
 });
+
+// 27 Dec 2026: "Booked" above the list was in view with three classes and 150 px above the screen with eight.
+test("a message across the list from the pressed button gets a note, one that stays in view does not; both drivers agree", async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-leave-"));
+  const steps = path.join(dir, "steps.txt");
+  fs.writeFileSync(steps, "expect seen Classes\nclick #go\nexpect seen Booked\n");
+  const row = "<li>A <button>Book</button></li>";
+  const page = ({ above = "", below = "", script = "" }) => `<!doctype html><html lang="en"><title>x</title><h1>Classes</h1>${above}<ul>${row}${row}</ul><button id="go">Book my place</button>${below}<script>document.querySelector("#go").onclick = () => { const m = document.querySelector("#m"); m.textContent = "Booked"; ${script} };</script></html>`;
+  const cases = [
+    ["across", { above: '<p id="m"></p>' }, true],
+    ["fixed", { above: '<p id="m" style="position:fixed;bottom:0"></p>' }, false],
+    ["scrolled", { above: '<p id="m"></p>', script: "m.scrollIntoView();" }, false],
+    ["focused", { above: '<p id="m" tabindex="-1"></p>', script: "m.focus();" }, false],
+    ["beside", { below: '<p id="m"></p>' }, false]
+  ];
+  for (const env of [{}, { UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" }]) for (const [name, parts, noted] of cases) {
+    const file = path.join(dir, `${name}.html`);
+    fs.writeFileSync(file, page(parts));
+    const result = await run([file, "--widths", "390", "--steps", steps], process.cwd(), env);
+    if (result.code === 3 || /static checks only/.test(result.out)) return t.skip("no browser here");
+    assert.equal(result.code, 0, `${name}: ${result.out}`);
+    assert.equal(/note\s+line 3: expect seen "Booked": in view now, but it scrolls away/.test(result.out), noted, `${name}: ${result.out}`);
+  }
+});
