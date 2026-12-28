@@ -22,6 +22,7 @@
 // Exit codes: 0 every check passed, 1 a check failed, 2 usage error.
 
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const http = require("node:http");
 const { spawn, spawnSync } = require("node:child_process");
@@ -241,7 +242,7 @@ function reachable(url) {
   });
 }
 
-async function startServer(text, cwd, url) {
+async function startServer(text, cwd, url, wait = START_WAIT_MS) {
   const log = [];
   const { command, env, remove } = prepareCommand(text, cwd);
   clearFiles(remove);
@@ -253,7 +254,7 @@ async function startServer(text, cwd, url) {
   child.on("exit", () => {
     exited = true;
   });
-  const until = Date.now() + START_WAIT_MS;
+  const until = Date.now() + wait;
   // "--page /owner" with no address: the port comes from PORT= in the start command or from what the app prints.
   const address = () => {
     if (!url.startsWith("/")) return url;
@@ -289,6 +290,78 @@ async function stopServer(child) {
   child.stdout.destroy();
   child.stderr.destroy();
   child.unref();
+}
+
+// The round starts the app with its settings already given, so nobody saw what a person sees who follows the README
+// (27 Dec 2026: "node --env-file=.env server.js" ended with ".env: not found"). At the finish the README's own command
+// runs once in a copy with no data and no settings.
+const START_LINE = /^(?:\$\s*|>\s*)?((?:npm (?:start|run (?:start|dev))|(?:node|python3?)\s+(?!-e\b|--test\b|--check\b|-m\s+(?:unittest|pytest|venv|pip)\b)\S[^#]*?))\s*(?:#.*)?$/;
+function readmeStart(dir) {
+  const name = fs.readdirSync(dir).find((file) => /^readme\.md$/i.test(file));
+  if (name) {
+    let code = false;
+    for (const line of fs.readFileSync(path.join(dir, name), "utf8").split(/\r?\n/)) {
+      if (/^\s*(```|~~~)/.test(line)) code = !code;
+      else if (code) {
+        const match = START_LINE.exec(line.trim());
+        if (match && !/[;&|<>`$]/.test(match[1])) return match[1];
+      }
+    }
+  }
+  try {
+    return (JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).scripts || {}).start ? "npm start" : null;
+  } catch {
+    return null;
+  }
+}
+const NOT_COPIED = /^(node_modules|\.git|\.agents|\.claude|\.opencode|\.uca|\.uca-workspace|\.env|.*\.(db|sqlite3?|log)(-\w+)?)$/;
+function freePort() {
+  return new Promise((resolve) => {
+    const probe = http.createServer().listen(0, () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+}
+async function firstStart(dir, startText) {
+  const command = readmeStart(dir);
+  if (!command) return null;
+  const ignored = fs.existsSync(path.join(dir, ".gitignore")) ? fs.readFileSync(path.join(dir, ".gitignore"), "utf8").split(/\r?\n/) : [];
+  const noData = ignored.some((line) => /^\/?data\/?$/.test(line.trim()));
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), "uca-first-start-"));
+  const modules = path.join(copy, "node_modules");
+  let server = null;
+  const kept = {};
+  try {
+    for (const name of fs.readdirSync(dir)) {
+      if (NOT_COPIED.test(name) || (noData && name === "data")) continue;
+      fs.cpSync(path.join(dir, name), path.join(copy, name), { recursive: true, filter: (from) => !/\.(db|sqlite3?)(-\w+)?$/.test(from) });
+    }
+    if (fs.existsSync(path.join(dir, "node_modules"))) fs.symlinkSync(path.join(dir, "node_modules"), modules, "junction");
+    // What the round's own start command sets must not reach this start through the shell it runs in.
+    for (const name of Object.keys(prepareCommand(startText, dir).env)) if (name in process.env) {
+      kept[name] = process.env[name];
+      delete process.env[name];
+    }
+    server = await startServer(`PORT=${await freePort()} ${command}`, copy, "/", 10000);
+    const said = server.log.join("");
+    if (server.ok || (!server.exited && /https?:\/\/|\blisten|\bport\b/i.test(said))) return { status: "PASS", detail: `${command}, as the README says, with no settings` };
+    if (/EADDRINUSE/.test(said)) return { status: "SKIP", detail: `${command}: its port is taken, and it does not read PORT` };
+    return {
+      status: "FAIL",
+      detail: `"${command}", as the README says, ${server.exited ? "stops" : "does not answer"} on a first start with no settings and no .env. Make it start with none: a default, or a password made and printed once; node --env-file-if-exists=.env reads the file only when it is there`,
+      lines: tail(said, 4)
+    };
+  } finally {
+    Object.assign(process.env, kept);
+    await stopServer(server && server.child);
+    try {
+      if (fs.existsSync(modules)) fs.unlinkSync(modules); // The link only, never what it points to.
+      fs.rmSync(copy, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch {
+      // Windows can hold a file for a moment after the app ends: the copy is in the temporary folder.
+    }
+  }
 }
 
 function readState(root) {
@@ -525,7 +598,10 @@ async function round(options, root) {
       else if (result.code === 0) {
         const browser = (/^browser: (.+)$/m.exec(result.output) || [])[1];
         const summary = (tail(result.output, 1)[0] || "passed").replace(/\.$/, "");
-        add("page", "PASS", `${found ? `${pageOption} (found by itself), ` : ""}${summary}${browser ? ` in ${browser}` : ""}${options.steps ? "" : "; layout only: the user's steps need --steps"}`, stepsFile.onlyLooks ? ["the steps only look at the page: nothing is clicked, typed or uploaded, so the main task is not proved"] : [], run);
+        add("page", "PASS", `${found ? `${pageOption} (found by itself), ` : ""}${summary}${browser ? ` in ${browser}` : ""}${options.steps ? "" : "; layout only: the user's steps need --steps"}`, [
+          ...(stepsFile.onlyLooks ? ["the steps only look at the page: nothing is clicked, typed or uploaded, so the main task is not proved"] : []),
+          ...tail(result.output, 200).filter((line) => /^note\s.*it scrolls away with the page/.test(line)).map((line) => line.replace(/^note\s+/, "Change this: "))
+        ], run);
       }
       else if (result.code === 2) {
         // The steps file or the address was refused before the page opened: say why, and do not count it as a failed round.
@@ -542,6 +618,11 @@ async function round(options, root) {
     } else if (options.page && server) add("page", "SKIP", "the app did not start");
   } finally {
     await stopServer(server && server.child);
+  }
+
+  if (options.finish && options.start && server && server.ok) {
+    const first = await firstStart(dir, options.start);
+    if (first) add("first start", first.status, first.detail, first.lines);
   }
 
   if (options.ui.length) {
@@ -641,4 +722,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { parseArgs, uiTarget, prepareCommand, clearFiles, recordRound, countRound, roundsFailed, recordRuns, requirementResults, failedStepLines, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };
+module.exports = { firstStart, readmeStart, parseArgs, uiTarget, prepareCommand, clearFiles, recordRound, countRound, roundsFailed, recordRuns, requirementResults, failedStepLines, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };
