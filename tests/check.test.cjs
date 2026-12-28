@@ -334,6 +334,15 @@ test("at the finish the README's own start command runs once with no settings an
   assert.match(needsFile.detail, /"node --env-file=\.env server\.js", as the README says, stops on a first start.*--env-file-if-exists=\.env/);
   assert.match(needsFile.lines.join("\n"), /\.env/);
 
+  // 28 Dec 2026: .env.example offered a password and a port, and no app read .env.
+  const settings = { ".env.example": "# Port\nPORT=3000\nOWNER_PASSWORD=\n" };
+  const unread = await firstStart(app("```\nnode server.js\n```\n", settings), start);
+  assert.equal(unread.status, "FAIL");
+  assert.match(unread.detail, /does not read \.env/);
+  const reads = 'try { for (const line of require("node:fs").readFileSync(".env", "utf8").split("\\n")) { const [k, v] = line.split("="); if (v && !process.env[k]) process.env[k] = v; } } catch {}\n' + server;
+  const read = await firstStart(app("```\nnode server.js\n```\n", { ...settings, "server.js": reads }), start);
+  assert.equal(read.status, "PASS", JSON.stringify(read));
+
   const needsPassword = await firstStart(app("No command here.", { "package.json": JSON.stringify({ scripts: { start: "NEED=1 node server.js" } }) }), start);
   if (process.platform !== "win32") {
     assert.equal(needsPassword.status, "FAIL");

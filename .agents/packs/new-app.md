@@ -33,7 +33,7 @@ Scale it to the build. **A small build** (as in "Size the plan first") walks ite
 Do this once the main task works, before you say it is done. Walk the list, fix what is in scope, and mark each line Done, Not applicable (say why) or Left (say why). Never mark a line Done without having looked at the file or run the command.
 
 1. **Runs from the README.** README says what it is and the exact steps to install and start it. Follow them yourself.
-2. **Basics for the stack.** .gitignore covers dependency folders and .env; .env.example lists the settings the code reads; a lockfile or pinned versions; a start or build command.
+2. **Basics for the stack.** .gitignore covers dependency folders and .env; .env.example lists the settings the code reads, and the start command reads .env when it is there; a lockfile or pinned versions; a start or build command.
 3. **No secrets in code.** Nothing key-like in source; settings come from the environment.
 4. **Real states.** Loading, empty and error states exist for every screen that fetches or lists data, with plain wording and no raw error text shown to users.
 5. **Input is checked.** Every form or request body is validated on the server side too, and the message says what to fix.
