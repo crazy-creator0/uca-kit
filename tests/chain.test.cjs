@@ -154,7 +154,7 @@ test("the stack follows who must see the data, and a tool's browser is used to c
 // M2 (10 Dec 2026): the plan is the handoff the user approves, so its fields are checked before it is shown.
 test("plan.md is checked for requirements, devices, a stack with an alternative and a switch, a stand-in, checks and evidence", () => {
   const { checkPlan } = require("../scripts/uca-chain-check.cjs");
-  const good = "## Decided\nR1 students book from their phones\nR2 the owner sees every booking on the laptop\nStack: Node http + SQLite instead of Express + Postgres; switch past 500 bookings a day.\nFiles: server.js, public/index.html.\nChecks: one uca-check step per R.\n## Open\n## Evidence\nR1, R2: the user's words.\n## Next\nR1\n";
+  const good = "## Decided\nR1 students book from their phones\nR2 the owner sees every booking on the laptop\nSame person twice: refused.\nStack: Node http + SQLite instead of Express + Postgres; switch past 500 bookings a day.\nFiles: server.js, public/index.html.\nChecks: one uca-check step per R.\n## Open\n## Evidence\nR1, R2: the user's words.\n## Next\nR1\n";
   assert.deepEqual(checkPlan("plan.md", good).problems, []);
   const hosted = good.replace("Node http + SQLite", "Next.js + Supabase");
   assert.match(checkPlan("plan.md", hosted).problems.join("\n"), /outside service needs a local stand-in/);
@@ -169,7 +169,7 @@ test("plan.md is checked for requirements, devices, a stack with an alternative 
 // v0.4 G1 (15 Dec 2026): a planned R that no build part names is caught before the build, not at the test.
 test("plan.md: each build part names the R it builds, and an R in no part is named", () => {
   const { checkPlan } = require("../scripts/uca-chain-check.cjs");
-  const base = "## Decided\nR1 students book from their phones\nR2 the owner sees every booking on the laptop\nR3 a full class cannot be booked\nStack: Node http + SQLite instead of Express + Postgres; switch past 500 bookings a day.\nFiles: server.js, public/index.html.\nChecks: one uca-check step per R.\n";
+  const base = "## Decided\nR1 students book from their phones\nR2 the owner sees every booking on the laptop\nR3 a full class cannot be booked\nSame person twice: refused.\nStack: Node http + SQLite instead of Express + Postgres; switch past 500 bookings a day.\nFiles: server.js, public/index.html.\nChecks: one uca-check step per R.\n";
   const tail = "## Open\n## Evidence\nR1-R3: the user's words.\n## Next\n1\n";
   const good = base + "Build order:\n1. Classes and booking form (R1, R3)\n2. Owner list (R2)\n" + tail;
   assert.deepEqual(checkPlan("plan.md", good).problems, []);
@@ -310,7 +310,7 @@ test("both build paths write the steps file from the plan before the build and t
 test("--built lists files, packages and addresses outside the plan, and never fails the check for them", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-built-"));
   const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true }); fs.writeFileSync(path.join(dir, file), text); };
-  write(".uca/chain/plan.md", "## Decided\nR1 book a class from a phone\nChecks: one uca-check step per R.\nStack: Node http + node:sqlite instead of Express; switch past 500 a day. Packages: none.\nFiles:\n- server.js\n- public/index.html\nBuild order: 1. booking (R1)\n## Open\n## Evidence\nR1: user\n## Next\n1\n");
+  write(".uca/chain/plan.md", "## Decided\nR1 book a class from a phone\nSame person twice: refused.\nChecks: one uca-check step per R.\nStack: Node http + node:sqlite instead of Express; switch past 500 a day. Packages: none.\nFiles:\n- server.js\n- public/index.html\nBuild order: 1. booking (R1)\n## Open\n## Evidence\nR1: user\n## Next\n1\n");
   write("server.js", "");
   write("public/index.html", "<a href=\"https://www.w3.org/\">x</a>");
   write("tests/booking.test.js", "");
@@ -434,11 +434,11 @@ test("plan.md: the command repairs its layout and keeps its content; missing con
   fs.mkdirSync(path.join(dir, ".uca", "chain"), { recursive: true });
   const file = path.join(dir, ".uca", "chain", "plan.md");
   const run = () => spawnSync(process.execPath, [path.join(root, "scripts", "uca-chain-check.cjs"), dir], { encoding: "utf8" });
-  fs.writeFileSync(file, "# Plan\n## Decided:\n- R1 book on a phone\n- Stack: one HTML file, alternatives: React; switching when two devices share data\n- Check: page check\n- Build order:\n  1. All (R1-R3)\n- R2 see\n- R3 cancel\n## Evidence\n- user\n");
+  fs.writeFileSync(file, "# Plan\n## Decided:\n- R1 book on a phone\nSame person twice: refused.\n- Stack: one HTML file, alternatives: React; switching when two devices share data\n- Check: page check\n- Build order:\n  1. All (R1-R3)\n- R2 see\n- R3 cancel\n## Evidence\n- user\n");
   const good = run();
   assert.equal(good.status, 0, good.stdout);
   assert.match(good.stdout, /Layout of plan\.md repaired, nothing to do: /);
-  fs.writeFileSync(file, "# Plan\n## Decided\n- R1 book on a phone\n- Stack: one HTML file\n");
+  fs.writeFileSync(file, "# Plan\n## Decided\n- R1 book on a phone\nSame person twice: refused.\n- Stack: one HTML file\n");
   const bad = run();
   assert.equal(bad.status, 1);
   assert.match(bad.stdout, /names no alternative/);
@@ -450,7 +450,7 @@ test("a plan for a new page names its look, and the check prints the command to 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-plan-look-"));
   const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true }); fs.writeFileSync(path.join(dir, file), text); };
   const run = () => spawnSync(process.execPath, [path.join(root, "scripts", "uca-chain-check.cjs"), dir], { encoding: "utf8" });
-  const plan = (extra) => write(".uca/chain/plan.md", `## Decided\n- R1 book on a phone\n- Stack: Node http over Express; switch at two servers\n- Files: server.js, public/index.html\n- Check: page check\n${extra}## Open\n## Evidence\n- user\n## Next\n`);
+  const plan = (extra) => write(".uca/chain/plan.md", `## Decided\n- R1 book on a phone\nSame person twice: refused.\n- Stack: Node http over Express; switch at two servers\n- Files: server.js, public/index.html\n- Check: page check\n${extra}## Open\n## Evidence\n- user\n## Next\n`);
   plan("");
   assert.equal(run().status, 0, "uca-look is not installed (lite): nothing is asked");
   write("scripts/uca-look.cjs", "");
@@ -471,4 +471,16 @@ test("a plan for a new page names its look, and the check prints the command to 
   fs.rmSync(path.join(dir, "public"), { recursive: true });
   write(".uca/chain/plan.md", "## Decided\n- R1 a command line tool on a laptop\n- Stack: Node over Python; switch if they ask\n- Check: test\n## Open\n## Evidence\n- user\n## Next\n");
   assert.equal(run().status, 0, "no page, no look");
+});
+
+// 26 and 27 Dec 2026: the one booking app whose plan said it refused a second booking; in the other five the same person booked twice.
+test("a plan for a form others send says what happens when the same person sends it twice", () => {
+  const { checkPlan } = require("../scripts/uca-chain-check.cjs");
+  const plan = (wants, extra = "") => `## Decided\n- R1 ${wants}\n- Users: students, on a phone\n- Stack: Node http over Express; switch at two servers\n- Check: page check\n- Build order: 1. all, sorted in time order (R1)\n${extra}## Open\n## Evidence\n- user\n## Next\n`;
+  const asked = (text) => checkPlan("plan.md", text).problems.filter((problem) => /same person sends it twice/.test(problem)).length;
+  for (const wants of ["Students book a class from their phones", "Guests can RSVP", "Parents sign up for a trip", "Customers place an order"]) assert.equal(asked(plan(wants)), 1, wants);
+  assert.equal(asked(plan("Students book a class", "- Same person twice: refused, by email, with a message\n")), 0);
+  assert.equal(asked(plan("Students book a class", "- A duplicate email in one class is refused\n")), 0);
+  assert.equal(asked(plan("Students book a class", "- The waitlist has the same name and contact form\n")), 1);
+  for (const wants of ["Track the books I read", "See payments in date order", "Import my bank CSV"]) assert.equal(asked(plan(wants)), 0, wants);
 });

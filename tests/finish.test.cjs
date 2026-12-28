@@ -20,6 +20,7 @@ const PLAN = `# Plan
   - **R1** Students book a class from their phones
   - R2: The owner sees every booking
   - R3 Reminders (dropped by the user)
+- Same person twice: refused, by phone
 - Extras: in: spots left. out: payments (later)
 - Stack: Node http instead of Express; switch when it outgrows one file; data in data/db.json, phone and laptop
 - Files: server.js
