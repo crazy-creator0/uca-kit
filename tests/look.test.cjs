@@ -90,6 +90,13 @@ test("a hidden form or panel stays hidden in every look", () => {
   for (const one of look.makeLooks(look.parseThings("yoga mat #7a9e7e, wood floor #c8a27a, morning sun #f2b88c"), "page", 7)) assert.match(look.lookCss(one), /^\[hidden\] \{ display: none !important; \}$/m);
 });
 
+test("a page of rows starts with a message area that stays on screen", () => {
+  for (const one of look.makeLooks(look.parseThings("yoga mat #7a9e7e, wood floor #c8a27a, morning sun #f2b88c"), "page", 7)) {
+    assert.match(look.lookCss(one), /^\.notice \{ position: fixed;/m);
+    assert.match(look.starterPage(one, { name: "Shop", rows: [{ title: "One", note: "first" }] }, "look.css"), /<p class="notice" role="status"><\/p>\n<\/body>/);
+  }
+});
+
 // 27 Dec 2026, blind test: class="quiet" on a button gave grey text on the button color, and links kept the browser's blue on green.
 test("a quiet button and a link take the text color around them", () => {
   const css = look.lookCss(look.makeLooks(look.parseThings("yoga mat #7a9e7e, wood floor #c8a27a, morning sun #f2b88c"), "page", 7)[0]);

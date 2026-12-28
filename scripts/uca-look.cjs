@@ -350,6 +350,8 @@ dialog, .panel { background: var(--surface); color: var(--ink); border: 1px soli
 .rows > li > :is(.actions, div:has(> button + button)) { display: flex; flex-wrap: wrap; gap: .5rem; }
 @media (max-width: 759px) { .rows > li > :is(.actions, div:has(> button + button)) { grid-column: 1 / -1; } }
 .rows > li + li { border-top: 1px solid var(--line); }
+.notice { position: fixed; z-index: 9; inset: auto 1rem 1rem; max-width: 34rem; margin: 0 auto; padding: .9rem 1.15rem; background: var(--surface); color: var(--ink); border: 2px solid currentColor; border-radius: var(--round); font-weight: 600; }
+.notice:empty { display: none; }
 :focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
 :is(.side, .head) :focus-visible { outline-color: currentColor; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }`;
@@ -443,7 +445,7 @@ function starterBody(look, state) {
 }
 
 function starterPage(look, state, css) {
-  return `<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(state.name)}</title>\n<link rel="stylesheet" href="${css}"></head>\n<body>\n${starterBody(look, state)}\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(state.name)}</title>\n<link rel="stylesheet" href="${css}"></head>\n<body>\n${starterBody(look, state)}${["agenda", "split", "counted"].includes(look.layout) ? '\n<p class="notice" role="status"></p>' : ""}\n</body>\n</html>\n`;
 }
 
 function previewHtml(state) {
@@ -513,7 +515,8 @@ function stepsHint(root) {
   const finish = path.join(__dirname, "uca-finish.cjs");
   const plan = path.join(root, ".uca", "chain", "plan.md");
   const wanted = fs.existsSync(finish) && fs.existsSync(plan) ? [...require(finish).requirements(fs.readFileSync(plan, "utf8"))] : [];
-  return `\nNode ${process.version}. Next, in one reply: .uca-workspace/steps.txt (the folder is there)${wanted.length ? ` with these lines, each followed by its steps, and the app's files:\n${wanted.map(([id, text]) => `# ${id} ${text}`).join("\n")}` : " and the app's files."}\nSteps lines: click <selector>; type <selector> <text>; upload <selector> <file>; press <key>; reload; open </path>; device <name> <width>; answer <text>; expect seen <text> (a message that is on screen); expect text [#id] <text>; expect visible <selector>; expect count <selector> <n>.`;
+  const twice = (wanted.length && /same person twice\W+([^\n]{3,120})/i.exec(fs.readFileSync(plan, "utf8"))) || null;
+  return `\nNode ${process.version}. Next, in one reply: .uca-workspace/steps.txt (the folder is there)${wanted.length ? ` with these lines, each followed by its steps, and the app's files:\n${wanted.map(([id, text]) => `# ${id} ${text}`).join("\n")}${twice ? `\nWhere the form is sent, send it once more as the same person: ${twice[1].trim()}` : ""}` : " and the app's files."}\nSteps lines: click <selector>; type <selector> <text>; upload <selector> <file>; press <key>; reload; open </path>; device <name> <width>; answer <text>; expect seen <text> (a message that is on screen); expect text [#id] <text>; expect visible <selector>; expect count <selector> <n>.`;
 }
 
 function run(argv, root = process.cwd(), io = { out: (text) => console.log(text), err: (text) => console.error(text) }) {
