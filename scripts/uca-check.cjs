@@ -339,13 +339,31 @@ async function firstStart(dir, startText) {
     }
     if (fs.existsSync(path.join(dir, "node_modules"))) fs.symlinkSync(path.join(dir, "node_modules"), modules, "junction");
     // What the round's own start command sets must not reach this start through the shell it runs in.
-    for (const name of Object.keys(prepareCommand(startText, dir).env)) if (name in process.env) {
+    for (const name of new Set(["PORT", ...Object.keys(prepareCommand(startText, dir).env)])) if (name in process.env) {
       kept[name] = process.env[name];
       delete process.env[name];
     }
     server = await startServer(`PORT=${await freePort()} ${command}`, copy, "/", 10000);
     const said = server.log.join("");
-    if (server.ok || (!server.exited && /https?:\/\/|\blisten|\bport\b/i.test(said))) return { status: "PASS", detail: `${command}, as the README says, with no settings` };
+    if (server.ok) {
+      // It reads PORT, so a PORT in .env has to count too (28 Dec 2026: six of six apps shipped .env.example and never read
+      // .env, so the password the owner put there did not log in).
+      const example = path.join(copy, ".env.example");
+      const settings = fs.existsSync(example) ? fs.readFileSync(example, "utf8") : "";
+      if (/^PORT=/m.test(settings)) {
+        await stopServer(server.child);
+        const port = await freePort();
+        fs.writeFileSync(path.join(copy, ".env"), settings.replace(/^PORT=.*$/m, `PORT=${port}`));
+        server = await startServer(command, copy, `http://localhost:${port}/`, 5000);
+        if (!server.ok) return {
+          status: "FAIL",
+          detail: `"${command}" does not read .env: a PORT set there, as .env.example offers, changed nothing, so a password set there does not count either. Read the file when it is there (Node 22.9 and later: node --env-file-if-exists=.env), in the README and in npm start`,
+          lines: tail(server.log.join(""), 3)
+        };
+      }
+      return { status: "PASS", detail: `${command}, as the README says, with no settings` };
+    }
+    if (!server.exited && /https?:\/\/|\blisten|\bport\b/i.test(said)) return { status: "PASS", detail: `${command}, as the README says, with no settings` };
     if (/EADDRINUSE/.test(said)) return { status: "SKIP", detail: `${command}: its port is taken, and it does not read PORT` };
     return {
       status: "FAIL",
