@@ -67,11 +67,11 @@ function fieldsIn(code) {
 }
 
 // One request exactly as written: http.request would tidy up the very addresses this is about.
-function send(port, { method = "GET", target = "/", headers = {}, body = null, cut = false }) {
+function send(port, { method = "GET", target = "/", headers = {}, body = null, cut = false, from = null }) {
   return new Promise((resolve) => {
     const chunks = [];
     let done = false;
-    const socket = net.connect({ host: "localhost", port });
+    const socket = net.connect(from ? { host: "127.0.0.1", port, localAddress: from } : { host: "localhost", port });
     const finish = () => {
       if (done) return;
       done = true;
@@ -301,6 +301,11 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
         refused = status !== signIn.status;
       }
       if (!refused && Date.now() - from < WRONG_TRIES * 400) find(`${WRONG_TRIES} wrong passwords in a row, and the login still answers each one`, "after about 10 wrong tries from one address, answer 429 for some minutes; count only the wrong ones");
+      // The same computer has a second address to come from (not on a Mac: there the request gets no answer and says nothing).
+      if (refused && password) {
+        const owner = await ask({ method: "POST", target: signIn.target, body: loginBody(password), from: "127.0.0.2" });
+        if (/^4/.test(String(owner.status))) find("a stranger's wrong passwords lock the owner out too: the right password from another address is refused", "count the wrong tries per address (req.socket.remoteAddress, or the one your proxy gives), not in one number for everybody");
+      }
     }
 
     // 7. Code typed into a name, on the real pages.

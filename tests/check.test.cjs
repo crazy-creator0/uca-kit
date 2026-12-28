@@ -227,6 +227,14 @@ test("a start command clears only .uca-workspace, and never passes the rest of t
   }
   assert.throws(() => prepareCommand("npm run seed; node server.js", root, "win32"), /Windows cannot run/);
   clearFiles(prepareCommand("rm -f .uca-workspace/check.db*; node server.js", root).remove);
+  fs.mkdirSync(path.join(root, ".uca-workspace", "check-data"), { recursive: true });
+  fs.writeFileSync(path.join(root, ".uca-workspace", "check-data", "db.json"), "[]");
+  const plain = prepareCommand("rm -f .uca-workspace/check-data; node server.js", root);
+  clearFiles(plain.remove, plain.folders);
+  assert.ok(fs.existsSync(path.join(root, ".uca-workspace", "check-data", "db.json")), "a folder goes only with -r");
+  const whole = prepareCommand("rm -rf .uca-workspace/check-data; node server.js", root);
+  clearFiles(whole.remove, whole.folders);
+  assert.ok(!fs.existsSync(path.join(root, ".uca-workspace", "check-data")), "the old test data is gone");
   assert.deepEqual(fs.readdirSync(path.join(root, ".uca-workspace")), ["steps.txt"]);
   assert.ok(fs.existsSync(path.join(root, "server.js")));
   assert.equal(run(["--start", "rm -f server.js; node server.js", "--page", "http://localhost:3999/"], root).status, 2);
