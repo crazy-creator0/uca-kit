@@ -134,6 +134,8 @@ function underHeading(decided, heading) {
   const end = lines.findIndex((line, index) => index > start && /^#/.test(line));
   return lines.slice(start, end === -1 ? undefined : end).join("\n");
 }
+// A form other people send: a booking, a sign-up, an order. "Track my books" and "in time order" are not one.
+const SENDS = /\bbook(?:s|ing)? (?:a|an|the|their|one|classes|places?|seats?|tables?|rooms?|slots?|appointments?)\b|\bbookings?\b|\breserv(?:e|es|ing|ations?)\b|\bsign(?:s|ing)?[- ]?ups?\b|\bRSVPs?\b|\benrol\w*|\bregister(?:s|ing)? (?:for|to|with)\b|\b(?:place|send)s? (?:an? )?orders?\b|\bpre-?orders?\b/i;
 function checkPlan(name, text) {
   const problems = [];
   const decided = decidedOf(text);
@@ -154,6 +156,9 @@ function checkPlan(name, text) {
   // A plan with a server names its files, so the build can be held to them (10 Dec: 2 of 5 saved plans dropped the list).
   const namesFiles = /^\W*files\b/im.test(decided) || new Set(decided.match(/[\w./-]+\.(?:m?js|cjs|jsx|tsx?|html|css|py)\b/g)).size >= 3;
   if (/\b(server|http|express|api)\b/i.test(stack) && !namesFiles) problems.push(`${name}: a plan with a server lists the files you will create (a "Files:" line)`);
+  // 26 and 27 Dec 2026: in five of six booking apps the same person could book one class twice; no plan said what should happen.
+  const wants = decided.split(/\r?\n/).filter((line) => /\bR\d+\b/.test(line)).join("\n");
+  if (SENDS.test(wants) && !/\b(twice|same (person|student|guest|customer|user|email)|double[- ]?book|duplicates?|already (booked|signed|registered|on))/i.test(decided)) problems.push(`${name}: say what happens when the same person sends it twice, e.g. "Same person twice: refused, by email, with a message"`);
   if (!/\b(check|verif|test)/i.test(decided)) problems.push(`${name}: say how each requirement will be checked`);
   // Each build part names the R it builds, so a planned R that no part builds shows up before the build, not at the test.
   const parts = buildParts(decided);
