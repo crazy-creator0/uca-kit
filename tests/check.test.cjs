@@ -314,3 +314,32 @@ test("steps that only look at the page pass, and the round says they prove littl
   if (/could not be opened|static/i.test(out)) return;
   assert.match(out, /PASS page[\s\S]*the steps only look at the page: nothing is clicked, typed or uploaded/);
 });
+
+// 27 Dec 2026: a README said "node --env-file=.env server.js", which stops on a first start; the round had set everything itself.
+test("at the finish the README's own start command runs once with no settings and no data", async () => {
+  const { firstStart, readmeStart } = require(SCRIPT);
+  const server = 'if (process.env.NEED && !process.env.OWNER_PASSWORD) { console.error("Set OWNER_PASSWORD first"); process.exit(1); }\nif (require("node:fs").existsSync("shop.db")) { console.error("old data"); process.exit(1); }\nrequire("node:http").createServer((q, a) => a.end("hi")).listen(process.env.PORT || 3000);\n';
+  const app = (readme, extra = {}) => folder({ "server.js": server, "README.md": readme, "shop.db": "x", ".env": "OWNER_PASSWORD=mine\n", "node_modules/keep/index.js": "1", ...extra });
+  const start = "PORT=3000 OWNER_PASSWORD=test-1 node server.js";
+
+  const good = app("# Shop\nRun it:\n```\nnpm install\nnode server.js   # then open the page\n```\n");
+  assert.equal(readmeStart(good), "node server.js");
+  const passed = await firstStart(good, start);
+  assert.equal(passed.status, "PASS", JSON.stringify(passed));
+  assert.ok(fs.existsSync(path.join(good, "node_modules", "keep", "index.js")), "the app's own packages are only linked, never removed");
+  assert.ok(fs.existsSync(path.join(good, "shop.db")) && fs.existsSync(path.join(good, ".env")));
+
+  const needsFile = await firstStart(app("```\nnode --env-file=.env server.js\n```\n"), start);
+  assert.equal(needsFile.status, "FAIL");
+  assert.match(needsFile.detail, /"node --env-file=\.env server\.js", as the README says, stops on a first start.*--env-file-if-exists=\.env/);
+  assert.match(needsFile.lines.join("\n"), /\.env/);
+
+  const needsPassword = await firstStart(app("No command here.", { "package.json": JSON.stringify({ scripts: { start: "NEED=1 node server.js" } }) }), start);
+  if (process.platform !== "win32") {
+    assert.equal(needsPassword.status, "FAIL");
+    assert.match(needsPassword.lines.join("\n"), /Set OWNER_PASSWORD first/);
+  }
+  assert.equal(await firstStart(folder({ "README.md": "```\nnpm test\nnode --test\n```\n" }), start), null, "no start command: nothing to try");
+  assert.equal(readmeStart(folder({ "README.md": "```\nnode server.js; rm -rf x\n```\n" })), null, "one plain command only");
+  assert.deepEqual(fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith("uca-first-start-") && fs.statSync(path.join(os.tmpdir(), name)).mtimeMs > Date.now() - 20000 && fs.existsSync(path.join(os.tmpdir(), name, "shop.db"))), [], "data is not copied");
+});
