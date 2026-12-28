@@ -48,7 +48,7 @@ http.createServer(async (req, res) => {
 `;
 
 const SAFE = `const http = require("node:http"), fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
-const sessions = new Set(); let wrong = 0;
+const sessions = new Set(), wrong = {};
 http.createServer(async (req, res) => {
   const send = (code, value, headers = {}) => { res.writeHead(code, { "content-type": "application/json", ...headers }); res.end(JSON.stringify(value)); };
   try {
@@ -58,8 +58,8 @@ http.createServer(async (req, res) => {
     if (url.pathname === "/") { res.writeHead(200, { "content-type": "text/html" }); return res.end(fs.readFileSync(path.join(__dirname, "public/index.html"))); }
     if (url.pathname === "/api/book") return send(201, {});
     if (url.pathname === "/api/owner/login") {
-      if (wrong >= 10) return send(429, {});
-      if (JSON.parse(body).password !== process.env.OWNER_PASSWORD) { wrong += 1; return send(401, {}); }
+      const from = req.socket.remoteAddress; if (wrong[from] >= 10) return send(429, {});
+      if (JSON.parse(body).password !== process.env.OWNER_PASSWORD) { wrong[from] = (wrong[from] || 0) + 1; return send(401, {}); }
       const id = crypto.randomBytes(16).toString("hex"); sessions.add(id);
       return send(200, {}, { "set-cookie": "sid=" + id + "; HttpOnly; SameSite=Lax" });
     }
@@ -100,6 +100,12 @@ test("an app that closes them all passes, and the answer does not call it safe",
   assert.deepEqual(result.findings, []);
   assert.equal(result.status, "PASS", JSON.stringify(result));
   assert.match(result.detail, /not proof that the app is safe/);
+});
+
+// 28 Dec 2026: three of three builds counted the wrong passwords of everybody in one number.
+test("a login lock that also shuts the owner out is a finding", { skip: process.platform === "darwin" && "no second local address" }, async () => {
+  const result = await attack(app(SAFE.replace("const from = req.socket.remoteAddress;", 'const from = "all";'), "textContent"));
+  assert.deepEqual(result.findings.map((item) => /lock the owner out too/.test(item.what)), [true], JSON.stringify(result));
 });
 
 test("an app whose data is outside its folder is not attacked", async () => {

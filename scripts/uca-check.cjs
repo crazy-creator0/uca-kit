@@ -129,8 +129,10 @@ function prepareCommand(text, cwd, platform = process.platform) {
   let rest = text.trim();
   const remove = [];
   const env = {};
+  let folders = false;
   const scratch = path.resolve(cwd, SCRATCH) + path.sep;
   for (let match; (match = /^rm\s+((?:-[a-zA-Z]+\s+)*)([^;&|]+?)\s*(?:;|&&)\s*/.exec(rest)); rest = rest.slice(match[0].length)) {
+    folders = folders || /-[a-zA-Z]*r/i.test(match[1]);
     for (const name of match[2].split(/\s+/)) {
       const target = path.resolve(cwd, name.replace(/^["']|["']$/g, ""));
       if (!target.startsWith(scratch) || /[$`~]/.test(name)) throw new UsageError(`Not run: "rm ${match[2]}". A command here may only clear files in ${SCRATCH}/.`);
@@ -141,17 +143,21 @@ function prepareCommand(text, cwd, platform = process.platform) {
   const bare = rest.replace(/"[^"]*"|'[^']*'/g, '""');
   if (/(?:^|[\s;&|(])(?:rm|del|erase|rd|rmdir|unlink|shred|Remove-Item)(?=\s|$)/i.test(bare)) throw new UsageError(`Not run: this command deletes files: ${rest}. Clear test data first, as in "rm -f ${SCRATCH}/check.db; PORT=3000 node server.js".`);
   if (platform === "win32" && /;|\$\(|`|(?:&&|\|\|)\s*\w+=/.test(bare)) throw new UsageError(`Not run: Windows cannot run ${rest}. Give one command with its settings in front, as in "PORT=3000 node server.js"; join two with &&.`);
-  return { command: rest, env, remove };
+  return { command: rest, env, remove, folders };
 }
-// A name may end in * for the files a database keeps beside it (check.db, check.db-wal). Files only, never a folder.
-function clearFiles(files) {
+// A name may end in * for the files a database keeps beside it (check.db, check.db-wal). With "rm -r" a folder of test
+// data inside .uca-workspace goes too: it used to stay without a word, and the next round met the old bookings (28 Dec 2026).
+function clearFiles(files, folders = false) {
   for (const file of files) {
     const dir = path.dirname(file);
     const name = path.basename(file);
     const names = !fs.existsSync(dir) ? [] : name.endsWith("*") ? fs.readdirSync(dir).filter((entry) => name.length > 1 && entry.startsWith(name.slice(0, -1))) : [name];
     for (const entry of names) {
       const full = path.join(dir, entry);
-      if (fs.existsSync(full) && fs.lstatSync(full).isFile()) fs.unlinkSync(full);
+      if (!fs.existsSync(full)) continue;
+      const found = fs.lstatSync(full);
+      if (found.isFile()) fs.unlinkSync(full);
+      else if (folders && found.isDirectory() && !name.endsWith("*")) fs.rmSync(full, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     }
   }
 }
@@ -205,8 +211,8 @@ function runLimited(command, args, { cwd, env = {}, limit, shell = false }) {
 }
 
 function runCommand(text, cwd, limit) {
-  const { command, env, remove } = prepareCommand(text, cwd);
-  clearFiles(remove);
+  const { command, env, remove, folders } = prepareCommand(text, cwd);
+  clearFiles(remove, folders);
   return runLimited(command, [], { cwd, env: { CI: "1", ...env }, limit, shell: true });
 }
 
@@ -244,8 +250,8 @@ function reachable(url) {
 
 async function startServer(text, cwd, url, wait = START_WAIT_MS) {
   const log = [];
-  const { command, env, remove } = prepareCommand(text, cwd);
-  clearFiles(remove);
+  const { command, env, remove, folders } = prepareCommand(text, cwd);
+  clearFiles(remove, folders);
   const child = spawn(command, { cwd, shell: true, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...env } });
   running.add(child);
   child.stdout.on("data", (chunk) => log.push(String(chunk)));
