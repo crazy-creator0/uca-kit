@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const { attack, fieldsIn, personalIn, publicValues, routesIn, secretsIn, stepsWithCode } = require("../scripts/uca-attack.cjs");
+const { attack, fieldsIn, personalIn, publicValues, routesIn, secretsIn, stepsWithCode, stepsWithNoPhone } = require("../scripts/uca-attack.cjs");
 const { findBrowser } = require("../scripts/uca-page-check.cjs");
 
 const browser = (() => {
@@ -103,6 +103,27 @@ test("an app that closes them all passes, and the answer does not call it safe",
 });
 
 // 28 Dec 2026: three of three builds counted the wrong passwords of everybody in one number.
+// 29 Dec 2026: three of three shift planners locked after ten wrong tries in a row, and checked every one that was sent
+// together with others. SAFE reads the body first and counts in one go, so it passes the test above.
+test("a login lock that looks before it waits and counts after it is a finding", async () => {
+  const late = SAFE.replace('let body = ""; for await', 'const early = req.socket.remoteAddress; if (url.pathname === "/api/owner/login" && wrong[early] >= 10) return send(429, {});\n    let body = ""; for await').replace("if (wrong[from] >= 10) return send(429, {});", "");
+  const result = await attack(app(late, "textContent"));
+  assert.deepEqual(result.findings.map((item) => /lock counts too late: of 40 .* 40 were checked/.test(item.what)), [true], JSON.stringify(result));
+});
+
+test("a phone number that is none is a finding only when the app keeps it", { skip: !browser && "no browser here" }, async () => {
+  const keeps = (rule) => SAFE.replace('if (url.pathname === "/api/book") return send(201, {});', `if (url.pathname === "/api/book") { const file = path.join(__dirname, "data/bookings.json"), item = JSON.parse(body); if (!(${rule}).test(item.phone)) return send(400, {}); fs.writeFileSync(file, JSON.stringify([...JSON.parse(fs.readFileSync(file)), item])); return send(201, {}); }`);
+  const phones = async (rule) => (await attack(app(keeps(rule), "textContent"))).findings.map((item) => item.what).filter((what) => /phone number/.test(what));
+  const [anything, signs, digits] = await Promise.all([phones("/./"), phones("/^[-+() 0-9]{6,30}$/"), phones("/^\\+?(?:[ ()-]*[0-9]){6,15}$/")]);
+  assert.deepEqual([anything, signs, digits], [['"hello90210world" is saved as a phone number'], ['"(--) --- --" is saved as a phone number'], []]);
+});
+
+test("the numbers typed into a phone field, whatever it is called, become text that is none", () => {
+  const steps = "type #telefono 339 7788990\ntype #mobil 076-222 33 44\ntype #isbn 9780141439518\ntype #tell-us 123456789\nexpect text 339 7788990\n";
+  assert.equal(stepsWithNoPhone(steps, "x"), "type #telefono x\ntype #mobil x\ntype #isbn 9780141439518\ntype #tell-us 123456789\nexpect text x\n");
+  assert.equal(stepsWithNoPhone("type #name Asha\n", "x"), null);
+});
+
 test("a login lock that also shuts the owner out is a finding", { skip: process.platform === "darwin" && "no second local address" }, async () => {
   const result = await attack(app(SAFE.replace("const from = req.socket.remoteAddress;", 'const from = "all";'), "textContent"));
   assert.deepEqual(result.findings.map((item) => /lock the owner out too/.test(item.what)), [true], JSON.stringify(result));

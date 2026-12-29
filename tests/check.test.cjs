@@ -410,3 +410,14 @@ http.createServer((req, res) => {
   assert.doesNotMatch(clean, /uca-security/, "no login and no AI: nothing to offer");
   assert.doesNotMatch(at(4953, false, "R1 it says hello\nR2 it says bye\n"), /attack:/, "not before every requirement has passed");
 });
+
+// 29 Dec 2026: three of three scoreboards for a projector were checked at phone and laptop width only.
+test("a plan with a big screen needs a step that looks at it at that size, before the round that proves everything", () => {
+  const page = '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title></head><body><h1>Hi</h1><button>b</button></body></html>';
+  const round = (plan, steps, more = []) => run(["--page", "index.html", "--steps", "s.txt", ...more], folder({ "index.html": page, "s.txt": steps, ".uca/chain/plan.md": `## Decided\n- R1 scores\n- R2 ${plan}\n## Open\n## Evidence\n- "on the big screen"\n## Next\n` })).stdout;
+  const all = "# R1\nclick button\n# R2\nexpect text Hi\n";
+  assert.match(round("the big screen shows the ranking", all), /NOT RUN, the app is not at fault\. Steps file: the plan names a big screen \("big screen"\).*expect fits/);
+  for (const [plan, steps] of [["the big screen shows the ranking", `${all}expect fits\n`], ["the big screen shows the ranking", "# R1\nclick button\nexpect text Hi\n"], ["works on phones and big screens", all], ["a list of TV shows to watch", all], ["a list. Not planned: a big screen", all]]) {
+    assert.doesNotMatch(round(plan, steps), /names a big screen/, `${plan} / ${steps}`);
+  }
+});

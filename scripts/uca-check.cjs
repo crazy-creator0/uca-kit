@@ -576,6 +576,25 @@ function readStepsFile(options, root, dir) {
   return { errors, onlyLooks: steps.length > 0 && !acts };
 }
 
+// A page for a big screen needs a look at that size. The plan says there is one, in its decided part and not among what is
+// left out; "big screens" as a word for laptops, and a list of TV shows, are not one.
+const ON_BIG_SCREEN = /\bbig[- ]screen\b|\bprojector screen\b|\b(?:on|to|for) (?:the|a|an|our|my) (?:projector|beamer|TV|television)\b|\b(?:TV|wall) screen\b|\bwallboard\b/i;
+function screenMissing(options, root) {
+  const chain = chainRoot(root);
+  const file = path.resolve(root, options.steps);
+  if (!chain || !fs.existsSync(file)) return null;
+  const text = fs.readFileSync(file, "utf8");
+  if (/^\s*expect\s+fits\s*$/m.test(text)) return null;
+  const plan = fs.readFileSync(path.join(chain, ".uca", "chain", "plan.md"), "utf8").split(/^## Evidence/m)[0];
+  const line = plan.split(/\r?\n/).map((item) => item.replace(/\b(?:not planned|out|later|no|not|without)\b[^.;\n]*/gi, "")).find((item) => ON_BIG_SCREEN.test(item));
+  if (!line) return null;
+  // Only the round that is meant to prove everything: a small steps file for one part is left alone.
+  const wanted = wantedNow(root).split(" ").filter(Boolean);
+  const tags = new Set([...text.matchAll(/^\s*#.*$/gm)].flatMap((match) => match[0].match(/\bR\d+\b/g) || []));
+  if (!options.finish && !(wanted.length && wanted.every((id) => tags.has(id)))) return null;
+  return `the plan names a big screen ("${ON_BIG_SCREEN.exec(line)[0]}") and no step looks at it at that size. Fill it with the most the user named (all 12 of "up to 12"), then add two lines: "open <the big screen's page>" and "expect fits"`;
+}
+
 async function round(options, root) {
   const began = Date.now();
   const left = () => Math.max(PART_MIN_MS, ROUND_LIMIT_MS - (Date.now() - began));
@@ -598,6 +617,8 @@ async function round(options, root) {
   }
 
   const stepsFile = pageOption && options.steps ? readStepsFile(options, root, dir) : { errors: [] };
+  const screen = pageOption && options.steps && !stepsFile.errors.length && screenMissing(options, root);
+  if (screen) stepsFile.errors.push(screen);
   if (stepsFile.errors.length) {
     const why = stepsFile.errors.join("\n").split("\n");
     wrongCommand(`NOT RUN, the app is not at fault. Steps file: ${why[0]}`);
