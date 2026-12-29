@@ -486,3 +486,26 @@ test("a page that loses data between two tabs or turns a mistyped number into 0 
   fs.writeFileSync(path.join(dir, "good.html"), page(`${save} addEventListener("storage", () => location.reload()); localStorage.setItem("best", 7);`));
   assert.doesNotMatch((await run(["good.html"], dir)).out, /data can be lost/);
 });
+
+test("an import that empties stored data when a column is missing gets a note; one that refuses, asks or keeps it does not", { skip: !browserAvailable() && "Playwright is not installed here" }, async () => {
+  const dir = project();
+  fs.writeFileSync(path.join(dir, "students.csv"), 'Name,Phone,Fee\n"Kumar, V",98400 11111,1500\nDivya,98400 22222,1800\n');
+  fs.writeFileSync(path.join(dir, "import.txt"), "upload #file students.csv\nexpect text Loaded 2\n");
+  const page = (guard) => `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title></head><body><label for="file">Students</label><input id="file" type="file"><p id="say"></p><script>
+addEventListener("storage", () => location.reload());
+file.onchange = async () => {
+  const [head, ...rows] = (await file.files[0].text()).trim().split("\\n").map((line) => line.match(/("[^"]*"|[^,]+)/g));
+  const old = JSON.parse(localStorage.getItem("s") || "[]");
+  const list = rows.map((row, i) => Object.fromEntries(["Name", "Phone", "Fee"].map((name) => [name, row[head.indexOf(name)] || ""])));
+  const missing = ["Name", "Phone", "Fee"].filter((name) => !head.includes(name));
+  ${guard}
+  localStorage.setItem("s", JSON.stringify(list));
+  say.textContent = "Loaded " + list.length;
+};</script></body></html>`;
+  for (const [name, guard, bad] of [["wipes", "", true], ["refuses", 'if (missing.length) { say.textContent = "No column " + missing; return; }', false], ["asks", 'if (missing.length && !confirm("Go on without?")) return;', false], ["keeps", "list.forEach((s, i) => missing.forEach((m) => { s[m] = old[i][m]; }));", false]]) {
+    fs.writeFileSync(path.join(dir, `${name}.html`), page(guard));
+    const { code, out } = await run([`${name}.html`, "--steps", "import.txt"], dir);
+    assert.equal(code, 0, out);
+    (bad ? assert.match : assert.doesNotMatch)(out, /data can be lost: the file without its column "\w+" was taken as good/, name);
+  }
+});

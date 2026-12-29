@@ -846,6 +846,55 @@ async function losesData() {
   if (zero) found.push(`a number typed wrong is taken as 0 without a word (${zero[0]}): keep what was typed, say what is wrong, and save nothing`);
   return found;
 }
+// A file import that takes a file with a column missing and empties that column in the stored data (29 Dec 2026: 3 of 3
+// tuition tools said "Loaded 2 students" and the phones and fees were gone). The steps' own CSV is given again, each time
+// without one column. It counts only when stored values of that column are gone and the page neither asked nor kept them.
+function csvRows(text) {
+  const mark = (text.split(/\r?\n/, 1)[0].match(/[,;\t]/) || [","])[0];
+  const rows = [[""]];
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const row = rows[rows.length - 1];
+    if (quoted && text[i] === '"' && text[i + 1] === '"') row[row.length - 1] += text[i++];
+    else if (text[i] === '"') quoted = !quoted;
+    else if (!quoted && text[i] === mark) row.push("");
+    else if (!quoted && text[i] === "\n") rows.push([""]);
+    else if (quoted || text[i] !== "\r") row[row.length - 1] += text[i];
+  }
+  return { mark, rows: rows.filter((row) => row.some(Boolean)) };
+}
+// The good file, not the broken one a step gives to see it refused: most columns, then the one given first.
+function fullestCsv(steps) {
+  const width = (step) => (csvRows(fs.readFileSync(step.full, "utf8")).rows[0] || []).length;
+  return steps.filter((step) => step.kind === "upload" && /\.csv$/i.test(step.full)).sort((a, b) => width(b) - width(a))[0];
+}
+async function emptiedColumn(page, step) {
+  const { mark, rows } = csvRows(fs.readFileSync(step.full, "utf8").replace(/^\uFEFF/, ""));
+  if (rows.length < 2 || rows.length > 2000 || rows[0].length < 2 || rows[0].length > 12) return null;
+  const stored = () => page.evaluate(() => JSON.stringify(Object.values(localStorage)));
+  const give = async (cut) => {
+    const text = rows.map((row) => row.filter((cell, index) => index !== cut).map((cell) => (/["\n]/.test(cell) || cell.includes(mark) ? `"${cell.replace(/"/g, '""')}"` : cell)).join(mark)).join("\n");
+    const file = path.join(fs.mkdtempSync(path.join(require("node:os").tmpdir(), "uca-import-")), path.basename(step.full));
+    fs.writeFileSync(file, `${text}\n`);
+    try {
+      await page.setInputFiles("[data-uca-upload]", file);
+      await page.waitForTimeout(250);
+    } finally {
+      fs.rmSync(path.dirname(file), { recursive: true, force: true });
+    }
+    return stored();
+  };
+  let asked = false;
+  page.on("dialog", () => { asked = true; });
+  for (let cut = 0; cut < rows[0].length; cut++) {
+    const before = await give(-1);
+    asked = false;
+    const after = await give(cut);
+    const values = [...new Set(rows.slice(1).map((row) => row[cut] || ""))].filter((value) => value.length > 2 && before.includes(value));
+    if (!asked && values.length && after.length > 10 && values.every((value) => !after.includes(value))) return rows[0][cut];
+  }
+  return null;
+}
 const LEAVES = "in view now, but it scrolls away with the page: with a longer list the user will not see it. Hold a message in place (position: fixed, as class \"notice\" in look.css does); scroll to a form";
 async function mayLeave({ text, from }) {
   const wanted = text.toLowerCase();
@@ -1203,6 +1252,9 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
         lost.add(line);
         report.note(`data can be lost: ${line}`);
       }
+      const given = width === options.widths[0] && fullestCsv(steps);
+      const column = given && await emptiedColumn(page, given).catch(() => null);
+      if (column) report.note(`data can be lost: the file without its column "${column}" was taken as good, and what was stored from it is gone: refuse such a file and name the missing column, or keep the stored values`);
       if (session.refused.length) report.note(`the app refused ${session.refused.length} request(s) (status ${[...new Set(session.refused)].join(", ")}): fine if a step tests a refusal, else check why`);
       await page.close();
     }
