@@ -473,3 +473,16 @@ test("in a browser it names text nobody can read, broken values and fields on ea
   const good = await run(["good.html"], dir);
   assert.equal(good.code, 0, good.out);
 });
+
+test("a page that loses data between two tabs or turns a mistyped number into 0 gets a note; a sound one does not", { skip: !browserAvailable() && "Playwright is not installed here" }, async () => {
+  const dir = project();
+  const page = (script) => `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title></head><body><label for="n">Price</label><input id="n"><script>${script}</script></body></html>`;
+  const save = 'function save(list) { localStorage.setItem("invoices", JSON.stringify(list)); }';
+  fs.writeFileSync(path.join(dir, "bad.html"), page(`${save} n.oninput = () => save([parseFloat(n.value) || 0]);`));
+  const bad = await run(["bad.html"], dir);
+  assert.equal(bad.code, 0, bad.out);
+  assert.equal(bad.out.match(/data can be lost: the data is kept in the browser and two open tabs/g).length, 1, "said once, not once per width");
+  assert.match(bad.out, /taken as 0 without a word \(parseFloat\(n\.value\) \|\| 0\)/);
+  fs.writeFileSync(path.join(dir, "good.html"), page(`${save} addEventListener("storage", () => location.reload()); localStorage.setItem("best", 7);`));
+  assert.doesNotMatch((await run(["good.html"], dir)).out, /data can be lost/);
+});
