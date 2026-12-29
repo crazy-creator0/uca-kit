@@ -83,7 +83,7 @@ test("each hole of the list is found in an app that has them all, and its own fo
   const said = result.findings.map((item) => item.what).join("\n");
   assert.equal(result.status, "FAIL", JSON.stringify(result));
   for (const hole of [
-    /GET \/api\/bookings gives "98765 43210" to anyone/, /gives the file (?:\.env|server\.js)/, /POST \/api\/owner\/cancel works for anyone/,
+    /GET \/api\/bookings gives "98765 ?43210" to anyone/, /gives the file (?:\.env|server\.js)/, /POST \/api\/owner\/cancel works for anyone/,
     /cookie "sid" can be read by a script/, /another site can use the login cookie/, /GET \/api\/owner\/list accepts a made-up login cookie/,
     /one request stops the server for everyone[^\n]*GET \/\/[^\n]*Invalid URL, server\.js:3/, /POST \/api\/owner\/login with broken JSON/, /20 wrong passwords in a row/
   ]) assert.match(said, hole);
@@ -108,13 +108,17 @@ test("a login lock that also shuts the owner out is a finding", { skip: process.
   assert.deepEqual(result.findings.map((item) => /lock the owner out too/.test(item.what)), [true], JSON.stringify(result));
 });
 
-test("an owner part with people's details and no login at all is a finding; a list for everyone without one is not", async () => {
+test("people's details behind no login at all are a finding, whatever the address is called", async () => {
   const noLogin = (address) => SAFE.replace(' && !inside', ' && false').replace(/\n    if \(url\.pathname === "\/api\/owner\/login"\) \{[\s\S]*?\n    \}/, "").replace("/api/owner/list", address);
   const open = await attack(app(noLogin("/api/owner/list"), "textContent"));
   assert.equal(open.status, "FAIL");
   assert.match(open.findings.map((item) => item.what).join("\n"), /\/api\/owner\/list gives .* no login at all/);
-  const family = await attack(app(noLogin("/api/list"), "textContent"));
-  assert.doesNotMatch(family.findings.map((item) => item.what).join("\n"), /no login at all/);
+  // The page shows nobody's phone, and this address gives it: its name says nothing about an owner.
+  const other = await attack(app(noLogin("/api/kartei"), "textContent"));
+  assert.match(other.findings.map((item) => item.what).join("\n"), /GET \/api\/kartei gives "9876543210" to anyone/);
+  // The same list on this computer only: nobody else can read it.
+  const local = await attack(app(noLogin("/api/kartei").replace(".listen(process.env.PORT)", '.listen(process.env.PORT, "127.0.0.1")'), "textContent"));
+  assert.doesNotMatch(local.findings.map((item) => item.what).join("\n"), /kartei/);
 });
 
 test("a password sent in a header with every request is guessed too", async () => {

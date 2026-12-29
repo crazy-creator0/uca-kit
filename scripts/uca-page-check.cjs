@@ -1271,4 +1271,4 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
 
 if (require.main === module) main().then((code) => { process.exitCode = code; });
 
-module.exports = { main, parseArgs, parseSteps, readSteps, resolveTarget, staticChecks, browserCandidates, findBrowser, keyDefinition };
+module.exports = { main, parseArgs, parseSteps, readSteps, resolveTarget, staticChecks, browserCandidates, findBrowser, keyDefinition, openBrowser };
