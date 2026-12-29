@@ -67,3 +67,23 @@ test("the page says it was created with the kit, and makes no result claims", ()
   assert.ok(!/\b(guarantee[sd]?|proven|best[- ]in[- ]class|10x)\b/i.test(text.replace(/does not guarantee results/g, "").replace(/not guarantee/g, "")));
   assert.match(text, /Benchmarked once, on one model, and it costs more/);
 });
+
+test("the video can be read as well as watched, and never starts by itself", () => {
+  const video = page.match(/<video[\s\S]*?<\/video>/)[0];
+  assert.match(video, /<video[^>]* controls[^>]* aria-label="[^"]+"/);
+  assert.doesNotMatch(video, /autoplay|\bloop\b/);
+  const files = [...video.matchAll(/(?:src|poster)="([^"]+)"/g)].map((match) => path.join(root, "demo", match[1]));
+  assert.equal(files.length, 3, "poster, video and captions");
+  for (const file of files) assert.ok(fs.statSync(file).size < 4e6, `${file} is there and small enough for a phone`);
+  const captions = fs.readFileSync(files.find((file) => file.endsWith(".vtt")), "utf8");
+  assert.match(captions, /^WEBVTT/);
+  const script = page.match(/<ol class="script"[\s\S]*?<\/ol>/)[0].replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+  const spoken = captions.split("\n").filter((line) => line && !/^WEBVTT|-->/.test(line)).join(" ");
+  const missing = spoken.split(/(?<=[.?]) /).filter((sentence) => !script.includes(sentence) && !/uca-check, audit/.test(sentence));
+  assert.deepEqual(missing, [], "every spoken sentence is also in the text under the video");
+  assert.equal((script.match(/On screen:/g) || []).length, (page.match(/data-at=/g) || []).length, "every part says what is on screen");
+});
+
+test("the page names the version of this package", () => {
+  assert.ok(text.includes(`v${require(path.join(root, "package.json")).version} ·`));
+});

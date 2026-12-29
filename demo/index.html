@@ -124,6 +124,31 @@ details { margin: 0 0 16px; max-width: 48rem; }
 summary { cursor: pointer; font: 700 16px var(--sans); padding: 12px 0; border-bottom: 1px solid var(--rule); }
 details ul, details p { margin: 12px 0 0; font-size: 16px; }
 details ul { padding-left: 20px; }
+.skip { position: absolute; left: 16px; top: -80px; z-index: 5; background: var(--paper); color: var(--ink); padding: 12px 18px; font: 700 15px var(--sans); }
+.skip:focus { top: 8px; }
+main:focus { outline: none; }
+.film { margin: 24px 0 32px; }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--cover); border-radius: 2px; }
+.film .cap { margin-top: 12px; font: 14px/1.5 var(--mono); color: var(--muted); }
+.script { margin: 0; padding: 0; list-style-position: inside; display: grid; gap: 24px 40px; }
+.script li { list-style: none; border-top: 1px solid var(--rule); padding-top: 14px; }
+.script .part { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin: 0 0 6px; }
+.script h4 { margin: 4px 0 0; font: 700 1.05rem var(--sans); }
+.script p { margin: 0 0 6px; font-size: 17px; }
+.script .seen { color: var(--muted); font-size: 16px; }
+.jump { flex: none; min-height: 32px; font: 13px var(--mono); background: var(--panel); color: var(--ink); border: 1px solid var(--rule); border-radius: 2px; padding: 4px 10px; cursor: pointer; }
+.jump[hidden] { display: none; }
+.how caption { text-align: left; font: 14px/1.5 var(--mono); color: var(--muted); padding-bottom: 8px; }
+.how tbody th { font: 700 16px var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink); white-space: nowrap; padding-right: 20px; }
+@media (max-width: 47.99rem) {
+  .how, .how tbody, .how tr, .how td, .how tbody th, .how caption { display: block; }
+  .how thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .how tr { border-top: 2px solid var(--ink); padding: 12px 0; }
+  .how td, .how tbody th { border: 0; padding: 4px 0; }
+  .how td::before { content: attr(data-l) ": "; font-weight: 700; }
+}
+@media (min-width: 48rem) { .script { grid-template-columns: 1fr 1fr; } }
+.steps h3 { margin: 0 0 4px; }
 .faq details p { color: var(--muted); }
 footer.end { border-top: 2px solid var(--ink); margin-top: 56px; padding: 24px 0 64px; font-size: 15px; color: var(--muted); }
 footer.end p { margin: 0 0 12px; max-width: 46rem; }
@@ -151,6 +176,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to the content</a>
 <div class="cover">
 <div class="wrap">
 <div class="bar">
@@ -163,12 +189,12 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </div>
 <div class="hero">
   <div>
-    <p class="eyebrow">v0.3.12 · Apache-2.0 · open source</p>
+    <p class="eyebrow">v0.5.2 · Apache-2.0 · open source</p>
     <h1>Your AI coding assistant, <em>with rules it has to show.</em></h1>
-    <p class="lede">UCA Kit is a folder of instructions and read-only scripts you install into a project. The assistant plans before it builds, checks its own work, and ends with a scorecard that says what it did not check.</p>
+    <p class="lede">A folder of rules and small scripts for your project. Your assistant plans first, tests its work like a user, attacks its own app, and says what it did not check.</p>
     <div class="cmd"><pre><code>npx --yes github:crazy-creator0/uca-kit init . --platform generic</code></pre><button type="button" hidden data-copy>Copy</button></div>
     <div class="cta">
-      <a class="btn solid" href="samples/">See it side by side</a>
+      <a class="btn solid" href="#watch">Watch it work</a>
       <a class="btn line" href="#install">How to install</a>
     </div>
   </div>
@@ -192,17 +218,75 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </div>
 
 <div class="wrap">
-<div class="facts" aria-label="At a glance">
+<div class="facts" role="group" aria-label="At a glance">
   <div><b>11</b><span>setups: 10 named tools and a generic one</span></div>
   <div><b>3</b><span>tiers, small to large models</span></div>
   <div><b>16</b><span>skills, loaded one at a time</span></div>
-  <div><b>5</b><span>workflows</span></div>
+  <div><b>5</b><span>words to call it</span></div>
   <div><b>0</b><span>runtime dependencies</span></div>
 </div>
 
-<main>
+<main id="main" tabindex="-1">
+<section id="watch">
+  <h2><span class="n" aria-hidden="true">01</span>Watch one app being made</h2>
+  <p class="narrow">A real run with Claude Haiku, played back in a minute and a half. A voice says everything, captions show it, and the whole video is written out below it.</p>
+  <figure class="film">
+    <video id="film" controls preload="metadata" playsinline width="1280" height="720" poster="media/uca-kit-in-90-seconds.jpg" aria-label="UCA Kit in 90 seconds: a yoga studio booking app, from the request to the finished app" aria-describedby="film-note">
+      <source src="media/uca-kit-in-90-seconds.mp4" type="video/mp4">
+      <track kind="captions" src="media/uca-kit-in-90-seconds.vtt" srclang="en" label="English" default>
+      <p>Your browser cannot play the video. <a href="media/uca-kit-in-90-seconds.mp4">Download it</a>, or read the text below.</p>
+    </video>
+    <figcaption id="film-note" class="cap">1 minute 37 seconds, with sound. The voice is made by a computer. The app, its screens and the check numbers are from the run; the request is shortened.</figcaption>
+  </figure>
+  <h3 id="film-text">The video in text</h3>
+  <ol class="script" aria-labelledby="film-text">
+    <li><div class="part"><h4>You ask, in your own words</h4><button type="button" class="jump" hidden data-at="0.1" aria-label="Play from 0:00, You ask, in your own words">Play from 0:00</button></div><p>This is a real run, played back. You ask for an app in your own words. Here: a booking app for a yoga studio.</p><p class="seen"><strong>On screen:</strong> The request as a chat message, and the finished app on a phone: four yoga classes, each with a Book button and the spots left.</p></li>
+    <li><div class="part"><h4>It shows a plan and waits</h4><button type="button" class="jump" hidden data-at="8.0" aria-label="Play from 0:07, It shows a plan and waits">Play from 0:07</button></div><p>The kit makes your assistant show a plan first, and wait. Four wishes, five steps to check them, two questions. You say: go ahead.</p><p class="seen"><strong>On screen:</strong> Four numbered wishes: see the classes, book with name and email, the owner sees every booking, the owner cancels a class. Then the reply “go ahead”.</p></li>
+    <li><div class="part"><h4>It builds, then uses the app like a person</h4><button type="button" class="jump" hidden data-at="17.0" aria-label="Play from 0:16, It builds, then uses the app like a person">Play from 0:16</button></div><p>It builds. Then a script opens the app at phone size, and taps and types like a user. In the first round, four checks failed. The assistant fixed what was wrong, and the next round passed.</p><p class="seen"><strong>On screen:</strong> A tap on Book, a name and an email typed in, and the message “Your spot in Morning Vinyasa is booked.” Round 1: 50 passed, 4 failed. Round 2: 55 passed, 0 failed.</p></li>
+    <li><div class="part"><h4>You change your mind</h4><button type="button" class="jump" hidden data-at="29.6" aria-label="Play from 0:29, You change your mind">Play from 0:29</button></div><p>Then you ask for a waiting list. It is added to the plan, built, and checked like the rest. 63 checks pass.</p><p class="seen"><strong>On screen:</strong> A full class now shows “Join waitlist”. After the form: “You are on the waitlist for Breathwork.” 63 passed, 0 failed.</p></li>
+    <li><div class="part"><h4>It attacks its own app</h4><button type="button" class="jump" hidden data-at="37.5" aria-label="Play from 0:37, It attacks its own app">Play from 0:37</button></div><p>Before the end, a script attacks a copy of the app. 151 tries, and none got through. That is not proof that the app is safe.</p><p class="seen"><strong>On screen:</strong> A counter runs to 151 tries on a copy of the app. None got through. Not proof that the app is safe.</p></li>
+    <li><div class="part"><h4>It says what it did not check</h4><button type="button" class="jump" hidden data-at="47.2" aria-label="Play from 0:47, It says what it did not check">Play from 0:47</button></div><p>The last message says what works. It also says what was not tested: a real phone, and the lock after ten wrong passwords.</p><p class="seen"><strong>On screen:</strong> Two lists. Works: booking, the owner’s list, cancelling, the waiting list. Not tested: a real phone, and the lock after ten wrong passwords.</p></li>
+    <li><div class="part"><h4>Five words you can say later</h4><button type="button" class="jump" hidden data-at="56.0" aria-label="Play from 0:55, Five words you can say later">Play from 0:55</button></div><p>Later, five words are enough. <code>uca-check</code>, <code>uca-audit</code>, <code>uca-security</code>, <code>uca-notes</code> and <code>uca-help</code>.</p><p class="seen"><strong>On screen:</strong> The five words with what each one asks. They are in the table below.</p></li>
+    <li><div class="part"><h4>How well does it work?</h4><button type="button" class="jump" hidden data-at="61.8" aria-label="Play from 1:01, How well does it work?">Play from 1:01</button></div><p>How well does it work? In our own tests, 11 of 18 apps had everything right at the first try. With a common spec-first flow, it was 4 of 16. But an older test showed that the kit needs about twice the steps of a plain assistant.</p><p class="seen"><strong>On screen:</strong> Two bars: with the kit, 11 of 18 apps right at the first try; with a common spec-first flow, 4 of 16. Below them the price: 58 steps for an app, against 26 for a plain assistant, in the v0.4 test.</p></li>
+    <li><div class="part"><h4>Get the most out of it</h4><button type="button" class="jump" hidden data-at="77.5" aria-label="Play from 1:17, Get the most out of it">Play from 1:17</button></div><p>To save steps, say everything you want in the first message. Answer the plan's questions in one reply. Ask for one change at a time. And skip the kit for a tiny one-time script.</p><p class="seen"><strong>On screen:</strong> Four tips: say everything in the first message, answer the plan’s questions in one reply, ask for one change at a time, skip the kit for a tiny one-time script.</p></li>
+    <li><div class="part"><h4>One command to start</h4><button type="button" class="jump" hidden data-at="90.2" aria-label="Play from 1:30, One command to start">Play from 1:30</button></div><p>One command puts it into your project. Then ask for your app, and say go ahead.</p><p class="seen"><strong>On screen:</strong> The command <code>npx --yes github:crazy-creator0/uca-kit init .</code>, then “Make my app.” and “go ahead”.</p></li>
+  </ol>
+</section>
+
+<section id="words">
+  <h2><span class="n" aria-hidden="true">02</span>What works, and how well</h2>
+  <p class="narrow">Say a word from the first column to your assistant. “Not measured” means that nobody has tested it with numbers yet.</p>
+  <table class="how" role="table">
+    <caption id="words-cap">Each part of the kit: what it does, what our tests showed, and when to use it</caption>
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Part</th><th scope="col" role="columnheader">What it does</th><th scope="col" role="columnheader">What our tests showed</th><th scope="col" role="columnheader">Use it when</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">No word: every build</th><td role="cell" data-l="What it does">Plans, waits for your yes, builds, uses the app like a person, attacks a copy</td><td role="cell" data-l="Tests">11 of 18 apps right at the first try, against 4 of 16 with a common spec-first flow. In the last of the three rounds it was only 2 of 6 against 1 of 6.</td><td role="cell" data-l="Use it when">You want a new app or a new feature</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><code>uca-check</code></th><td role="cell" data-l="What it does">Runs your app and its tests, and tells what works</td><td role="cell" data-l="Tests">One full run: it found two messages that were off screen, and changed no app file</td><td role="cell" data-l="Use it when">You changed something by hand, or before you show it to anyone</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><code>uca-audit</code></th><td role="cell" data-l="What it does">Reads the whole project and lists what is risky. Changes nothing</td><td role="cell" data-l="Tests">Not measured. It reads the code and does not run it</td><td role="cell" data-l="Use it when">You got a project from someone else</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><code>uca-security</code></th><td role="cell" data-l="What it does">Attacks a copy of your app, closes the holes, asks before a big fix</td><td role="cell" data-l="Tests">Found 23 of 24 planted holes in four small apps, and 13 of 16 in three AI apps. It also made about 6 false claims on sound apps; we allowed 1</td><td role="cell" data-l="Use it when">Other people will log in, or before you put it online. One run costs 76 to 137 thousand tokens</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><code>uca-notes</code></th><td role="cell" data-l="What it does">Saves short notes on the project for the next session</td><td role="cell" data-l="Tests">Not measured</td><td role="cell" data-l="Use it when">You stop for today, or start a new chat</td></tr>
+      <tr role="row"><th scope="row" role="rowheader"><code>uca-help</code></th><td role="cell" data-l="What it does">Shows this list</td><td role="cell" data-l="Tests">Not measured on its own</td><td role="cell" data-l="Use it when">You forgot a word</td></tr>
+    </tbody>
+  </table>
+  <p class="note">The assistant opened the right part for 35 of 36 messages in English and Tanglish. All tests: one model (Claude Haiku), small apps, run by the kit's makers. The records are in the repository, under <code>benchmarks/agent-eval</code>.</p>
+</section>
+
+<section id="well">
+  <h2><span class="n" aria-hidden="true">03</span>Get the most out of it</h2>
+  <p class="narrow">The kit costs more steps than a plain assistant. These habits should keep that low. They are advice; we have not measured them.</p>
+  <ol class="steps narrow">
+    <li><div><h3>Say everything in the first message</h3><p>Who uses it, on which device, and what they must be able to do. Add a sample file if you have one. For example: “Students book on their phone. I see every booking on my laptop and can cancel a class.”</p></div></li>
+    <li><div><h3>Answer the plan in one reply</h3><p>Each question comes with an answer to pick. “Go ahead, take what you recommend” is enough.</p></div></li>
+    <li><div><h3>One change at a time</h3><p>Ask for one thing, let it be checked, then ask for the next. It is easier to see what broke.</p></div></li>
+    <li><div><h3>New job, new chat</h3><p>Say <code>uca-notes</code> first, then start a new chat. A long chat is read again at every step.</p></div></li>
+    <li><div><h3>Pick the size that fits</h3><p><code>lite</code> for small local models, <code>standard</code> for the rest, <code>max</code> only when you want more agents. See <a href="#tiers">the sizes</a>.</p></div></li>
+    <li><div><h3>Read the last lines</h3><p>What was not tested is listed at the end. Try those yourself, for example on your own phone.</p></div></li>
+    <li><div><h3>Leave it out for tiny things</h3><p>A one-time script does not need a plan and a check.</p></div></li>
+  </ol>
+</section>
+
 <section id="what">
-  <h2><span class="n">01</span>What changes when it is installed</h2>
+  <h2><span class="n" aria-hidden="true">04</span>What changes when it is installed</h2>
   <p class="narrow">The kit does not write code. It gives your assistant a short rulebook and a few tools, so the way it works becomes something you can see and check.</p>
   <div class="grid">
     <div class="box"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 8h24v24H8z"/><path class="a" d="M13 15h14M13 21h10M13 27h6"/></svg><p class="k">Plans first</p><p>A short plan before a new app: who it is for, the stack and why, the first small slice. At most three questions, each with a default.</p></div>
@@ -213,7 +297,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="samples" class="samples">
-  <h2><span class="n">02</span>Same prompt, without and with the kit</h2>
+  <h2><span class="n" aria-hidden="true">05</span>Same prompt, without and with the kit</h2>
   <p class="narrow">Each sample is one small idea, given word for word to the same AI model twice: once in an empty folder, once with the kit installed. Nothing was fixed by hand.</p>
   <div class="grid">
     <a class="box" href="samples/pdf-editor/"><p class="k">Sample 06 · 2D · tool</p><h3>A private PDF editor</h3><p>&quot;Like Sejda, but better&quot;, built, audited blind and debugged, with and without the kit.</p><p class="score">The kit lost the build, 15 of 19 to 18, and tied the debug round. What it missed became the fixes in 0.3.1.</p></a>
@@ -228,7 +312,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="install">
-  <h2><span class="n">03</span>Install in three steps</h2>
+  <h2><span class="n" aria-hidden="true">06</span>Install in three steps</h2>
   <p class="narrow">You need Node.js 18 or newer. Run these in the root of your project.</p>
   <ol class="steps">
     <li><div><p><strong>Preview.</strong> Lists every file it would write, and writes nothing.</p><div class="cmd"><pre><code>npx --yes github:crazy-creator0/uca-kit init . --platform generic --dry-run</code></pre><button type="button" hidden data-copy>Copy</button></div></div></li>
@@ -241,7 +325,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="tiers" class="tiers">
-  <h2><span class="n">04</span>Pick a tier for your model</h2>
+  <h2><span class="n" aria-hidden="true">07</span>Pick a tier for your model</h2>
   <p class="narrow">The tier decides how much guidance is installed, so it fits in your model's context.</p>
   <div class="grid">
     <div class="box"><p class="k">Small models, slow computers</p><code>lite</code><p class="ctx">about 8k tokens of context, or minutes to answer "hi"</p><p>A short core and four condensed skills: avoiding guesses, debugging, avoiding needless code, and clean imports.</p></div>
@@ -260,7 +344,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="extras">
-  <h2><span class="n">05</span>The skill, and extras</h2>
+  <h2><span class="n" aria-hidden="true">08</span>The skill, and extras</h2>
   <p class="narrow">Your tool decides where the files go; your model decides the tier. The skill (the rules, skills and workflows) always installs and works on every tool, with or without Node. An extra is something a tool can use but the kit does not need.</p>
   <div class="grid">
     <div class="box"><p class="k">Always</p><code>the skill</code><p>Rules, skills and workflows for every tool on the list above. Nothing else is needed.</p></div>
@@ -271,7 +355,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="flow">
-  <h2><span class="n">06</span>A task, step by step</h2>
+  <h2><span class="n" aria-hidden="true">09</span>A task, step by step</h2>
   <p>For anything new, the agent is told to follow this order (the new-project workflow in <code>.agents/workflows/new-project.md</code>). Standard and max follow it in full; lite follows the same order from its core rules, without the quality bar and outline step.</p>
   <div class="fig anim" id="fig-flow">
     <div class="row">
@@ -299,16 +383,16 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="team">
-  <h2><span class="n">07</span>What gets installed</h2>
+  <h2><span class="n" aria-hidden="true">10</span>What gets installed</h2>
   <div class="grid">
     <div class="box"><p class="k">Rulebook</p><p><code>AGENTS.md</code> and a short core in <code>.agents/</code>. Your tool's own file (for example <code>CLAUDE.md</code> or a Cursor rule) points to it.</p></div>
     <div class="box"><p class="k">Skills and workflows</p><p>Debugging, security review, design taste, databases, APIs and more, in <code>.agents/skills/</code>. Workflows for a new project, a feature, a bug, a deployment and a stack change.</p></div>
-    <div class="box"><p class="k">Read-only scripts</p><p>The Senior Bar check, a design check, a project scanner and the handoff guard, in <code>scripts/</code>. They read files; the guard runs only the check you give it.</p></div>
+    <div class="box"><p class="k">Scripts</p><p>The page check, the attack on a copy, the design check and more, in <code>scripts/</code>. One command reaches them all: <code>node scripts/uca.cjs help</code>.</p></div>
   </div>
 </section>
 
 <section id="guard">
-  <h2><span class="n">08</span>Handoff guard</h2>
+  <h2><span class="n" aria-hidden="true">11</span>Handoff guard</h2>
   <p>When you list several models in <code>.uca/config.json</code>, the assistant runs its checks through <code>scripts/uca-guard.cjs</code>. If it fails the same way twice, gets worse, or changes too much at once, the script prepares a handoff instead of letting the assistant keep guessing.</p>
   <div class="fig anim" id="fig-guard">
     <div class="row">
@@ -337,7 +421,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="bar">
-  <h2><span class="n">09</span>Senior Bar check</h2>
+  <h2><span class="n" aria-hidden="true">12</span>Senior Bar check</h2>
   <p><code>node scripts/uca-senior-check.cjs .</code> looks at a project and reports the basics that are present or missing. It reads files only. It never runs your code, never writes, never opens <code>.env</code> or key files, and never prints a secret.</p>
   <div class="fig anim" id="fig-bar">
     <div class="row">
@@ -373,7 +457,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="trust">
-  <h2><span class="n">10</span>What it does not do</h2>
+  <h2><span class="n" aria-hidden="true">13</span>What it does not do</h2>
   <div class="grid">
     <div class="box"><p class="k">No network</p><p>The installer and scripts send nothing anywhere. A test runs them with network calls blocked and fails if one is tried.</p></div>
     <div class="box"><p class="k">No hidden programs</p><p>No install-time scripts and no dependencies. The scripts call only read-only <code>git</code>; the guard and the scanner's <code>--verify</code> run only the command you name.</p></div>
@@ -383,7 +467,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="limits">
-  <h2><span class="n">11</span>Limits</h2>
+  <h2><span class="n" aria-hidden="true">14</span>Limits</h2>
   <ul class="narrow">
     <li><strong>Benchmarked once, on one model, and it costs more.</strong> With Claude Haiku the kit needed about twice the tool calls of plain Claude Code to reach a working app, and first passes were equal. The numbers and limits are in the repository, under <code>benchmarks/agent-eval/v0.4-benchmark</code>.</li>
     <li><strong>Host support is untested.</strong> The compatibility table in <code>docs/TOOL-COMPATIBILITY.md</code> marks every tool as untested until someone records a versioned test.</li>
@@ -394,9 +478,9 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </section>
 
 <section id="faq" class="faq">
-  <h2><span class="n">12</span>Questions</h2>
+  <h2><span class="n" aria-hidden="true">15</span>Questions</h2>
   <details><summary>Does it work with my tool?</summary><p>The installer writes the files each of the 11 listed tools reads, and a generic setup for any other tool. Whether a tool follows them has not been tested end to end yet, so treat support as untested.</p></details>
-  <details><summary>Will it make my results better?</summary><p>Unknown until real runs are published. In the samples, the with-kit runs left more of the basics, such as READMEs and design notes, and in one sample tests. Both sides were honest about what they had not checked. That is a few runs, not a measurement.</p></details>
+  <details><summary>Will it make my results better?</summary><p>It depends on what you compare. See <a href="#words">what our tests showed</a>: more apps right at the first try than a common spec-first flow, but in an older test no more than the plain assistant, at twice the steps. In the samples, the with-kit runs left more of the basics, such as READMEs and design notes, and in one sample tests. Both sides were honest about what they had not checked. That is a few runs, not a measurement.</p></details>
   <details><summary>Does it send my code anywhere?</summary><p>No. Everything is local files. The optional usage meter only stores counts that you, or a supported tool such as OpenCode, give it, on your own computer.</p></details>
   <details><summary>Which tier should I pick?</summary><p><code>lite</code> for small local models with about 8k tokens of context, <code>standard</code> for mid, free-tier and large models. <code>full</code> is standard plus the rule for starting subagents, and each subagent is a whole extra run, so pick it only when you want them. You choose it; the assistant never changes it. The installer prints what each tier puts on every request for your tool.</p></details>
   <details><summary>How do I remove it?</summary><p>Run <code>npx --yes github:crazy-creator0/uca-kit uninstall . --yes</code>. Files you edited are kept.</p></details>
@@ -427,6 +511,16 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
       b.addEventListener("click", function () {
         var paused = fig.classList.toggle("paused");
         b.textContent = paused ? "Play animation" : "Pause animation";
+      });
+    });
+    var film = document.getElementById("film");
+    document.querySelectorAll("[data-at]").forEach(function (b) {
+      b.hidden = false;
+      b.addEventListener("click", function () {
+        film.currentTime = Number(b.getAttribute("data-at"));
+        film.scrollIntoView({ block: "center" });
+        film.focus({ preventScroll: true });
+        film.play();
       });
     });
   } catch (e) { /* the page works without any script */ }

@@ -6,6 +6,8 @@
 
 Plain text rules and small scripts that you put into your project folder. They work with Claude Code, Cursor, Copilot, Gemini CLI, Codex, OpenCode, Windsurf and others. No account, no dependencies and no install-time scripts.
 
+**[Watch it make an app](https://crazy-creator0.github.io/uca-kit/#watch)** (a minute and a half, with captions and full text).
+
 ## Start in one minute
 
 You need [Node.js](https://nodejs.org) 18 or newer. In your project folder:
