@@ -215,6 +215,18 @@ test("secrets: written in the code, or still at the public value; a random one o
   assert.deepEqual(publicValues(folder({ ".env": "SESSION_SECRET=change-me\nOWNER_PASSWORD=mine-90\nPORT=3000\n", ".env.example": "SESSION_SECRET=change-me\nOWNER_PASSWORD=\nPORT=3000\n" })), ["SESSION_SECRET"]);
 });
 
+test("the war report is written into a git-ignored arena folder", () => {
+  const { writeReport } = require("../scripts/uca-attack.cjs");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "uca-arena-"));
+  const out = writeReport(root, { status: "FAIL", detail: "1 way in", findings: [{ what: "GET /x leaks", fix: "check the login" }], checks: ["look at this"], skipped: ["a thing"], tried: 40 });
+  assert.equal(out, path.join(root, ".uca-workspace", "security", "findings.json"));
+  assert.equal(fs.readFileSync(path.join(root, ".uca-workspace", "security", ".gitignore"), "utf8").trim(), "*");
+  const report = JSON.parse(fs.readFileSync(out, "utf8"));
+  assert.equal(report.status, "FAIL");
+  assert.deepEqual(report.findings, [{ what: "GET /x leaks", fix: "check the login" }]);
+  assert.deepEqual([report.checks, report.skipped, report.tried], [["look at this"], ["a thing"], 40]);
+});
+
 test("an app whose data is outside its folder is not attacked", async () => {
   const dir = folder({ "server.js": OPEN });
   for (const start of [`PORT=3000 DB_PATH=${path.join(os.tmpdir(), "real.db")} node server.js`, "PORT=3000 DATABASE_URL=postgres://db.example/shop node server.js"]) {

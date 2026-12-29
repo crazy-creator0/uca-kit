@@ -653,10 +653,21 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
   return { status: "PASS", detail: `${tried} attacks from a fixed list tried on a copy, none got through (not proof that the app is safe)${left}`, findings, checks, skipped, tried };
 }
 
+// The arena: a git-ignored folder under the project, where the fight's record is kept. The referee and the blue step
+// read findings.json from here; the folder starts with a dot and carries its own ignore file, so git never takes it.
+function writeReport(root, result) {
+  const dir = path.join(root, ".uca-workspace", "security");
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, ".gitignore"), "*\n");
+  const report = { at: new Date().toISOString(), status: result.status, detail: result.detail, findings: result.findings, checks: result.checks || [], skipped: result.skipped || [], tried: result.tried };
+  fs.writeFileSync(path.join(dir, "findings.json"), JSON.stringify(report, null, 2));
+  return path.join(dir, "findings.json");
+}
+
 const lines = (result) => [...result.findings.map(({ what, fix }) => `${what}. Fix: ${fix}.`), ...(result.checks || []).map((text) => `Look at this: ${text}.`)];
 
 async function main(argv) {
-  const options = { "--dir": ".", "--start": null, "--page": "/", "--steps": null };
+  const options = { "--dir": ".", "--start": null, "--page": "/", "--steps": null, "--report": null };
   for (let index = 0; index < argv.length; index += 2) {
     if (!(argv[index] in options) || !argv[index + 1]) {
       console.log('Usage: node scripts/uca-attack.cjs --start "PORT=3000 node server.js" --page / [--steps <steps file>] [--dir <app folder>]\nAttacks a copy of this project\'s own app on this computer; uca-check --finish runs it by itself.');
@@ -666,6 +677,7 @@ async function main(argv) {
   }
   if (!options["--start"]) return main(["--start"]);
   const result = await attack({ dir: path.resolve(options["--dir"]), start: options["--start"], page: options["--page"], steps: options["--steps"] && path.resolve(options["--steps"]) });
+  if (options["--report"]) console.log(`report: ${writeReport(path.resolve(options["--report"]), result)}`);
   console.log([`${result.status} attack: ${result.detail}`, ...lines(result).map((line) => `  ${line}`)].join("\n"));
   return result.status === "PASS" ? 0 : result.status === "FAIL" ? 1 : 2;
 }
@@ -675,4 +687,4 @@ if (require.main === module) main(process.argv.slice(2)).then((code) => process.
   process.exit(2);
 });
 
-module.exports = { attack, fieldsIn, lines, personalIn, publicValues, routesIn, secretsIn, stepsWithCode };
+module.exports = { attack, fieldsIn, lines, personalIn, publicValues, routesIn, secretsIn, stepsWithCode, writeReport };
