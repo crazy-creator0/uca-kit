@@ -474,6 +474,21 @@ test("in a browser it names text nobody can read, broken values and fields on ea
   assert.equal(good.code, 0, good.out);
 });
 
+// 29 Dec 2026: in 3 of 3 pub quiz scoreboards the last teams were below the edge of the projector.
+test("expect fits fails a big screen with rows below its edge or in a part that scrolls, and leaves one that fits alone", { skip: !browserAvailable() && "Playwright is not installed here" }, async () => {
+  const dir = project();
+  const page = (css, rows) => `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title><style>body{margin:0}li{height:120px}${css}</style></head><body><a href="#list" style="position:absolute;top:-60px">Skip to the list</a><ol id="list">${Array.from({ length: rows }, (_, i) => `<li>Team ${i + 1}</li>`).join("")}</ol><p style="position:absolute;top:3000px;width:1px;height:1px;overflow:hidden">for readers</p><p style="position:fixed;bottom:-80px;opacity:0">Saved</p></body></html>`;
+  fs.writeFileSync(path.join(dir, "fits.txt"), "expect fits\nexpect text Team 1\n");
+  const say = async (name, css, rows) => {
+    fs.writeFileSync(path.join(dir, name), page(css, rows));
+    return run([name, "--steps", "fits.txt", "--widths", "1280"], dir);
+  };
+  const [tall, inside, fits] = await Promise.all([say("tall.html", "", 12), say("inside.html", "ol{height:900px;overflow:auto}", 12), say("fits.html", "", 8)]);
+  assert.match(tall.out, /FAIL\s+line 1: expect fits \(at 1920x1080 3 text\(s\) are out of view, such as "Team 12"/);
+  assert.match(inside.out, /FAIL\s+line 1: expect fits \(at 1920x1080 4 text\(s\) are out of view/);
+  assert.equal(fits.code, 0, fits.out);
+});
+
 test("a page that loses data between two tabs or turns a mistyped number into 0 gets a note; a sound one does not", { skip: !browserAvailable() && "Playwright is not installed here" }, async () => {
   const dir = project();
   const page = (script) => `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title></head><body><label for="n">Price</label><input id="n"><script>${script}</script></body></html>`;

@@ -10,7 +10,7 @@
 // The app is copied to the temporary folder with its test data, started there and stopped again: the project's files and
 // data are never touched, and no other address is ever attacked. An app whose data lives outside its folder is not run.
 // Tried: odd requests that stop the server, private files, data and actions without a login, made-up session cookies,
-// cookie settings, wrong passwords in a row, code typed into a text field, and, where people can sign up, one user
+// cookie settings, wrong passwords in a row and all at once, a phone number that is none, code typed into a text field, and, where people can sign up, one user
 // against another (their data, the owner's part, making oneself admin, logout), database text in a search or a login,
 // and quantities below zero. What could not be tried is named. Nothing found means nothing of this list
 // got through; it is not proof that the app is safe.
@@ -37,6 +37,7 @@ const HIDDEN = /^(?:password|passwd|pass_?hash|password_?hash|hashed_?password|h
 const AMOUNT = /qty|quantity|count|amount|price|total|cost|seats?|spots|number|stock|capacity/i;
 const USER_PASSWORD = "Uca-pass-90210";
 const WRONG_TRIES = 20;
+const AT_ONCE = 40;
 const ANSWER_MS = 3000;
 
 function appFiles(dir, keep, from = dir, found = []) {
@@ -136,7 +137,7 @@ function typedBy(who, name) {
 }
 
 // One request exactly as written: http.request would tidy up the very addresses this is about.
-function send(port, { method = "GET", target = "/", headers = {}, body = null, cut = false, from = null, form = false }) {
+function send(port, { method = "GET", target = "/", headers = {}, body = null, cut = false, from = null, form = false, until = null }) {
   return new Promise((resolve) => {
     const chunks = [];
     let done = false;
@@ -172,7 +173,11 @@ function send(port, { method = "GET", target = "/", headers = {}, body = null, c
       if (payload) lines.push(`Content-Type: ${form ? "application/x-www-form-urlencoded" : "application/json"}`, `Content-Length: ${payload.length + (cut ? 100 : 0)}`);
       for (const [name, value] of Object.entries(headers)) lines.push(`${name}: ${value}`);
       socket.write(`${lines.join("\r\n")}\r\n\r\n`);
-      if (payload) socket.write(payload);
+      // Held back but for its first byte, then sent together with others that waited: see "all at once".
+      if (payload && until) {
+        socket.write(payload.subarray(0, 1));
+        until.then(() => done || socket.write(payload.subarray(1)));
+      } else if (payload) socket.write(payload);
       if (cut) setTimeout(finish, 100);
     });
   });
@@ -231,6 +236,15 @@ function stepsWithCode(steps) {
     text = text.split(item.value).join(`<img src onerror=console.error(${item.mark})>`);
   });
   return { typed, text };
+}
+
+// The phone numbers typed in the steps become text that is none. 29 Dec 2026: two of three shift planners saved "------"
+// or "hello1234567world" as the number to call.
+const NO_PHONES = ["hello90210world", "(--) --- --"];
+const PHONE_FIELD = /phone|\bmobil|\btel(?!l)|fono\b|whatsapp|\bcell\b/i;
+function stepsWithNoPhone(steps, instead) {
+  const numbers = [...new Set(typedIn(steps).filter(({ field, value }) => PHONE_FIELD.test(field) && value.replace(/\D/g, "").length >= 6).map((item) => item.value))].sort((a, b) => b.length - a.length);
+  return numbers.length ? numbers.reduce((text, number) => text.split(number).join(instead), steps) : null;
 }
 
 // Two people sign up in the copy, and the second one goes for what the first one made. 29 Dec 2026: an app with accounts
@@ -680,6 +694,22 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
         const owner = await ask({ method: "POST", target: signIn.target, body: loginBody(password, signIn.form), form: signIn.form, from: "127.0.0.2" });
         if (/^4/.test(String(owner.status))) find("a stranger's wrong passwords lock the owner out too: the right password from another address is refused", "count the wrong tries per address (req.socket.remoteAddress, or the one your proxy gives), not in one number for everybody");
       }
+      // The same guesses all at once, after a new start: a lock that is looked at before the body or the hash is awaited,
+      // and counted after it, lets every request through that was already waiting (29 Dec 2026: 3 of 3 shift planners
+      // locked after 10 in a row and checked 600 to 3000 sent together).
+      if (refused) {
+        await stopServer(server.child);
+        if (await launch()) {
+          let go;
+          const until = new Promise((resolve) => { go = resolve; });
+          const waiting = Array.from({ length: AT_ONCE }, (_, count) => send(port, { method: "POST", target: signIn.target, body: loginBody(`at-once-${count}`, signIn.form), form: signIn.form, until }));
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          go();
+          const checked = (await Promise.all(waiting)).filter((answer) => answer.status === signIn.status).length;
+          tried += AT_ONCE;
+          if (checked > WRONG_TRIES) find(`the login's lock counts too late: of ${AT_ONCE} wrong passwords sent at the same moment, ${checked} were checked`, "count the try before anything is awaited: read the body first, then in one go look at the count, refuse or add one, and only then compare the password; take the try back when it was right");
+        }
+      }
     }
 
     // The password may come with every request instead, in a header of the app's own (29 Dec 2026: guessed without end).
@@ -703,6 +733,30 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
         const errors = result ? (result.output.match(/^.*no console errors.*$/gm) || []).join("\n") : "";
         for (const item of typed.typed) if (errors.includes(item.mark)) find(`code typed into ${item.field} runs on the page that shows it`, "show what people typed with textContent, or escape it, never with innerHTML");
       }
+    }
+
+    // 8. A phone number that is none, typed by the same steps: is it in the data afterwards?
+    for (const instead of NO_PHONES) {
+      const text = stepsWithNoPhone(stepsText, instead);
+      const rest = limit - (Date.now() - began);
+      if (!text) break;
+      if (rest < 8000) {
+        skipped.push("a phone number that is none (out of time)");
+        break;
+      }
+      await stopServer(server.child);
+      if (!await launch(clean)) break;
+      const file = path.join(copy, "uca-attack.steps"); // No name of a data file: the look below must not find it here.
+      fs.writeFileSync(file, text);
+      const wait = process.env.UCA_PAGE_CHECK_WAIT_MS;
+      process.env.UCA_PAGE_CHECK_WAIT_MS = "700";
+      await runScript("uca-page-check.cjs", [server.url, "--steps", file], copy, Math.min(rest, 15000));
+      if (wait === undefined) delete process.env.UCA_PAGE_CHECK_WAIT_MS;
+      else process.env.UCA_PAGE_CHECK_WAIT_MS = wait;
+      tried += 1;
+      if (!storedText(copy).includes(instead)) continue;
+      find(`"${instead}" is saved as a phone number`, "on the server, take only digits, spaces and + ( ) - . / with 6 to 15 digits among them, and say in the form what is wrong");
+      break;
     }
   } finally {
     Object.assign(process.env, kept);
@@ -749,4 +803,4 @@ if (require.main === module) main(process.argv.slice(2)).then((code) => process.
   process.exit(2);
 });
 
-module.exports = { attack, copyApp, fieldsIn, lines, modelIn, OUTSIDE, personalIn, publicValues, removeCopy, routesIn, secretsIn, send, stepsWithCode, writeReport };
+module.exports = { attack, copyApp, fieldsIn, lines, modelIn, OUTSIDE, personalIn, publicValues, removeCopy, routesIn, secretsIn, send, stepsWithCode, stepsWithNoPhone, writeReport };

@@ -12,6 +12,8 @@
 //   (text checks pass when only letter case differs, since CSS can change it on screen, and say so)
 //   expect seen <text>             (inside the part of the page the user sees now, without scrolling)
 //   expect visible <selector>      expect count <selector> <n>   expect focus <selector>
+//   expect fits                    (the open page on a big screen, 1920x1080: no text is below or above the edge or in a
+//                                   part that has to be scrolled, because nobody scrolls a projector)
 //   device <name> [width]          (a second device: its own browser, cookies and storage, such as the owner's laptop;
 //                                   later steps run there; "device <name>" again goes back to a device already opened;
 //                                   the first device is "main")
@@ -63,6 +65,7 @@ const FORMS = [
   "  expect text <text>                (anywhere on the page)",
   "  expect text <selector> <text>     (in that element; the selector starts with #, . or [)",
   "  expect seen <text>                (inside the window without scrolling: use it for \"it worked\" messages)",
+  "  expect fits                       (the open page as a big screen, 1920x1080: every text on it without scrolling)",
   "  expect visible <selector>",
   "  expect count <selector> <n>",
   "  expect focus <selector>",
@@ -156,6 +159,7 @@ function parseSteps(text) {
     else if ((match = /^expect\s+visible\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-visible", selector: match[1] });
     else if ((match = /^expect\s+count\s+(.+)\s+(\d+)$/.exec(line))) steps.push({ number, kind: "expect-count", selector: match[1], count: Number(match[2]) });
     else if ((match = /^expect\s+focus\s+(.+)$/.exec(line))) steps.push({ number, kind: "expect-focus", selector: match[1] });
+    else if (/^expect\s+fits$/.test(line)) steps.push({ number, kind: "expect-fits" });
     else if ((match = /^device\s+([\w-]+)(?:\s+(\d+))?$/.exec(line))) {
       const width = match[2] ? Number(match[2]) : null;
       if (width !== null && (width < 200 || width > 3840)) errors.push(`line ${number}: a device width is from 200 to 3840`);
@@ -205,6 +209,7 @@ function describe(step) {
     case "expect-visible": return `expect visible ${step.selector}`;
     case "expect-count": return `expect count ${step.selector} ${step.count}`;
     case "expect-focus": return `expect focus ${step.selector}`;
+    case "expect-fits": return "expect fits";
     case "device": return `device ${step.name}${step.width ? ` ${step.width}` : ""}`;
     case "open": return `open ${step.path}`;
     case "answer": return "answer";
@@ -832,6 +837,37 @@ function findSeen(text) {
   return { state: shows(document.body) ? "off" : "none", off: 0, says };
 }
 
+// What a big screen does not show. 29 Dec 2026: in 3 of 3 pub quiz scoreboards the last teams were below the edge of the
+// projector, and every check had passed at phone and laptop width. Text is looked for, not boxes: a background may be
+// larger than the screen. Out of view means above or below the window, or cut by a part that scrolls or hides the rest.
+const BIG_SCREEN = { width: 1920, height: 1080 };
+function beyondScreen() {
+  const cut = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.data.replace(/\s+/g, " ").trim();
+    const parent = node.parentElement;
+    if (!text || /^(?:SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION)$/.test(parent.tagName) || !parent.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const box = range.getBoundingClientRect();
+    if (!box.width || !box.height) continue;
+    let top = 0;
+    let bottom = innerHeight;
+    let forReaders = false; // Text for screen readers only, or a skip link waiting for the keyboard.
+    for (let element = parent; element && element !== document.body && element !== document.documentElement; element = element.parentElement) {
+      const style = getComputedStyle(element);
+      const edge = element.getBoundingClientRect();
+      if ((edge.width <= 2 && edge.height <= 2) || (style.position === "absolute" && edge.right <= 0) || (/absolute|fixed/.test(style.position) && edge.bottom <= 0)) forReaders = true;
+      if (style.overflowY !== "visible") { top = Math.max(top, edge.top); bottom = Math.min(bottom, edge.bottom); }
+      if (style.position === "fixed") break;
+    }
+    const middle = (box.top + box.bottom) / 2;
+    if (!forReaders && (middle > bottom || middle < top)) cut.push(text.slice(0, 40));
+  }
+  return { cut, tall: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) };
+}
+
 // A message on the other side of a list from the button that was pressed is in view while the list is short and gone when
 // it is long (27 Dec 2026: seen with three classes, 150 px above the screen with eight). Held in place, focused or
 // scrolled to by the page's own script, it stays in view. "from" is where the pressed button was, in page coordinates.
@@ -1130,6 +1166,13 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
       } else if (step.kind === "expect-visible") {
         const visible = await ask(() => page.isVisible(step.selector), Boolean);
         report.check(visible, where, visible ? "" : `not visible: ${await whyNot(page, step)}`);
+      } else if (step.kind === "expect-fits") {
+        const before = page.viewportSize();
+        await page.setViewportSize(BIG_SCREEN);
+        await page.waitForTimeout(150);
+        const { cut, tall } = await page.evaluate(beyondScreen);
+        await page.setViewportSize(before);
+        report.check(!cut.length, where, `at ${BIG_SCREEN.width}x${BIG_SCREEN.height} ${cut.length} text(s) are out of view, such as "${cut[cut.length - 1]}"${tall > BIG_SCREEN.height ? `, and the page is ${tall} px tall` : ""}: nobody scrolls a big screen, so size the rows from the window's height and their number, or use columns`);
       } else if (step.kind === "expect-count") {
         const count = await ask(() => page.locator(step.selector).count(), (seen) => seen === step.count);
         report.check(count === step.count, where, `found ${count}`);

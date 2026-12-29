@@ -51,29 +51,35 @@ a real phone, and the lock after ten wrong passwords.
 00:00:56.311 --> 00:01:00.962
 Later, five words are enough. uca-check, audit, security, notes, and help.
 
-00:01:02.162 --> 00:01:03.477
+00:01:02.162 --> 00:01:03.400
 How well does it work?
 
-00:01:03.477 --> 00:01:08.260
-In our own tests, 11 of 18 apps had everything right at the first try.
+00:01:03.400 --> 00:01:06.200
+We compared it with a common spec-first flow.
 
-00:01:08.260 --> 00:01:11.489
-With a common spec-first flow, it was 4 of 16.
+00:01:06.200 --> 00:01:10.200
+In the last two rounds, about as many apps were right at the first try:
 
-00:01:11.489 --> 00:01:16.690
-But an older test showed that the kit needs about twice the steps of a plain assistant.
+00:01:10.200 --> 00:01:12.700
+3 of 12, against 2 of 12.
 
-00:01:17.890 --> 00:01:21.810
+00:01:12.700 --> 00:01:15.100
+But the kit took about a third of the steps.
+
+00:01:15.100 --> 00:01:19.200
+A plain assistant, in an older test, took about half of the kit's steps.
+
+00:01:20.407 --> 00:01:24.327
 To save steps, say everything you want in the first message.
 
-00:01:21.810 --> 00:01:26.450
+00:01:24.327 --> 00:01:28.967
 Answer the plan's questions in one reply. Ask for one change at a time.
 
-00:01:26.450 --> 00:01:29.325
+00:01:28.967 --> 00:01:31.842
 And skip the kit for a tiny one-time script.
 
-00:01:30.525 --> 00:01:32.655
+00:01:33.042 --> 00:01:35.172
 One command puts it into your project.
 
-00:01:32.655 --> 00:01:34.898
+00:01:35.172 --> 00:01:37.415
 Then ask for your app, and say go ahead.
