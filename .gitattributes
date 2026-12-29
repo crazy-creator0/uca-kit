@@ -10,3 +10,7 @@
 *.pdf binary
 benchmarks/** text eol=lf
 benchmarks/agent-eval/inputs/** -text
+benchmarks/**/*.tgz binary
+*.mp4 binary
+*.cmd text eol=crlf
+benchmarks/**/*.cmd text eol=crlf

@@ -2,6 +2,8 @@
 
 Three sandbox rounds with Claude Haiku helper agents. The spec-first flow is GitHub Spec Kit 1.5.1, named here so that others can repeat the test; this is a comparison of two ways of working, not a rating of that project. Each round's rules were fixed before its builds. These rounds were used to find and fix faults of the kit, so they are practice, not the benchmark.
 
+**Correction, 29 Dec 2026:** in all rounds the script that plays the user let the spec-first flow implement and converge up to four more times; the rule below says two. What that adds is in `../v0.5.3-flow-sparring/RESULTS.md`.
+
 ## Sparring round 1, 29 Dec 2026: ahead, but not a full win
 Haiku, 6 apps per side, scored blind by three Sonnet testers. Kit 53d8bef; GitHub Spec Kit 1.5.1.
 

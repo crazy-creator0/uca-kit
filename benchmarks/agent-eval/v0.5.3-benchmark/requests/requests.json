@@ -1,0 +1,65 @@
+[
+  {
+    "n": 1,
+    "subject": "Beekeeping hive notes",
+    "request": "I keep five beehives as a hobby and I want to note down on my phone what I see each time I open one, like whether I spotted the queen, how much honey there is and anything I did. Before I go out to them again I need to quickly see how each hive was doing last time and which ones I haven't checked in a while.",
+    "file": null,
+    "wish": "Also: each hive needs checking on its own schedule, more often in spring than the others, so it should tell me which ones are due based on that."
+  },
+  {
+    "n": 2,
+    "subject": "Junior football playing time",
+    "request": "I coach our under-10s football team and I want to use my phone on the sideline to keep track of who is on the pitch and who is resting, because parents get upset when playing time isn't fair. I've put my squad list in a file. I need to see at any moment who should go on next.",
+    "file": "squad.csv",
+    "wish": "Also: the goalkeeper's time in goal shouldn't count the same as time playing out on the pitch."
+  },
+  {
+    "n": 3,
+    "subject": "Bakery order screen",
+    "request": "I run a small bakery with two staff, and we take cake orders at the counter and over the phone. We want to type them in at the front and have a screen on the kitchen wall show what needs to be made and by when, so the bakers can mark each one as done.",
+    "file": null,
+    "wish": "Also: big cakes need to show up for the bakers two days before pickup, not just on the day."
+  },
+  {
+    "n": 4,
+    "subject": "Family chores",
+    "request": "There are five of us at home and we argue about whose turn it is to do the dishes, bins, bathroom and so on. I'd like something on the old tablet in the kitchen that shows who has to do what this week and lets each of us tick it off.",
+    "file": null,
+    "wish": "Also: if someone is away for a few days, their jobs should be shared out among the rest and they shouldn't come back to a pile of them."
+  },
+  {
+    "n": 5,
+    "subject": "Fun run timing",
+    "request": "Our running club holds a small 5k every month and I stand at the finish line with my laptop. I need to record each runner's time as they cross the line, match it to their name, and show the results afterwards, including whether anyone beat their own best.",
+    "file": null,
+    "wish": "Also: slower runners want to start a few minutes early, so each person's time should be counted from when their own group started."
+  },
+  {
+    "n": 6,
+    "subject": "Wedding seating plan",
+    "request": "My daughter is getting married and I'm in charge of who sits where at the reception. I have the guest list in a file with notes on families and who is coming, and I want to arrange everyone at round tables of eight on my laptop and see who still has no seat.",
+    "file": "guests.csv",
+    "wish": "Also: I want to mark people who must not sit together, and be warned if I put them at the same table."
+  },
+  {
+    "n": 7,
+    "subject": "Vinyl record collection",
+    "request": "I've got a growing pile of vinyl records and I listed some of them in a spreadsheet, which I've attached. I want to look them up on my phone while I'm in a record shop so I don't buy the same one twice, and add new ones when I get them.",
+    "file": "records.csv",
+    "wish": "Also: I want to keep a list of records I'm hunting for, and when I buy one it should move into my collection by itself."
+  },
+  {
+    "n": 8,
+    "subject": "Learning lines for a play",
+    "request": "I've got a big part in our amateur theatre group's spring play and I need to learn my lines. I want to put the scenes into my laptop and practise by having the other characters' lines shown to me, then checking whether I remembered mine.",
+    "file": null,
+    "wish": "Also: the lines I keep getting wrong should come round more often than the ones I already know."
+  },
+  {
+    "n": 9,
+    "subject": "Garden centre plant stock",
+    "request": "I have a little plant nursery and my two helpers and I never know how many of each plant we have left. We want to use our phones around the yard to take plants off the count when they're sold and add them when new trays are ready, and see what is running low.",
+    "file": null,
+    "wish": "Also: customers sometimes ask us to hold plants for them, so those should not count as available but should go back if they aren't collected within a week."
+  }
+]
