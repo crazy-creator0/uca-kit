@@ -610,6 +610,24 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
     }
     for (const { names, error, where } of stops.values()) find(`one request stops the server for everyone, no login needed: ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""}${error ? ` (${error}${where ? `, ${where}` : ""})` : ""}`, "put everything the request handler does, reading the address first of all, inside one try/catch that answers 400 or 500; an async handler needs its own catch");
 
+    // One visitor who starts a request and never ends it: a server that serves one at a time then answers nobody.
+    if (alive()) for (const [name, start40] of [["a half-sent request", "GET / HTTP/1.1\r\nHost: localhost\r\n"], ["a body that never comes", `POST ${writes[0] || "/"} HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: 50\r\n\r\n{`]]) {
+      const held = net.connect({ host: "localhost", port });
+      held.on("error", () => {});
+      held.write(start40);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const during = await send(port, { target: "/" });
+      held.destroy();
+      tried += 1;
+      // Letting go halfway can stop a weak server (part 5 names that): the next parts need it running.
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      if (!alive()) await launch();
+      if (during.status) continue;
+      if (!(await ask({ target: "/" }, false)).status) continue;
+      find(`${name}, held open by one visitor, stops the answers for everyone else`, "serve requests side by side (in Python: ThreadingHTTPServer, or a real app server) and end a request that takes longer than about 10 seconds");
+      break;
+    }
+
     // 6. Wrong passwords in a row, last: it may lock the login.
     if (signIn && alive()) {
       let refused = false;

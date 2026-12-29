@@ -92,6 +92,9 @@
   "chain import-hygiene > debugging": {
     "tokens": 425
   },
+  "chain security > testing-and-code-review > debugging": {
+    "tokens": 679
+  },
   "chain skill-gap-router": {
     "tokens": 193
   },
@@ -257,6 +260,9 @@
   },
   "read first project-notes": {
     "tokens": 221
+  },
+  "read first security": {
+    "tokens": 219
   },
   "read first skill-gap-router": {
     "tokens": 193,
