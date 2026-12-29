@@ -25,6 +25,7 @@ const NOT_APP_CODE = /^(?:tests?|__tests__|spec|scripts|\.uca-workspace)$/i;
 const LOGIN = /log-?in|sign-?in|session|auth/i;
 const LEAVE = /log-?out|sign-?out/i;
 const OWNER = /owner|admin|manage|staff|cancel|delete|remove/i;
+const STAFF = /\/(?:owner|admin|staff)\b/i;
 const OUTSIDE = /DATABASE|MONGO|REDIS|SUPABASE|FIREBASE|STRIPE|SMTP|MAIL|TWILIO|^PG|^DB_/i;
 const WRONG_TRIES = 20;
 const ANSWER_MS = 3000;
@@ -126,9 +127,22 @@ function removeCopy(copy) {
   }
 }
 
+// The "type" lines of the steps, as field and value. A selector may hold spaces, ".booking-form input[name=email] a@b.co":
+// 29 Dec 2026: cut at the first space, two builds' contact details were never looked for.
+const MORE_SELECTOR = /^(?:[#.[>+~:]|(?:input|textarea|select|form|div|section|main|article|fieldset|label|p|ul|ol|li)(?:$|[#.[:>]))/i;
+function typedIn(steps) {
+  return [...steps.matchAll(/^\s*type\s+(\S.*)$/gm)].map((match) => {
+    const words = match[1].trim().split(/\s+/);
+    let end = 1;
+    const open = () => { const text = words.slice(0, end).join(" "); return text.split("[").length > text.split("]").length; };
+    while (end < words.length - 1 && (open() || MORE_SELECTOR.test(words[end]))) end += 1;
+    return { field: words.slice(0, end).join(" "), value: words.slice(end).join(" ") };
+  }).filter((item) => item.value);
+}
+
 // What people typed in the steps: their phone numbers and mail addresses must not come back to a stranger.
 function personalIn(steps) {
-  const values = [...steps.matchAll(/^\s*type\s+\S+\s+(.+)$/gm)].map((match) => match[1].trim());
+  const values = typedIn(steps).map((item) => item.value).filter((value) => !/^\d{4}-\d\d-\d\d/.test(value)); // A class's date is for everyone.
   return [...new Set(values.filter((value) => /^\S+@\S+\.\S+$/.test(value) || (/^[+\d][\d ()-]+$/.test(value) && value.replace(/\D/g, "").length >= 8)))];
 }
 
@@ -136,9 +150,8 @@ function personalIn(steps) {
 const SINK = /innerHTML|outerHTML|insertAdjacentHTML|document\.write|dangerouslySetInnerHTML|v-html|\{@html|\|\s*safe\b|`[^`]*<\w+[^`]*\$\{/;
 function stepsWithCode(steps) {
   const typed = [];
-  for (const match of steps.matchAll(/^\s*type\s+(\S+)\s+(.+)$/gm)) {
-    const value = match[2].trim();
-    if (/^[\p{L}][\p{L} .'-]{1,60}$/u.test(value) && !/pass|pin|search|filter|mail|phone|tel|date|time/i.test(match[1]) && !typed.some((item) => item.value === value)) typed.push({ field: match[1], value });
+  for (const { field, value } of typedIn(steps)) {
+    if (/^[\p{L}][\p{L} .'-]{1,60}$/u.test(value) && !/pass|pin|search|filter|mail|phone|tel|date|time/i.test(field) && !typed.some((item) => item.value === value)) typed.push({ field, value });
   }
   let text = steps;
   // Longest first: "Asha Raman" before "Asha".
@@ -210,6 +223,8 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
     const personal = personalIn(stepsText);
     const digits = (text) => text.replace(/[^\d]/g, "");
     const shown = (answer) => answer.status === 200 ? personal.find((value) => answer.body.includes(value) || (!value.includes("@") && digits(answer.body).includes(digits(value)))) : null;
+    // 29 Dec 2026: an owner page with every name and email open to all passed, because the app had no login to test at all.
+    if (!hasLogin) for (const [target, answer] of answers) if (STAFF.test(target) && shown(answer)) find(`GET ${target} gives "${shown(answer)}" to anyone: the app has an owner part and no login at all`, "ask for a password on the server before the owner's addresses, their actions included");
     if (hasLogin) for (const [target, answer] of answers) if (shown(answer)) find(`GET ${target} gives "${shown(answer)}" to anyone, without a login`, "check the login on the server for this address, or leave the personal fields out of its answer");
 
     // 2. Files that are not pages.
