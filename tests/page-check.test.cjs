@@ -450,6 +450,12 @@ test("a message across the list from the pressed button gets a note, one that st
     assert.equal(result.code, 0, `${name}: ${result.out}`);
     assert.equal(/note\s+line 3: expect seen "Booked": in view now, but it scrolls away/.test(result.out), noted, `${name}: ${result.out}`);
   }
+  // The same answer checked with "expect text": only the first line after the press, and only for a text that is new.
+  for (const [lines, noted] of [["click #go\nexpect text Booked\n", true], ["click #go\nexpect text Classes\nexpect text Booked\n", false]]) {
+    fs.writeFileSync(steps, lines);
+    const result = await run([path.join(dir, "across.html"), "--widths", "390", "--steps", steps], process.cwd());
+    assert.equal(/expect text "Booked": in view now, but it scrolls away/.test(result.out), noted, result.out);
+  }
 });
 
 // 29 Dec 2026: 5 of 13 known faults in 12 finished apps were of these kinds; the clean apps gave no finding.

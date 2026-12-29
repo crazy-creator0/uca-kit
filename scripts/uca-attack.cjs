@@ -12,7 +12,7 @@
 // Tried: odd requests that stop the server, private files, data and actions without a login, made-up session cookies,
 // cookie settings, wrong passwords in a row, and code typed into a text field. Nothing found means nothing of this list
 // got through; it is not proof that the app is safe.
-// uca-check --finish runs this by itself. Exit codes: 0 nothing got through, 1 a finding, 2 usage error or not run.
+// uca-check runs this by itself at --finish, and in any round in which every requirement of the plan passed. Exit codes: 0 nothing got through, 1 a finding, 2 usage error or not run.
 
 const fs = require("node:fs");
 const net = require("node:net");
@@ -321,6 +321,14 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
         const owner = await ask({ method: "POST", target: signIn.target, body: loginBody(password), from: "127.0.0.2" });
         if (/^4/.test(String(owner.status))) find("a stranger's wrong passwords lock the owner out too: the right password from another address is refused", "count the wrong tries per address (req.socket.remoteAddress, or the one your proxy gives), not in one number for everybody");
       }
+    }
+
+    // The password may come with every request instead, in a header of the app's own (29 Dec 2026: guessed without end).
+    const header = !signIn && (/["'`](x-[\w-]*(?:pass|pin|code|key|token|secret)[\w-]*)["'`]/i.exec(code) || [])[1];
+    if (header && closed.length && alive()) {
+      let refused = false;
+      for (let count = 0; count < WRONG_TRIES && !refused; count += 1) refused = !/^40[13]$/.test(String((await ask({ target: closed[0], headers: { [header]: `wrong-${count}` } })).status));
+      if (!refused) find(`${WRONG_TRIES} wrong passwords in a row in the header ${header}, and GET ${closed[0]} still answers each one`, "after about 10 wrong tries from one address, answer 429 for some minutes; count only the wrong ones");
     }
 
     // 7. Code typed into a name, on the real pages.
