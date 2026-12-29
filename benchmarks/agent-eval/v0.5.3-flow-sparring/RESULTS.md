@@ -10,7 +10,7 @@ Claude Haiku, 6 apps per side, scored blind by two Sonnet testers. The kit was f
 | The same without the security points | 1 of 6 | 1 of 6 | at least 2 more: **missed** |
 | Only the quiz | 1 of 3 | 0 of 3 | |
 | Apps with a wish reported as "works" that fails | 1 | 3 | fewer: **missed** |
-| Tool calls per app | 72.5 | 25.5 | not higher: met |
+| Tool calls per app | 59.0 | 22.5 | not higher: met |
 | Minutes per app | 11.1 | 5.7 | |
 | Look, 1 to 5 | 3.0 | 3.0 | not lower: met |
 | Security points failed | 3 | 0 | not more: met, but see below |
@@ -25,12 +25,13 @@ Points: shifts (12) spec-first 10, 10, 11, ours 12, 11, 11. Quiz (13) spec-first
 **Where the spec-first apps fail:** no end to password guesses (2), one request stops the server, the "signed up" message is wiped at once, a wrong sign-up shows nothing, 12 teams do not fit the big screen (2), nonsense phones (1).
 
 **Read this before using the numbers**
+- **Two corrections, 29 Dec 2026, after the first text:** the calls were given as 72.5 against 25.5. They held the calls to the script that plays the user, which rounds 1 to 3 leave out; 59.0 and 22.5 are without them. And in all four rounds that script let the spec-first flow implement and converge up to four more times while converge left open tasks; the rule said two. By the time stamps, the part beyond two took 0 to 18 percent of a build, 4 percent on average, so a run by the rule would have had about 3 fewer calls per app.
 - **Password lock:** all three of our shift tools lock after 10 wrong tries in a row, but guesses sent all at once get past the count (600 to 3000 were checked). The tester passed them and says so. Counted strictly, security is 3 against 3.
 - Our full pass, a shift tool, shows an empty planner page after a reload while signed in (seen, no point for it).
 - One spec-first quiz build was replaced (my answering script), one spec-first shift tool was never asked for its last list. Judged as "works": a wish in the request's words that the last answer calls works without a limit named.
 - Some spec-first builds read this kit's own rule "ask before adding packages" in the sandbox and held back; a clean user session would not.
 
-**All four rounds, each build once:** ours 12 of 24 pass everything, spec-first 5 of 22. By round: 5-3, 4-0, 2-1, 1-1. Security points failed 2 against 19. Tool calls 26 against 70.
+**All four rounds, each build once:** ours 12 of 24 pass everything, spec-first 5 of 22. By round: 5-3, 4-0, 2-1, 1-1. Security points failed 2 against 19. Tool calls 25 against 66.
 
 ## After the round: three checks, no builds behind them
 Each was tried on the apps of this round, which showed the fault first, so this says that the check sees the fault, not that builds get better.

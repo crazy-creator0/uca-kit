@@ -96,6 +96,8 @@ Thumbs.db
 *.tar
 *.tar.gz
 *.tgz
+# Packed test material that results files point to.
+!benchmarks/**/*.tgz
 
 
 # Internal maintainer notes for this public repository.
