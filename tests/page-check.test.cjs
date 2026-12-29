@@ -451,3 +451,19 @@ test("a message across the list from the pressed button gets a note, one that st
     assert.equal(/note\s+line 3: expect seen "Booked": in view now, but it scrolls away/.test(result.out), noted, `${name}: ${result.out}`);
   }
 });
+
+// 29 Dec 2026: 5 of 13 known faults in 12 finished apps were of these kinds; the clean apps gave no finding.
+test("in a browser it names text nobody can read, broken values and fields on each other, and leaves sound pages alone", { skip: !browserAvailable() && "Playwright is not installed here" }, async () => {
+  const dir = project();
+  const page = (body) => `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title></head><body style="background:#1d2e14;color:#fff">${body}</body></html>`;
+  fs.writeFileSync(path.join(dir, "bad.html"), page('<div style="background:#fff"><label for="n">Your name</label><input id="n"></div><p>Yoga, Invalid Date</p><div style="display:flex;width:200px"><input aria-label="a" id="a" style="width:150px;flex:none;margin-right:-30px"><input aria-label="b" id="b" style="width:150px;flex:none"></div>'));
+  const bad = await run(["bad.html"], dir);
+  assert.equal(bad.code, 1);
+  assert.match(bad.out, /FAIL\s+all text can be read against what is behind it \("Your name" is nearly the color behind it, contrast 1\.0 on /);
+  assert.match(bad.out, /FAIL\s+the page shows no broken value \(.*shows Invalid Date/);
+  assert.match(bad.out, /FAIL\s+no field lies on another \(#a and #b/);
+  assert.equal(bad.out.match(/can be read against/g).length, 1, "said once, not once per width");
+  fs.writeFileSync(path.join(dir, "good.html"), page('<button disabled style="background:#333;color:#444">Full</button><p style="background:linear-gradient(#fff,#eee);color:#eee">On a picture</p><p>Nan Undefinedson, <code>undefined</code></p><p style="opacity:0">hidden</p><div style="position:relative;width:200px"><input aria-label="Search" style="width:200px"><button style="position:absolute;right:2px;top:0">x</button></div>'));
+  const good = await run(["good.html"], dir);
+  assert.equal(good.code, 0, good.out);
+});

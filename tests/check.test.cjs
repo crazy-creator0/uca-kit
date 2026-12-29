@@ -360,3 +360,30 @@ test("at the finish the README's own start command runs once with no settings an
   assert.equal(readmeStart(folder({ "README.md": "```\nnode server.js; rm -rf x\n```\n" })), null, "one plain command only");
   assert.deepEqual(fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith("uca-first-start-") && fs.statSync(path.join(os.tmpdir(), name)).mtimeMs > Date.now() - 20000 && fs.existsSync(path.join(os.tmpdir(), name, "shop.db"))), [], "data is not copied");
 });
+
+test("a requirement added to the plan starts the count of failed rounds again; other plan edits do not", () => {
+  const { countRound, roundsFailed } = require(SCRIPT);
+  const plan = (text) => `## Decided\nR1 students book a class\n${text}## Open\n## Evidence\n## Next\n`;
+  const root = folder({ ".uca/chain/plan.md": plan("") });
+  const fail = [{ name: "page", status: "FAIL", detail: "x", lines: [] }];
+  for (let round = 0; round < 3; round += 1) countRound(root, fail);
+  assert.equal(roundsFailed(root), 3);
+  fs.writeFileSync(path.join(root, ".uca", "chain", "plan.md"), plan("Note: tried twice\n"));
+  assert.equal(roundsFailed(root), 3, "an edit that adds no requirement keeps the cap");
+  fs.writeFileSync(path.join(root, ".uca", "chain", "plan.md"), plan("R2 (changed) a full class has a waitlist\n"));
+  assert.equal(roundsFailed(root), 0);
+  countRound(root, fail);
+  assert.equal(roundsFailed(root), 1);
+});
+
+test("a failed page check names the script error first and adds what the app printed", () => {
+  const root = folder({
+    "server.js": 'require("http").createServer((q, s) => { if (q.url === "/api") { console.error("TypeError: rows is not iterable"); s.statusCode = 500; return s.end(); } s.setHeader("content-type", "text/html"); s.end(\'<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title></head><body><h1>Hi</h1><script>fetch("/api")</script></body></html>\'); }).listen(process.env.PORT);\n',
+    "steps.txt": "click #a\nexpect text Never\n"
+  });
+  const { port } = { port: 20000 + (process.pid % 20000) };
+  const result = run(["--start", `PORT=${port} node server.js`, "--page", "/", "--steps", "steps.txt"], root);
+  if (/no browser|could not be opened/.test(result.stdout)) return;
+  assert.match(result.stdout, /FAIL page: no (page|console) errors/);
+  assert.match(result.stdout, /the app printed: TypeError: rows is not iterable/);
+});
