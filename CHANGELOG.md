@@ -2,6 +2,22 @@
 
 All notable changes are listed here. The project is early-stage, and each entry states what was measured, on which models, and what was not.
 
+## 0.5.2 (2026-12-29)
+
+Five words to call the kit, one door for its scripts, a README of one page, and `uca-security`: a red and blue fight over a copy of your app.
+
+Release contract
+- **Claim:** (1) The user can say `uca-check`, `uca-audit`, `uca-security`, `uca-notes` or `uca-help`, and the matching workflow opens. `uca-check` and `uca-help` are new workflows. (2) `node scripts/uca.cjs <name>` runs the script behind a short name; every script keeps its own file name too. The installer's command is also called `uca-kit`. (3) The mode words are lite, standard and max everywhere; BALANCED and FULL still work. The bold task tags are gone from the router text. (4) **`uca-security`**, only on the user's word: the agent looks for ways in, a script counts only those that really get in on a copy, the fixes are made in the copy, checked against normal use, and go into the app once. A big fix waits for the user, `undo` puts the old files back. An app with an AI model talks to a stand-in that always obeys the attacker. In standard one agent plays both sides; in max a separate tester checks big fixes. (5) The attack in every build now signs up two users and turns one against the other, looks for a secret left in the code, sends database text as a logged-in user, checks that logout ends the session, follows routes under a sub-path, reads forms as well as JSON, and finds a server that one unfinished request blocks. (6) The README is one page; everything else moved to `docs/GUIDE.md`. **Not claimed:** a secure app, or fewer tool calls in a build.
+- **Boundaries:** universal: words are plain text and scripts are node, no host feature. Standard and max; lite gets only the mode words.
+- **Evidence:** (1) Haiku, 12 first messages in English and Tanglish, 3 times: the right file named in 35 of 36 (the miss: "what can this kit do?"); one full `uca-check` on a saved app found its two messages that are off screen and changed no file of the app. (4) and (5), `benchmarks/agent-eval/red-blue/RESULTS.md`, Haiku, one run each: 4 small apps with 24 planted holes, the fixed list alone 9, `uca-security` 23; 3 AI apps with 16 holes, 0 and 13; the tester caught both fixes that were broken on purpose, and none of the fixes he and blue worked on ended broken.
+- **Limits:** **A bar was missed:** about 6 false claims on sound apps, 1 was allowed; most said that sign-up tells an email is taken, which the text now rules out, not measured again on those apps. One `uca-security` run took 76 to 137 thousand tokens. Small apps made for the test, one model, nothing on Windows. Not covered: uploads above 12 MB without a limit, guessing a code that is not the login. No new builds were made with this version.
+- **Cost:** always-on text: standard 1,994 and lite 908 tokens, as before; max 2,141 (2,142). Nothing of `uca-security` is read before the user says it.
+- **Rollback:** install `#v0.5.1`. In this repository, revert the commits of this release and rebuild the packs with `node scripts/uca-pack.cjs`.
+
+uca-audit and checks
+- What ran, on this commit: `node tests/verify.cjs` (exit code checked), `node scripts/uca-pack.cjs --check`, the cost ratchet (78 of 78), `npm pack --dry-run` (146 files, version 0.5.2), and uca-audit: `node scripts/uca.cjs audit .` (0 findings in 207 files; Gold, 25 of 26, with 1 item for a person to confirm; the redirect page `demo/docs/index.html` has no link to it, by design), `node scripts/uca-chain-check.cjs` (pass, 5 cards).
+- Not covered: a full hand review of every script, and the full test suite on Windows, where a few tests are known to fail (`docs/STATUS-AND-ROADMAP.md`).
+
 ## 0.5.1 (2026-12-29)
 
 A finished page is now checked for what a person would see at once: text in the color of its ground, "Invalid Date" or "undefined" on the page, and fields on top of each other. The attack check now finds an owner page that is open to everyone because the app has no login at all. Two larger ideas lost their tests and are not in this release: a review by the model itself, and a cost cut. **The kit costs the same as 0.5.0.** In three sandbox rounds beside a common spec-first flow, the kit won two and missed the bar in the third; it took about a third of the tool calls in each.

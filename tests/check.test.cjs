@@ -405,6 +405,8 @@ http.createServer((req, res) => {
   if (/static checks only|could not be opened|LAYOUT ONLY/.test(open)) return t.skip("no browser here");
   assert.match(open, /PASS tests: node api\.cjs \(it needs the running app/);
   assert.match(open, /FAIL attack: .*\n.*one request stops the server/);
-  assert.match(at(4952, true, "R1 it says hello\n"), /PASS attack/);
+  const clean = at(4952, true, "R1 it says hello\n");
+  assert.match(clean, /PASS attack/);
+  assert.doesNotMatch(clean, /uca-security/, "no login and no AI: nothing to offer");
   assert.doesNotMatch(at(4953, false, "R1 it says hello\nR2 it says bye\n"), /attack:/, "not before every requirement has passed");
 });

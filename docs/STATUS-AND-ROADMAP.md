@@ -38,9 +38,9 @@ These rules have held for every release and are worth keeping:
 
 ## Where it stands (29 Dec 2026)
 
-- **Released:** v0.5.1 (29 Dec 2026). One agent works the plan, build and test cards in one context; separate subagents were measured and lost.
+- **Released:** v0.5.2 (29 Dec 2026). One agent works the plan, build and test cards in one context; separate subagents were measured and lost.
 
-### What works today (v0.5.1)
+### What works today (v0.5.2)
 
 - **Plan before code.** Every new-build path shows a plan and waits for "go ahead". The plan lists the requirements as R1, R2… in the user's words, who uses it on which devices, the main task steps, the stack with what it beat and when to switch, the files, and how each requirement will be checked.
 - **The plan is saved and checked.** It goes to `.uca/chain/plan.md` word for word, and `scripts/uca-chain-check.cjs` checks it before the user sees it.
@@ -51,6 +51,8 @@ These rules have held for every release and are worth keeping:
 - **One check round, one command.** `scripts/uca-check.cjs` runs tests, the page check at phone and laptop width, and stops the app. After 3 failing rounds in a row it refuses a 4th within the hour.
 - **A page check any model can read.** `scripts/uca-page-check.cjs` drives a real browser from a plain steps file (Playwright, or an installed Chrome, Edge or Chromium).
 - **The finished app is attacked, in a copy.** `scripts/uca-attack.cjs` tries a fixed list on this computer and names each way in with its fix.
+- **`uca-security`, on your word.** A red and blue fight on a copy, with a script as referee; big fixes wait for your yes.
+- **Five words** call the kit, and `scripts/uca.cjs` is one door to its scripts.
 - **Three tiers:** lite for small local models (908 tokens always-on), standard (task packs, scripts, cards), and max/full (every skill).
 - **11 host platforms** install and are tested in CI.
 
@@ -60,6 +62,7 @@ All numbers come from the CHANGELOG contracts and `benchmarks/agent-eval/`.
 
 | Release | Result |
 | --- | --- |
+| 0.5.2 | `uca-security`, Haiku, one run each: 23 of 24 planted holes in 4 small apps (the fixed list alone 9), 13 of 16 in 3 AI apps (0). **But** about 6 false claims on sound apps, 1 was allowed. |
 | 0.5.0 | 3 Haiku booking apps on Windows beside 3 of 0.4.1, blind: stopped by one request 0 of 3 against 2 of 3, password guessing stopped 3 of 3 against 1 of 3, 55.3 tool calls against 60.7. **But** first-try passes stayed at 2 of 3 and the look at 3.0. |
 | 0.5.1 | A review by the model itself (one review, or four personas) on 12 saved apps: 11 and 10 of 13 known faults found, but about 3 false alarms per app each, so neither was built. A cost cut in 4 Haiku builds beside 4 of 0.5.0: 26.75 tool calls against 26.5, **no saving**; only the parts that remove a fault stayed. |
 | 0.5.1, against a common spec-first flow | Three sandbox rounds with Haiku, 6 apps per side each, blind: every requirement at the first try in 5 of 6 against 3 of 6, 4 of 6 against 0 of 6, 2 of 6 against 1 of 6 (bar missed); 25, 28 and 25 tool calls per app against 71, 72 and 63. **But** round 3 is even without the security points, and small samples run by the kit's maker prove little. |
@@ -131,7 +134,7 @@ Each stage must pass its release contract before the next one is built. The full
 
 ### v0.5: red and blue security
 
-Built in 0.5.0 as one script and a fix for each finding, not as two agents. The idea it came from:
+Built in 0.5.0 as one script and a fix for each finding, and in 0.5.2 as `uca-security`, where one agent plays both sides because two did not do better. The idea it came from:
 
 - **Red** attacks the user's own project, locally only. It writes a failing local test for each finding, never edits code, runs on demand (`/uca-security`), and never calls a project "virus-free".
 - **Blue** fixes each finding and keeps Red's test. Risky fixes are shown to the user first.

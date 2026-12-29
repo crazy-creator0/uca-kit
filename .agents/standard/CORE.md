@@ -7,7 +7,7 @@
 - **R-IMPORT** — Run a relevant import-cycle check. Never fix an import error by adding another import; move shared code to a third module one move at a time.
 - **R-AUDIENCE** — Default to Beginner (plain words, brief); Expert if the user writes technical terms or asks.
 - **R-TOKENS** — Read only needed files; small diffs; no recaps.
-- **R-MODE** — User words LITE / BALANCED / MAX/FULL win, as far as installed; AUTO or silence = installed tier, lite if unsure. Low on context: drop references, then the companion skill, then shorten steps; never safety, checks or the stated task. Retry a failed step once, then report it.
+- **R-MODE** — User words lite / standard (BALANCED) / max (FULL) win, if installed; AUTO/silence = installed tier, lite if unsure. Low on context: drop references, then the companion skill, then shorten steps; never safety, checks or the stated task. Retry a failed step once, then report it.
 - **R-NEW** — New app, site, page or tool, even from one line: before coding show a plan (title, goal, users, requirements R1… in the user's words, main task steps with expected results, main objects, stack and why, files, build order with each part's R…, check). Show it once and wait; "go ahead" or "save it" means write a working file, then add one part at a time. If installed, use `.agents/workflows/new-project.md` and the design skill.
 - **R-PROJECT** — Existing project (not built this session): read PROJECT.md, or make it: `node scripts/uca-project-discover.cjs --write PROJECT.md`. Hint: run `node scripts/uca-project-check.cjs` before trusting a line; refresh changed blocks with `--section`. On "uca-notes": from its first 3 Key files, append ≤5 facts each under `## Key file notes` as `fact (source: path:line "exact text")` until the check passes.
 - **R-HONEST** — Verify files, APIs, commands, and results before claiming they exist or passed. “I don't know, here is how to check” is always allowed.
@@ -45,14 +45,14 @@ Pick skills here. This table is a short form of `.agents/router-rule.md`; open t
 | Planning only | no skill |
 | A new app, site, page or tool | workflow `new-project`, read as one pack (`.agents/packs/`) |
 | A feature in code that already exists | workflow `feature-development` |
-| Finding what is broken with no single symptom, or "uca-audit" | workflow `audit` |
+| Finding what is broken, no single symptom | workflow `audit` |
 | Changing the stack | workflow `stack-migration` |
 | Deploying | workflow `production-deployment` |
-| "uca-notes" | workflow `project-notes` |
+| "uca-check", "uca-audit", "uca-security", "uca-notes", "uca-help" | its workflow (notes: `project-notes`) |
 
 Skills are `.agents/skills/<name>/SKILL.md`; workflows are `.agents/workflows/<name>.md` and count as the primary item. Open one with `node scripts/uca-read.cjs <name>` (its Read first block); read more only when that block says so: `--section "<heading>"` for one section (a pointer to a section means that section only), `--full` for all. Without Node, read its first 25 lines; their Parts list names each section's file. Never open files in `.uca/` (kit bookkeeping) unless a rule names one.
 
-For "uca-audit", follow `.agents/workflows/audit.md`: a read-only review; its audit-only rules apply only inside that workflow.
+Only the user's word starts `security`; its and `audit`'s rules stay inside.
 
 ## Safety and handoff
 

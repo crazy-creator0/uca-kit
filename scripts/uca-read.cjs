@@ -12,7 +12,11 @@ const AGENTS_DIR = path.join(__dirname, "..", ".agents");
 // A skill or workflow name, or a skill's own reference file such as "design-taste-discovery/review".
 const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/;
 
-function resolve(name, agentsDir = AGENTS_DIR) {
+// The words a user says ("uca-notes") open the workflow behind them.
+const SAID = { "uca-check": "check", "uca-audit": "audit", "uca-security": "security", "uca-notes": "project-notes", notes: "project-notes", "uca-help": "help" };
+
+function resolve(asked, agentsDir = AGENTS_DIR) {
+  const name = SAID[asked] || asked;
   if (!NAME.test(name)) return null;
   const candidates = name.includes("/")
     ? [path.join(agentsDir, "skills", ...name.split("/")) + ".md", path.join(agentsDir, "workflows", ...name.split("/")) + ".md"]

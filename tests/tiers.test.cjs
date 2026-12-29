@@ -175,7 +175,7 @@ test("R-MODE keeps its parts in every tier: user override, safe default, drop or
   for (const tier of ["lite", "standard", "full"]) {
     const core = fs.readFileSync(path.join(__dirname, "..", ".agents", tier, "CORE.md"), "utf8");
     const rule = core.split("\n").find((line) => line.includes("**R-MODE**")) || "";
-    assert.match(rule, /LITE \/ BALANCED \/ MAX\/FULL win/, tier);
+    assert.match(rule, /lite \/ standard \(BALANCED\) \/ max \(FULL\) win/, tier);
     assert.match(rule, /lite if unsure/, tier);
     assert.match(rule, /drop references, then the companion skill, then shorten steps/, tier);
     assert.match(rule, /never safety, checks or the stated task/, tier);

@@ -674,7 +674,7 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
   }
   const left = skipped.length ? `. Not tried: ${skipped.join("; ")}` : "";
   if (findings.length) return { status: "FAIL", detail: `${findings.length} way${findings.length > 1 ? "s" : ""} in, found in a copy of the app. Fix each, and keep a test that sends the same request${left}`, findings, checks, skipped, tried };
-  return { status: "PASS", detail: `${tried} attacks from a fixed list tried on a copy, none got through (not proof that the app is safe)${left}`, findings, checks, skipped, tried };
+  return { status: "PASS", detail: `${tried} attacks from a fixed list tried on a copy, none got through (not proof that the app is safe)${left}`, findings, checks, skipped, tried, more: modelIn(dir) ? "an AI model" : LOGIN.test(code) ? "a login" : null };
 }
 
 // The arena: a git-ignored folder under the project, where the fight's record is kept. The referee and the blue step
@@ -688,7 +688,7 @@ function writeReport(root, result) {
   return path.join(dir, "findings.json");
 }
 
-const lines = (result) => [...result.findings.map(({ what, fix }) => `${what}. Fix: ${fix}.`), ...(result.checks || []).map((text) => `Look at this: ${text}.`)];
+const lines = (result) => [...result.findings.map(({ what, fix }) => `${what}. Fix: ${fix}.`), ...(result.checks || []).map((text) => `Look at this: ${text}.`), ...(result.more ? [`Tell the user once: the app has ${result.more}; "uca-security" attacks a copy of it further, when they say so.`] : [])];
 
 async function main(argv) {
   const options = { "--dir": ".", "--start": null, "--page": "/", "--steps": null, "--report": null };
