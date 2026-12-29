@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const { attack, fieldsIn, personalIn, routesIn, stepsWithCode } = require("../scripts/uca-attack.cjs");
+const { attack, fieldsIn, personalIn, publicValues, routesIn, secretsIn, stepsWithCode } = require("../scripts/uca-attack.cjs");
 const { findBrowser } = require("../scripts/uca-page-check.cjs");
 
 const browser = (() => {
@@ -131,6 +131,88 @@ http.createServer((req, res) => {
   assert.match(open.findings.map((item) => item.what).join("\n"), guessed);
   const locked = await attack(app(server(true), "textContent"));
   assert.doesNotMatch(locked.findings.map((item) => item.what).join("\n"), guessed);
+});
+
+// 29 Dec 2026: eight planted holes behind accounts, 88 attacks, PASS: nobody had ever signed up. The same app, open and closed.
+const ACCOUNTS = (open) => `const http = require("node:http"), crypto = require("node:crypto");
+const users = [{ id: 1, email: "old@example.com", password: "x", role: "user" }], notes = [{ id: 1, user: 1, text: "old" }], orders = [], ended = new Set(), wrong = {};
+const SECRET = ${open ? 'process.env.SESSION_SECRET || "supersecretkey"' : 'process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex")'};
+const sign = (id) => id + "." + crypto.createHmac("sha256", SECRET).update(String(id)).digest("hex");
+const hash = (text) => crypto.scryptSync(String(text), "salt", 16).toString("hex");
+http.createServer(async (req, res) => {
+  const send = (code, value, headers = {}) => { res.writeHead(code, { "content-type": "application/json", ...headers }); res.end(JSON.stringify(value)); };
+  try {
+    const path = new URL(req.url, "http://localhost").pathname, now = Date.now();
+    let body = ""; for await (const part of req) { body += part; if (body.length > 10000) return send(413, {}); }
+    const input = body ? JSON.parse(body) : {};
+    const sid = (/sid=(\\d+\\.\\w+)/.exec(req.headers.cookie || "") || [])[1];
+    const user = sid && sign(sid.split(".")[0]) === sid && !ended.has(sid) && users.find((item) => item.id === Number(sid.split(".")[0]));
+    const enter = (code, item) => send(code, { id: item.id }, { "set-cookie": "sid=" + sign(item.id) + "; HttpOnly; SameSite=Lax" });
+    if (path === "/") { res.writeHead(200, { "content-type": "text/html" }); return res.end("<h1>Notes</h1>"); }
+    if (path === "/api/signup" && req.method === "POST") {
+      if (!input.email || !input.password) return send(400, {});
+      const item = ${open ? '{ role: "user", ...input }' : '{ role: "user", email: String(input.email), password: hash(input.password) }'};
+      item.id = users.length + 1; users.push(item); return enter(201, item);
+    }
+    if (path === "/api/login" && req.method === "POST") {
+      const from = req.socket.remoteAddress; if (wrong[from] >= 10) return send(429, {});
+      const item = users.find((one) => one.email === input.email && one.password === ${open ? "input.password" : "hash(input.password)"});
+      if (!item) { wrong[from] = (wrong[from] || 0) + 1; return send(401, {}); } return enter(200, item);
+    }
+    if (!user) return send(401, {});
+    if (path === "/api/logout") { ${open ? "" : "ended.add(sid);"} return send(200, {}, { "set-cookie": "sid=; Max-Age=0" }); }
+    if (path === "/api/me") return send(200, ${open ? "user" : "{ id: user.id, email: user.email, role: user.role }"});
+    if (path === "/api/notes" && req.method === "POST") { const note = { id: notes.length + 1, user: user.id, text: String(input.text) }; notes.push(note); return send(201, note); }
+    if (path === "/api/notes") return send(200, notes.filter((note) => note.user === user.id));
+    const id = Number((/^\\/api\\/notes\\/(\\d+)$/.exec(path) || [])[1]);
+    if (id) {
+      const at = notes.findIndex((note) => note.id === id ${open ? "" : "&& note.user === user.id"});
+      if (at === -1) return send(404, {});
+      if (req.method === "DELETE") { notes.splice(at, 1); return send(200, {}); }
+      if (req.method === "PUT") notes[at].text = String(input.text);
+      return send(200, notes[at]);
+    }
+    if (path === "/api/orders" && req.method === "POST") { ${open ? "" : "if (!(input.qty > 0)) return send(400, {});"} orders.push({ id: orders.length + 1, user: user.id, qty: input.qty${open ? ", total: input.total" : ""} }); return send(201, {}); }
+    if (path === "/api/orders") return send(200, orders.filter((order) => order.user === user.id));
+    if (path === "/api/admin/users") return ${open ? "" : 'user.role !== "admin" ? send(403, {}) : '}send(200, users.map((item) => ({ id: item.id, email: item.email })));
+    send(404, {});
+  } catch { send(400, {}); }
+}).listen(process.env.PORT);
+// The page sends JSON.stringify({ email, password }), JSON.stringify({ text }), JSON.stringify({ qty, total }), and "PUT" and "DELETE" to "/api/notes/" + id.
+`;
+
+test("two users: each hole behind an account is found, and the closed twin passes", async () => {
+  const open = await attack({ dir: folder({ "server.js": ACCOUNTS(true) }), start: "PORT=3000 node server.js" });
+  const said = open.findings.map((item) => item.what).join("\n");
+  assert.equal(open.status, "FAIL", JSON.stringify(open));
+  for (const hole of [
+    /login secret SESSION_SECRET has a value written in the code/, /sends the user's password back/, /reads another user's data[^\n]*GET \/api\/notes\/<id>/, /changes another user's data[^\n]*PUT \/api\/notes\/<id>/,
+    /deletes another user's data[^\n]*DELETE \/api\/notes\/<id>/, /any user who signs up can open the owner's part: GET \/api\/admin\/users/, /makes themselves admin at the sign-up, by sending "role"/, /after \/api\/logout the old login cookie still opens/
+  ]) assert.match(said, hole);
+  assert.match(open.checks.join("\n"), /POST \/api\/orders keeps -\d+ as qty and total/);
+
+  const closed = await attack({ dir: folder({ "server.js": ACCOUNTS(false) }), start: "PORT=3000 node server.js" });
+  assert.deepEqual([closed.status, closed.findings, closed.checks, closed.skipped], ["PASS", [], [], []], JSON.stringify(closed));
+});
+
+test("a sign-up the script cannot get through is named, never passed over in silence", async () => {
+  const result = await attack({ dir: folder({ "server.js": ACCOUNTS(false).replace("if (!input.email || !input.password)", "if (!input.inviteCode || input.inviteCode !== 77)") }), start: "PORT=3000 node server.js" });
+  assert.match(result.detail, /Not tried: one user against another \(the sign-up answered 400\)/);
+});
+
+test("text that the database obeys is found; the same search with a parameter is not", { skip: (() => { try { return !require("node:sqlite"); } catch { return "no node:sqlite here"; } })() }, async () => {
+  const search = (query) => `const http = require("node:http"), { DatabaseSync } = require("node:sqlite");
+const db = new DatabaseSync(":memory:"); db.exec("create table books(id integer, title text); insert into books values (1, 'A long title'), (2, 'Another title')");
+http.createServer((req, res) => { try { const url = new URL(req.url, "http://localhost"), q = url.searchParams.get("q") || "";
+  if (url.pathname === "/api/search") return res.end(JSON.stringify({ q, books: ${query} })); res.end("<h1>Books</h1>"); } catch { res.writeHead(400); res.end(); } }).listen(process.env.PORT);`;
+  const run = (query) => attack({ dir: folder({ "server.js": search(query) }), start: "PORT=3000 node server.js" });
+  assert.match((await run(`db.prepare("SELECT * FROM books WHERE title LIKE '%" + q + "%'").all()`)).findings.map((item) => item.what).join("\n"), /reaches the database as a command: GET \/api\/search\?q/);
+  assert.deepEqual((await run('db.prepare("SELECT * FROM books WHERE title LIKE ?").all("%" + q + "%")')).findings, []);
+});
+
+test("secrets: written in the code, or still at the public value; a random one or an empty example is fine", () => {
+  assert.deepEqual(secretsIn('const a = process.env.JWT_SECRET || "dev-secret"; const SESSION_SECRET = "abc123"; const COOKIE_SECRET_NAME = "sid"; const b = process.env.AUTH_SECRET || crypto.randomBytes(32);'), ["JWT_SECRET", "SESSION_SECRET"]);
+  assert.deepEqual(publicValues(folder({ ".env": "SESSION_SECRET=change-me\nOWNER_PASSWORD=mine-90\nPORT=3000\n", ".env.example": "SESSION_SECRET=change-me\nOWNER_PASSWORD=\nPORT=3000\n" })), ["SESSION_SECRET"]);
 });
 
 test("an app whose data is outside its folder is not attacked", async () => {

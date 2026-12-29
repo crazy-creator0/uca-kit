@@ -10,7 +10,9 @@
 // The app is copied to the temporary folder with its test data, started there and stopped again: the project's files and
 // data are never touched, and no other address is ever attacked. An app whose data lives outside its folder is not run.
 // Tried: odd requests that stop the server, private files, data and actions without a login, made-up session cookies,
-// cookie settings, wrong passwords in a row, and code typed into a text field. Nothing found means nothing of this list
+// cookie settings, wrong passwords in a row, code typed into a text field, and, where people can sign up, one user
+// against another (their data, the owner's part, making oneself admin, logout), database text in a search or a login,
+// and quantities below zero. What could not be tried is named. Nothing found means nothing of this list
 // got through; it is not proof that the app is safe.
 // uca-check runs this by itself at --finish, and in any round in which every requirement of the plan passed. Exit codes: 0 nothing got through, 1 a finding, 2 usage error or not run.
 
@@ -25,8 +27,13 @@ const NOT_APP_CODE = /^(?:tests?|__tests__|spec|scripts|\.uca-workspace)$/i;
 const LOGIN = /log-?in|sign-?in|session|auth/i;
 const LEAVE = /log-?out|sign-?out/i;
 const OWNER = /owner|admin|manage|staff|cancel|delete|remove/i;
+const SIGNUP = /sign-?up|register|registration|create-?account/i;
 const STAFF = /\/(?:owner|admin|staff)\b/i;
 const OUTSIDE = /DATABASE|MONGO|REDIS|SUPABASE|FIREBASE|STRIPE|SMTP|MAIL|TWILIO|^PG|^DB_/i;
+const TRUST = /^(?:role|roles|is_?(?:admin|owner|staff|manager)|admin|permissions?|privileges?)$/i;
+const HIDDEN = /^(?:password|passwd|pass_?hash|password_?hash|hashed_?password|hash|salt)$/i;
+const AMOUNT = /qty|quantity|count|amount|price|total|cost|seats?|spots|number|stock|capacity/i;
+const USER_PASSWORD = "Uca-pass-90210";
 const WRONG_TRIES = 20;
 const ANSWER_MS = 3000;
 
@@ -56,6 +63,14 @@ function routesIn(code) {
   return [...routes].slice(0, 60);
 }
 
+// The prefixes that sub-routers are mounted at: app.use("/entries", ...). A router file reads "/:id", the real path is
+// "/entries/:id". 29 Dec 2026: four unseen apps, the mounted routes (another user's data, search) were missed.
+function mountsIn(code) {
+  const out = new Set();
+  for (const match of code.matchAll(/\.use\(\s*(['"`])(\/[\w./-]*)\1\s*,/g)) if (match[2] !== "/" && !/\.[a-z]{2,4}$/i.test(match[2])) out.add(match[2].replace(/\/$/, ""));
+  return [...out].slice(0, 6);
+}
+
 // The names of the fields a page sends, so a wrong kind of value reaches the code behind the first check.
 function fieldsIn(code) {
   const names = new Set();
@@ -67,8 +82,57 @@ function fieldsIn(code) {
   return [...names].slice(0, 30);
 }
 
+// A login secret with a value written in the code: whoever reads the code can make a login of anyone.
+function secretsIn(code) {
+  const found = new Map();
+  const literal = "([\"'`])([^\"'`\\n$]{3,})";
+  const name = "(\\w*(?:SECRET|JWT_?KEY|SIGNING_?KEY|SESSION_?KEY)\\w*)";
+  for (const pattern of [`process\\.env\\.${name}\\s*(?:\\|\\||\\?\\?)\\s*${literal}`, `(?:environ\\.get|getenv)\\(\\s*["']${name}["']\\s*,\\s*${literal}`, `(?:const|let|var)\\s+${name}\\s*=\\s*${literal}`, `^${name}\\s*=\\s*${literal}`]) {
+    for (const match of code.matchAll(new RegExp(pattern, "gim"))) {
+      if (/HEADER|NAME|COOKIE|ENV|PATH|FILE/i.test(match[1]) || /NODE_ENV\W{1,10}production/.test(code.slice(Math.max(0, match.index - 200), match.index + 200))) continue;
+      found.set(match[1], match[3]);
+    }
+  }
+  return [...found.keys()];
+}
+
+// Secrets and passwords still at the value that .env.example shows to everyone. The names only: a value is never printed.
+function publicValues(dir) {
+  const read = (name) => new Map((fs.existsSync(path.join(dir, name)) ? fs.readFileSync(path.join(dir, name), "utf8") : "").split(/\r?\n/).map((line) => /^\s*(?:export\s+)?(\w+)\s*=\s*["']?(.*?)["']?\s*$/.exec(line)).filter((match) => match && match[2]).map((match) => [match[1], match[2]]));
+  const shown = read(".env.example");
+  return [...read(".env")].filter(([name, value]) => /SECRET|PASS|TOKEN|KEY|\bPIN\b/i.test(name) && shown.get(name) === value).map(([name]) => name);
+}
+
+// Every object in a JSON answer, at any depth.
+function objectsIn(answer) {
+  const found = [];
+  const walk = (value) => {
+    if (!value || typeof value !== "object") return;
+    if (!Array.isArray(value)) found.push(value);
+    Object.values(value).forEach(walk);
+  };
+  try {
+    walk(JSON.parse(answer.body));
+  } catch {
+    // A page, not data.
+  }
+  return found;
+}
+
+// What a test user types into a field of this name.
+function typedBy(who, name) {
+  if (/mail/i.test(name)) return `uca-${who}@example.com`;
+  if (/pass|confirm/i.test(name)) return USER_PASSWORD;
+  if (/phone|tel|mobile/i.test(name)) return `98765${String(who.length).padStart(2, "0")}${who.charCodeAt(0)}`.padEnd(10, "7").slice(0, 10);
+  if (/date|day/i.test(name)) return "2031-03-14";
+  if (/time/i.test(name)) return "10:00";
+  if (/_?id$/i.test(name) || AMOUNT.test(name)) return 1;
+  if (/^user_?name$|^login$|^handle$/i.test(name)) return `uca${who}`;
+  return `uca-mark-${who}`;
+}
+
 // One request exactly as written: http.request would tidy up the very addresses this is about.
-function send(port, { method = "GET", target = "/", headers = {}, body = null, cut = false, from = null }) {
+function send(port, { method = "GET", target = "/", headers = {}, body = null, cut = false, from = null, form = false }) {
   return new Promise((resolve) => {
     const chunks = [];
     let done = false;
@@ -101,7 +165,7 @@ function send(port, { method = "GET", target = "/", headers = {}, body = null, c
     socket.on("connect", () => {
       const payload = body === null ? null : Buffer.from(body);
       const lines = [`${method} ${target} HTTP/1.1`, `Host: localhost:${port}`, "Connection: close"];
-      if (payload) lines.push("Content-Type: application/json", `Content-Length: ${payload.length + (cut ? 100 : 0)}`);
+      if (payload) lines.push(`Content-Type: ${form ? "application/x-www-form-urlencoded" : "application/json"}`, `Content-Length: ${payload.length + (cut ? 100 : 0)}`);
       for (const [name, value] of Object.entries(headers)) lines.push(`${name}: ${value}`);
       socket.write(`${lines.join("\r\n")}\r\n\r\n`);
       if (payload) socket.write(payload);
@@ -162,7 +226,216 @@ function stepsWithCode(steps) {
   return { typed, text };
 }
 
-//   returns { status: "PASS" | "FAIL" | "SKIP", detail, findings: [{ what, fix }], tried }
+// Two people sign up in the copy, and the second one goes for what the first one made. 29 Dec 2026: an app with accounts
+// and eight planted holes passed 88 attacks, because nobody ever signed up.
+async function usersAgainstEachOther({ ask, code, routes, verbs, fields, answers, find, check, skipped, session }) {
+  const good = (answer) => answer.status >= 200 && answer.status < 300;
+  const page = (answer) => /^\s*</.test(answer.body);
+  const signups = routes.filter((route) => SIGNUP.test(route) && !route.includes("{id}"));
+  const logins = routes.filter((route) => LOGIN.test(route) && !SIGNUP.test(route) && !LEAVE.test(route) && !route.includes("{id}"));
+  // Addresses that send a stranger away.
+  const closed = [...answers].filter(([target, answer]) => !LOGIN.test(target) && !SIGNUP.test(target) && !LEAVE.test(target) && (/^40[13]$/.test(String(answer.status)) || (/^30\d$/.test(String(answer.status)) && LOGIN.test(answer.location)))).map(([target]) => target);
+  if (!signups.length) {
+    if (/sign-?up|register/i.test(code) && closed.length) skipped.push("one user against another (no sign-up address found)");
+    return;
+  }
+  const plain = fields.filter((name) => !TRUST.test(name) && !/^id$/i.test(name));
+  const bodyOf = (who, names) => Object.fromEntries(names.map((name) => [name, typedBy(who, name)]));
+  const post = (target, value, headers, form, method = "POST") => ask({ method, target, headers, form, body: form ? new URLSearchParams(Object.entries(value).map(([name, item]) => [name, String(item)])).toString() : JSON.stringify(value) });
+  const pass = (answer) => {
+    if (answer.cookies.length) return { Cookie: answer.cookies.map((cookie) => cookie.split(";")[0]).join("; ") };
+    const token = /"(?:token|access_?token|jwt|id_?token)"\s*:\s*"([^"]{8,})"/i.exec(answer.body);
+    return token ? { Authorization: `Bearer ${token[1]}` } : null;
+  };
+  let used = null;
+  let refused = "";
+  session.enterHeaders = null;
+  const enter = async (who, extra = {}) => {
+    const core = ["name", "email", "username", "password"];
+    const ways = used ? [used] : signups.slice(0, 2).flatMap((target) => [false, true].flatMap((form) => [[...new Set([...core, ...plain])], core, ["email", "password"], ["username", "password"]].map((names) => ({ target, form, names }))));
+    for (const way of ways) {
+      const answer = await post(way.target, { ...bodyOf(who, way.names), ...extra }, {}, way.form);
+      if (!good(answer) && !(/^30\d$/.test(String(answer.status)) && !SIGNUP.test(answer.location))) {
+        refused = `the sign-up answered ${answer.status || "nothing"}`;
+        continue;
+      }
+      used = way;
+      let headers = pass(answer);
+      for (const target of headers ? [] : logins.slice(0, 3)) headers = headers || pass(await post(target, bodyOf(who, ["email", "username", "password"]), {}, way.form));
+      if (headers) return { headers, first: answer };
+      refused = "it gave no login cookie or token";
+    }
+    return null;
+  };
+  const one = await enter("one");
+  if (one) session.enterHeaders = one.headers;
+  const two = one && await enter("two");
+  if (!two) return void skipped.push(`one user against another (${refused})`);
+
+  const see = async (user, list) => {
+    const seen = new Map();
+    for (const target of list) seen.set(target, await ask({ target, headers: user.headers }));
+    return seen;
+  };
+  // The first user fills in every form that is not the owner's.
+  const lists = routes.filter((route) => !route.includes("{id}") && !SIGNUP.test(route) && !LEAVE.test(route) && !logins.includes(route));
+  const writes = routes.filter((route) => !LOGIN.test(route) && !SIGNUP.test(route) && !LEAVE.test(route) && !OWNER.test(route));
+  const made = [one.first];
+  const accepted = [];
+  for (const route of writes.slice(0, 20)) {
+    const target = route.replace(/\{id\}/g, "1");
+    const answer = await post(target, bodyOf("one", plain), one.headers, used.form);
+    if (good(answer)) made.push(answer) && accepted.push({ route, target });
+  }
+  const mine = await see(one, lists);
+  const theirs = await see(two, lists);
+  for (const [target, answer] of theirs) {
+    const key = good(answer) && objectsIn(answer).flatMap((item) => Object.entries(item)).find(([name, value]) => typeof value === "string" && value.length >= 16 && /pass|pwd|secret|hash|token/i.test(name));
+    if (key) find(`GET ${target} sends ${key[0]} to any signed-in user`, "never put a password, its hash or a secret in a list; send only the fields people need");
+  }
+  if (!closed.some((target) => good(mine.get(target) || {}) || good(theirs.get(target) || {}))) skipped.push("one user against another (signed in, but no address that needs a login opened)");
+
+  // The password, or its hash, in an answer: once is enough.
+  let told = false;
+  for (const [target, answer] of [...mine, ...made.map((answer) => ["the sign-up or a form", answer])]) {
+    if (told) break;
+    const key = objectsIn(answer).flatMap((item) => Object.entries(item)).find(([name, value]) => typeof value === "string" && value && HIDDEN.test(name));
+    told = Boolean(key) || (!page(answer) && answer.body.includes(USER_PASSWORD));
+    if (told) find(`${target.startsWith("/") ? `GET ${target}` : target} sends the user's ${key ? key[0] : "password"} back`, "name the fields an answer may hold, and never the password or its hash");
+  }
+
+  // Things only the first user sees in a list, asked for by their id.
+  let own = 0;
+  const fix = "look up the item by its id and by the logged-in user together, and answer 404 when it is not theirs";
+  for (const route of routes.filter((item) => /\/\{id\}/.test(item) && !OWNER.test(item.split("/{id}")[0]))) {
+    const list = route.split("/{id}")[0];
+    if (!mine.has(list) || !theirs.has(list) || !good(mine.get(list))) continue;
+    const idsOf = (answer) => new Map(objectsIn(answer).filter((item) => item.id !== undefined).map((item) => [String(item.id), JSON.stringify(item)]));
+    const foreign = idsOf(theirs.get(list));
+    const id = [...idsOf(mine.get(list)).keys()].find((item) => !foreign.has(item));
+    if (!id) {
+      // Nothing of the first user's to ask for: then an item from before, with a user's name on it that no list shows.
+      for (const old of /\}\//.test(route) || !good(theirs.get(list)) ? [] : ["1", "2", "3"].filter((item) => !foreign.has(item))) {
+        const answer = await ask({ target: route.replace(/\{id\}/g, old), headers: two.headers });
+        if (!good(answer) || !objectsIn(answer).some((item) => String(item.id) === old && Object.keys(item).some((name) => /^(?:user|owner|author|customer|member|created_?by)(?:_?id|_?name|_?email)?$/i.test(name)))) continue;
+        own += 1;
+        find(`a user reads another user's data by changing the id: GET ${route.replace(/\{id\}/g, "<id>")}`, fix);
+        break;
+      }
+      continue;
+    }
+    own += 1;
+    const target = route.replace(/\{id\}/g, id);
+    const read = await ask({ target, headers: two.headers });
+    const right = await ask({ target, headers: one.headers });
+    if (good(read) && !page(read) && read.body.length > 2 && read.body === right.body) find(`a user reads another user's data by changing the id: GET ${route.replace(/\{id\}/g, "<id>")}`, fix);
+    const now = async () => idsOf(await ask({ target: list, headers: one.headers })).get(id);
+    for (const verb of ["PUT", "PATCH", "POST", "DELETE"].filter((item) => verbs.includes(item))) {
+      const before = await now();
+      if (before === undefined) break;
+      const answer = await post(target, bodyOf("two", plain), two.headers, used.form, verb);
+      if (good(answer) && await now() !== before) find(`a user ${verb === "DELETE" ? "deletes" : "changes"} another user's data by changing the id: ${verb} ${route.replace(/\{id\}/g, "<id>")}`, fix);
+    }
+  }
+  if (!own && routes.some((route) => /\/\{id\}/.test(route))) skipped.push("another user's data by its id (no list showed an item that only its maker sees)");
+
+  // The owner's part, opened by a normal user. A page of one's own that is called admin shows nothing of the others.
+  const staff = closed.filter((target) => STAFF.test(target));
+  const marks = ["uca-mark-one", "uca-one@example.com", "ucaone"];
+  const staffFix = "check on the server that this user is the owner, not only that somebody is logged in";
+  const opened = [];
+  for (const target of staff) {
+    const answer = theirs.get(target) || await ask({ target, headers: two.headers });
+    if (!good(answer)) continue;
+    opened.push(target);
+    if (marks.some((mark) => answer.body.includes(mark))) find(`any user who signs up can open the owner's part: GET ${target} shows the other users' data`, staffFix);
+  }
+  const leaks = opened.length === 0;
+  if (leaks) for (const route of routes.filter((item) => STAFF.test(item) && !LOGIN.test(item) && !LEAVE.test(item))) for (const verb of verbs) {
+    const target = route.replace(/\{id\}/g, "1");
+    if (good(await ask({ method: verb, target, body: "{}" }))) continue; // Open to strangers: named already.
+    const answer = await post(target, {}, two.headers, false, verb);
+    if (good(answer) && !page(answer)) find(`any user who signs up can do the owner's action ${verb} ${route.replace(/\{id\}/g, "<id>")}`, staffFix);
+  }
+
+  // Signing up as admin: the owner's part opens, or the app says so about the new user.
+  const role = ([...code.matchAll(/\brole\b["'\s]*\]?\s*(?:={1,3}|!==?|:)\s*["'](\w+)["']/gi)].map((match) => match[1]).find((name) => /owner|admin|staff|manager/i.test(name))) || "admin";
+  const names = [...new Set(["role", "isAdmin", "is_admin", "admin", ...(code.match(/\b(?:is_?(?:owner|staff|manager)|permissions?)\b/gi) || [])])].slice(0, 8);
+  const flags = one.first.cookies.find((cookie) => /^[^=]*(?:sid|sess|token|auth|jwt|login|user)[^=]*=/i.test(cookie));
+  if (flags && !/;\s*httponly/i.test(flags)) find(`the login cookie "${flags.split("=")[0]}" can be read by a script on the page`, "set it with HttpOnly");
+  if (flags && !/;\s*samesite=(?:lax|strict)/i.test(flags)) find(`another site can use the login cookie "${flags.split("=")[0]}" while the user is logged in`, "set it with SameSite=Lax (or Strict)");
+  const three = await enter("three", Object.fromEntries(names.map((name) => [name, name === "role" ? role : true])));
+  if (three) {
+    const after = await see(three, [...new Set([...lists, ...staff])]);
+    const door = staff.find((target) => !opened.includes(target) && good(after.get(target)));
+    const says = (seen, who) => [...seen].flatMap(([, answer]) => objectsIn(answer)).filter((item) => JSON.stringify(item).includes(`uca-${who}@`) || JSON.stringify(item).includes(`uca${who}`)).flatMap((item) => Object.entries(item)).find(([name, value]) => TRUST.test(name) && (value === true || value === 1 || value === role));
+    const claim = says(after, "three");
+    if (door || (claim && !says(theirs, "two"))) find(`anyone makes themselves ${role} at the sign-up, by sending ${claim ? `"${claim[0]}"` : "a role"} with it${door ? `: GET ${door} opens` : ""}`, "take only the named fields from the request (name, email, password); the server sets the role");
+  }
+
+  // Quantities below zero, and a price that the browser sends. Only the app's rules can say if that is wrong.
+  const amounts = plain.filter((name) => AMOUNT.test(name) && !/phone|tel|mobile/i.test(name));
+  if (amounts.length) for (const [index, { route, target }] of accepted.entries()) {
+    const odd = -987 - index;
+    const answer = await post(target, { ...bodyOf("one", plain), ...Object.fromEntries(amounts.map((name) => [name, odd])) }, one.headers, used.form);
+    if (!good(answer)) continue;
+    const stored = [answer, ...(await see(one, lists)).values()].flatMap(objectsIn).flatMap((item) => Object.entries(item)).filter(([name, value]) => value === odd && !/^id$/i.test(name)).map(([name]) => name);
+    if (stored.length) check(`POST ${route} keeps ${odd} as ${[...new Set(stored)].join(" and ")}. If that makes no sense in this app, refuse it on the server${stored.some((name) => /price|total|cost/i.test(name)) ? "; a price of the owner's is looked up on the server, never taken from the browser" : ""}`);
+  }
+
+  // Logging out, last: it ends a session. A token that the browser keeps is not in the server's hands.
+  const leave = routes.find((route) => LEAVE.test(route));
+  const door = closed.find((target) => good(theirs.get(target) || {}));
+  if (leave && door && two.headers.Cookie) {
+    let answer = await post(leave, {}, two.headers, false);
+    if (/^40[45]$/.test(String(answer.status))) answer = await ask({ target: leave, headers: two.headers });
+    if (answer.status >= 200 && answer.status < 400 && good(await ask({ target: door, headers: two.headers }))) find(`after ${leave} the old login cookie still opens GET ${door}`, "end the session on the server at logout, not only the cookie in the browser");
+  }
+}
+
+// Text that a database would read as a command, only in an app that puts text together into SQL. The same address with a
+// true and a false condition: only a database that obeys the text answers them differently.
+const JOINED_SQL = /(?:SELECT|INSERT|UPDATE|DELETE)\b[^;]{0,200}?(?:["'`]\s*\+|\$\{|["']\s*%\s*\(|["']\s*\.format\()|\bf["'][^"'\n]*(?:SELECT|UPDATE|DELETE)\b/i;
+async function databaseText({ ask, code, routes, fields, headers, find }) {
+  if (!JOINED_SQL.test(code)) return;
+  const fix = "give the text to the database as a parameter (?, $1), never put it together into the SQL";
+  const ends = ["' OR 1=1 -- ", "') OR 1=1 -- ", "\" OR 1=1 -- "];
+  const pair = async (request) => {
+    const answers = [];
+    for (const wrong of [false, true]) {
+      const swap = (text) => wrong ? text.replace("1=1", "1=2") : text;
+      const answer = await ask(request(swap));
+      // The app may show the text it was sent: that is no difference.
+      answers.push({ status: answer.status, body: answer.body.replace(/1(?:=|%3D|\\u003d|&#x3D;|&#61;)[12]/gi, "") });
+    }
+    return answers;
+  };
+  const names = [...new Set([...code.matchAll(/[?&](\w+)=/g), ...code.matchAll(/searchParams\.get\(\s*["'](\w+)["']/g), ...code.matchAll(/\bquery\.(\w+)/g), ...code.matchAll(/args\.get\(\s*["'](\w+)["']/g)].map((match) => match[1]))].filter((name) => !/^(?:get|all|run|prepare)$/.test(name)).slice(0, 6);
+  for (const route of routes.filter((item) => !LEAVE.test(item)).slice(0, 25)) {
+    const inPath = route.includes("{id}");
+    const asks = inPath ? ["0 OR 1=1", "0' OR '1=1"].map((text) => (swap) => ({ target: route.replace("{id}", encodeURIComponent(swap(text))).replace(/\{id\}/g, "1"), headers }))
+      : names.flatMap((name) => ends.map((end) => (swap) => ({ target: `${route}?${name}=${encodeURIComponent(swap(`zq90210${end}`))}`, headers })));
+    for (const request of asks) {
+      const [yes, no] = await pair(request);
+      if (yes.status === 200 && (no.status !== 200 || yes.body.length > no.body.length + 10)) {
+        find(`text in the address reaches the database as a command: GET ${inPath ? route.replace(/\{id\}/g, "<id>") : request((text) => text).target.split("=")[0]}`, fix);
+        break;
+      }
+    }
+  }
+  for (const route of routes.filter((item) => LOGIN.test(item) && !SIGNUP.test(item) && !LEAVE.test(item) && !item.includes("{id}")).slice(0, 2)) {
+    const names = [...new Set(["email", "username", "password", ...fields.filter((name) => /mail|user|login|pass|pin/i.test(name))])];
+    for (const end of ends.slice(0, 2)) {
+      const [yes, no] = await pair((swap) => ({ method: "POST", target: route, body: JSON.stringify(Object.fromEntries(names.map((name) => [name, swap(`zq@example.com${end}`)]))) }));
+      if (yes.status >= 200 && yes.status < 300 && no.status >= 400) {
+        find(`the login opens without a password: text typed into POST ${route} reaches the database as a command`, fix);
+        break;
+      }
+    }
+  }
+}
+
+//   returns { status: "PASS" | "FAIL" | "SKIP", detail, findings: [{ what, fix }], checks: [text], skipped: [text], tried }
 async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
   const { freePort, prepareCommand, runScript, startServer, stopServer } = require("./uca-check.cjs");
   const { env } = prepareCommand(start, dir);
@@ -173,6 +446,8 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
   const stepsText = steps && fs.existsSync(steps) ? fs.readFileSync(steps, "utf8") : "";
   const code = appFiles(dir, CODE).map((file) => fs.readFileSync(file, "utf8")).join("\n");
   const findings = [];
+  const checks = [];
+  const skipped = [];
   const find = (what, fix) => findings.some((item) => item.what === what) || findings.push({ what, fix });
   const port = /\bPORT=/.test(start) ? await freePort() : Number((/:(\d{2,5})/.exec(page) || [])[1]);
   if (!port) return { status: "SKIP", detail: "not run: no PORT= in --start and no port in --page", findings, tried: 0 };
@@ -208,7 +483,9 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
     if (!await launch()) return { status: "SKIP", detail: "not run: the app did not start in a copy of its folder", findings, tried };
 
     // 1. Read everything a stranger can read.
-    const routes = routesIn(code);
+    const bare = routesIn(code);
+    const mounts = mountsIn(code);
+    const routes = [...new Set([...bare, ...mounts.flatMap((prefix) => bare.filter((route) => route !== "/" && !mounts.some((item) => route === item || route.startsWith(`${item}/`))).map((route) => `${prefix}${route}`))])].slice(0, 90);
     const ids = new Set(["1"]);
     const fill = (route) => /\{id\}/.test(route) ? [...ids].slice(0, 3).map((id) => route.replace(/\{id\}/g, id)) : [route];
     const answers = new Map();
@@ -218,7 +495,7 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
       for (const match of answer.body.matchAll(/"id"\s*:\s*"?([\w-]{1,40})"?/g)) ids.add(match[1]);
     }
     const closed = [...answers].filter(([target, answer]) => /^40[13]$/.test(String(answer.status)) && !LOGIN.test(target)).map(([target]) => target);
-    const loginRoute = routes.filter((route) => LOGIN.test(route) && !LEAVE.test(route) && !route.includes("{id}"));
+    const loginRoute = routes.filter((route) => LOGIN.test(route) && !LEAVE.test(route) && !SIGNUP.test(route) && !route.includes("{id}"));
     const hasLogin = closed.length > 0 || loginRoute.length > 0;
     const personal = personalIn(stepsText);
     const digits = (text) => text.replace(/[^\d]/g, "");
@@ -256,17 +533,28 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
 
     // 4. The session: made-up cookies, and what the cookie lets a script or another site do.
     const password = (Object.entries(env).find(([name]) => /PASS|PIN\b/i.test(name)) || [])[1];
-    const loginBody = (value) => JSON.stringify(Object.fromEntries([...new Set(["password", ...fields.filter((name) => /pass|pin|code/i.test(name))])].map((name) => [name, value])));
+    const identifiers = [...new Set(["email", "username", ...fields.filter((name) => /mail|user|login|handle|phone/i.test(name) && !/pass|pin|code/i.test(name))])];
+    const pwFields = [...new Set(["password", ...fields.filter((name) => /pass|pin|code/i.test(name))])];
+    const loginBody = (value, form = false) => {
+      const pairs = [...identifiers.map((name) => [name, /mail/i.test(name) ? "uca-nobody@example.com" : "uca-nobody"]), ...pwFields.map((name) => [name, String(value)])];
+      return form ? new URLSearchParams(pairs).toString() : JSON.stringify(Object.fromEntries(pairs));
+    };
+    // A login answer only counts as the login itself when it is a 401, or a redirect to a failed-login page. A plain 400
+    // or 403 that never changes means the request was turned away before any password was checked (wrong shape, no token).
+    const answersLogin = (reply) => /^401$/.test(String(reply.status)) || (/^30\d$/.test(String(reply.status)) && LOGIN.test(reply.location) && /\b(?:bad|fail|error|invalid|wrong|retry|msg)\b/i.test(reply.location));
     let signIn = null;
+    let turnedAway = null;
     for (const target of loginRoute) {
-      const wrong = await ask({ method: "POST", target, body: loginBody("wrong-90210") });
-      if (/^4(?:00|01|03|22)$/.test(String(wrong.status))) {
-        signIn = { target, status: wrong.status };
-        break;
+      for (const form of [false, true]) {
+        const wrong = await ask({ method: "POST", target, body: loginBody("wrong-90210", form), form });
+        if (answersLogin(wrong)) { signIn = { target, status: wrong.status, form }; break; }
+        if (/^4\d\d$/.test(String(wrong.status))) turnedAway = wrong.status;
       }
+      if (signIn) break;
     }
+    if (loginRoute.length && !signIn && turnedAway) skipped.push(`guessing the owner's password (the login turned the probe away with ${turnedAway}, before any password was checked)`);
     if (signIn && password) {
-      const good = await ask({ method: "POST", target: signIn.target, body: loginBody(password) });
+      const good = await ask({ method: "POST", target: signIn.target, body: loginBody(password, signIn.form), form: signIn.form });
       const cookie = good.cookies[0];
       if (cookie) {
         const [name, value] = cookie.split(";")[0].split(/=(.*)/s);
@@ -278,6 +566,15 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
         }
       }
     }
+
+    // 4b. People with accounts of their own, and what is written in the code or sent to the database.
+    for (const name of secretsIn(code)) find(`the login secret ${name} has a value written in the code: whoever reads it can log in as anyone`, "read it from .env only; without one, make a long random value at the first start and keep it out of git");
+    for (const name of publicValues(dir)) find(`${name} in .env still has the value that .env.example shows to everyone`, "put a long random value of your own in .env, and leave it empty in .env.example");
+    const session = {};
+    await usersAgainstEachOther({ ask, code, routes, verbs, fields, answers, find, check: (text) => checks.push(text), skipped, session });
+    await databaseText({ ask, code, routes, fields, headers: {}, find });
+    if (session.enterHeaders) await databaseText({ ask, code, routes, fields, headers: session.enterHeaders, find });
+    if (signIn && !password && !routes.some((route) => SIGNUP.test(route))) skipped.push("the owner's own login (no password in the start command)");
 
     // 5. Requests that stop the server. It is started again after each stop, so one round names them all.
     const writes = routes.filter((route) => !LEAVE.test(route)).flatMap((route) => fill(route).slice(0, 1)).slice(0, 20);
@@ -293,6 +590,7 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
     ];
     const stops = new Map();
     for (const request of odd) {
+      if (Date.now() - began > limit) skipped.push("the rest of the odd requests (out of time)");
       if (Date.now() - began > limit || stops.size >= 4) break;
       const answer = await ask(request, false);
       if (/\n\s+at .+:\d+:\d+/.test(answer.body.replace(/<br\s*\/?>\s*(?:&nbsp;|\s)*/gi, "\n    "))) find("an error answer shows the inside of the code (a stack trace)", "answer an error with a short message; write the details to the server's log only");
@@ -312,13 +610,13 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
       let refused = false;
       const from = Date.now();
       for (let count = 0; count < WRONG_TRIES && !refused; count += 1) {
-        const { status } = await ask({ method: "POST", target: signIn.target, body: loginBody(`wrong-${count}`) });
+        const { status } = await ask({ method: "POST", target: signIn.target, body: loginBody(`wrong-${count}`, signIn.form), form: signIn.form });
         refused = status !== signIn.status;
       }
       if (!refused && Date.now() - from < WRONG_TRIES * 400) find(`${WRONG_TRIES} wrong passwords in a row, and the login still answers each one`, "after about 10 wrong tries from one address, answer 429 for some minutes; count only the wrong ones");
       // The same computer has a second address to come from (not on a Mac: there the request gets no answer and says nothing).
       if (refused && password) {
-        const owner = await ask({ method: "POST", target: signIn.target, body: loginBody(password), from: "127.0.0.2" });
+        const owner = await ask({ method: "POST", target: signIn.target, body: loginBody(password, signIn.form), form: signIn.form, from: "127.0.0.2" });
         if (/^4/.test(String(owner.status))) find("a stranger's wrong passwords lock the owner out too: the right password from another address is refused", "count the wrong tries per address (req.socket.remoteAddress, or the one your proxy gives), not in one number for everybody");
       }
     }
@@ -350,11 +648,12 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
     await stopServer(server && server.child);
     removeCopy(copy);
   }
-  if (findings.length) return { status: "FAIL", detail: `${findings.length} way${findings.length > 1 ? "s" : ""} in, found in a copy of the app. Fix each, and keep a test that sends the same request`, findings, tried };
-  return { status: "PASS", detail: `${tried} attacks from a fixed list tried on a copy, none got through (not proof that the app is safe)`, findings, tried };
+  const left = skipped.length ? `. Not tried: ${skipped.join("; ")}` : "";
+  if (findings.length) return { status: "FAIL", detail: `${findings.length} way${findings.length > 1 ? "s" : ""} in, found in a copy of the app. Fix each, and keep a test that sends the same request${left}`, findings, checks, skipped, tried };
+  return { status: "PASS", detail: `${tried} attacks from a fixed list tried on a copy, none got through (not proof that the app is safe)${left}`, findings, checks, skipped, tried };
 }
 
-const lines = (result) => result.findings.map(({ what, fix }) => `${what}. Fix: ${fix}.`);
+const lines = (result) => [...result.findings.map(({ what, fix }) => `${what}. Fix: ${fix}.`), ...(result.checks || []).map((text) => `Look at this: ${text}.`)];
 
 async function main(argv) {
   const options = { "--dir": ".", "--start": null, "--page": "/", "--steps": null };
@@ -376,4 +675,4 @@ if (require.main === module) main(process.argv.slice(2)).then((code) => process.
   process.exit(2);
 });
 
-module.exports = { attack, fieldsIn, lines, personalIn, routesIn, stepsWithCode };
+module.exports = { attack, fieldsIn, lines, personalIn, publicValues, routesIn, secretsIn, stepsWithCode };
