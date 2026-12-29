@@ -20,7 +20,7 @@ Everything beyond the [README](../README.md): options, tiers, each check, limits
    ```
 2. Pin a release if you want a fixed version. Without a tag you get the current `main`. Releases are listed in [CHANGELOG.md](../CHANGELOG.md):
    ```bash
-   npx --yes github:crazy-creator0/uca-kit#v0.5.2 init . --platform generic
+   npx --yes github:crazy-creator0/uca-kit#v0.5.3 init . --platform generic
    ```
 3. Know what it does. The installer copies files into the folder you give it, prints each one, and records a hash of each in `.uca/manifest.json`. It makes no network requests and starts no other programs. `npx` downloads the package from GitHub before the installer runs. `uninstall` removes only the files it installed and never one you edited.
 4. Know what the scripts do. Two helper scripts call read-only `git` commands to list files. The handoff guard runs only the check command you configure, and the project scanner runs a command only when you name it with `--verify`. Nothing is sent anywhere. The package has no dependencies and no install-time scripts. `tests/package-boundary.test.cjs` checks this while the code runs, not only by reading it.
@@ -193,7 +193,7 @@ The **page check** (standard and full) opens a local page the way its user would
 node scripts/uca-attack.cjs --start "PORT=3000 OWNER_PASSWORD=test-1 node server.js" --page / [--steps steps.txt]
 ```
 
-The **attack check** (standard and full) copies your app and its test data to a temporary folder, starts the copy on this computer and tries a fixed list on it: odd requests that stop the server, private files, data and owner actions without a login, made-up login cookies, cookie settings, wrong passwords in a row, and code typed into a text field. It names what got through and how to close it. It never touches your project's data or any other address, and it does not run an app whose data lives outside its folder. `uca-check --finish` runs it by itself. Nothing found means nothing on this list got through; it is not proof that an app is safe.
+The **attack check** (standard and full) copies your app and its test data to a temporary folder, starts the copy on this computer and tries a fixed list on it: odd requests that stop the server, private files, people's phones and mail addresses at any address and owner actions without a login, made-up login cookies, cookie settings, wrong passwords in a row, and code typed into a text field. It names what got through and how to close it. It never touches your project's data or any other address, and it does not run an app whose data lives outside its folder. `uca-check --finish` runs it by itself. Nothing found means nothing on this list got through; it is not proof that an app is safe.
 
 **Readiness** groups the Senior Bar checks, the audit and the wiring check into three levels: **Bronze** (safe to share), **Silver** (safe to show users), **Gold** (ready for production traffic). A level is reached when none of its checks, or those below it, fail. "Needs a human" findings are listed to confirm, not counted as failures, and checks that do not apply are left out. The percentage is checks passed out of checks that apply: a to-do list, not a measure of how ready a product is. Neither check can see problems reached through helper functions or visible only at run time, so no finding is not proof of safety. `--min` exits 1 below a level, for CI.
 

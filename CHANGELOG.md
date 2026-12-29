@@ -2,6 +2,22 @@
 
 All notable changes are listed here. The project is early-stage, and each entry states what was measured, on which models, and what was not.
 
+## 0.5.3 (2026-12-29)
+
+The attack no longer goes by the name of an address: it looks at what the answer gives away. An outside tester found the fault.
+
+Release contract
+- **Claim:** (1) `uca-attack` fails an app that gives phones or mail addresses of its users to anyone without a login, at any address, with or without a login elsewhere in the app. What decides is the answer, the app's stored data and what a visitor's pages show, not a name such as "owner". Contacts that the start page shows are public; when visitors typed them themselves, the report asks once. (2) It counts up detail addresses with numbers from the app's data, finds addresses written as `"GET /list"`, and fails a DELETE by a stranger that removes stored data, whatever it is called. (3) It asks when one user's mail address is shown to every other user, or when something a visitor typed is given out and no page shows it. **Not claimed:** that every kind of private data is found.
+- **Boundaries:** universal: node only, no host feature. Standard and max. An app that listens on this computer only is not failed for having no login.
+- **Evidence:** `benchmarks/agent-eval/v0.5.3-open-data/`, apps and answer key included: 28 apps by a helper that did not see the script, in ten languages. On the two sets it was not tuned on: 8 of 9 leaks (0.5.2: 3 of 9), 0 of 9 sound apps failed (0.5.2: 1), 4 asked about.
+- **Limits:** a home address, birth date or health note without a phone or mail address beside it does not fail the check. Without a browser a public list may be failed. One helper, small Node apps, Linux. No new builds with this version.
+- **Cost:** no rule text changed. The attack opens a browser once more, about 2 seconds, only when an open answer holds contact details.
+- **Rollback:** install `#v0.5.2`. In this repository, revert the commits of this release.
+
+uca-audit and checks
+- What ran, on this commit: `node tests/verify.cjs` (exit code checked), `node scripts/uca-pack.cjs --check`, the cost ratchet (78 of 78), `npm pack --dry-run` (147 files, version 0.5.3), and uca-audit: `node scripts/uca.cjs audit .` (0 findings in 211 files; Gold, 25 of 26, with 1 item for a person to confirm), `node scripts/uca-chain-check.cjs` (pass, 5 cards).
+- Not covered: a full hand review of every script, and the full test suite on Windows, where a few tests are known to fail (`docs/STATUS-AND-ROADMAP.md`).
+
 ## 0.5.2 (2026-12-29)
 
 Five words to call the kit, one door for its scripts, a README of one page, and `uca-security`: a red and blue fight over a copy of your app.

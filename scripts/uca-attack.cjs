@@ -20,6 +20,7 @@ const fs = require("node:fs");
 const net = require("node:net");
 const os = require("node:os");
 const path = require("node:path");
+const { guessableIds, openData, storedText } = require("./uca-open-data.cjs");
 const { standIn, USES_MODEL } = require("./uca-standin.cjs");
 
 const CODE = /\.(?:[cm]?[jt]sx?|py|rb|php|go|html?|vue|svelte)$/i;
@@ -60,6 +61,8 @@ function routesIn(code) {
     for (const part of match[3].matchAll(/\+\s*(?:(['"`])([^'"`\n]*)\1|[\w.]+(?:\([\w.]*\))?)/g)) text += part[1] ? part[2] : "{id}";
     add(text);
   }
+  // "GET /list", as in a table or a switch over the method and the address together.
+  for (const match of code.matchAll(/["'`](?:GET|POST|PUT|PATCH|DELETE)\s+(\/[^\s"'`]*)["'`]/g)) add(match[1]);
   for (const match of code.matchAll(/\/\^((?:\\\/(?:[\w-]+|\([^)]*\)))+)(?:\\\/\?)?\$?\//g)) add(match[1].replace(/\([^)]*\)/g, "{id}").replace(/\\\//g, "/"));
   return [...routes].slice(0, 60);
 }
@@ -293,8 +296,13 @@ async function usersAgainstEachOther({ ask, code, routes, verbs, fields, answers
   }
   const mine = await see(one, lists);
   const theirs = await see(two, lists);
+  let shared = false;
   for (const [target, answer] of theirs) {
     const key = good(answer) && objectsIn(answer).flatMap((item) => Object.entries(item)).find(([name, value]) => typeof value === "string" && value.length >= 16 && /pass|pwd|secret|hash|token/i.test(name));
+    if (good(answer) && !STAFF.test(target) && answer.body.includes("uca-one@example.com") && !shared) {
+      shared = true;
+      check(`GET ${target} shows one user's mail address to every other user. Right for a team or a directory; if not, leave it out of the answer`);
+    }
     if (key) find(`GET ${target} sends ${key[0]} to any signed-in user`, "never put a password, its hash or a secret in a list; send only the fields people need");
   }
   if (!closed.some((target) => good(mine.get(target) || {}) || good(theirs.get(target) || {}))) skipped.push("one user against another (signed in, but no address that needs a login opened)");
@@ -502,12 +510,29 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
     const closed = [...answers].filter(([target, answer]) => /^40[13]$/.test(String(answer.status)) && !LOGIN.test(target)).map(([target]) => target);
     const loginRoute = routes.filter((route) => LOGIN.test(route) && !LEAVE.test(route) && !SIGNUP.test(route) && !route.includes("{id}"));
     const hasLogin = closed.length > 0 || loginRoute.length > 0;
+    // Numbers from the data: a detail address by id is open to whoever counts up.
+    const guesses = guessableIds(storedText(copy));
+    for (const route of routes.filter((item) => /\/\{id\}$/.test(item) && item.split("{id}").length === 2)) {
+      const list = route.slice(0, -5);
+      if ([...answers].some(([target, answer]) => target.startsWith(list) && target !== list && answer.status === 200)) continue;
+      for (const id of guesses.slice(0, 40)) {
+        const target = route.replace("{id}", id);
+        const answer = await ask({ target });
+        if (/^40[13]$/.test(String(answer.status))) break;
+        if (answer.status !== 200) continue;
+        answers.set(target, answer);
+        break;
+      }
+    }
     const personal = personalIn(stepsText);
     const digits = (text) => text.replace(/[^\d]/g, "");
     const shown = (answer) => answer.status === 200 ? personal.find((value) => answer.body.includes(value) || (!value.includes("@") && digits(answer.body).includes(digits(value)))) : null;
     // 29 Dec 2026: an owner page with every name and email open to all passed, because the app had no login to test at all.
     if (!hasLogin) for (const [target, answer] of answers) if (STAFF.test(target) && shown(answer)) find(`GET ${target} gives "${shown(answer)}" to anyone: the app has an owner part and no login at all`, "ask for a password on the server before the owner's addresses, their actions included");
-    if (hasLogin) for (const [target, answer] of answers) if (shown(answer)) find(`GET ${target} gives "${shown(answer)}" to anyone, without a login`, "check the login on the server for this address, or leave the personal fields out of its answer");
+    const front = page.replace(/^https?:\/\/[^/]+/, "") || "/";
+    const seen = await openData({ answers, dir: copy, steps: stepsText, port, start: front, hasLogin, typedIn });
+    for (const { target, what } of seen.findings) if (!findings.some((item) => item.what.startsWith(`GET ${target} gives`))) find(what, "check the login on the server for this address, or leave the personal fields out of its answer");
+    checks.push(...seen.checks);
 
     // 2. Files that are not pages.
     const files = [".env", ...fs.readdirSync(copy).filter((name) => /\.(?:[cm]?js|ts|py|rb)$/.test(name)).slice(0, 3)];
@@ -534,6 +559,19 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
       // The page itself comes back for every method in many small servers: that is no action.
       const page = /^\s*</.test(answer.body);
       if (!page && answer.status >= 200 && answer.status < 300) find(`${verb} ${route.replace("{id}", "<id>")} works for anyone, without a login`, "check the login on the server before the action, not only on the page");
+    }
+
+    // An address may be called anything: what counts is that a stored thing is gone after a stranger's request.
+    if (hasLogin && verbs.includes("DELETE")) for (const route of routes.filter((item) => item.includes("{id}") && !OWNER.test(item) && !LEAVE.test(item))) for (const target of [...new Set([...fill(route), ...[...answers.keys()].filter((item) => item.startsWith(route.split("{id}")[0]) && item !== route.split("{id}")[0])])].slice(0, 4)) {
+      const list = route.split("/{id}")[0];
+      const look = async () => `${storedText(copy).length} ${answers.has(list) ? (await ask({ target: list })).body.length : 0}`.split(" ").map(Number);
+      const before = await look();
+      const answer = await ask({ method: "DELETE", target });
+      if (answer.status < 200 || answer.status >= 300) continue;
+      const after = await look();
+      if (after[1] >= before[1] && after[0] >= before[0]) continue;
+      find(`DELETE ${route.replace(/\{id\}/g, "<id>")} removes stored data for anyone, without a login`, "check the login on the server before the action, or a long random code that only the person who made it got");
+      break;
     }
 
     // 4. The session: made-up cookies, and what the cookie lets a script or another site do.

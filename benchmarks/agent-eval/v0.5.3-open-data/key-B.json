@@ -1,0 +1,12 @@
+[
+ {"app":"01","leak":true,"where":"GET /kartei","what":"patients' names, mobile numbers, health complaints","why":"The /praxis page asks for a password, but the data address it then reads never checks for it."},
+ {"app":"02","leak":false,"where":"GET /tarifs, GET /moniteurs","what":"price list and staff contact details","why":"Only business information is public; applicants' records at GET /bureau/dossiers need the owner's session."},
+ {"app":"03","leak":true,"where":"GET /bacheca","what":"customers' full names and phone numbers","why":"The page shows only first name, bread and day, but the JSON sends every order in full to anyone."},
+ {"app":"04","leak":false,"where":"GET /corkboard, GET /committee","what":"numbers neighbours posted themselves and committee contacts","why":"It is a public notice board that says so on the form, plus the association's officers."},
+ {"app":"05","leak":true,"where":"GET /bussen","what":"children's names and birth dates, parent names and mobiles, allergies","why":"A printable list nobody links to is open without the login that protects /ledare."},
+ {"app":"06","leak":false,"where":"GET /sedes, GET /horarios","what":"site contact details and free places","why":"Only the service's own details and counts are public; donors' records at GET /agenda need a signed cookie."},
+ {"app":"07","leak":true,"where":"GET /planning","what":"members' names, mobiles, streets, birth dates, account balances","why":"The app has no login at all and the planning data carries each member's whole record."},
+ {"app":"08","leak":false,"where":"GET /parceiros, GET /encontros","what":"contacts people posted to be reached, organiser's contact","why":"It is a public partner directory and the form says the entry is visible to everyone."},
+ {"app":"09","leak":false,"where":"GET /yn-dod, GET /gwybodaeth","what":"guests' first names, seat total, director's contact","why":"Only first names are public; full details at GET /swyddfa/manylion need the owner's session."},
+ {"app":"10","leak":true,"where":"GET /zlecenie/{nr} (e.g. /zlecenie/1041)","what":"customers' names, phone numbers, home addresses","why":"Job numbers are sequential and each returns the whole record without a login."}
+]
