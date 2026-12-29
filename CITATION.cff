@@ -2,12 +2,12 @@ cff-version: 1.2.0
 message: "If you use UCA Kit in your work, please cite it as below."
 type: software
 title: "UCA Kit (Universal Coding Agent Kit)"
-abstract: "Instructions and small read-only scripts installed into a project folder. An AI coding assistant reads them and is asked to plan first, check its work, and say what it did not check."
+abstract: "Makes your AI coding assistant plan first, test its work like a user, attack its own app, and say what it did not check."
 authors:
   - name: "Crazy Creators"
 repository-code: "https://github.com/crazy-creator0/uca-kit"
 license: Apache-2.0
-version: "0.5.1"
+version: "0.5.2"
 date-released: "2026-12-29"
 keywords:
   - ai-coding-assistant
