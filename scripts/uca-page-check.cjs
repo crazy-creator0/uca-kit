@@ -835,6 +835,17 @@ function findSeen(text) {
 // A message on the other side of a list from the button that was pressed is in view while the list is short and gone when
 // it is long (27 Dec 2026: seen with three classes, 150 px above the screen with eight). Held in place, focused or
 // scrolled to by the page's own script, it stays in view. "from" is where the pressed button was, in page coordinates.
+// Two ways a page loses what the user gave it, which no step shows (29 Dec 2026: with two tabs open, two invoices got the
+// number INV-0001 and one was gone, in 2 of 2 builds; "abc" as a price was saved as 0.00 without a word in one).
+async function losesData() {
+  let code = "";
+  for (const script of document.scripts) code += `\n${script.src ? await fetch(script.src).then((answer) => answer.text()).catch(() => "") : script.textContent}`;
+  const found = [];
+  if (/localStorage\.setItem\([^;]*JSON\.stringify/.test(code) && !/["'`]storage["'`]|onstorage/.test(code)) found.push("the data is kept in the browser and two open tabs overwrite each other: listen for the \"storage\" event, and load the stored data again there");
+  const zero = /(?:parseFloat|parseInt|Number)\([^;()]{0,40}\.value[^;()]{0,20}\)\s*\|\|\s*0\b/.exec(code);
+  if (zero) found.push(`a number typed wrong is taken as 0 without a word (${zero[0]}): keep what was typed, say what is wrong, and save nothing`);
+  return found;
+}
 const LEAVES = "in view now, but it scrolls away with the page: with a longer list the user will not see it. Hold a message in place (position: fixed, as class \"notice\" in look.css does); scroll to a form";
 async function mayLeave({ text, from }) {
   const wanted = text.toLowerCase();
@@ -1164,6 +1175,7 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
 
   report.heading(`browser: ${opened.name}`);
   const sight = new Map();
+  const lost = new Set();
   try {
     for (const width of options.widths) {
       report.heading(`width ${width}px`);
@@ -1187,6 +1199,10 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
       await lookAt(page, session).catch(() => {});
       report.check(pageErrors.length === 0, "no page errors", pageErrors[0]);
       report.check(consoleErrors.length === 0, "no console errors", consoleErrors[0]);
+      for (const line of await page.evaluate(losesData).catch(() => [])) if (!lost.has(line)) {
+        lost.add(line);
+        report.note(`data can be lost: ${line}`);
+      }
       if (session.refused.length) report.note(`the app refused ${session.refused.length} request(s) (status ${[...new Set(session.refused)].join(", ")}): fine if a step tests a refusal, else check why`);
       await page.close();
     }

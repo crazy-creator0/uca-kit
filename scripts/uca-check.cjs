@@ -638,7 +638,7 @@ async function round(options, root) {
         const summary = (tail(result.output, 1)[0] || "passed").replace(/\.$/, "");
         add("page", "PASS", `${found ? `${pageOption} (found by itself), ` : ""}${summary}${browser ? ` in ${browser}` : ""}${options.steps ? "" : "; layout only: the user's steps need --steps"}`, [
           ...(stepsFile.onlyLooks ? ["the steps only look at the page: nothing is clicked, typed or uploaded, so the main task is not proved"] : []),
-          ...tail(result.output, 200).filter((line) => /^note\s.*it scrolls away with the page/.test(line)).map((line) => line.replace(/^note\s+/, "Change this: "))
+          ...tail(result.output, 200).filter((line) => /^note\s+(?:data can be lost: |.*it scrolls away with the page)/.test(line)).map((line) => line.replace(/^note\s+/, "Change this: "))
         ], run);
       }
       else if (result.code === 2) {
