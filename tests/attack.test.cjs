@@ -251,3 +251,19 @@ test("what the steps typed: contact details to look for, names to replace with c
   assert.deepEqual(typed.map((item) => item.field), ["#name"]);
   assert.equal(text, "type #name <img src onerror=console.error(90210)>\ntype #password secret word\nexpect seen <img src onerror=console.error(90210)>\n");
 });
+
+test("a server that serves one visitor at a time is stopped by a half-sent request; node:http is not", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-held-"));
+  const one = `const net = require("node:net"); const queue = []; let busy = false;
+const next = () => { const socket = queue.shift(); if (!socket) { busy = false; return; } busy = true; let text = ""; let over = false;
+  const end = () => { if (!over) { over = true; next(); } };
+  socket.on("close", end); socket.on("error", end);
+  socket.on("data", (chunk) => { text += chunk; if (text.includes("\\r\\n\\r\\n")) socket.end("HTTP/1.1 200 OK\\r\\nContent-Length: 2\\r\\nConnection: close\\r\\n\\r\\nok"); }); socket.resume(); };
+net.createServer((socket) => { socket.on("error", () => {}); socket.pause(); queue.push(socket); if (!busy) next(); }).listen(process.env.PORT);`;
+  fs.writeFileSync(path.join(dir, "server.js"), one);
+  const held = await attack({ dir, start: "PORT=3000 node server.js" });
+  assert.match(held.findings.map((item) => item.what).join("\n"), /half-sent request, held open/);
+  fs.writeFileSync(path.join(dir, "server.js"), 'require("node:http").createServer((q, r) => { q.on("error", () => {}); r.end("ok"); }).listen(process.env.PORT);');
+  const fine = await attack({ dir, start: "PORT=3000 node server.js" });
+  assert.equal(fine.findings.length, 0, JSON.stringify(fine.findings));
+});
