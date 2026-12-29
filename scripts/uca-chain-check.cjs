@@ -246,6 +246,14 @@ function needsLook(projectRoot, planText) {
   return !walk(projectRoot).some((file) => /\.(html|css|jsx|tsx|vue|svelte)$/.test(file));
 }
 
+// The one command of the check round, printed with the approved plan: on 29 Dec 2026 both booking builds opened --help for it.
+function roundCommand(projectRoot, planText) {
+  if (!fs.existsSync(path.join(projectRoot, "scripts", "uca-check.cjs")) || fs.existsSync(path.join(projectRoot, ".uca", "chain", "runs.md"))) return "";
+  const decided = pickedText(decidedOf(planText));
+  if (/\bserver\.\w+|\b(express|fastify|flask|django|fastapi)\b|\bhttp server\b/i.test(decided)) return 'node scripts/uca-check.cjs --start "rm -f .uca-workspace/check.db*; PORT=3000 <its data file>=.uca-workspace/check.db <its other settings> <start command>" --page / --steps .uca-workspace/steps.txt --ui --finish';
+  return /\.html\b/i.test(decided) ? "node scripts/uca-check.cjs --page <page>.html --steps .uca-workspace/steps.txt --ui" : "";
+}
+
 function lastRun(runs, test) {
   return runs.filter(test).pop();
 }
@@ -400,6 +408,8 @@ function main(argv = process.argv.slice(2)) {
   if (result.ok) {
     console.log("All cards and handoffs have their fields and sections.");
     if (fs.existsSync(planPath) && needsLook(path.resolve(dir), fs.readFileSync(planPath, "utf8"))) console.log(`After "go ahead", before the first page (not when the user has a brand): ${LOOK_COMMAND}`);
+    const round = fs.existsSync(planPath) && roundCommand(path.resolve(dir), fs.readFileSync(planPath, "utf8"));
+    if (round) console.log(`When everything is written, the whole check round, one command: ${round}`);
   } else {
     for (const problem of result.problems) console.log(`- ${problem}`);
     if (result.problems.length > 1) console.log("Fix all of them in one edit, then run this once more.");

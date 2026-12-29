@@ -25,7 +25,8 @@
 //                                   an animation a script draws itself is not moved, and the report says so)
 //   motion reduce                  (the page asks for reduced motion from here on, then reloads)
 //
-// Built in, at each width: page errors, console errors, horizontal overflow, images without alt, form controls
+// Built in, at each width: text that cannot be read against what is behind it, "Invalid Date", "NaN", "undefined" or
+// "[object Object]" on the page, fields lying on each other, page errors, console errors, horizontal overflow, images without alt, form controls
 // and buttons without a name, and a note when a clicked button keeps keyboard focus (Space or Enter would press
 // it again, a common pause or restart bug in games).
 //
@@ -660,6 +661,93 @@ function pageFacts() {
   };
 }
 
+// What a person sees at once and no step asks: words nearly the color of what is behind them, a value the code failed to
+// make, fields lying on each other (29 Dec 2026: five of 13 known faults in 12 finished apps were of these kinds, and the
+// steps of all of them had passed). Returns short lines; the only page text in them is a label of up to 30 characters.
+function sightFacts() {
+  const found = [];
+  const parse = (color) => {
+    const parts = (/^rgba?\(([^)]+)\)$/.exec(color) || [])[1];
+    if (!parts) return null;
+    const [r, g, b, a = 1] = parts.split(/[\s,/]+/).filter(Boolean).map(Number);
+    return { r, g, b, a };
+  };
+  const light = ({ r, g, b }) => [r, g, b].map((value) => value / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+  const name = (element) => {
+    const text = (element.innerText || element.value || "").replace(/\s+/g, " ").trim().slice(0, 30);
+    return element.id ? `#${element.id}` : text ? `"${text}"` : element.getAttribute("name") ? `[name=${element.getAttribute("name")}]` : element.tagName.toLowerCase();
+  };
+  const shown = (element) => {
+    for (let at = element; at; at = at.parentElement) {
+      const style = getComputedStyle(at);
+      if (Number(style.opacity) < 0.6 || style.visibility === "hidden" || style.clipPath !== "none" || (style.clip && style.clip !== "auto")) return false;
+    }
+    const box = element.getBoundingClientRect();
+    return box.width > 8 && box.height > 8;
+  };
+  // The color behind an element, or null when a picture, a gradient or a see-through layer makes it a guess.
+  const behind = (element) => {
+    for (let at = element; at; at = at.parentElement) {
+      const style = getComputedStyle(at);
+      if (style.backgroundImage !== "none" || style.backdropFilter && style.backdropFilter !== "none" || style.mixBlendMode !== "normal") return null;
+      const color = parse(style.backgroundColor);
+      if (!color) return null;
+      if (color.a === 1) return color;
+      if (color.a > 0 || (at !== document.body && /absolute|fixed/.test(style.position))) return null;
+    }
+    return { r: 255, g: 255, b: 255 };
+  };
+  const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const seen = new Set();
+  while (words.nextNode()) {
+    const text = words.currentNode.textContent.trim();
+    const element = words.currentNode.parentElement;
+    if (!text || !element || element.closest("script, style, template, noscript, svg, [aria-hidden=true]") || !element.getClientRects().length) continue;
+    const broken = element.closest("pre, code, textarea, option, [contenteditable]") ? null : /\bInvalid Date\b|\[object Object\]|(?<![\w-])(?:NaN|undefined)(?![\w-])/.exec(text);
+    if (broken && shown(element)) found.push({ kind: "broken", what: broken[0], where: name(element) });
+    if (seen.has(element) || !/[\p{L}\p{N}]/u.test(text)) continue;
+    seen.add(element);
+    if (element.closest(":disabled, [aria-disabled=true]") || !shown(element)) continue;
+    const style = getComputedStyle(element);
+    const ink = parse(style.color);
+    const ground = behind(element);
+    if (!ink || ink.a < 1 || !ground || style.textShadow !== "none" || style.webkitTextFillColor !== style.color) continue;
+    const [high, low] = [light(ink), light(ground)].sort((a, b) => b - a);
+    const ratio = (high + 0.05) / (low + 0.05);
+    if (ratio < 2) found.push({ kind: "faint", where: name(element), ratio: ratio.toFixed(1) });
+  }
+  const fields = [...document.querySelectorAll("input:not([type=hidden]):not([type=radio]):not([type=checkbox]):not([type=range]), select, textarea, button")].filter(shown);
+  // Placed on purpose (a clear button inside a search box, a dialog over the page) is not lying on each other by mistake.
+  const placed = (element) => {
+    for (let at = element; at && at !== document.body; at = at.parentElement) if (/absolute|fixed|sticky/.test(getComputedStyle(at).position) || at.tagName === "DIALOG") return at;
+    return null;
+  };
+  for (let first = 0; first < fields.length; first += 1) for (let second = first + 1; second < fields.length; second += 1) {
+    const [a, b] = [fields[first].getBoundingClientRect(), fields[second].getBoundingClientRect()];
+    const wide = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    const high = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (wide < 4 || high < 4 || fields[first].contains(fields[second]) || placed(fields[first]) !== placed(fields[second])) continue;
+    found.push({ kind: "overlap", where: name(fields[first]), other: name(fields[second]) });
+  }
+  return found;
+}
+const SIGHT = {
+  broken: "the page shows no broken value",
+  faint: "all text can be read against what is behind it",
+  overlap: "no field lies on another"
+};
+const sightLine = (item) => (item.kind === "broken" ? `${item.where} shows ${item.what}` : item.kind === "faint" ? `${item.where} is nearly the color behind it, contrast ${item.ratio}` : `${item.where} and ${item.other}`);
+// Looked at again after a moment, so a color on its way to another one is not taken for the final one.
+async function lookAt(page, session) {
+  const known = session.sight;
+  if (!known) return;
+  const where = `${new URL(page.url()).pathname} at ${page.viewportSize().width}px`;
+  const fresh = (items) => items.filter((item) => !known.has(`${item.kind} ${sightLine(item)}`));
+  if (!fresh(await page.evaluate(sightFacts)).length) return;
+  await page.waitForTimeout(400);
+  for (const item of fresh(await page.evaluate(sightFacts))) known.set(`${item.kind} ${sightLine(item)}`, { ...item, page: where });
+}
+
 // Sets every animation the page declares to the same moment and pauses it there: CSS animations and transitions and
 // Web Animations through getAnimations(), SVG <animate> through the SVG clock. Returns counts, never page text.
 function seekAnimations(ms) {
@@ -984,7 +1072,9 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
       const why = lost ? await whyNot(page, step).catch(() => "") : "";
       report.fail(where, why || message);
     }
+    if (/^(click|open|device|reload|press|upload)$/.test(step.kind)) await lookAt(page, session).catch(() => {});
   }
+  await lookAt(page, session).catch(() => {});
   for (const [name, opened] of devices) if (name !== "main") await opened.context().close().catch(() => {});
 }
 
@@ -1061,11 +1151,12 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
   }
 
   report.heading(`browser: ${opened.name}`);
+  const sight = new Map();
   try {
     for (const width of options.widths) {
       report.heading(`width ${width}px`);
       const page = await browser.newPage({ viewport: { width, height: 800 } });
-      const session = { browser, url: target.url, cwd, answer: "", pageErrors: [], consoleErrors: [], refused: [] };
+      const session = { sight, browser, url: target.url, cwd, answer: "", pageErrors: [], consoleErrors: [], refused: [] };
       const { pageErrors, consoleErrors } = session;
       watchPage(page, session);
       try {
@@ -1081,10 +1172,15 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
       else report.check(facts.overflow === 0, "no horizontal overflow", `${facts.overflow}px wider than the window`);
       report.check(facts.imagesWithoutAlt === 0, "every image has alt", `${facts.imagesWithoutAlt} without alt`);
       report.check(facts.unnamed === 0, "every control has a name", `${facts.unnamed} without a label or text`);
+      await lookAt(page, session).catch(() => {});
       report.check(pageErrors.length === 0, "no page errors", pageErrors[0]);
       report.check(consoleErrors.length === 0, "no console errors", consoleErrors[0]);
       if (session.refused.length) report.note(`the app refused ${session.refused.length} request(s) (status ${[...new Set(session.refused)].join(", ")}): fine if a step tests a refusal, else check why`);
       await page.close();
+    }
+    for (const [kind, text] of Object.entries(SIGHT)) {
+      const items = [...sight.values()].filter((item) => item.kind === kind);
+      if (items.length) report.fail(text, items.slice(0, 4).map((item) => `${sightLine(item)} on ${item.page}`).join("; ") + (items.length > 4 ? `; and ${items.length - 4} more` : ""));
     }
   } finally {
     await browser.close();

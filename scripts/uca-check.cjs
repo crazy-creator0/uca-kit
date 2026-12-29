@@ -388,12 +388,24 @@ async function firstStart(dir, startText) {
   }
 }
 
+// The requirements the plan holds now. A change the user asked for starts the counts again: on 28 Dec 2026 a build could
+// not check the last fix of a new feature, because failed rounds from before the change filled the cap.
+function wantedNow(root) {
+  const chain = chainRoot(root);
+  const finish = chain && loadFinish();
+  return finish ? [...finish.requirements(fs.readFileSync(path.join(chain, ".uca", "chain", "plan.md"), "utf8")).keys()].join(" ") : "";
+}
 function readState(root) {
+  let state = {};
   try {
-    return JSON.parse(fs.readFileSync(path.join(root, STATE_FILE), "utf8"));
+    state = JSON.parse(fs.readFileSync(path.join(root, STATE_FILE), "utf8"));
   } catch {
-    return {};
+    // No round yet.
   }
+  const wanted = wantedNow(root);
+  const before = new Set((state._wanted || "").split(" "));
+  if (state._wanted && wanted.split(" ").some((id) => !before.has(id))) state = {};
+  return { ...state, ...(wanted ? { _wanted: wanted } : {}) };
 }
 
 // Counts failed rounds per check; a check that fails in two rounds in a row is written to next.md once.
@@ -635,8 +647,13 @@ async function round(options, root) {
       }
       else if (result.code === 3) add("page", "FAIL", "the page could not be opened; check it by reading the code instead", tail(result.output, 3), run);
       else {
-        const failures = tail(result.output, 200).filter((line) => /^FAIL\b/.test(line));
-        add("page", "FAIL", result.timedOut ? `stopped after ${Math.round(limit / 1000)} s: the page or a step does not finish` : failures.length ? failures[0].replace(/^FAIL\s+/, "") : `exit ${result.code}`, [...failures.slice(1, 8), ...tail(result.output, 1)], run);
+        // An error of the page or the app itself is the cause, the steps that then miss something are what follows: it
+        // comes first, with what the app printed (29 Dec 2026: a build started its own server to see "Uncaught TypeError").
+        const all = tail(result.output, 200).filter((line) => /^FAIL\b/.test(line));
+        const cause = (line) => /^FAIL\s+no (page|console) errors/.test(line);
+        const failures = [...all.filter(cause), ...all.filter((line) => !cause(line))];
+        const said = server ? tail(server.log.join(""), 40).filter((line) => /error|exception|^\s+at /i.test(line) && !/Warning/.test(line)).slice(0, 3) : [];
+        add("page", "FAIL", result.timedOut ? `stopped after ${Math.round(limit / 1000)} s: the page or a step does not finish` : failures.length ? failures[0].replace(/^FAIL\s+/, "") : `exit ${result.code}`, [...said.map((line) => `the app printed: ${line.trim().slice(0, 160)}`), ...failures.slice(1, 8), ...tail(result.output, 1)], run);
         results[results.length - 1].failures = Number((/, (\d+) failed,/.exec(result.output) || [])[1]) || 0;
       }
     } else if (options.page && server) add("page", "SKIP", "the app did not start");
@@ -701,7 +718,7 @@ async function closeRound(chain, finish, written, finishing, passed) {
   if (finishing && finish) for (const line of finish.shortFiles(chain || process.cwd(), written)) console.log(line);
   const verdicts = chain && finish ? finish.draftChecks(chain) : null;
   if (verdicts && verdicts.length) console.log(`.uca/chain/checks.md written: ${verdicts.join(", ")}. Add a line only for what no step can show.`);
-  if (!chain || !finishing) return;
+  if (!chain || !(finishing || passed)) return;
   const report = await runScript("uca-chain-check.cjs", [chain, "--built"], chain);
   if (report) console.log(report.output.trim().split(/\r?\n/).slice(1).join("\n"));
   if (passed && report && report.code === 0) console.log("Nothing more to open or run: this is all that checks.md, next.md, PROJECT.md and readiness say. Correct only what is wrong above, then write the closing message.");

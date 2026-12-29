@@ -117,12 +117,12 @@ test("every new-build path waits for go ahead after the plan", () => {
 // chose the stack alone, left a local server running, and put every quiz answer in the first option.
 test("the plan asks for approval with stack options; servers are stopped; answers vary", () => {
   const small = read(".agents/workflows/new-project/small.md");
-  assert.match(small, /the stack: 2 or 3 that fit, one line each on the trade-off, your pick first/);
+  assert.match(small, /one line "Stack: <pick> instead of <the others that fit>; trade-off: \.\.\.; switch when \.\.\."/);
   assert.match(small, /End with "Is this plan OK\?" and at most 3 questions, each with options and your recommended answer first \(in the tool's question popup if it has one, else numbered\)/);
   assert.match(small, /Stop any server or watcher you started before you report\./);
   assert.match(small, /options shuffled each time they are shown/);
   const plan = read(".agents/workflows/new-project/plan.md");
-  assert.match(plan, /the stack: 2 or 3 that fit, each with its trade-off and cost, your pick first/);
+  assert.match(plan, /one line "Stack: <pick> instead of <the others that fit>; trade-off and cost: \.\.\.; switch when \.\.\."/);
   assert.match(plan, /End with "Is this plan OK\?"/);
   assert.match(read(".agents/workflows/new-project/intake.md"), /A complete spec \(goal, features, stack, data\) gets one plan approval/);
   for (const tier of ["lite", "standard", "full"]) assert.match(read(`.agents/${tier}/CORE.md`), /files, build order with each part's R…, check\)/, tier);
@@ -186,7 +186,7 @@ test("plan.md: each build part names the R it builds, and an R in no part is nam
 
 test("both plan paths save plan.md and run the check before the plan is shown; the full path writes no separate architecture file", () => {
   const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
-  const save = /Before you show it, write it word for word to `\.uca\/chain\/plan\.md` under `## Decided`, `## Open` \(your questions\), `## Evidence` \(where each requirement came from\) and `## Next`, and run `node scripts\/uca-chain-check\.cjs` when installed; fix what it names once, then show it\. On "go ahead", move the answers into Decided\./;
+  const save = /Before you show it, write it word for word to `\.uca\/chain\/plan\.md` under `## Decided`, `## Open` \(your questions\), `## Evidence` \(where each requirement came from\) and `## Next`, and run `node scripts\/uca-chain-check\.cjs` when installed; fix what it names once, then show it\. On "go ahead", add the answers to Decided along with your first files; no second plan check\./;
   assert.match(read(".agents/workflows/new-project/plan.md"), save);
   assert.match(read(".agents/workflows/new-project/small.md"), save);
   // 10 Dec sandbox: Haiku wrote architecture.md in 0 of 4 runs and every plan already held its content, so the step was cut.
@@ -349,7 +349,7 @@ test("a change after go ahead is written into plan.md, and an R dropped from the
   const dropped = plan.replace("(changed 15 Dec)", "(dropped by the user 15 Dec)");
   assert.deepEqual(checkChecks("checks.md", checks.replace("R3 waitlist | page check | PASS\n", ""), dropped).problems, []);
   assert.deepEqual(checkChecks("checks.md", checks, dropped).problems, []);
-  for (const file of [".agents/workflows/new-project/steps.md", ".agents/workflows/new-project/small.md", ".agents/packs/new-app.md", ".agents/packs/small-build.md"]) assert.match(read(file), /A change after "go ahead": add or edit its R in `plan\.md`, marked "\(changed\)"; rebuild its part, add its steps to the same steps file and check once\./, file);
+  for (const file of [".agents/workflows/new-project/steps.md", ".agents/workflows/new-project/small.md", ".agents/packs/new-app.md", ".agents/packs/small-build.md"]) assert.match(read(file), /A change after "go ahead": add or edit its R in `plan\.md`, marked "\(changed\)"; send all its edits, tests and steps \(same steps file\) in one reply and check once\./, file);
   assert.match(read(".agents/cards/conductor.md"), /then edit that R in `plan\.md`, marked "\(changed\)", and rebuild only its part; its steps join the same steps file/);
 });
 
@@ -483,4 +483,24 @@ test("a plan for a form others send says what happens when the same person sends
   assert.equal(asked(plan("Students book a class", "- A duplicate email in one class is refused\n")), 0);
   assert.equal(asked(plan("Students book a class", "- The waitlist has the same name and contact form\n")), 1);
   for (const wants of ["Track the books I read", "See payments in date order", "Import my bank CSV"]) assert.equal(asked(plan(wants)), 0, wants);
+});
+
+// 29 Dec 2026: four of four Haiku builds wrote a stack line the plan check refused, two of two booking builds opened --help.
+test("the stack line the plan asks for passes the plan check, and a good plan gets the round command to run", () => {
+  const { checkPlan } = require("../scripts/uca-chain-check.cjs");
+  const plan = (stack, files) => `## Decided\nR1 students read the timetable on their phones\n${stack}\nFiles: ${files}\nLook: mat #7a9e7e, cork #c98b4b, linen #f4efe6\nChecks: a step per R\n## Open\n- none\n## Evidence\nR1: the user's words\n## Next\n- build\n`;
+  const line = "Stack: Node http instead of Express; trade-off and cost: one process, free; switch when there are two servers";
+  assert.deepEqual(checkPlan("plan.md", plan(line, "server.js, public/index.html")).problems, []);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "uca-chain-round-"));
+  fs.mkdirSync(path.join(root, ".uca", "chain"), { recursive: true });
+  fs.mkdirSync(path.join(root, "scripts"));
+  fs.writeFileSync(path.join(root, "scripts", "uca-check.cjs"), "");
+  const said = (text) => {
+    fs.writeFileSync(path.join(root, ".uca", "chain", "plan.md"), text);
+    return spawnSync(process.execPath, [path.join(__dirname, "..", "scripts", "uca-chain-check.cjs"), root], { encoding: "utf8" }).stdout;
+  };
+  assert.match(said(plan(line, "server.js, public/index.html")), /one command: node scripts\/uca-check\.cjs --start ".*--page \/ --steps .* --ui --finish/);
+  assert.match(said(plan("Stack: one HTML file instead of a Node server; switch when two devices need it", "index.html")), /one command: node scripts\/uca-check\.cjs --page <page>\.html/);
+  fs.writeFileSync(path.join(root, ".uca", "chain", "runs.md"), "# Runs\n");
+  assert.doesNotMatch(said(plan(line, "server.js, public/index.html")), /one command/, "said once, before the first round");
 });
