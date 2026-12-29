@@ -152,7 +152,9 @@ function checkPlan(name, text) {
   }
   // Only the pick can need a stand-in, not "over a cloud database" or "switch to Supabase later".
   const picked = pickedText(decided).split(/\r?\n/).filter((line) => !/^\W*(later|not planned|out)\b/i.test(line)).join("\n");
-  if (OUTSIDE.test(picked) && !/\b(local|stand-in|stand in|offline|on this computer|fallback)\b/i.test(decided)) problems.push(`${name}: an outside service needs a local stand-in so the main task works with no account`);
+  // "Not hosted on the internet" names no service (29 Dec 2026: refused three times in one build).
+  const used = picked.replace(/\b(?:no|not|never|without|none)\b[^.,;:()\n]*/gi, "");
+  if (OUTSIDE.test(used) && !/\b(local|stand-in|stand in|offline|on this computer|fallback)\b/i.test(decided)) problems.push(`${name}: an outside service needs a local stand-in so the main task works with no account`);
   // A plan with a server names its files, so the build can be held to them (10 Dec: 2 of 5 saved plans dropped the list).
   const namesFiles = /^\W*files\b/im.test(decided) || new Set(decided.match(/[\w./-]+\.(?:m?js|cjs|jsx|tsx?|html|css|py)\b/g)).size >= 3;
   if (/\b(server|http|express|api)\b/i.test(stack) && !namesFiles) problems.push(`${name}: a plan with a server lists the files you will create (a "Files:" line)`);
@@ -244,14 +246,6 @@ const LOOK_COMMAND = `node scripts/uca-look.cjs --name "<product>" --things "<th
 function needsLook(projectRoot, planText) {
   if (!/\.html\b|\bhtml (page|file)/i.test(decidedOf(planText)) || !fs.existsSync(path.join(projectRoot, "scripts", "uca-look.cjs"))) return false;
   return !walk(projectRoot).some((file) => /\.(html|css|jsx|tsx|vue|svelte)$/.test(file));
-}
-
-// The one command of the check round, printed with the approved plan: on 29 Dec 2026 both booking builds opened --help for it.
-function roundCommand(projectRoot, planText) {
-  if (!fs.existsSync(path.join(projectRoot, "scripts", "uca-check.cjs")) || fs.existsSync(path.join(projectRoot, ".uca", "chain", "runs.md"))) return "";
-  const decided = pickedText(decidedOf(planText));
-  if (/\bserver\.\w+|\b(express|fastify|flask|django|fastapi)\b|\bhttp server\b/i.test(decided)) return 'node scripts/uca-check.cjs --start "rm -f .uca-workspace/check.db*; PORT=3000 <its data file>=.uca-workspace/check.db <its other settings> <start command>" --page / --steps .uca-workspace/steps.txt --ui --finish';
-  return /\.html\b/i.test(decided) ? "node scripts/uca-check.cjs --page <page>.html --steps .uca-workspace/steps.txt --ui" : "";
 }
 
 function lastRun(runs, test) {
@@ -408,8 +402,6 @@ function main(argv = process.argv.slice(2)) {
   if (result.ok) {
     console.log("All cards and handoffs have their fields and sections.");
     if (fs.existsSync(planPath) && needsLook(path.resolve(dir), fs.readFileSync(planPath, "utf8"))) console.log(`After "go ahead", before the first page (not when the user has a brand): ${LOOK_COMMAND}`);
-    const round = fs.existsSync(planPath) && roundCommand(path.resolve(dir), fs.readFileSync(planPath, "utf8"));
-    if (round) console.log(`When everything is written, the whole check round, one command: ${round}`);
   } else {
     for (const problem of result.problems) console.log(`- ${problem}`);
     if (result.problems.length > 1) console.log("Fix all of them in one edit, then run this once more.");

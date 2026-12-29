@@ -718,7 +718,7 @@ async function closeRound(chain, finish, written, finishing, passed) {
   if (finishing && finish) for (const line of finish.shortFiles(chain || process.cwd(), written)) console.log(line);
   const verdicts = chain && finish ? finish.draftChecks(chain) : null;
   if (verdicts && verdicts.length) console.log(`.uca/chain/checks.md written: ${verdicts.join(", ")}. Add a line only for what no step can show.`);
-  if (!chain || !(finishing || passed)) return;
+  if (!chain || !finishing) return;
   const report = await runScript("uca-chain-check.cjs", [chain, "--built"], chain);
   if (report) console.log(report.output.trim().split(/\r?\n/).slice(1).join("\n"));
   if (passed && report && report.code === 0) console.log("Nothing more to open or run: this is all that checks.md, next.md, PROJECT.md and readiness say. Correct only what is wrong above, then write the closing message.");

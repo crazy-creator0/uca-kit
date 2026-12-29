@@ -108,6 +108,15 @@ test("a login lock that also shuts the owner out is a finding", { skip: process.
   assert.deepEqual(result.findings.map((item) => /lock the owner out too/.test(item.what)), [true], JSON.stringify(result));
 });
 
+test("an owner part with people's details and no login at all is a finding; a list for everyone without one is not", async () => {
+  const noLogin = (address) => SAFE.replace(' && !inside', ' && false').replace(/\n    if \(url\.pathname === "\/api\/owner\/login"\) \{[\s\S]*?\n    \}/, "").replace("/api/owner/list", address);
+  const open = await attack(app(noLogin("/api/owner/list"), "textContent"));
+  assert.equal(open.status, "FAIL");
+  assert.match(open.findings.map((item) => item.what).join("\n"), /\/api\/owner\/list gives .* no login at all/);
+  const family = await attack(app(noLogin("/api/list"), "textContent"));
+  assert.doesNotMatch(family.findings.map((item) => item.what).join("\n"), /no login at all/);
+});
+
 test("an app whose data is outside its folder is not attacked", async () => {
   const dir = folder({ "server.js": OPEN });
   for (const start of [`PORT=3000 DB_PATH=${path.join(os.tmpdir(), "real.db")} node server.js`, "PORT=3000 DATABASE_URL=postgres://db.example/shop node server.js"]) {
@@ -125,6 +134,9 @@ test("addresses and fields come from the code, whichever way it writes them", ()
 
 test("what the steps typed: contact details to look for, names to replace with code", () => {
   assert.deepEqual(personalIn("type #name Asha\ntype #phone 98765 43210\ntype #mail a@b.co\ntype #spots 12\n"), ["98765 43210", "a@b.co"]);
+  // A selector with spaces, and a class's date, which is for everyone.
+  assert.deepEqual(personalIn('type .book input[name=mail] a@b.co\ntype [placeholder="Your phone"] 98765 43210\ntype #add input[name=date] 2027-03-06\n'), ["a@b.co", "98765 43210"]);
+  assert.deepEqual(stepsWithCode("type .book input[name=name] Zoë Ångström\n").typed.map((item) => [item.field, item.value]), [[".book input[name=name]", "Zoë Ångström"]]);
   const { typed, text } = stepsWithCode("type #name Asha\ntype #password secret word\nexpect seen Asha\n");
   assert.deepEqual(typed.map((item) => item.field), ["#name"]);
   assert.equal(text, "type #name <img src onerror=console.error(90210)>\ntype #password secret word\nexpect seen <img src onerror=console.error(90210)>\n");
