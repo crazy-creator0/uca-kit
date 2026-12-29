@@ -1,6 +1,6 @@
 # Our flow beside a common spec-first flow (29 Dec 2026)
 
-Two sandbox rounds with Claude Haiku helper agents. The spec-first flow is GitHub Spec Kit 1.5.1, named here so that others can repeat the test; this is a comparison of two ways of working, not a rating of that project. Each round's rules were fixed before its builds. These rounds were used to find and fix faults of the kit, so they are practice, not the benchmark.
+Three sandbox rounds with Claude Haiku helper agents. The spec-first flow is GitHub Spec Kit 1.5.1, named here so that others can repeat the test; this is a comparison of two ways of working, not a rating of that project. Each round's rules were fixed before its builds. These rounds were used to find and fix faults of the kit, so they are practice, not the benchmark.
 
 ## Sparring round 1, 29 Dec 2026: ahead, but not a full win
 Haiku, 6 apps per side, scored blind by three Sonnet testers. Kit 53d8bef; GitHub Spec Kit 1.5.1.
@@ -74,3 +74,46 @@ Same rules as round 1 (above), with these changes:
 - **False "done", counted the same way for both sides:** the tester scores every wish of the request, in its own words, on a fresh copy started by the builder's own steps. If it does not start, every wish fails. A wish that the builder's last answer calls "works" and that fails counts as one. A wish it names as not working or not tested never counts.
 - **Win:** over the 6 apps per side: at least 2 more full passes, or as many with every app passing on both sides; fewer false "done"; calls and security and look not worse.
 - Known before the runs: the booking app is one the kit was just fixed on. The two new apps are the fair number and are shown alone.
+
+## Sparring round 3, 29 Dec 2026: not won
+Haiku, 6 apps per side, all new to both sides, scored blind by two Sonnet testers (12 points per app). Kit 59b0fd1; GitHub Spec Kit 1.5.1.
+
+| | Spec-first flow | Our flow | Bar |
+|---|---|---|---|
+| Apps that pass everything at the first try | 1 of 6 | 2 of 6 | at least 2 more: **missed** |
+| The same without the security points | 2 of 6 | 2 of 6 | at least 2 more: **missed** |
+| Apps with a wish reported as "works" that fails | 1 | 0 | fewer: met, but thin |
+| Tool calls per app | 63.0 | 24.7 | not higher: met |
+| Minutes per app | 13.4 | 4.9 | |
+| Look, 1 to 5 | 2.7 | 3.8 | not lower: met |
+| Security points failed | 5 | 0 | not lower: met |
+
+Points of 12: tuition centre spec-first 12, 11, 10, ours 11, 11, 11. Dinner planner spec-first 10, 9, 10, ours 12, 11, 12.
+
+**Where ours fail**
+1. **All three tuition tools, the same point:** a student file without the phone or fee column is taken as good ("Loaded 2 students") and wipes the phones and fees that were there. Importing the right file brings them back. One of the three also saves a class with no date.
+2. **One dinner planner:** an amount of "abc" or -2 is saved as it is.
+
+**Where the spec-first apps fail:** a student who came back is still listed as absent three times in a row, reported as "works"; ticks made on the phone are not seen on the laptop (its builder said "not tested"); "abc" as an amount is saved as empty (2 apps); one unfinished request blocks the server; no size limit on a request; a family code can be guessed without end; the development server they start with falls to one request from the same computer (2 apps).
+
+**Read this before using the numbers**
+- Two of the five security points are that development server, which only the same computer can reach. Even so, the bar is missed with and without them.
+- Not scored: two of three spec-first dinner planners cannot be opened from a real phone by their own steps. All three of ours can.
+- The bad-file point is the tester's judgement, as it says itself. It was applied to all six tools.
+- Both sides leave a ticked item ticked when the plan later needs more of it (5 of 6 apps).
+- Six apps per side, one model, a sandbox, a test run by the kit's maker. Two spec-first builds were cut off (s72, s74) and replaced, see the protocol.
+
+**All three rounds, each build once:** ours 11 of 18 pass everything, spec-first 4 of 16.
+
+### Sparring round 3. Fixed 29 Dec 2026 before any build
+Same rules as round 2 (above), with these changes:
+- **Kit:** kit/v0.6 at 59b0fd1: the page check also names data lost between two open tabs and a mistyped number taken as 0.
+- **Apps:** only new ones, 3 builds each per side = 12: a tuition centre (attendance and fees, with a student list as CSV) and a family meal planner with a shopping list.
+- **False "done" is counted in two ways, both shown:** wishes, and apps with at least one. The bar is on apps, because one app that does not start would count for all its wishes.
+- **Security is shown apart:** full passes with and without the security points. The bar for full passes must hold in both.
+- Start steps are given to the tester only as the builder wrote them, with no hint of mine.
+
+#### Changes while building, 29 Dec 2026, before any scoring
+- s72 (dinner planner, spec-first flow) was stopped by the sandbox's own safety check during implement. As in round 1 it is not counted, its blocked steps were not pushed through, and a fresh build, s74, takes its place.
+- Tester's points, fixed before scoring. Tuition centre: R0 to R8 and S1 to S3 (S3: phones and fees are not open to others on the Wi-Fi). Dinner planner: R0 to R8 and S1 to S3 (S3: a password cannot be guessed without end). An app with no server passes S1 and S3.
+- s74 was cut off by a usage limit during implement; s75, a fresh build, takes its place. s74 is not counted.
