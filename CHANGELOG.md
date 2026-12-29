@@ -2,6 +2,22 @@
 
 All notable changes are listed here. The project is early-stage, and each entry states what was measured, on which models, and what was not.
 
+## 0.6.0 (2026-12-29)
+
+A finished page is now checked for what a person would see at once: text in the color of its ground, "Invalid Date" or "undefined" on the page, and fields on top of each other. The attack check now finds an owner page that is open to everyone because the app has no login at all. Two larger ideas lost their tests and are not in this release: a review by the model itself, and a cost cut. **The kit costs the same as 0.5.0.**
+
+Release contract
+- **Claim:** (1) `uca-page-check` fails a page with text that cannot be read (contrast below 2 to 1), with "Invalid Date", "NaN", "undefined" or "[object Object]" on it, or with fields lying on each other. (2) `uca-attack` reports an owner, admin or staff address that gives typed contact details to anyone in an app without a login; and it reads contact details in the steps when the selector holds spaces, which it missed before. (3) A failed page check names the script error and the app's own output first. (4) A requirement added by the user starts the count of failed rounds again. (5) The plan text gives the stack line in the form its check reads, and the start command that reads `.env`; the plan check no longer takes "not hosted on the internet" for an outside service. **Not claimed:** fewer calls, or better looks.
+- **Boundaries:** universal: node scripts and instruction text, no host feature and no host name. Standard and max; lite is unchanged.
+- **Evidence:** `benchmarks/agent-eval/v0.6-review-and-cost/`. (1) on 13 saved apps: 5 of 5 known faults of these kinds found, no false alarm. (2) on the 5 server apps of the cost test: the open owner page found, nothing reported in the other four. (5) the plan check passed at the first try in 3 of 4 builds, 0 of 4 before. Fixture tests for each.
+- **Limits:** **the cost bar was missed:** 26.75 tool calls against 26.5, bar 21.2. First-try passes 3 of 4 on both sides; look 3.1 against 3.25. (1) and (2) were tested on saved apps, some of which showed the fault first; no new builds were made with the final version, and none of it ran on Windows. (2) needs an address that names the owner's part, such as `/api/owner/...`. In one of four builds the model never ran the finish, and then no check of the kit helps.
+- **Cost:** standard small build 4,353 tokens (4,350), max 4,501 (4,498). Standard new app 6,562 (6,544), max 6,710 (6,692). Lite and always-on unchanged. Reasons in `tests/cost-baseline.json`.
+- **Rollback:** install `#v0.5.0`. In this repository, revert the commits of 29 Dec 2026 and rebuild the packs with `node scripts/uca-pack.cjs`.
+
+uca-audit and checks
+- What ran, on this commit: `node tests/verify.cjs` (exit code checked), `node scripts/uca-pack.cjs --check` (packs up to date), the cost ratchet (73 of 73, every number with its reason), `npm pack --dry-run` (138 files, version 0.6.0), and uca-audit: `node scripts/uca-readiness.cjs .` (Gold, 25 of 26, with 1 item for a person to confirm), `node scripts/uca-audit-check.cjs .` (0 findings in 203 files), `node scripts/uca-wiring-check.cjs .` (one item for a person: the redirect page `demo/docs/index.html` has no link to it, by design), `node scripts/uca-chain-check.cjs` (pass, 5 cards).
+- Not covered: a full hand review of every script, and the full test suite on Windows, where a few tests are known to fail (`docs/STATUS-AND-ROADMAP.md`).
+
 ## 0.5.0 (2026-12-28)
 
 Before a build is called done, the kit now attacks a copy of it. One request without a login could stop 7 of 9 booking apps that Claude Haiku had built with the kit. In a Windows run scored blind, 0 of 3 new apps could be stopped that way, against 2 of 3 from 0.4.1; guessing passwords was stopped in 3 of 3, against 1 of 3; tool calls did not rise. This is a short fixed list, not proof that an app is safe. The bar for normal use was missed: 2 of 3 apps passed every requirement at the first try.
