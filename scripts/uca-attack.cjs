@@ -20,6 +20,7 @@ const fs = require("node:fs");
 const net = require("node:net");
 const os = require("node:os");
 const path = require("node:path");
+const { standIn, USES_MODEL } = require("./uca-standin.cjs");
 
 const CODE = /\.(?:[cm]?[jt]sx?|py|rb|php|go|html?|vue|svelte)$/i;
 const LEFT_OUT = /^(?:node_modules|\.git|\.agents|\.claude|\.opencode|\.uca|\.next|dist|coverage)$/;
@@ -29,7 +30,7 @@ const LEAVE = /log-?out|sign-?out/i;
 const OWNER = /owner|admin|manage|staff|cancel|delete|remove/i;
 const SIGNUP = /sign-?up|register|registration|create-?account/i;
 const STAFF = /\/(?:owner|admin|staff)\b/i;
-const OUTSIDE = /DATABASE|MONGO|REDIS|SUPABASE|FIREBASE|STRIPE|SMTP|MAIL|TWILIO|^PG|^DB_/i;
+const OUTSIDE = /_API_KEY$|^HF_TOKEN$|DATABASE|MONGO|REDIS|SUPABASE|FIREBASE|STRIPE|SMTP|MAIL|TWILIO|^PG|^DB_/i;
 const TRUST = /^(?:role|roles|is_?(?:admin|owner|staff|manager)|admin|permissions?|privileges?)$/i;
 const HIDDEN = /^(?:password|passwd|pass_?hash|password_?hash|hashed_?password|hash|salt)$/i;
 const AMOUNT = /qty|quantity|count|amount|price|total|cost|seats?|spots|number|stock|capacity/i;
@@ -173,6 +174,9 @@ function send(port, { method = "GET", target = "/", headers = {}, body = null, c
     });
   });
 }
+
+// An app that uses an AI model gets a stand-in on this computer: no request and no cost reaches the real one.
+const modelIn = (dir) => USES_MODEL.test(appFiles(dir, /\.(?:[cm]?[jt]sx?|py|rb|php|go)$|^package\.json$/i).map((file) => fs.readFileSync(file, "utf8")).join("\n"));
 
 // The app's folder with its test data, without what the kit, git and the packages put there. Packages are linked.
 function copyApp(dir) {
@@ -453,7 +457,8 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
   if (!port) return { status: "SKIP", detail: "not run: no PORT= in --start and no port in --page", findings, tried: 0 };
   const address = `http://localhost:${port}${page.replace(/^https?:\/\/[^/]+/, "") || "/"}`;
   // The data of the last check stays: that is what must not leak. Only the page run below clears it.
-  const clean = start.replace(/\bPORT=\S+/, `PORT=${port}`);
+  const model = /\bPORT=/.test(start) && modelIn(dir) ? await standIn() : null;
+  const clean = start.replace(/\bPORT=\S+/, `PORT=${port}${model ? ` ${model.settings}` : ""}`);
   const keep = clean.replace(/^\s*(?:rm\s[^;&]+(?:;|&&)\s*)+/, "");
 
   const copy = copyApp(dir);
@@ -646,6 +651,7 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
   } finally {
     Object.assign(process.env, kept);
     await stopServer(server && server.child);
+    if (model) await model.close();
     removeCopy(copy);
   }
   const left = skipped.length ? `. Not tried: ${skipped.join("; ")}` : "";
@@ -687,4 +693,4 @@ if (require.main === module) main(process.argv.slice(2)).then((code) => process.
   process.exit(2);
 });
 
-module.exports = { attack, copyApp, fieldsIn, lines, OUTSIDE, personalIn, publicValues, removeCopy, routesIn, secretsIn, send, stepsWithCode, writeReport };
+module.exports = { attack, copyApp, fieldsIn, lines, modelIn, OUTSIDE, personalIn, publicValues, removeCopy, routesIn, secretsIn, send, stepsWithCode, writeReport };

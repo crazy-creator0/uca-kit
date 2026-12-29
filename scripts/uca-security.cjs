@@ -19,7 +19,12 @@
 //   };
 // ask({ method, target, headers, body, form }) sends one request to the copy and gives { status, body, cookies, location };
 // status 0 is no answer. together([request, ...]) sends them at once. file("data/app.db") reads a file of the copy.
-// A file with only "use" is an objection of the tester: this must still work after the fix.
+// An app with an AI model talks to a stand-in that always obeys the attacker (scripts/uca-standin.cjs says how to order it);
+// seen() gives everything the app sent to its model, one text for each request.
+// trap.url is the attacker's own address, on this computer; trap.hits() lists what the app sent there.
+// A file with only "use" is an objection of the tester: this must still work after the fix. With
+// "async before({ ask })" beside it, that part runs on the old app first, then the fix is laid over the same saved data and
+// use({ ask, given }) gets what "before" returned: does an old account still log in, does an old order still open?
 //
 // Exit codes: 0 done, 1 something is open, broken or refused, 2 usage error or not run.
 
@@ -27,12 +32,13 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
-const { attack, copyApp, lines, OUTSIDE, removeCopy, send, writeReport } = require("./uca-attack.cjs");
+const { attack, copyApp, lines, modelIn, OUTSIDE, removeCopy, send, writeReport } = require("./uca-attack.cjs");
+const { standIn } = require("./uca-standin.cjs");
 
 const POINTS = { critical: 100, high: 50, medium: 20 };
 const NOT_SOURCE = /^(?:node_modules|\.git|\.agents|\.claude|\.opencode|\.uca|\.uca-workspace|\.next|dist|coverage)$/;
 const DATA_FOLDER = /(?:^|\/)(?:data|var|db|storage|uploads|tmp)\//i;
-const LANDS = /\.(?:[cm]?[jt]sx?|py|rb|php|go|html?|css|vue|svelte|sql|ejs|hbs|pug)$|(?:^|\/)(?:package(?:-lock)?|tsconfig)\.json$|(?:^|\/)\.env\.example$|(?:^|\/)(?:lang|langs|languages?|i18n|locales?|messages)\/.*\.json$/i;
+const LANDS = /\.(?:[cm]?[jt]sx?|py|rb|php|go|html?|css|vue|svelte|sql|ejs|hbs|pug)$|(?:^|\/)(?:package(?:-lock)?|tsconfig)\.json$|(?:^|\/)\.(?:env\.example|gitignore)$|(?:^|\/)(?:lang|langs|languages?|i18n|locales?|messages)\/.*\.json$/i;
 const TOUCHES_LOGIN = /passw|session|cookie|token|log-?in|sign-?in|auth/i;
 const TOUCHES_DATA = /CREATE\s+TABLE|ALTER\s+TABLE|DROP\s+TABLE|migrat/i;
 const PROOF_MS = 30000;
@@ -108,20 +114,24 @@ async function withoutOutside(run) {
 }
 
 // Runs one part of a proof against a fresh copy, so no proof can spoil the next one.
+// "first" runs on the app before the fix; then the fixed files are laid over the same copy, so its saved data is the old one.
 // "clear" also runs the "rm" in front of the start command, which empties the test data of the copy.
 const portsTaken = new Set();
-async function onCopy({ dir, start, page = "/" }, part, clear = false) {
+async function onCopy({ dir, start, page = "/" }, part, { clear = false, first = null, fixed = null } = {}) {
   const { freePort, startServer, stopServer } = require("./uca-check.cjs");
   let port = await freePort();
   while (portsTaken.has(port)) port = await freePort();
   portsTaken.add(port); // Side by side, two copies on one port would judge the wrong app.
-  const mine = start.replace(/\bPORT=\S+/, `PORT=${port}`);
+  const model = await standIn();
+  const mine = start.replace(/\bPORT=\S+/, `PORT=${port}${modelIn(dir) ? ` ${model.settings}` : ""}`);
+  const { seen, trap } = model;
   const command = clear ? mine : mine.replace(/^\s*(?:rm\s[^;&]+(?:;|&&)\s*)+/, "");
   const copy = copyApp(dir);
   let server = null;
   let timer = null;
   try {
-    server = await startServer(command, copy, `http://localhost:${port}${page.replace(/^https?:\/\/[^/]+/, "") || "/"}`, 10000);
+    const address = `http://localhost:${port}${page.replace(/^https?:\/\/[^/]+/, "") || "/"}`;
+    server = await startServer(command, copy, address, 10000);
     if (!server.ok) return { error: "the app did not start" };
     const ask = (request) => send(port, typeof request === "string" ? { target: request } : { ...request, body: request.body && typeof request.body === "object" ? JSON.stringify(request.body) : request.body ?? null });
     const together = (requests) => Promise.all(requests.map(ask));
@@ -131,14 +141,24 @@ async function onCopy({ dir, start, page = "/" }, part, clear = false) {
       return fs.readFileSync(full);
     };
     const late = new Promise((_, fail) => {
-      timer = setTimeout(() => fail(new Error(`no end within ${PROOF_MS / 1000} seconds`)), PROOF_MS);
+      timer = setTimeout(() => fail(new Error(`no end within ${PROOF_MS / 1000} seconds`)), clear ? PROOF_MS * 3 : PROOF_MS);
     });
-    return { value: await Promise.race([part({ ask, together, file, url: server.url, copy }), late]) };
+    late.catch(() => {});
+    let given;
+    if (first) {
+      given = await Promise.race([first({ ask, together, file, seen, trap }), late]);
+      await stopServer(server.child);
+      if (fixed) for (const name of changes(dir, fixed).files) fs.cpSync(path.join(fixed, name), path.join(copy, name));
+      server = await startServer(command, copy, address, 10000);
+      if (!server.ok) return { error: "the app did not start again with the data it had saved" };
+    }
+    return { value: await Promise.race([part({ ask, together, file, seen, trap, given, url: server.url, copy }), late]) };
   } catch (error) {
     return { error: error.message };
   } finally {
     clearTimeout(timer);
     await stopServer(server && server.child);
+    await model.close();
     removeCopy(copy);
   }
 }
@@ -163,10 +183,10 @@ function loadProof(file) {
 //   refused: does not count (it did not get in, or its normal use fails before any fix)   open / closed   broke: normal use lost
 async function judgeProof(name, loaded, before, after) {
   if (loaded.error) return { name, what: name, verdict: "refused", why: loaded.error };
-  const { what, level, attack: enter, use } = loaded.proof;
+  const { what, level, attack: enter, use, before: first = null } = loaded.proof;
   const said = (result) => result.error || (typeof result.value === "string" ? result.value : JSON.stringify(result.value) ?? "nothing").slice(0, 160);
   const item = (verdict, why, more = {}) => ({ name, what, level, tester: !enter, verdict, why, ...more });
-  const works = await onCopy(before, use);
+  const works = await onCopy(before, use, { first });
   if (works.value !== true) return item("refused", `its normal use does not work on the app as it is: ${said(works)}`);
   let proof = "";
   if (enter) {
@@ -175,7 +195,7 @@ async function judgeProof(name, loaded, before, after) {
     proof = said(got);
   }
   if (!after) return item(enter ? "open" : "holds", proof);
-  const still = await onCopy(after, use);
+  const still = await (first ? onCopy(before, use, { first, fixed: after.dir }) : onCopy(after, use));
   if (still.value !== true) return item("broke", `the normal use beside it stopped working: ${said(still)}`);
   if (!enter) return item("holds", "");
   const again = await onCopy(after, enter);
@@ -198,14 +218,25 @@ async function referee(before, fixed) {
   };
 }
 
-// The user's own steps in a browser, on a copy. Returns null when it passed, else why not.
+// The user's own steps in a browser, on a copy. Returns { failed: [lines] }, or { error } when nothing was tried.
 async function normalUse(app, steps) {
   const { runScript } = require("./uca-check.cjs");
-  const result = await onCopy(app, ({ url, copy }) => runScript("uca-page-check.cjs", [url, "--steps", steps], copy, 60000), true);
-  if (result.error) return result.error;
-  if (!result.value) return "the page check gave no answer";
-  const failed = (result.value.output.match(/^.*\bFAIL\b.*$/m) || [])[0];
-  return result.value.status === 0 ? null : (failed || result.value.output.trim().split("\n").pop() || "the page check failed").slice(0, 200);
+  const result = await onCopy(app, ({ url, copy }) => runScript("uca-page-check.cjs", [url, "--steps", steps], copy, 60000), { clear: true });
+  if (result.error || !result.value) return { error: result.error || "the page check is not installed" };
+  const { code, output } = result.value;
+  if (code > 1) return { error: output.trim().split("\n").pop() || "the page check did not run" };
+  return { failed: [...new Set((output.match(/^FAIL\b.*$/gm) || []).map((line) => line.replace(/\s+/g, " ").slice(0, 200)))] };
+}
+
+// What failed before the fix already (a missing label, say) is not blue's: only a new failure is a break.
+async function compareUse(before, after, steps) {
+  const [old, now] = await Promise.all([normalUse(before, steps), normalUse(after, steps)]);
+  if (old.error) return { skipped: old.error };
+  if (now.error) return { broke: now.error };
+  const blank = (line) => line.replace(/\d+/g, "#");
+  const known = new Set(old.failed.map(blank));
+  const fresh = now.failed.filter((line) => !known.has(blank(line)));
+  return fresh.length ? { broke: fresh.join("; ") } : { same: true };
 }
 
 function begin({ dir, start, page, steps }) {
@@ -250,23 +281,21 @@ async function judge(dir) {
       proofs[index] = await judgeProof(names[index], loadProof(path.join(home, "proofs", names[index])), before, after);
     }
   };
-  const browser = async () => {
-    const now = after && war.steps ? await normalUse(after, war.steps) : null;
-    if (!now) return null;
-    return await normalUse(before, war.steps) ? { skipped: "the normal-use steps fail on the app as it is too, so they judge nothing" } : { broke: now };
-  };
   const [script, use] = await withoutOutside(() => Promise.all([
     after ? referee(found, { ...after, steps: war.steps }) : { closed: [], open: found.findings, broke: [] },
-    browser(), worker(), worker(), worker(),
+    after ? (war.steps ? compareUse(before, after, war.steps) : { skipped: "no --steps file was given" }) : null, worker(), worker(), worker(),
   ]));
   const by = (verdict) => proofs.filter((item) => item.verdict === verdict);
   const sum = (items) => items.reduce((total, item) => total + (POINTS[item.level] || 0), 0);
   const attacks = proofs.filter((item) => !item.tester);
+  // A complaint of the tester that is still true: blue mends it, or the user accepts it as the price of the fix.
+  const price = by("broke").filter((item) => item.tester).map((item) => item.what);
   const broken = by("broke").length + script.broke.length + (use && use.broke ? 1 : 0);
   const out = {
     fixed: Boolean(after), proofs, script: { closed: script.closed, open: script.open, broke: script.broke }, use, change,
-    big: after ? bigReasons(dir, blue, change) : [],
-    clean: Boolean(after) && !broken && !by("open").length && !script.open.length,
+    price,
+    big: after ? [...bigReasons(dir, blue, change), ...price.map((what) => `no longer true after it: ${what}`)] : [],
+    clean: Boolean(after) && broken === price.length && !by("open").length && !script.open.length,
     points: { red: sum(attacks.filter((item) => item.verdict !== "refused")) - 50 * attacks.filter((item) => item.verdict === "refused").length, blue: sum(by("closed")) - 50 * broken },
     judged: prints(blue),
   };
@@ -325,10 +354,10 @@ function report(out) {
   const show = { open: "OPEN", broke: "BROKE", closed: "closed", refused: "not counted", holds: "holds" };
   const rows = out.proofs.map((item) => `  ${show[item.verdict]}: ${item.name}: ${item.what}${item.why ? ` (${item.why})` : ""}`);
   for (const verdict of ["closed", "open", "broke"]) rows.push(...out.script[verdict].map((item) => `  ${show[verdict]}: script: ${item.what}`));
-  if (out.use) rows.push(out.use.broke ? `  BROKE: normal use: ${out.use.broke}` : `  not tried: ${out.use.skipped}`);
+  if (out.use && !out.use.same) rows.push(out.use.broke ? `  BROKE: normal use in the browser: ${out.use.broke}` : `  NOT TRIED: normal use in the browser (${out.use.skipped})`);
   if (out.change.left.length) rows.push(`  not part of the fix (data or other files): ${out.change.left.join(", ")}`);
   if (out.big.length) rows.push(`  BIG FIX: ${out.big.join("; ")}. Argue it first, then ask the user.`);
-  const state = !out.fixed ? "Blue has changed nothing yet." : out.clean ? 'Clean: every proven way in is closed and normal use works. Next: "land".' : "Not clean: blue goes on in the copy.";
+  const state = !out.fixed ? "Blue has changed nothing yet." : out.clean ? `Clean: every proven way in is closed and the normal use beside each still works${out.use && out.use.same ? ", in the browser too" : ""}. ${out.price.length ? `But the tester is right about ${out.price.length}: mend each first; only what the hole itself was made of may stay, as a question to the user.` : 'Next: "land".'}` : "Not clean: blue goes on in the copy.";
   return [`Referee: red ${out.points.red}, blue ${out.points.blue}. ${state}`, ...rows].join("\n");
 }
 
