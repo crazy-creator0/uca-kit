@@ -177,7 +177,7 @@ function send(port, { method = "GET", target = "/", headers = {}, body = null, c
 // The app's folder with its test data, without what the kit, git and the packages put there. Packages are linked.
 function copyApp(dir) {
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), "uca-attack-"));
-  for (const name of fs.readdirSync(dir)) if (!LEFT_OUT.test(name) && name !== ".env") fs.cpSync(path.join(dir, name), path.join(copy, name), { recursive: true });
+  for (const name of fs.readdirSync(dir)) if (!LEFT_OUT.test(name) && name !== ".env") fs.cpSync(path.join(dir, name), path.join(copy, name), { recursive: true, filter: (from) => from !== path.join(dir, ".uca-workspace", "security") });
   if (fs.existsSync(path.join(dir, "node_modules"))) fs.symlinkSync(path.join(dir, "node_modules"), path.join(copy, "node_modules"), "junction");
   return copy;
 }
@@ -687,4 +687,4 @@ if (require.main === module) main(process.argv.slice(2)).then((code) => process.
   process.exit(2);
 });
 
-module.exports = { attack, fieldsIn, lines, personalIn, publicValues, routesIn, secretsIn, stepsWithCode, writeReport };
+module.exports = { attack, copyApp, fieldsIn, lines, OUTSIDE, personalIn, publicValues, removeCopy, routesIn, secretsIn, send, stepsWithCode, writeReport };
