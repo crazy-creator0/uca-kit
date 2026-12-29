@@ -117,6 +117,22 @@ test("an owner part with people's details and no login at all is a finding; a li
   assert.doesNotMatch(family.findings.map((item) => item.what).join("\n"), /no login at all/);
 });
 
+test("a password sent in a header with every request is guessed too", async () => {
+  const server = (locks) => `const http = require("node:http"); let wrong = 0;
+http.createServer((req, res) => {
+  const send = (code, value) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(value)); };
+  if (req.url !== "/api/owner/list") return send(404, {});
+  if (${locks} && wrong >= 10) return send(429, {});
+  if (req.headers["x-owner-passcode"] !== process.env.OWNER_PASSWORD) { wrong += 1; return send(401, {}); }
+  send(200, []);
+}).listen(process.env.PORT);`;
+  const guessed = /wrong passwords in a row in the header x-owner-passcode/;
+  const open = await attack(app(server(false), "textContent"));
+  assert.match(open.findings.map((item) => item.what).join("\n"), guessed);
+  const locked = await attack(app(server(true), "textContent"));
+  assert.doesNotMatch(locked.findings.map((item) => item.what).join("\n"), guessed);
+});
+
 test("an app whose data is outside its folder is not attacked", async () => {
   const dir = folder({ "server.js": OPEN });
   for (const start of [`PORT=3000 DB_PATH=${path.join(os.tmpdir(), "real.db")} node server.js`, "PORT=3000 DATABASE_URL=postgres://db.example/shop node server.js"]) {

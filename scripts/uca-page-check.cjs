@@ -835,6 +835,7 @@ function findSeen(text) {
 // A message on the other side of a list from the button that was pressed is in view while the list is short and gone when
 // it is long (27 Dec 2026: seen with three classes, 150 px above the screen with eight). Held in place, focused or
 // scrolled to by the page's own script, it stays in view. "from" is where the pressed button was, in page coordinates.
+const LEAVES = "in view now, but it scrolls away with the page: with a longer list the user will not see it. Hold a message in place (position: fixed, as class \"notice\" in look.css does); scroll to a form";
 async function mayLeave({ text, from }) {
   const wanted = text.toLowerCase();
   const shows = (element) => (element.innerText || "").toLowerCase().includes(wanted);
@@ -909,6 +910,7 @@ function findOtherForm({ selector, text }) {
 async function runSteps(main, steps, report, session = { answer: "", pageErrors: [], consoleErrors: [], refused: [] }) {
   let leaves = false;
   let pressed = null; // Where the last click was; null after a page is opened.
+  let shownBefore = null; // What the page said before that click, until the first expect line after it.
   const devices = new Map([["main", main]]);
   let page = main;
   let deviceName = "main";
@@ -968,6 +970,7 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
             return null;
           }
         }, step.selector);
+        shownBefore = await page.evaluate(() => document.body.innerText).catch(() => null);
         await page.click(step.selector, { timeout: patience() });
         pressed = from;
         const focus = await page.evaluate(focusFacts);
@@ -1025,9 +1028,18 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
         await page.waitForTimeout(step.ms);
         report.pass(where);
       } else if (step.kind === "expect-text") {
+        const answers = shownBefore;
+        shownBefore = null;
         const found = await ask(() => page.evaluate((text) => { const shown = document.body.innerText; return shown.includes(text) ? "exact" : shown.toLowerCase().includes(text.toLowerCase()) ? "case" : ""; }, step.text), (seen) => seen === "exact");
         if (found === "case") report.pass(`${where} (on screen in other letter case, as CSS can show it)`);
-        else if (found) report.pass(where);
+        else if (found) {
+          report.pass(where);
+          // The answer to a press, checked with "expect text": the same question as for "expect seen" (29 Dec 2026).
+          if (!leaves && pressed !== null && answers !== null && !answers.includes(step.text) && await page.evaluate(mayLeave, { text: step.text, from: pressed })) {
+            leaves = true;
+            report.note(`${where}: ${LEAVES}`);
+          }
+        }
         else {
           const other = await page.evaluate(findOtherForm, { text: step.text });
           report.fail(where, other ? `the page writes it "${other}"` : "not on the page");
@@ -1052,7 +1064,7 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
         const side = found.off ? ` (${Math.abs(found.off)} px ${found.off < 0 ? "above" : "below"} the window)` : "";
         if (found.state === "seen" && !leaves && pressed !== null && await page.evaluate(mayLeave, { text: step.text, from: pressed })) {
           leaves = true;
-          report.note(`${where}: in view now, but it scrolls away with the page: with a longer list the user will not see it. Hold a message in place (position: fixed, as class "notice" in look.css does); scroll to a form`);
+          report.note(`${where}: ${LEAVES}`);
         }
         report.check(found.state === "seen", where, found.state === "off" ? `on the page but off screen${side}: the user does not see it` : `not on the page${found.says ? `; its message area says "${found.says.slice(0, SHOWN_TEXT * 2)}"` : ""}`);
       } else if (step.kind === "expect-visible") {

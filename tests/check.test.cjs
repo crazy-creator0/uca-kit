@@ -387,3 +387,24 @@ test("a failed page check names the script error first and adds what the app pri
   assert.match(result.stdout, /FAIL page: no (page|console) errors/);
   assert.match(result.stdout, /the app printed: TypeError: rows is not iterable/);
 });
+
+// 29 Dec 2026: a build whose test needed the running app lost two rounds to "fetch failed", never used --finish, and went
+// out with a request that stops its server.
+test("a test that needs the running app runs again with it, and the last round is attacked without --finish", (t) => {
+  const server = (safe) => `const http = require("node:http");
+http.createServer((req, res) => {
+  ${safe ? 'if (!/^\\/\\w*$/.test(req.url)) { res.writeHead(400); return res.end(); }' : ""}
+  new URL(req.url, "http://localhost");
+  res.writeHead(200, { "content-type": "text/html" }); res.end('<!doctype html><html lang="en"><title>x</title><h1>Hello</h1><button onclick="this.textContent=1">Go</button></html>');
+}).listen(process.env.PORT);`;
+  const at = (port, safe, plan) => {
+    const root = folder({ "server.js": server(safe), "api.cjs": `fetch("http://localhost:${port}/").then((answer) => process.exit(answer.ok ? 0 : 1));`, "steps.txt": "# R1\nexpect text Hello\nclick button\n", ".uca/chain/plan.md": `## Decided\n${plan}## Open\n## Evidence\n## Next\n` });
+    return run(["--start", `PORT=${port} node server.js`, "--page", "/", "--test", "node api.cjs", "--steps", "steps.txt"], root).stdout;
+  };
+  const open = at(4951, false, "R1 it says hello\n");
+  if (/static checks only|could not be opened|LAYOUT ONLY/.test(open)) return t.skip("no browser here");
+  assert.match(open, /PASS tests: node api\.cjs \(it needs the running app/);
+  assert.match(open, /FAIL attack: .*\n.*one request stops the server/);
+  assert.match(at(4952, true, "R1 it says hello\n"), /PASS attack/);
+  assert.doesNotMatch(at(4953, false, "R1 it says hello\nR2 it says bye\n"), /attack:/, "not before every requirement has passed");
+});

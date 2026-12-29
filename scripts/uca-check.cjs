@@ -605,6 +605,7 @@ async function round(options, root) {
     pageOption = null;
   }
 
+  let needsApp = false;
   const test = options.skipRound ? null : options.test || defaultTest(dir);
   if (options.skipRound) {
     // Readiness only, after the round cap.
@@ -612,6 +613,7 @@ async function round(options, root) {
     const limit = Number(options.limit) || TEST_LIMIT_S;
     const result = await runCommand(test, dir, limit * 1000);
     const run = { check: "tests", result: result.code === 0 ? "PASS" : "FAIL", what: test };
+    needsApp = result.code !== 0 && /fetch failed|ECONNREFUSED|Connection ?refused/i.test(result.output);
     if (result.code === 0) add("tests", "PASS", test, [], run);
     else add("tests", "FAIL", result.timedOut ? `${test} did not end in ${limit} s and was stopped: close the server and timers the tests open (or give a long suite --limit <seconds>)` : `${test} exited ${result.code}`, tail(result.output), run);
   } else add("tests", "SKIP", "no test command (declare one: readiness asks for it)");
@@ -657,11 +659,27 @@ async function round(options, root) {
         results[results.length - 1].failures = Number((/, (\d+) failed,/.exec(result.output) || [])[1]) || 0;
       }
     } else if (options.page && server) add("page", "SKIP", "the app did not start");
+    // A test that sends requests to the app had nothing to talk to before the start: once more with the app up, after the
+    // steps so its data does not disturb them (29 Dec 2026: "fetch failed" cost two rounds and the checks behind them).
+    if (needsApp && server && server.ok) {
+      const tested = results.find((result) => result.name === "tests");
+      const again = await runCommand(test, dir, (Number(options.limit) || TEST_LIMIT_S) * 1000);
+      tested.lines = again.code === 0 ? [] : tail(again.output);
+      tested.detail = again.code === 0 ? `${test} (it needs the running app, so it ran after the steps)` : `${test} exited ${again.code} with the app running`;
+      tested.status = again.code === 0 ? "PASS" : "FAIL";
+      tested.run.result = tested.status;
+    }
   } finally {
     await stopServer(server && server.child);
   }
 
-  if (options.finish && options.start && server && server.ok) {
+  // The last round of a build is attacked with or without --finish: 3 of 5 Haiku builds with a server never used it, and
+  // one of them went out with a request that stops it (29 Dec 2026).
+  const page = results.find((result) => result.name === "page" && result.run);
+  const wanted = wantedNow(root).split(" ").filter(Boolean);
+  const proved = new Set(((page && page.run.passed) || "").split(" "));
+  const everything = page && page.status === "PASS" && wanted.length > 0 && wanted.every((id) => proved.has(id));
+  if ((options.finish || everything) && options.start && server && server.ok) {
     const first = await firstStart(dir, options.start);
     if (first) add("first start", first.status, first.detail, first.lines);
     if (fs.existsSync(path.join(__dirname, "uca-attack.cjs"))) {
