@@ -1,4 +1,4 @@
-# v0.6: a review by the model, and a cost cut (29 Dec 2026)
+# v0.5.1: a review by the model, and a cost cut (29 Dec 2026)
 
 **Short answer.** Both lost. Neither kind of review went into the kit, and the cost cut saved no calls. The faults the tests showed were fixed. All builds and reviews: Claude Haiku helper agents in a cloud sandbox, not a clean copy of a user's session; bars fixed before the runs.
 
