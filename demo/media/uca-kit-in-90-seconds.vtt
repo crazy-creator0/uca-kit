@@ -1,0 +1,79 @@
+WEBVTT
+
+00:00:00.450 --> 00:00:05.164
+This is a real run, played back. You ask for an app in your own words. Here:
+
+00:00:05.164 --> 00:00:07.149
+a booking app for a yoga studio.
+
+00:00:08.349 --> 00:00:11.780
+The kit makes your assistant show a plan first, and wait.
+
+00:00:11.780 --> 00:00:16.114
+Four wishes, five steps to check them, two questions. You say: go ahead.
+
+00:00:17.314 --> 00:00:17.931
+It builds.
+
+00:00:17.931 --> 00:00:22.496
+Then a script opens the app at phone size, and taps and types like a user.
+
+00:00:22.496 --> 00:00:24.902
+In the first round, four checks failed.
+
+00:00:24.902 --> 00:00:28.727
+The assistant fixed what was wrong, and the next round passed.
+
+00:00:29.927 --> 00:00:31.814
+Then you ask for a waiting list.
+
+00:00:31.814 --> 00:00:35.233
+It is added to the plan, built, and checked like the rest.
+
+00:00:35.233 --> 00:00:36.647
+63 checks pass.
+
+00:00:37.847 --> 00:00:40.854
+Before the end, a script attacks a copy of the app.
+
+00:00:40.854 --> 00:00:44.038
+151 tries, and none got through.
+
+00:00:44.038 --> 00:00:46.338
+That is not proof that the app is safe.
+
+00:00:47.538 --> 00:00:51.766
+The last message says what works. It also says what was not tested:
+
+00:00:51.766 --> 00:00:55.111
+a real phone, and the lock after ten wrong passwords.
+
+00:00:56.311 --> 00:01:00.962
+Later, five words are enough. uca-check, audit, security, notes, and help.
+
+00:01:02.162 --> 00:01:03.477
+How well does it work?
+
+00:01:03.477 --> 00:01:08.260
+In our own tests, 11 of 18 apps had everything right at the first try.
+
+00:01:08.260 --> 00:01:11.489
+With a common spec-first flow, it was 4 of 16.
+
+00:01:11.489 --> 00:01:16.690
+But an older test showed that the kit needs about twice the steps of a plain assistant.
+
+00:01:17.890 --> 00:01:21.810
+To save steps, say everything you want in the first message.
+
+00:01:21.810 --> 00:01:26.450
+Answer the plan's questions in one reply. Ask for one change at a time.
+
+00:01:26.450 --> 00:01:29.325
+And skip the kit for a tiny one-time script.
+
+00:01:30.525 --> 00:01:32.655
+One command puts it into your project.
+
+00:01:32.655 --> 00:01:34.898
+Then ask for your app, and say go ahead.
