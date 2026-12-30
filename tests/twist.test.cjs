@@ -136,10 +136,12 @@ const show = () => { $("list").innerHTML = ""; for (const item of [...items, ...
 const keep = (nextItems, nextOld, words) => { try { localStorage.setItem("plants", JSON.stringify(nextItems)); localStorage.setItem("old", JSON.stringify(nextOld)); } catch { $("says").textContent = "Not saved: this browser's store is full."; return; } items = nextItems; old = nextOld; $("says").textContent = words; $("add").reset(); show(); };
 $("add").onsubmit = (event) => { event.preventDefault(); const name = $("name").value.trim(); if (!name) { $("says").textContent = "Type a name"; return; } if ($("day").value < "2025-12-31") { $("says").textContent = "That day is over"; return; } if (items.some((item) => same(item.name, name))) { $("says").textContent = "It is there already"; return; } keep([...items, { name, day: $("day").value, by: "x" }], old, "Saved"); };
 $("next").onclick = () => keep([], [...old, ...items], "New season");`);
+// The same page, but it saves in a way that the failed save of this script does not reach: its "Saved" is true.
+const DIRECT = CAREFUL.replace(/localStorage\.setItem\("(\w+)", /g, "localStorage.$1 = (");
 const STEPS = "# R1 add a plant\ntype #name Basil\ntype #day 2027-03-04\nclick #go\nexpect seen Saved\ntype #name Fern\ntype #day 2027-03-05\nclick #go\nexpect text #list Fern\n";
 
 test("the steps with a twist find what a hasty app lets through, and nothing in a careful one", needs, async () => {
-  const both = await Promise.all([["hasty", HASTY], ["careful", CAREFUL]].map(async ([name, html]) => {
+  const both = await Promise.all([["hasty", HASTY], ["careful", CAREFUL], ["direct", DIRECT]].map(async ([name, html]) => {
     const dir = folder({ "index.html": html, "steps.txt": STEPS });
     try {
       return [name, await twist({ dir, page: "index.html", steps: path.join(dir, "steps.txt") })];
@@ -147,12 +149,13 @@ test("the steps with a twist find what a hasty app lets through, and nothing in 
       gone(dir);
     }
   }));
-  const [hasty, careful] = both.map(([, result]) => result);
+  const [hasty, careful, direct] = both.map(([, result]) => result);
   assert.equal(careful.status, "PASS", lines(careful).join("\n"));
+  assert.equal(direct.status, "PASS", lines(direct).join("\n"));
   assert.ok(careful.tried >= 8, `${careful.tried} tries`);
   const kinds = new Set(hasty.findings.map((item) => item.kind));
   for (const kind of ["blank", "year", "past", "double", "save", "correct", "next"]) assert.ok(kinds.has(kind), `${kind} is missing in ${[...kinds]}`);
-  assert.match(lines(hasty).join("\n"), /R1: when the save fails, #go still says "Saved"/);
+  assert.match(lines(hasty).join("\n"), /R1: when the save fails, the page still says after #go "Saved"/);
   assert.equal(lines(hasty).filter((line) => /0202/.test(line)).length, 1);
 });
 
