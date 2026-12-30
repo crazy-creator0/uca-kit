@@ -45,7 +45,7 @@ Add it to the command, for example `--tier lite`.
 ## Read this first
 
 - **Not a guarantee.** A model can ignore instructions. The scripts are checks you can run yourself.
-- **Benchmarked on one model, and it costs more.** With Claude Haiku the kit needed about twice the tool calls of the plain assistant (57.7 against 25.7), with the same number of apps right at the first try: [results](benchmarks/agent-eval/v0.4-benchmark/RESULTS.md). Beside a common spec-first flow it took less than half of the calls (25 against 66), and in the last two of four rounds got no more apps right: [results](benchmarks/agent-eval/v0.5.3-flow-sparring/RESULTS.md). Later runs are in the [guide](docs/GUIDE.md#what-to-know-first).
+- **Benchmarked on one model, and it costs more.** 27 small apps with Claude Haiku, scored blind: beside the plain assistant the kit took about five times the tool calls (32 against 7), failed fewer security points (1 against 5), and was **not better at what the app must do**. Beside a common spec-first flow it took far fewer calls (32 against 235) for about the same apps: [results](benchmarks/agent-eval/v0.5.3-benchmark/RESULTS.md), [an earlier run](benchmarks/agent-eval/v0.4-benchmark/RESULTS.md). Later runs are in the [guide](docs/GUIDE.md#what-to-know-first).
 - **Not tested on every tool.** See [which ones](docs/TOOL-COMPATIBILITY.md).
 - **It keeps your files.** To see first what it would write: `npx --yes github:crazy-creator0/uca-kit init . --dry-run`. For a fixed version: `npx --yes github:crazy-creator0/uca-kit#v0.5.3 init . --platform generic`.
 - Git is recommended, but it is not required to keep working locally.
