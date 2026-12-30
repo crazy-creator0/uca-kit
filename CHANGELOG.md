@@ -2,6 +2,18 @@
 
 All notable changes are listed here. The project is early-stage, and each entry states what was measured, on which models, and what was not.
 
+## Unreleased
+
+Fewer calls for a small app, slips found by a script, and looks that are mixed from parts. The 0.5.3 benchmark showed why: about the same apps as the plain assistant at five times the calls.
+
+Release contract
+- **Claim:** (1) A small app, with or without a small server, follows one pack of 5 KB (was 9.4 KB): the plan in the chat with no call before it, `uca-plan` saves it and makes the look, the app and its steps in one reply, `uca-check` with no options checks all of it. (2) `uca-twist`, in every such round, does the steps again with what nobody means: an empty name made of spaces, a date in the year 0202 or long past, a number below zero, the same name in other capitals, a double click, a save that fails, the app started again, a second round, a "New ..." button. (3) The round starts the app in a copy without its data and prints a closing list: "works" only for what it saw in a browser. (4) `uca-look` mixes 7 arrangements with 12 makings (edge, depth, corners, texture), in the subject's own colors. (5) The page check looks at the first glance: where am I, what can I do next, what just happened.
+- **Boundaries:** universal: node only, no host feature. Standard and max. A larger app keeps the full path, with the twist at its finish.
+- **Evidence:** the twist on 9 kit apps of the 0.5.3 benchmark, on which it was tuned, and 3 apps of an earlier round: real faults named in 11 of 12. In one app it could not start; steps that no longer pass are skipped, and it says so. No new build has been made with this version yet, so fewer calls and better apps are the aim, not a result.
+- **Limits:** the twist sees what the steps reach. It cannot tell whether a removed entry should have been correctable, nor what matters most on a screen. An app that keeps its data only in memory or in IndexedDB is not twisted.
+- **Cost:** always-on text +11 tokens; the small path -1,054 tokens, and it no longer reads the core file (about 1,650). The round takes 20 to 50 seconds longer.
+- **Rollback:** install `#v0.5.3`. In this repository, revert the commits of this change.
+
 ## 0.5.3 (2026-12-29)
 
 The attack no longer goes by the name of an address: it looks at what the answer gives away. An outside tester found the fault. A fourth round beside a common spec-first flow ended level, 1 of 6 against 1 of 6, so **the kit no longer says that it gets more apps right at the first try**; what held in all four rounds is less than half of the tool calls. Three faults that the round showed are now checked by script.

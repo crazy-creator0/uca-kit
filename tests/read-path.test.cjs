@@ -291,17 +291,16 @@ test("uca-read finds a section that lives in a part, and refuses a part path out
 
 test("a small build has its own short path, and it keeps what the full path checks", () => {
   const readFirst = section(read(".agents/workflows/new-project.md"), "Read first");
-  assert.match(readFirst, /for a small request \(one file or one screen, one person using it\) read "Small build" now and follow it; otherwise read "Size the plan first" now/);
+  assert.match(readFirst, /for a small app \(up to 3 screens, no payments, no outside service\) read "Small build" now and follow it; otherwise read "Size the plan first" now/);
   const small = read(".agents/workflows/new-project/small.md");
-  assert.match(small, /Anything larger, or any doubt about the size, follows "Size the plan first" and the full Steps\./);
+  assert.match(small, /Larger, or any doubt about the size: "Size the plan first" and the full Steps\./);
   for (const kept of [
-    /one input hard/, /each in or out/, /End with "Is this plan OK\?" and at most 3 questions, each with options and your recommended answer first/, /Never drop a feature the user named\./,
-    /--section "Check it like the user"/, /the hard input included/,
-    /loading, empty and error states/, /focus does not stay on a button that a key would press again/,
-    /no eval or raw HTML from input/, /at least one check of a failure/, /Done or Left with a reason/,
-    /Mark nothing Done without opening the file or running it\./,
-    /300 words or less:\*\* the R-FINISH lines first \(Changed, Checks, Still unknown\)/, /never shorten Still unknown to fit/
+    /one input hard/, /each in or out/, /"Is this plan OK\?" and at most 3 questions, each with options and your recommended answer first/, /Never drop a feature the user named\./,
+    /the hard input and one refused entry included/, /loading, empty and error/, /usable at phone width and by keyboard/,
+    /No eval, no raw HTML from what people typed/, /call nothing tested/, /Never print a secret; ask before deleting anything or adding a package/,
+    /in 150 words or less:\*\* the check's closing list/
   ]) assert.match(small, kept);
+  assert.ok(small.length < 5400, `the small path stays short: ${small.length}`);
   const design = read(".agents/skills/design-taste-discovery/parts/small.md");
   assert.match(design, /A substantial new UI gets Steps 1 to 8\./);
   for (const kept of [

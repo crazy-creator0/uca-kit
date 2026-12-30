@@ -41,7 +41,7 @@ test("a pack sends no read for a section it already holds", () => {
 });
 
 test("the new-build entry and the Route table point to the packs", () => {
-  assert.match(read("AGENTS.md"), /`\.agents\/packs\/new-app\.md`, or `\.agents\/packs\/small-build\.md` when one person uses it on one device, or `\.agents\/packs\/brand-piece\.md` for a logo, intro or animation; show the plan block and wait for "go ahead"/);
+  assert.match(read("AGENTS.md"), /`\.agents\/packs\/small-build\.md` alone[^\n]*`\.agents\/packs\/new-app\.md`, or `\.agents\/packs\/brand-piece\.md` for a logo, intro or animation; show the plan block and wait for "go ahead"/);
   for (const tier of ["standard", "full"]) assert.match(read(`.agents/${tier}/CORE.md`), /\| A new app, site, page or tool \|[^\n]*`\.agents\/packs\/`/);
   const tiers = JSON.parse(read(".agents/tiers.json"));
   for (const tier of ["standard", "full"]) assert.ok(tiers[tier].include.includes(".agents/packs"), tier);
@@ -59,8 +59,9 @@ test("a new build takes fewer kit reads than one per section", () => {
 test("checks run as one round and a build records its decisions", () => {
   const small = read(".agents/workflows/new-project/small.md");
   const steps = read(".agents/workflows/new-project/steps.md");
-  for (const text of [small, steps]) assert.match(text, /fix them all, (then )?run the round once more; a check that fails in two rounds goes to `\.uca\/private\/next\.md` \(uca-check writes it\): move on, report it under Still unknown, and never drop a check/);
-  assert.match(small, /A Decisions comment atop the main file, one line per big choice \(stack, storage, look\): picked, instead of, why, trade-off, when to switch/);
+  assert.match(small, /Mend every FAIL in one reply, with the check as its last call\. What still fails stays and is told: never drop a check, no third round/);
+  for (const text of [steps]) assert.match(text, /fix them all, (then )?run the round once more; a check that fails in two rounds goes to `\.uca\/private\/next\.md` \(uca-check writes it\): move on, report it under Still unknown, and never drop a check/);
+  assert.match(small, /what you decided and when to switch/);
   assert.match(steps, /`--finish` took from the plan[^\n]*PROJECT\.md has `## Decisions`, one line per big choice: picked, instead of, why, trade-off, when to switch/);
 });
 

@@ -246,14 +246,31 @@ test("no stored palette is left in the design skill for a model to copy", () => 
 
 test("each pack runs the script once, with the user's own brand first where a product can have one", () => {
   const pack = (name) => fs.readFileSync(path.join(root, ".agents", "packs", `${name}.md`), "utf8");
-  for (const name of ["small-build", "new-app"]) {
+  // The small path makes its look inside uca-plan (30 Dec 2026); the plan carries the things and the rows.
+  assert.match(pack("small-build"), /The user's brand or reference, else "Look: <thing> #hex, <thing> #hex, <thing> #hex"[^\n]*"Rows:/);
+  for (const name of ["new-app"]) {
     assert.match(pack(name), /the user's brand or reference comes first/);
     assert.match(pack(name), /no pick is look 1/);
     // v0.4.1, the maintainer's choice of 26 Dec: a small app does not stop to choose between three looks.
     assert.match(pack(name), /after "go ahead", run once `node scripts\/uca-look\.cjs [^`]*--out <page folder>`/);
     assert.match(pack(name), /user who wants to choose/);
   }
-  for (const name of ["small-build", "new-app", "brand-piece"]) assert.equal(pack(name).split("scripts/uca-look.cjs").length, 2, name);
+  for (const name of ["new-app", "brand-piece"]) assert.equal(pack(name).split("scripts/uca-look.cjs").length, 2, name);
   assert.match(pack("brand-piece"), /--kind scene/);
   assert.match(pack("brand-piece"), /never a small mark on a plain ground/);
+});
+
+// 30 Dec 2026, the maintainer's list of about 90 styles, taken apart: a page takes its arrangement from one part and its
+// making (edge, depth, corners, texture) from another, so two builds for one subject seldom meet.
+test("arrangement and making are mixed: three looks never share a making, and forty seeds give at least 24 pairs", () => {
+  const pairs = new Set();
+  for (let seed = 1; seed <= 40; seed += 1) {
+    const looks = look.makeLooks(look.parseThings(SUBJECTS.yoga), "page", seed);
+    assert.equal(new Set(looks.map((one) => one.make)).size, 3);
+    pairs.add(`${looks[0].layout} ${looks[0].make}`);
+    for (const one of looks) assert.ok(!(look.MAKES.find((make) => make.id === one.make).never || []).includes(one.layout));
+  }
+  assert.ok(pairs.size >= 24, `${pairs.size} pairs`);
+  // Only the look's own colors: their contrast is checked, a color written into a making would not be.
+  for (const make of look.MAKES) assert.doesNotMatch(make.css, /#[0-9a-f]{3,6}\b/i, make.id);
 });

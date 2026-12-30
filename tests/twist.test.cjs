@@ -1,0 +1,226 @@
+"use strict";
+
+// The v0.6 build path: one plan command (uca-plan), the steps with a twist (uca-twist), a check round with no options and
+// its closing list, and the first glance.
+
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { spawn } = require("node:child_process");
+const plan = require("../scripts/uca-plan.cjs");
+const { lines, second, twist } = require("../scripts/uca-twist.cjs");
+const { findApp } = require("../scripts/uca-check.cjs");
+const { closingList } = require("../scripts/uca-finish.cjs");
+const { checkHandoff } = require("../scripts/uca-chain-check.cjs");
+
+const browser = (() => { try { return Boolean(require("../scripts/uca-page-check.cjs").findBrowser() || require("playwright")); } catch { return false; } })();
+const needs = { skip: !browser && "no browser here" };
+
+function folder(files) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-twisted-"));
+  for (const [name, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    fs.writeFileSync(path.join(dir, name), text);
+  }
+  return dir;
+}
+const gone = (dir) => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+
+const PLAN = `# Plant sitting
+
+Goal: neighbours take turns. On two phones and one laptop.
+- R1 Add a plant with the day it needs water; checked by adding one
+- R2 See who waters it
+Same person twice: refused.
+Stack: one HTML file instead of Vite; trade-off: one device; switch when two people need it
+Look: terracotta pot #c4582f, moss #4f7a3a, watering can #2f7f93
+Rows: Basil, today; Fern, Friday
+How it is checked: steps.
+`;
+
+test("one command saves the plan as shown in the chat, makes the look and never sends the plan back", () => {
+  const dir = folder({});
+  const said = [];
+  const io = { out: (text) => said.push(text), err: (text) => said.push(text) };
+  try {
+    assert.equal(plan.main(["-"], dir, io, () => PLAN), 0);
+    const saved = fs.readFileSync(path.join(dir, ".uca", "chain", "plan.md"), "utf8");
+    assert.deepEqual(checkHandoff("plan.md", saved).problems, []);
+    assert.match(saved, /^# Plant sitting\n\n## Decided\nGoal: neighbours/);
+    assert.ok(fs.existsSync(path.join(dir, "look.css")), "one file for one person: the look is beside it");
+    const out = said.join("\n");
+    assert.match(out, /Saved \.uca\/chain\/plan\.md \(2 requirements\)/);
+    assert.match(out, /# R1 Add a plant/);
+    assert.match(out, /Basil/);
+    assert.match(out, /The first glance answers five things/);
+    // A gap is something to build, and the plan the user approved stays as it is; the plan before it is kept.
+    said.length = 0;
+    assert.equal(plan.main(["-"], dir, io, () => "# Other\n- R1 book a class\nStack: `server.js` with node:http instead of Express; switch when it grows\nLook: a #c4582f, b #4f7a3a, c #2f7f93\n"), 0);
+    assert.match(said.join("\n"), /Also build, and tell the user at the end; do not write the plan again:[\s\S]*sends it twice/);
+    assert.ok(fs.existsSync(path.join(dir, "public", "look.css")), "an app with a server keeps its pages in public/");
+    assert.match(fs.readFileSync(path.join(dir, ".uca", "chain", "plan.before.md"), "utf8"), /Plant sitting/);
+  } finally {
+    gone(dir);
+  }
+  const empty = folder({});
+  assert.equal(plan.main([], empty, { out() {}, err() {} }), 1);
+  assert.equal(plan.main(["--what"], empty, { out() {}, err() {} }), 2);
+  gone(empty);
+  assert.equal(plan.shape("## Decided\nR1 x\n## Open\n## Evidence\nR1: user\n## Next\n").startsWith("## Decided\nR1 x"), true);
+});
+
+test("a check round with no options finds the steps, the app and its start", () => {
+  const steps = { ".uca-workspace/steps.txt": "# R1\nclick #a\n" };
+  const cases = [
+    [{ ...steps, "index.html": "" }, { dir: ".", page: "index.html", start: undefined }],
+    [{ ...steps, "plants/index.html": "" }, { dir: "plants", page: "index.html", start: undefined }],
+    [{ ...steps, "server.js": "", "package.json": '{"scripts":{"start":"node server.js"}}' }, { dir: ".", page: "/", start: "node server.js" }],
+    [{ ".uca-workspace/steps.txt": "# start: OWNER_PASSWORD=a node server.js\n# page: /counter.html\n# R1\n", "server.js": "" }, { dir: ".", page: "/counter.html", start: "OWNER_PASSWORD=a node server.js" }]
+  ];
+  for (const [files, wanted] of cases) {
+    const dir = folder(files);
+    const found = findApp(dir);
+    for (const [key, value] of Object.entries(wanted)) assert.equal(found[key], value, `${Object.keys(files)}: ${key}`);
+    gone(dir);
+  }
+  const none = folder({ "index.html": "" });
+  assert.equal(findApp(none), null, "without a steps file it stays the round it was");
+  gone(none);
+});
+
+test("the closing list says works only for what the round saw", () => {
+  const dir = folder({
+    ".uca/chain/plan.md": "## Decided\nR1 add a plant.\nR2 see who waters\nR3 print it\nR4 remind me\n## Open\n## Evidence\n## Next\n",
+    ".uca/chain/runs.md": "# Runs\n- 2026-12-30T00:00:00Z | page | FAIL | R1 R2 | R3 | steps.txt\n"
+  });
+  const list = closingList(dir, [
+    { name: "page", status: "FAIL", run: { result: "FAIL" }, lines: [] },
+    { name: "twist", status: "FAIL", lines: ["R2: spaces only are saved as \"Name\". Fix: refuse"] },
+    { name: "attack", status: "FAIL", lines: ["GET /x gives a phone to anyone. Fix: login"] }
+  ]);
+  assert.match(list, /- add a plant: works \(tried in a browser\)/);
+  assert.match(list, /- see who waters: works, except: spaces only are saved as "Name"\.\n/);
+  assert.match(list, /- print it: does not work yet/);
+  assert.match(list, /- remind me: not tested/);
+  assert.match(list, /- known gap: GET \/x gives a phone to anyone\./);
+  gone(dir);
+});
+
+test("a second round types other values of the same form", () => {
+  assert.equal(second("Asha"), "Zed Asha");
+  assert.match(second("2027-01-03T14:00"), /^2027-01-04T14:00$/);
+  assert.notEqual(second("98400 12345"), "98400 12345");
+  assert.equal(second("a@example.com"), "za@example.com");
+});
+
+// One small list as a model writes it in a hurry, and the same one with every slip taken care of.
+const page = (script) => `<!doctype html><html lang="en"><head><title>Plants</title></head><body><h1>Plants</h1>
+<form id="add"><label>Name <input id="name"></label><label>Pickup day <input id="day" type="date"></label><button id="go">Add</button></form>
+<p id="says" role="status"></p><ul id="list"></ul><button id="next">New season</button>
+<script>
+const $ = (id) => document.getElementById(id);
+let items = JSON.parse(localStorage.getItem("plants") || "[]");
+let old = JSON.parse(localStorage.getItem("old") || "[]");
+${script}
+show();
+</script></body></html>`;
+const HASTY = page(`
+const show = () => { $("list").innerHTML = ""; for (const item of items) { const li = document.createElement("li"); li.textContent = item.name + " " + item.day; $("list").append(li); } };
+$("add").onsubmit = (event) => { event.preventDefault(); if (!$("name").value) return; items.push({ name: $("name").value, day: $("day").value, by: "x" }); try { localStorage.setItem("plants", JSON.stringify(items)); } catch {} $("says").textContent = "Saved"; show(); };
+$("next").onclick = () => { items = []; localStorage.setItem("plants", "[]"); show(); };`);
+const CAREFUL = page(`
+const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const show = () => { $("list").innerHTML = ""; for (const item of [...items, ...old]) { const li = document.createElement("li"); li.textContent = item.name + " " + item.day; const b = document.createElement("button"); b.textContent = "Edit " + item.name; li.append(b); $("list").append(li); } };
+const keep = (nextItems, nextOld, words) => { try { localStorage.setItem("plants", JSON.stringify(nextItems)); localStorage.setItem("old", JSON.stringify(nextOld)); } catch { $("says").textContent = "Not saved: this browser's store is full."; return; } items = nextItems; old = nextOld; $("says").textContent = words; $("add").reset(); show(); };
+$("add").onsubmit = (event) => { event.preventDefault(); const name = $("name").value.trim(); if (!name) { $("says").textContent = "Type a name"; return; } if ($("day").value < "2025-12-31") { $("says").textContent = "That day is over"; return; } if (items.some((item) => same(item.name, name))) { $("says").textContent = "It is there already"; return; } keep([...items, { name, day: $("day").value, by: "x" }], old, "Saved"); };
+$("next").onclick = () => keep([], [...old, ...items], "New season");`);
+const STEPS = "# R1 add a plant\ntype #name Basil\ntype #day 2027-03-04\nclick #go\nexpect seen Saved\ntype #name Fern\ntype #day 2027-03-05\nclick #go\nexpect text #list Fern\n";
+
+test("the steps with a twist find what a hasty app lets through, and nothing in a careful one", needs, async () => {
+  const both = await Promise.all([["hasty", HASTY], ["careful", CAREFUL]].map(async ([name, html]) => {
+    const dir = folder({ "index.html": html, "steps.txt": STEPS });
+    try {
+      return [name, await twist({ dir, page: "index.html", steps: path.join(dir, "steps.txt") })];
+    } finally {
+      gone(dir);
+    }
+  }));
+  const [hasty, careful] = both.map(([, result]) => result);
+  assert.equal(careful.status, "PASS", lines(careful).join("\n"));
+  assert.ok(careful.tried >= 8, `${careful.tried} tries`);
+  const kinds = new Set(hasty.findings.map((item) => item.kind));
+  for (const kind of ["blank", "year", "past", "double", "save", "correct", "next"]) assert.ok(kinds.has(kind), `${kind} is missing in ${[...kinds]}`);
+  assert.match(lines(hasty).join("\n"), /R1: when the save fails, #go still says "Saved"/);
+  assert.equal(lines(hasty).filter((line) => /0202/.test(line)).length, 1);
+});
+
+const SERVER = `const http = require("node:http"), fs = require("node:fs"), path = require("node:path");
+const file = path.join(__dirname, "data", "plants.json");
+fs.mkdirSync(path.dirname(file), { recursive: true });
+let items = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];
+http.createServer(async (req, res) => {
+  let body = ""; for await (const part of req) { body += part; if (body.length > 9999) { res.writeHead(413).end(); return; } }
+  if (req.url === "/api/plants" && req.method === "POST") {
+    let name = ""; try { name = JSON.parse(body).name; } catch {}
+    if (typeof name !== "string" || !name) { res.writeHead(400).end("{}"); return; }
+    items.push({ name }); fs.writeFileSync(file, JSON.stringify(items));
+  }
+  if (req.url === "/api/plants") { res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(items)); return; }
+  if (req.url !== "/") { res.writeHead(404).end(); return; }
+  res.writeHead(200, { "content-type": "text/html" }).end(fs.readFileSync(path.join(__dirname, "public", "index.html")));
+}).listen(process.env.PORT || 3000, () => console.log("http://localhost:" + (process.env.PORT || 3000)));`;
+const CLIENT = `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>Plants</title></head><body><h1>Plants</h1>
+<form id="add"><label>Name <input id="name"></label><button id="go">Add</button></form><p id="says" role="status"></p><ul id="list"></ul>
+<script>
+const show = async () => { const items = await (await fetch("/api/plants")).json(); list.replaceChildren(...items.map((item) => { const li = document.createElement("li"); li.textContent = item.name; const b = document.createElement("button"); b.textContent = "Remove"; b.setAttribute("aria-label", "Remove " + item.name); li.append(b); return li; })); };
+add.onsubmit = async (event) => { event.preventDefault(); go.disabled = true; try { const answer = await fetch("/api/plants", { method: "POST", body: JSON.stringify({ name: document.getElementById("name").value }) }); says.textContent = answer.ok ? "Saved" : "Type a name"; add.reset(); await show(); } catch { says.textContent = "Not saved: no connection"; } go.disabled = false; };
+show();
+</script></body></html>`;
+
+test("one command with no options starts a copy, checks, twists, attacks and prints the closing list; the user's data stays", needs, async () => {
+  const mine = '[{"name":"My own fern"}]';
+  const dir = folder({
+    "server.js": SERVER, "public/index.html": CLIENT, "data/plants.json": mine, ".gitignore": "data/\n",
+    "package.json": '{"name":"plants","scripts":{"start":"node server.js"}}',
+    ".uca/chain/plan.md": "# Plants\n## Decided\nR1 add a plant\n## Open\n## Evidence\nuser\n## Next\n",
+    ".uca-workspace/steps.txt": "# R1 add a plant\ntype #name Basil\nclick #go\nexpect seen Saved\nexpect count #list li 1\n"
+  });
+  try {
+    const out = await new Promise((resolve) => {
+      const child = spawn(process.execPath, [path.join(__dirname, "..", "scripts", "uca-check.cjs")], { cwd: dir });
+      let text = "";
+      child.stdout.on("data", (part) => { text += part; });
+      child.stderr.on("data", (part) => { text += part; });
+      child.on("close", (code) => resolve({ code, text }));
+    });
+    assert.equal(out.code, 1, out.text);
+    assert.match(out.text, /PASS start: node server\.js, in a copy without its data/);
+    assert.match(out.text, /PASS page: /);
+    assert.match(out.text, /attack: /);
+    assert.match(out.text, /FAIL twist: [\s\S]*spaces only are saved as "Name"/);
+    assert.match(out.text, /Closing list\.[\s\S]*- add a plant: works, except: /);
+    assert.equal(fs.readFileSync(path.join(dir, "data", "plants.json"), "utf8"), mine);
+    assert.match(fs.readFileSync(path.join(dir, "README.md"), "utf8"), /npm start/);
+  } finally {
+    gone(dir);
+  }
+});
+
+test("the first glance names what a person cannot see, and is silent on a clear page", needs, async () => {
+  const { main } = require("../scripts/uca-page-check.cjs");
+  const look = async (body, title) => {
+    const dir = folder({ "index.html": `<!doctype html><html lang="en"><head><title>${title}</title></head><body>${body}</body></html>`, "steps.txt": "wait 1\n" });
+    const said = [];
+    await main(["index.html", "--steps", "steps.txt"], { cwd: dir, out: (text) => said.push(text), err: (text) => said.push(text) });
+    gone(dir);
+    return said.join("\n").split("\n").filter((line) => /first glance/.test(line)).join("\n");
+  };
+  const [bad, good] = await Promise.all([
+    look(`<nav><button>Week</button><button>Setup</button></nav><label>Name <input></label>${"<button style='background:#036;color:#fff'>Open</button>".repeat(5)}`, "Document"),
+    look("<h1>Plants</h1><nav><button aria-current='page'>Week</button><button>Setup</button></nav><label>Name <input></label><button>Add plant</button><p role='status'></p>", "Plants")
+  ]);
+  assert.equal(good, "");
+  for (const words of [/give the page a name/, /no tab shows which one is open/, /buttons look equally important/, /no place for messages/]) assert.match(bad, words);
+});
