@@ -366,7 +366,7 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
       await run(({ small }) => ({
         before: async (step, page) => {
           if (step !== save.step) return "";
-          const was = await shown(page);
+          const was = await shown(page), stored = await local(page);
           await page.evaluate(() => {
             Storage.prototype.setItem = () => { throw new DOMException("The quota has been exceeded.", "QuotaExceededError"); };
             window.fetch = () => Promise.reject(new TypeError("Failed to fetch"));
@@ -376,13 +376,14 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
           await small(page, [step]);
           await sleep(900);
           if (page.url() !== address) return "stop"; // A form sent the plain way: the browser says it itself.
+          if ((await local(page)) !== stored) return "stop"; // Saved all the same (localStorage.name = value): nothing failed.
           tried += 1;
           const now = await shown(page);
           const fresh = now.split("\n").filter((line) => line.trim() && !was.includes(line.trim()));
           const said = save.says.find((words) => !was.includes(words) && now.includes(words));
           if (fresh.some((line) => FAILED.test(line))) return "stop";
           const name = step.selector || step.key;
-          if (said) find("save", step, `when the save fails, ${name} still says "${said}" and nothing says that it was not saved`, "show the success only after the save worked; else say it was not saved, and keep that on the screen");
+          if (said) find("save", step, `when the save fails, the page still says after ${name} "${said}" and nothing says that it was not saved`, "show the success only after the save worked; else say it was not saved, and keep that on the screen");
           else silent.push({ step, name });
           return "stop";
         }
