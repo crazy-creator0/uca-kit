@@ -21,8 +21,7 @@ const PACKS = {
   "small-build": {
     title: "Small build",
     parts: [
-      ["new-project", "read-first"], ["new-project", "Small build"],
-      ["testing-and-code-review", "Check it like the user"]
+      ["new-project", "Small build"]
     ]
   },
   "brand-piece": {

@@ -1,0 +1,481 @@
+#!/usr/bin/env node
+"use strict";
+
+// The user's own steps once more, on a copy, with a twist: a name of spaces only, a date in the year 0202, a date long
+// past, a number below zero, the same name in other letters, a double click, a save that fails, the page or the app
+// started again, a second round after the first. No model call and no opinion: each finding is something this script did
+// and saw. 30 Dec 2026: slips of this kind made up most of the points that nine
+// benchmark builds lost, and no check had noticed them.
+//
+//   node scripts/uca-twist.cjs [--dir <app folder>] [--start "<start command>"] --page <url path or file> --steps <file>
+//
+// uca-check runs it by itself. Exit codes: 0 nothing found or not run (it says why), 1 findings, 2 usage error.
+
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { makeReport, openBrowser, readSteps, runSteps, watchPage } = require("./uca-page-check.cjs");
+
+const LIMIT_MS = 45000;
+const FORMS_MAX = 4;
+const SETTLE_MS = 1500;
+const SIDE_BY_SIDE = 4;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const LOGIN = /pass(?:word|code)?|\bpin\b|login|log-in|signin|sign-in|search|filter|\bfind\b|query/i;
+const AHEAD = /pick.?up|collect|deliver|appoint|book|reserv|\bdue\b|deadline|needed|ready.?by|event|visit/i;
+const COUNT = /amount|price|cost|\bfee|qty|quantity|how.?many|count|servings|\bsize\b|number.?of|hours|minutes|limit|budget|seats|people|guests|places|stock/i;
+const MAY_BE_BELOW = /balance|temperature|adjust|discount|change|refund|offset|points|score/i;
+const FAILED = /n[o']t (?:be )?(?:saved|save|stored|added|sent|recorded|reach)|could ?n[o']t|can ?n[o']t|failed|failure|error|\bfull\b|problem|unable|try again|offline|no connection|connection|went wrong|unsaved|no space|storage/i;
+const TOUCHES_OLD = /edit|rename|delete|remove|cancel|undo|correct|move/i;
+const CORRECTS = /edit|change|rename|correct|fix|update|delete|remove|undo|cancel|void|reopen|take off|move back/i;
+
+// ---------- the app: a new copy with no data for every run ----------
+function dump(file) {
+  try {
+    const { DatabaseSync } = require("node:sqlite");
+    const db = new DatabaseSync(file);
+    try {
+      return db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all()
+        .filter(({ name }) => !/session|token|attempt|login/i.test(name))
+        .map(({ name }) => `${name}: ${JSON.stringify(db.prepare(`SELECT * FROM "${name.replace(/"/g, '""')}"`).all(), (key, value) => (typeof value === "bigint" ? String(value) : value))}`).join("\n");
+    } finally {
+      db.close();
+    }
+  } catch {
+    return fs.readFileSync(file, "latin1");
+  }
+}
+const SKIP_DIR = /^(?:node_modules|\.git|\.agents|\.claude|\.opencode|\.uca|scripts|public|tests?)$/;
+function storedIn(dir, before, depth = 0, base = dir) {
+  let text = "";
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) text += SKIP_DIR.test(entry.name) || depth > 3 ? "" : storedIn(full, before, depth + 1, base);
+    else if (/\.(?:db|sqlite3?)$/i.test(entry.name)) text += `\n${dump(full)}`;
+    else if (/\.(?:json|csv|jsonl|ndjson|txt|dat)$/i.test(entry.name) && !/^package/.test(entry.name) && !/session|token/i.test(entry.name) && !before.has(path.relative(base, full)) && fs.statSync(full).size < 2000000) text += `\n${fs.readFileSync(full, "utf8")}`;
+  }
+  return text;
+}
+function namesIn(dir, base = dir, found = new Set()) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) { if (!SKIP_DIR.test(entry.name)) namesIn(full, base, found); } else if (/(^|[\\/])\.uca-workspace[\\/]/.test(full)) found.add(path.relative(base, full));
+  }
+  return found;
+}
+
+// A copy of the app without what it saved so far: test data never meets the user's own.
+const DATA_FILE = /\.(?:db|sqlite3?)(?:-\w+)?$|\.log$/i;
+function freshCopy(dir) {
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), "uca-try-"));
+  const ignore = path.join(dir, ".gitignore");
+  const noData = fs.existsSync(ignore) && fs.readFileSync(ignore, "utf8").split(/\r?\n/).some((line) => /^\/?data\/?(?:\*.*)?$/.test(line.trim()));
+  for (const name of fs.readdirSync(dir)) {
+    if (/^(?:node_modules|\.git|\.agents|\.claude|\.opencode|\.uca|\.env|coverage)$/.test(name) || (noData && name === "data")) continue;
+    fs.cpSync(path.join(dir, name), path.join(copy, name), { recursive: true, filter: (from) => !DATA_FILE.test(from) });
+  }
+  fs.mkdirSync(path.join(copy, ".uca-workspace"), { recursive: true });
+  if (noData) fs.mkdirSync(path.join(copy, "data"), { recursive: true });
+  if (fs.existsSync(path.join(dir, "node_modules"))) fs.symlinkSync(path.join(dir, "node_modules"), path.join(copy, "node_modules"), "junction");
+  return copy;
+}
+
+class App {
+  constructor({ dir, start, page }) { Object.assign(this, { dir, start, page, copy: null, server: null }); }
+  async fresh() {
+    await this.close();
+    if (!this.start) return void (this.url = /^https?:/.test(this.page) ? this.page : require("node:url").pathToFileURL(path.resolve(this.dir, this.page)).href);
+    this.copy = freshCopy(this.dir);
+    this.before = namesIn(this.copy);
+    await this.up();
+  }
+  async up() {
+    const { freePort, startServer } = require("./uca-check.cjs");
+    this.port = this.port || await freePort();
+    const command = /\bPORT=/.test(this.start) ? this.start.replace(/\bPORT=\S+/, `PORT=${this.port}`) : `PORT=${this.port} ${this.start}`;
+    this.server = await startServer(this.opened ? command.replace(/^\s*(?:rm\s[^;&]+(?:;|&&)\s*)+/, "") : command, this.copy, `http://localhost:${this.port}${this.page.replace(/^https?:\/\/[^/]+/, "") || "/"}`, 8000);
+    this.url = this.server.url;
+    if (!this.server.ok) throw new Error("the app did not start in a copy of its folder");
+  }
+  async down() {
+    const { stopServer } = require("./uca-check.cjs");
+    if (this.server) await stopServer(this.server.child);
+    this.server = null;
+  }
+  async again() { this.opened = true; await this.down(); await this.up(); this.opened = false; }
+  stored() { return this.copy ? storedIn(this.copy, this.before) : ""; }
+  async close() {
+    await this.down();
+    if (this.copy) require("./uca-attack.cjs").removeCopy(this.copy);
+    this.copy = null;
+  }
+}
+
+// ---------- what the page shows and keeps ----------
+const local = (page) => page.evaluate(() => { try { return JSON.stringify({ ...localStorage }); } catch { return ""; } }).catch(() => "");
+const shown = (page) => page.evaluate(() => document.body.innerText).catch(() => "");
+const items = (text) => (text.match(/[{,]/g) || []).length;
+const count = (text, value) => (value ? text.toLowerCase().split(value.toLowerCase()).length - 1 : 0);
+
+// The field a "type" step names, with what the page says about it. A selector may hold spaces: the shortest that names a field wins.
+async function fieldOf(page, step) {
+  const words = `${step.selector} ${step.text}`.split(" ");
+  const choices = words.slice(1).map((_, index) => ({ selector: words.slice(0, index + 1).join(" "), text: words.slice(index + 1).join(" ") }));
+  return page.evaluate((list) => {
+    for (const { selector, text } of list) {
+      let field = null;
+      try { field = document.querySelector(selector); } catch { continue; }
+      if (!field || !/^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName)) continue;
+      const label = (field.labels && field.labels[0] ? field.labels[0].innerText : "") || field.getAttribute("aria-label") || field.placeholder || field.name || field.id;
+      return { selector, text, tag: field.tagName, type: field.type, value: field.value, label: label.replace(/\s+/g, " ").trim().slice(0, 40), about: `${label} ${field.name} ${field.id} ${field.placeholder || ""}`, required: field.required || field.getAttribute("aria-required") === "true" };
+    }
+    return null;
+  }, choices).catch(() => null);
+}
+
+const other = (text) => {
+  const swapped = text === text.toUpperCase() ? text.toLowerCase() : text.toUpperCase();
+  return `${swapped} `;
+};
+// Another value of the same form: another name, another number, another day.
+function second(text) {
+  if (/^\d{4}-\d\d-\d\d/.test(text)) return text.replace(/-(\d\d)(?=$|T)/, (all, day) => `-${String((Number(day) % 27) + 1).padStart(2, "0")}`);
+  if (/^\S+@\S+$/.test(text)) return `z${text}`;
+  if (/^[\d\s+()-]+$/.test(text)) return text.replace(/\d(?=\D*$)/, (digit) => String((Number(digit) + 3) % 10));
+  if (/^\d\d:\d\d/.test(text)) return text;
+  return `Zed ${text}`;
+}
+
+async function twist({ dir, start = null, page: target, steps: file, planText = "", limit = LIMIT_MS }) {
+  const began = Date.now();
+  const left = () => limit - (Date.now() - began);
+  const text = fs.readFileSync(file, "utf8");
+  const { steps, errors } = readSteps(file, dir);
+  if (errors.length) return { status: "SKIP", detail: "not run: the steps file has lines it cannot read", findings: [], tried: 0 };
+  const lines = text.split(/\r?\n/);
+  const wantOf = (number) => { for (let at = number - 1; at >= 0; at -= 1) { const id = /^\s*#.*?\b(R\d+)\b/.exec(lines[at] || ""); if (id) return id[1]; } return ""; };
+  const findings = [];
+  const find = (kind, step, what, fix) => findings.some((item) => item.kind === kind && (kind === "correct" || item.at === step.selector)) || findings.push({ kind, at: step.selector, id: wantOf(step.number), what, fix });
+  let tried = 0;
+  const opened = await openBrowser();
+  if (!opened) return { status: "SKIP", detail: "not run: no browser", findings, tried };
+  const { browser } = opened;
+  
+  // One run of the steps from an empty start, with something to look or change in between.
+  const run = async (make) => {
+    const app = new App({ dir, start, page: target });
+    apps.add(app);
+    await app.fresh();
+    const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+    const plain = () => ({ browser, url: app.url, cwd: dir, answer: "", pageErrors: [], consoleErrors: [], refused: [] });
+    const small = (at, list) => runSteps(at, list, makeReport(), plain());
+    // An app with a server is judged by what the server keeps: what the page remembers beside it, such as the last name
+    // typed, is no entry.
+    const state = async (at) => (app.server && app.stored().trim()) || `${await local(at)}\n${app.stored()}`;
+    const changed = async (at, before, wait = SETTLE_MS) => {
+      const until = Date.now() + wait;
+      for (;;) {
+        const now = await state(at);
+        if (now !== before) return now;
+        if (Date.now() > until) return null;
+        await sleep(100);
+      }
+    };
+    const session = { ...plain(), ...make({ app, small, state, changed, plain }) };
+    watchPage(page, session);
+    const report = makeReport();
+    try {
+      await page.goto(app.url, { waitUntil: "load", timeout: 15000 });
+      await runSteps(page, steps, report, session);
+    } finally {
+      await page.close().catch(() => {});
+      await app.close();
+      apps.delete(app);
+    }
+    return report;
+  };
+  const apps = new Set();
+  // Several runs side by side, each with its own app, page and data.
+  const all = async (tasks) => {
+    const queue = [...tasks];
+    await Promise.all(Array.from({ length: SIDE_BY_SIDE }, async () => { while (queue.length && left() > 5000) await queue.shift()().catch(() => {}); }));
+  };
+
+  try {
+    // 1. The steps as they are: which clicks save something, and what is there at the end.
+    const saves = [];
+    const values = new Map(); // What was typed, with the field it was typed in.
+    let typed = [];
+    let before = "";
+    let end = null;
+    const isSubmit = (step) => step.kind === "click" || (step.kind === "press" && step.key === "Enter");
+    const first = await run(({ app, state, changed }) => ({
+      before: async (step, page) => {
+        if (step.kind === "type") {
+          const field = await fieldOf(page, step);
+          if (field) typed.push({ step, field });
+        } else if (/^(?:open|device|reload)$/.test(step.kind)) typed = [];
+        if (isSubmit(step)) before = await state(page);
+      },
+      after: async (step, page) => {
+        if (!isSubmit(step)) return;
+        const now = await changed(page, before, typed.length ? 700 : 300);
+        if (now) {
+          const next = steps.slice(steps.indexOf(step) + 1);
+          const stop = next.findIndex((item) => !/^(?:expect-text|expect-seen|wait)$/.test(item.kind));
+          const says = next.slice(0, stop === -1 ? undefined : stop).filter((item) => item.text).map((item) => item.text);
+          saves.push({ step, typed, says, before, now });
+          for (const { field } of typed) if (/[\p{L}]{3}/u.test(field.text) && field.tag !== "SELECT" && !LOGIN.test(field.about) && count(now, field.text) > count(before, field.text)) values.set(field.text, field.selector);
+        }
+        if (step.kind === "click" || now) typed = [];
+      },
+      end: async (pages) => {
+        const texts = [];
+        for (const page of pages) texts.push(await shown(page));
+        const controls = [];
+        for (const page of pages) controls.push(await page.evaluate((own) => [...document.querySelectorAll("button, a, [role=button], summary, input, select, textarea, [contenteditable]")].map((item) => `${item.innerText || ""} ${item.getAttribute("aria-label") || ""} ${item.title || ""} ${item.id} ${item.className} ${Object.keys(item.dataset || {}).join(" ")} ${/^(?:INPUT|TEXTAREA)$/.test(item.tagName) && !own.some((selector) => item.matches(selector)) ? item.value : ""}`).join("\n"), [...new Set(values.values())]).catch(() => ""));
+        end = { text: texts.join("\n"), controls: controls.join("\n"), stored: `${(await Promise.all(pages.map(local))).join("\n")}\n${app.stored()}` };
+        // Opened again, and for an app with a server also started again.
+        if (app.server) await app.again();
+        for (const page of pages) await page.goto(page.url(), { waitUntil: "load", timeout: 15000 }).catch(() => {});
+        await sleep(300);
+        const later = `${(await Promise.all(pages.map(shown))).join("\n")}\n${(await Promise.all(pages.map(local))).join("\n")}\n${app.stored()}`;
+        tried += 1;
+        const gone = [...values.keys()].filter((value) => count(end.text, value) && !count(later, value));
+        const from = gone.length && saves.find((save) => save.typed.some(({ field }) => field.text === gone[0]));
+        if (from) find("restart", from.step, `"${gone[0]}" is gone after the ${app.server ? "app was started" : "page was opened"} again`, "save it when it is entered, and load what is saved on every start");
+      }
+    }));
+    if (first.failed > 5) return { status: "SKIP", detail: "not run: the steps themselves do not pass yet", findings, tried };
+
+    const forms = [];
+    for (const save of saves) {
+      const real = save.typed.filter(({ field }) => !LOGIN.test(field.about) && field.type !== "password");
+      if (!real.length || real.length < save.typed.length || forms.some((form) => form.step.selector === save.step.selector)) continue;
+      forms.push({ ...save, typed: real });
+    }
+
+    // Nothing on any page lets the user put a typed name right again.
+    const open = [...values.keys()].filter((value) => count(end.text, value));
+    if (open.length) {
+      tried += 1;
+      if (!CORRECTS.test(end.controls) && !/[✎✏✕×🗑]/u.test(end.controls) && !open.some((value) => count(end.controls, value))) {
+        const from = saves.find((save) => save.typed.some(({ field }) => field.text === open[0]));
+        find("correct", from.step, `"${open[0]}" is saved and no page has a way to change or remove it`, "let the user correct a wrong entry (edit, or remove with a question first)");
+      }
+    }
+
+    // 2. Each form with values nobody means. The page stays open while it refuses; once it saved one, a new start.
+    const tasks = [];
+    for (const form of forms.slice(0, FORMS_MAX)) {
+      const names = form.typed.filter(({ field }) => field.tag === "INPUT" && field.type === "text" && field.text.length <= 120 && !/[;\n]|^[\d.,:\s/-]+$/.test(field.text) && !/optional|note|message|comment|remark/i.test(field.about));
+      const main = names.find(({ field }) => steps.some((step) => /^expect/.test(step.kind) && step.text && step.text.includes(field.text))) || names[0];
+      const probes = [];
+      if (main && form.step.kind === "click") probes.push({ kind: "blank", part: main, value: "   ", what: `spaces only are saved as "${main.field.label}"`, fix: "cut the spaces off, then refuse an empty one with a message beside the field" });
+      for (const part of form.typed) {
+        const { field } = part;
+        const day = /^\d{4}-\d\d-\d\d/.exec(field.text);
+        if (day) {
+          probes.push({ kind: "year", part, value: field.text.replace(/^\d{4}/, "0202"), seen: "0202", what: `a date in the year 0202 is saved as "${field.label}" (a slip while typing 2026)`, fix: "refuse a date that cannot be meant, in the page and on the server, and say why" });
+          if (AHEAD.test(field.about) && !/birth|born/i.test(field.about)) probes.push({ kind: "past", part, value: `${new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10)}${field.text.slice(10)}`, what: `a day more than a year ago is saved as "${field.label}" without a word`, fix: "refuse a day that is over, or ask \"this day is over, save anyway?\"" });
+        } else if (field.tag === "INPUT" && /^\d+(?:[.,]\d+)?$/.test(field.text) && !MAY_BE_BELOW.test(field.about) && (field.type === "number" || COUNT.test(field.about))) {
+          probes.push({ kind: "below", part, value: `-${field.text}`, seen: `-${field.text}`, what: `-${field.text} is saved as "${field.label}"`, fix: "refuse a number below zero, in the page and on the server" });
+        }
+      }
+      if (probes.length) tasks.push(async () => { while (probes.length && left() > 6000) {
+        let saved = false;
+        await run(({ small, state, changed }) => ({
+          before: async (step, page) => {
+            if (step !== form.step) return "";
+            while (probes.length && !saved && left() > 3000) {
+              const probe = probes.shift();
+              const was = await state(page);
+              tried += 1;
+              await small(page, form.typed.map(({ step: item }) => (item === probe.part.step ? { ...item, selector: probe.part.field.selector, text: probe.value } : item)));
+              const typedIn = await page.evaluate((selector) => (document.querySelector(selector) || {}).value, probe.part.field.selector).catch(() => null);
+              if (typedIn !== probe.value) continue; // The field itself does not take it.
+              await small(page, [form.step]);
+              const now = await changed(page, was, 900);
+              if (!now) continue;
+              saved = true;
+              if (!probe.seen || count(now, probe.seen) > count(was, probe.seen)) find(probe.kind, form.step, probe.what, probe.fix);
+            }
+            return "stop";
+          }
+        }));
+      } });
+
+      // A button in a list row: the second press meets another row, or undoes the first.
+      const row = /nth|:first|:last|\b(?:li|tr)\b|\[data-/.test(form.step.selector || "");
+      // The same entry twice; and when that is refused, the same in other letters.
+      if (main && !row) tasks.push(async () => {
+        await run(({ small, state, changed }) => ({
+          before: async (step, page) => {
+            if (step !== form.step) return "";
+            const again = async (value) => {
+              const was = await state(page);
+              await small(page, [...form.typed.map(({ step: item }) => (item === main.step ? { ...item, selector: main.field.selector, text: value } : item)), form.step]);
+              return changed(page, was, 900);
+            };
+            if (!await again(main.field.text)) return "stop";
+            const exact = await again(main.field.text);
+            tried += 1;
+            if (!exact) {
+              const was = await state(page);
+              const now = await again(other(main.field.text));
+              if (now && count(now, main.field.text) > count(was, main.field.text)) find("same", form.step, `"${main.field.text}" twice is refused, but "${other(main.field.text).trim()}" beside it is saved as another one`, "compare without spaces at the ends and without capitals");
+            } else if (/name|person|who/i.test(main.field.about) && /same[^\n]{0,60}twice[^\n]{0,40}refus|duplicates?[^\n]{0,30}refus/i.test(planText)) find("same", form.step, `"${main.field.text}" is saved twice, and the plan says that is refused`, "look for the same entry before saving, on the server too");
+            else if (form.typed.length === 1 && count(exact, main.field.text) > count(form.before, main.field.text) + 1) find("same", form.step, `"${main.field.text}" is saved twice without a word`, "say that it is there already, whatever the capitals and spaces, and add it a second time only if the user wants that");
+            return "stop";
+          }
+        }));
+      });
+
+      // Two quick clicks on the button.
+      if (main && !row && form.step.kind === "click") tasks.push(async () => {
+        const once = count(form.now, main.field.text) - count(form.before, main.field.text);
+        await run(({ state, changed }) => ({
+          before: async (step, page) => {
+            if (step !== form.step) return "";
+            const was = await state(page);
+            const there = await page.evaluate((selector) => {
+              let button = null;
+              try { button = document.querySelector(selector); } catch { /* text= and other forms of Playwright */ }
+              if (!button) return false;
+              button.click();
+              setTimeout(() => { if (button.isConnected && !button.disabled) button.click(); }, 60);
+              return true;
+            }, form.step.selector).catch(() => false);
+            if (!there) return "stop";
+            tried += 1;
+            await changed(page, was);
+            await sleep(500);
+            const twice = count(await state(page), main.field.text) - count(was, main.field.text);
+            if (once > 0 && twice >= once * 2) find("double", form.step, `a double click on ${form.step.selector} saves "${main.field.text}" twice`, "switch the button off until the answer is there, and empty the form after it");
+            return "stop";
+          }
+        }));
+      });
+    }
+
+    // 3. The save fails: a full or closed store, a server that is not reached.
+    const kinds = saves.filter((save, index) => saves.findIndex((item) => item.step.selector === save.step.selector) === index && save.typed.every(({ field }) => !LOGIN.test(field.about)));
+    const silent = [];
+    for (const save of kinds.slice(0, FORMS_MAX)) tasks.push(async () => {
+      await run(({ small }) => ({
+        before: async (step, page) => {
+          if (step !== save.step) return "";
+          const was = await shown(page);
+          await page.evaluate(() => {
+            Storage.prototype.setItem = () => { throw new DOMException("The quota has been exceeded.", "QuotaExceededError"); };
+            window.fetch = () => Promise.reject(new TypeError("Failed to fetch"));
+            XMLHttpRequest.prototype.send = function () { setTimeout(() => this.dispatchEvent(new Event("error")), 10); };
+          });
+          const address = page.url();
+          await small(page, [step]);
+          await sleep(900);
+          if (page.url() !== address) return "stop"; // A form sent the plain way: the browser says it itself.
+          tried += 1;
+          const now = await shown(page);
+          const fresh = now.split("\n").filter((line) => line.trim() && !was.includes(line.trim()));
+          const said = save.says.find((words) => !was.includes(words) && now.includes(words));
+          if (fresh.some((line) => FAILED.test(line))) return "stop";
+          const name = step.selector || step.key;
+          if (said) find("save", step, `when the save fails, ${name} still says "${said}" and nothing says that it was not saved`, "show the success only after the save worked; else say it was not saved, and keep that on the screen");
+          else silent.push({ step, name });
+          return "stop";
+        }
+      }));
+    });
+
+    // 4. A second round after the first, with other names: what the first one left must still be there.
+    if (values.size && !steps.some((step) => step.kind === "click" && TOUCHES_OLD.test(step.selector))) {
+      const pairs = [...new Map(steps.filter((step) => step.kind === "type").map((step) => [step.text, second(step.text)]))].filter(([from]) => from.length > 1).sort((a, b) => b[0].length - a[0].length);
+      const swap = (value) => { const hit = pairs.find(([from]) => value === from) || pairs.find(([from]) => /[\p{L}]{3}/u.test(from) && value.includes(from)); return hit ? value.replace(hit[0], hit[1]) : value; };
+      const next = steps.map((step) => (step.text ? { ...step, text: LOGIN.test(step.selector) ? step.text : swap(step.text) } : step));
+      tasks.push(async () => { await run(({ app, small, state, plain }) => ({
+        end: async (pages) => {
+          let kept = await state(pages[0]);
+          const there = [...values].filter(([value]) => count(kept, value));
+          let now = [];
+          let asked = 0;
+          pages[0].on("dialog", () => { asked += 1; });
+          tried += 1;
+          await small(pages[0], [{ number: 0, kind: "open", path: new URL(app.url).pathname }]).catch(() => {});
+          await runSteps(pages[0], next, makeReport(), {
+            ...plain(),
+            before: async (step) => { if (left() < 1500) return "stop"; if (step.kind === "type") now.push(step.selector); else if (/^(?:open|device|reload)$/.test(step.kind)) now = []; return ""; },
+            after: async (step, page) => {
+              if (!isSubmit(step)) return;
+              await sleep(150);
+              const after = await state(page);
+              const gone = page === pages[0] ? there.filter(([value, field]) => count(kept, value) && !count(after, value) && !now.some((item) => field.startsWith(item))) : [];
+              if (gone.length && !asked) find("second", step, `${step.selector || step.key} in a second round throws away ${gone.length} entr${gone.length === 1 ? "y" : "ies"} of the first, such as "${gone[0][0]}", without a question`, "keep the earlier ones where the user finds them, or ask before they go");
+              if (page === pages[0]) kept = after;
+              if (step.kind === "click") now = [];
+            }
+          });
+        }
+      })); });
+    }
+    // A button for the next one ("New race", "Next round"): the one before it must not go with the click.
+    if (values.size) tasks.push(async () => { await run(({ state }) => ({
+      end: async ([page]) => {
+        const was = await state(page);
+        let asked = false;
+        page.on("dialog", () => { asked = true; });
+        const name = await page.evaluate(() => {
+          const button = [...document.querySelectorAll("button")].find((item) => item.getClientRects().length && !item.disabled && /^\W*(?:(?:start|begin|open)\s+)?(?:an?\s+|the\s+)?(?:new|next|another|reset|clear|start over)\b(?!\s+(?:page|month|week|day|year)\b)/i.test(item.innerText.trim()));
+          if (!button) return "";
+          button.click();
+          return button.innerText.trim().replace(/\s+/g, " ").slice(0, 40);
+        });
+        if (!name) return;
+        tried += 1;
+        await sleep(600);
+        const lost = items(was) - items(await state(page));
+        if (lost >= 3 && (!asked || !/reset|clear/i.test(name))) find("next", { number: steps[steps.length - 1].number, selector: name }, `"${name}" throws away what was recorded before it, and no page shows it afterwards`, "keep the earlier ones in a list the user can open");
+      }
+    })); });
+    await all(tasks);
+    if (silent.length) find("save", silent[0].step, `when the save fails, ${[...new Set(silent.map((item) => item.name))].join(", ")} say${silent.length > 1 ? "" : "s"} nothing about it`, "say on the screen that it was not saved and keep what was typed; do it once, where the app saves");
+  } catch (error) {
+    if (!tried) return { status: "SKIP", detail: `not run: ${String(error.message || error).split("\n")[0].slice(0, 120)}`, findings, tried };
+  } finally {
+    await browser.close().catch(() => {});
+    for (const app of apps) await app.close();
+  }
+  if (!tried) return { status: "SKIP", detail: "not run: no step saves anything it can see", findings, tried };
+  return { status: findings.length ? "FAIL" : "PASS", detail: `${tried} tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), ${findings.length} finding(s)`, findings, tried };
+}
+
+const short = (text) => text.replace(/"([^"]{50})[^"]+"/g, '"$1…"');
+// One line for each kind of finding: the same slip in three forms is one thing to fix.
+const lines = (result) => [...new Set(result.findings.map((item) => item.kind))].filter((kind) => kind !== "past" || !result.findings.some((item) => item.kind === "year")).map((kind) => {
+  const same = result.findings.filter((item) => item.kind === kind);
+  const past = kind === "year" && result.findings.some((item) => item.kind === "past");
+  const ids = [...new Set(same.map((item) => item.id).filter(Boolean))].join(", ");
+  return `${ids ? `${ids}: ` : ""}${same.slice(0, 3).map((item) => short(item.what)).join("; ")}${past ? "; so is a day more than a year ago" : ""}. Fix: ${same[0].fix}${past ? "; for a day that is over, refuse it or ask first" : ""}`;
+});
+
+async function main(argv) {
+  const options = { "--dir": ".", "--start": null, "--page": null, "--steps": null };
+  for (let index = 0; index < argv.length; index += 2) {
+    if (!(argv[index] in options) || argv[index + 1] === undefined) {
+      console.error('Usage: node scripts/uca-twist.cjs [--dir <app folder>] [--start "<start command>"] --page <url path or file> --steps <file>');
+      return argv[index] === "--help" ? 0 : 2;
+    }
+    options[argv[index]] = argv[index + 1];
+  }
+  if (!options["--page"] || !options["--steps"]) return main(["--usage"]);
+  const plan = path.join(options["--dir"], ".uca", "chain", "plan.md");
+  const result = await twist({ dir: path.resolve(options["--dir"]), start: options["--start"], page: options["--page"], steps: path.resolve(options["--steps"]), planText: fs.existsSync(plan) ? fs.readFileSync(plan, "utf8") : "", limit: Number(process.env.UCA_TWIST_LIMIT_MS) || LIMIT_MS });
+  console.log(`${result.status} twist: ${result.detail}`);
+  for (const line of lines(result)) console.log(`  ${line}`);
+  return result.status === "FAIL" ? 1 : 0;
+}
+
+if (require.main === module) main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (error) => { console.error(error.message); process.exitCode = 2; });
+
+module.exports = { freshCopy, lines, second, twist };

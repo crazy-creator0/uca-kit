@@ -178,11 +178,12 @@ test("planning, scorecard, core rules, audit, design and debugging all use the s
 
 test("checks cover the request's requirements first, and an unchecked requirement is never Done", () => {
   const read = (file) => readKitFile(path.join(root, file));
-  for (const file of [".agents/workflows/new-project/plan.md", ".agents/workflows/new-project/small.md"]) {
+  assert.match(read(".agents/workflows/new-project/small.md"), /`R1`, `R2`… one line each: every feature and condition the user named, in their words, and how it is checked/);
+  for (const file of [".agents/workflows/new-project/plan.md"]) {
     assert.match(read(file), /the request's requirements, numbered R1, R2… in the user's words, every feature and condition they named/, file);
   }
-  assert.match(read(".agents/workflows/new-project/small.md"), /Check\*\* each requirement \(R1…\) first, then each main-task step/);
-  assert.match(read(".agents/workflows/new-project/small.md"), /A requirement with no check is NOT RUN, never Done\./);
+  assert.match(read(".agents/workflows/new-project/small.md"), /a `# R1` line above each requirement's steps/);
+  assert.match(read(".agents/workflows/new-project/small.md"), /the check's closing list, in the user's language, with "works" for nothing it does not call that/);
   assert.match(read(".agents/skills/testing-and-code-review/parts/user-check.md"), /Check the request's requirements \(R1…\) first, then the plan's steps/);
   assert.match(read(".agents/skills/testing-and-code-review/parts/user-check.md"), /Its result is NOT RUN, never PASS[\s\S]*result PASS, FAIL or NOT RUN, for example[\s\S]*to `\.uca\/chain\/checks\.md` under `## Decided`/);
   const finish = read(".agents/workflows/new-project/finish.md");
@@ -192,10 +193,10 @@ test("checks cover the request's requirements first, and an unchecked requiremen
 
 test("quality is checked by a criterion on samples, and thin user material is enriched only with a yes", () => {
   const read = (file) => readKitFile(path.join(root, file));
-  for (const file of [".agents/workflows/new-project/plan.md", ".agents/workflows/new-project/small.md"]) {
+  for (const file of [".agents/workflows/new-project/plan.md"]) {
     assert.match(read(file), /the quality bar \(how an expert in this field would judge it; a countable criterion for each quality word/, file);
   }
-  assert.match(read(".agents/workflows/new-project/small.md"), /material the user gave you is read first, per "Material the user provides"/);
+  assert.match(read(".agents/workflows/new-project/small.md"), /first read what the user gave you/);
   const check = read(".agents/skills/testing-and-code-review/parts/user-check.md");
   assert.match(check, /A quality requirement passes only by its criterion from the plan, read on three samples of the output/);
   assert.match(check, /A feature existing is not a pass\./);
@@ -218,7 +219,7 @@ test("content that teaches or explains starts with an approved outline: map, lea
   assert.match(intake, /why it is needed, the key idea in plain words, and what comes next and why/);
   assert.match(intake, /The approved outline is the plan block: one "go ahead" covers both\. Build from it, not from the raw material\./);
   assert.match(intake, /at least half ask why, how or what happens if, options are shuffled each time a question is shown, and each part has one that links it to an earlier part/);
-  assert.match(read(".agents/workflows/new-project/small.md"), /content that teaches or explains \(a study page, docs, a tutorial\) starts with an approved outline \(map, beginner order, one running example, why each part comes next;/);
+  assert.match(read(".agents/workflows/new-project/small.md"), /Content that teaches or explains starts with its outline: the map, beginner order, one running example/);
   assert.match(read(".agents/workflows/new-project/plan.md"), /content that teaches or explains starts with an approved outline \("Content that teaches or explains" in Intake\)/);
 });
 
@@ -279,7 +280,7 @@ test("anti-slop cuts code, not the extras users expect, and new projects list th
 test("cold-read fixes: the small build reads the Intake parts it points to, the plan is short, and every host reads AGENTS.md before every task", () => {
   const read = (file) => readKitFile(path.join(root, file));
   assert.match(read(".agents/workflows/new-project.md"), /not for a small build, except the parts "Small build" points to/);
-  assert.match(read(".agents/workflows/new-project/small.md"), /1\. \*\*A short plan block, before any code:\*\*/);
+  assert.match(read(".agents/workflows/new-project/small.md"), /1\. \*\*The plan, in the chat, with no tool call before it\*\*/);
   assert.doesNotMatch(read(".agents/workflows/new-project/small.md") + read(".agents/workflows/new-project/plan.md"), /about six lines/);
   for (const file of [".aiassistant/rules/universal-coding-agent-kit.md", ".cursor/rules/universal-coding-agent-kit.mdc", ".github/copilot-instructions.md", ".devin/rules/universal-coding-agent-kit.md", ".windsurf/rules/universal-coding-agent-kit.md", ".junie/rules/universal-coding-agent-kit.md"]) {
     const text = fs.readFileSync(path.join(root, file), "utf8");
@@ -290,7 +291,7 @@ test("cold-read fixes: the small build reads the Intake parts it points to, the 
 
 test("0.3.11 request fixes: pack pointer first, one readiness round, no script source, weak points kept private", () => {
   const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
-  assert.match(read(".agents/workflows/new-project.md"), /Pack: read `\.agents\/packs\/new-app\.md`, or `\.agents\/packs\/small-build\.md` when one person uses it on one device/);
+  assert.match(read(".agents/workflows/new-project.md"), /Pack: read `\.agents\/packs\/new-app\.md`, or `\.agents\/packs\/small-build\.md` for a small app \(up to 3 screens, no payments, no outside service\)/);
   const finish = read(".agents/workflows/new-project/finish.md");
   assert.match(finish, /uca-readiness\.cjs \.` once[^\n]*once more after fixes[^\n]*once it is met, stop/);
   assert.match(finish, /backlog, in `\.uca\/private\/next\.md`/);

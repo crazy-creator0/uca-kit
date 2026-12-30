@@ -141,7 +141,11 @@ const LAYOUTS = {
   page: [
     { id: "agenda", idea: "One list in time or importance order: when or how much stands large at the left, the action sits at the right, and the item that matters now is bigger than the rest." },
     { id: "split", idea: "A side of full color holds the name, the one number that matters and the main action; the list is beside it." },
-    { id: "counted", idea: "What runs out or adds up is drawn as that many small dots in each row, so the state shows without reading." }
+    { id: "counted", idea: "What runs out or adds up is drawn as that many small dots in each row, so the state shows without reading." },
+    { id: "ledger", idea: "Close rows under one thin bar with the name, the number that matters and the main action: much on one screen, read down the columns." },
+    { id: "lead", idea: "The one that matters now fills a wide block of full color with the main action in it; the others wait in a plain list under it." },
+    { id: "cards", idea: "Each one is a card, two or three beside each other, and the first is twice as wide as the rest." },
+    { id: "index", idea: "Every row starts with its large number, as in a catalog, so a person can say which one they mean." }
   ],
   board: [
     { id: "stage", idea: "The board is the page: centered and as large as the window allows, with one thin line above for the name and numbers." },
@@ -156,6 +160,55 @@ const LAYOUTS = {
     { id: "inside", idea: "Looking out from inside the thing: its rim frames the whole screen." }
   ]
 };
+
+// How the parts are made: edge, depth, corners, ground, texture. Each is one strong idea on a calm base, and uses only
+// the look's own colors, whose contrast is checked. "never" names layouts it fights with. A page takes its arrangement
+// from the list above and its making from this one, so two builds for one subject seldom meet (7 x 12 x type x ground).
+const MAKES = [
+  { id: "plain", idea: "thin lines, quiet corners", css: "" },
+  { id: "inked", idea: "drawn with a thick pen: heavy outlines and a hard shadow", round: 4, css: `.rows, .panel, dialog, .notice { border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+button, .action { border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+button:active { box-shadow: none; translate: 2px 2px; }
+.rows.rows > li + li { border-top: 2px solid var(--ink); }
+input, select, textarea { border: 2px solid var(--ink); }` },
+  { id: "ruled", idea: "a printed sheet: no boxes, only rules, the first one double", round: 0, css: `body { background: var(--surface); }
+.rows, .panel { background: none; border: 0; border-top: 5px double var(--ink); border-radius: 0; }
+.rows.rows > li { padding-inline: 0; }
+.rows.rows > li + li { border-top: 1px solid var(--ink); }
+input, select, textarea { border-width: 0 0 2px; border-radius: 0; padding-inline: 0; background: none; }` },
+  { id: "raised", idea: "loose sheets lying on the ground, with a soft shadow", round: 16, css: `.rows { background: none; border: 0; display: grid; gap: .8rem; }
+.rows.rows > li, .panel, dialog { background: var(--surface); border: 0; border-radius: var(--round); box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 10px 26px rgb(0 0 0 / .09); }
+.rows.rows > li + li { border-top: 0; }` },
+  { id: "ticket", idea: "tickets: each row is a slip with a dashed tear line before the action", round: 8, never: ["cards", "ledger"], css: `.rows { background: none; border: 0; display: grid; gap: .8rem; }
+.rows.rows > li { position: relative; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--round); }
+.rows.rows > li + li { border-top: 1.5px solid var(--line); }
+.rows.rows > li > button:last-child { position: relative; margin-left: .75rem; }
+.rows.rows > li > button:last-child::before { content: ""; position: absolute; left: -1.3rem; top: -1.6rem; bottom: -1.6rem; border-left: 2px dashed var(--quiet); }
+.rows.rows > li { overflow: clip; }` },
+  { id: "tagged", idea: "a thick band of color at the left edge, like a label on a drawer", round: 0, css: `.rows.rows > li, .panel { border-left: 8px solid var(--brand); }
+.rows.rows > li:nth-child(even) { border-left-color: var(--action); }
+button, .action { text-transform: uppercase; letter-spacing: .05em; font-size: .92rem; }` },
+  { id: "squared", idea: "squared paper under everything, and straight corners on it", round: 0, css: `body { background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 28px 28px; }
+.rows, .panel, dialog { border: 1.5px solid var(--quiet); }
+.quiet, .body > p { background: var(--ground); }` },
+  { id: "keys", idea: "keys to press: every button has a thick lower edge and goes down with the finger", round: 12, css: `button:not(.plain, .quiet), .action { box-shadow: 0 4px 0 color-mix(in srgb, currentColor 45%, var(--ground)); }
+button:not(.plain, .quiet):active { translate: 0 3px; box-shadow: 0 1px 0 currentColor; }
+.rows, .panel { border-width: 1px 1px 5px; }` },
+  { id: "pills", idea: "everything a finger touches is fully round, and each row is a pill of its own", round: 26, never: ["ledger"], css: `.rows { background: none; border: 0; display: grid; gap: .6rem; }
+.rows.rows > li { background: var(--surface); border-radius: var(--round); }
+.rows.rows > li + li { border-top: 0; }
+button, .action { border-radius: 99px; padding-inline: 1.5rem; }
+input, select, textarea { border-radius: 22px; padding-inline: 1.1rem; }` },
+  { id: "outlined", idea: "lines only: nothing is filled but the one main action", round: 10, css: `.rows, .panel { background: none; border: 1.5px solid var(--ink); }
+.rows.rows > li + li { border-top: 1.5px solid var(--ink); }
+h1 { text-decoration: underline; text-decoration-thickness: .09em; text-underline-offset: .16em; }` },
+  { id: "striped", idea: "every second row on a tint, no lines, and a striped edge under the name", round: 6, never: ["cards"], css: `.rows { border: 0; }
+.rows.rows > li + li { border-top: 0; }
+.rows.rows > li:nth-child(even) { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
+.head::after { content: ""; display: block; height: 10px; margin-top: 1.1rem; background: repeating-linear-gradient(-45deg, currentColor 0 6px, transparent 6px 14px); }` },
+  { id: "folder", idea: "folders: a colored tab stands on top of each block", round: 8, never: ["cards"], css: `.rows, .panel { position: relative; margin-top: 14px; border: 2px solid var(--brand); border-top-left-radius: 0; }
+.rows::before, .panel::before { content: ""; position: absolute; left: -2px; top: -14px; width: 6.5rem; height: 14px; background: var(--brand); border-radius: var(--round) var(--round) 0 0; }` }
+];
 
 // A small repeatable random source, so a seed gives the same looks again.
 function randomFrom(seed) {
@@ -217,7 +270,7 @@ function makeLook(thing, ground, others, type, layout) {
 }
 
 // The page palette: neutrals carry a little of the thing's hue; full color is kept for one block and the buttons.
-function makePageLook(thing, ground, others, type, layout, mood) {
+function makePageLook(thing, ground, others, type, layout, mood, make = MAKES[0]) {
   const { H } = thing.color;
   const deep = ground === "deep";
   const [paleL, paleC] = MOODS[mood].pale;
@@ -244,7 +297,7 @@ function makePageLook(thing, ground, others, type, layout, mood) {
   const action = actor ? both(actor.color.H, Math.max(0.12, Math.min(0.19, actor.color.C)), from, step, 4.5) : ink;
   const inkOn = (hex) => (contrast("#ffffff", hex) >= 4.5 ? "#ffffff" : toHex(0.2, 0.04, toLch(hex).H));
   return {
-    thing: thing.name, ground, mood, type: type.name, layout: layout.id, idea: layout.idea, round: type.round,
+    thing: thing.name, ground, mood, type: type.name, layout: layout.id, idea: layout.idea, make: make.id, made: make.idea, round: make.round ?? type.round,
     colors: {
       ground: bg, surface, ink, quiet: both(H, 0.03, deep ? 0.74 : 0.5, step, 4.5), line: deep ? toHex(deepL + 0.17, deepC, H) : toHex(ground === "pale" ? paleL - 0.08 : 0.89, 0.025, H),
       brand, "brand-ink": inkOn(brand), action, "action-ink": inkOn(action), good: both(150, 0.12, from, step, 4.5), bad: both(27, 0.17, from, step, 4.5)
@@ -258,10 +311,12 @@ function makePageLooks(things, kind, seed, mood) {
   const cool = usable.filter((thing) => !isYellowish(thing.color));
   const types = shuffled(PAGE_TYPES[mood], random);
   const layouts = shuffled(LAYOUTS[kind], random);
+  const makes = shuffled(MAKES, random);
+  const makeFor = (layout) => makes.splice(makes.findIndex((make) => !(make.never || []).includes(layout.id)), 1)[0];
   // The band takes a thing the two tinted grounds leave over: that is where a yellow or a brick is at its best.
   const from = { pale: cool[0], deep: cool[1 % cool.length] };
   from.band = usable.find((thing) => thing !== from.pale && thing !== from.deep) || usable.find((thing) => thing !== from.pale) || usable[0];
-  return shuffled(Object.keys(from), random).map((ground, i) => makePageLook(from[ground], ground, things.filter((item) => item !== from[ground]), types[i], layouts[i], mood));
+  return shuffled(Object.keys(from), random).map((ground, i) => makePageLook(from[ground], ground, things.filter((item) => item !== from[ground]), types[i], layouts[i], mood, makeFor(layouts[i])));
 }
 
 function makeLooks(things, kind, seed, mood = "calm") {
@@ -304,7 +359,7 @@ ${colors}
 ${look.mood ? pageBase(type) : sceneBase(type)}
 /* Layout "${look.layout}": ${look.idea} */
 ${LAYOUT_CSS[look.layout] || SCENE_CSS}
-`;
+${look.make && look.make !== "plain" ? `/* Made "${look.make}": ${look.made} */\n${MAKES.find((make) => make.id === look.make).css}\n` : ""}`;
 }
 
 const sceneBase = (type) => `body { margin: 0; background: var(--ground); color: var(--ink); font: 1.0625rem/1.4 var(--text); }
@@ -350,6 +405,13 @@ dialog, .panel { background: var(--surface); color: var(--ink); border: 1px soli
 .rows > li > :is(.actions, div:has(> button + button)) { display: flex; flex-wrap: wrap; gap: .5rem; }
 @media (max-width: 759px) { .rows > li > :is(.actions, div:has(> button + button)) { grid-column: 1 / -1; } }
 .rows > li + li { border-top: 1px solid var(--line); }
+/* One main action: filled. What stands in every row is an outline, but in the row that matters now. */
+.rows button:not(.main) { background: none; color: var(--action); }
+.rows > .now button { background: var(--action); color: var(--action-ink); }
+.head button:not(.plain, .quiet) { background: var(--head-ink); color: var(--head); border-color: var(--head-ink); justify-self: start; margin-top: 1rem; }
+nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+nav :is(a, button) { background: none; color: inherit; border: 1.5px solid transparent; min-height: 44px; padding: .55rem .9rem; font-weight: 600; text-decoration: none; }
+nav :is([aria-current], [aria-selected=true], [aria-pressed=true]) { border-color: currentColor; text-decoration: underline; text-underline-offset: .25em; }
 .notice { position: fixed; z-index: 9; inset: auto 1rem 1rem; max-width: 34rem; margin: 0 auto; padding: .9rem 1.15rem; background: var(--surface); color: var(--ink); border: 2px solid currentColor; border-radius: var(--round); font-weight: 600; }
 .notice:empty { display: none; }
 :focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
@@ -375,6 +437,28 @@ const LAYOUT_CSS = {
 .dots > * { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid var(--action); }
 .dots > .taken { background: var(--action); }
 @media (min-width: 760px) { .counted > li { grid-template-columns: minmax(0, 1fr) minmax(0, 14rem) auto; } .dots { grid-column: auto; } .counted > li > button { grid-column: 3; } }`,
+  ledger: `.ledger-bar { display: flex; flex-wrap: wrap; gap: .5rem 2rem; align-items: center; padding-block: 1rem; }
+.ledger-bar h1 { margin-right: auto; font-size: calc(1.7rem * var(--type-size)); }
+.ledger-bar .figure { display: flex; gap: .5rem; align-items: baseline; }
+.ledger-bar .figure b { font-size: calc(1.8rem * var(--type-size)); }
+.ledger-bar button.main { margin-top: 0; }
+.ledger > li { padding-block: .55rem; }
+.ledger h2 { font: 600 1.0625rem/1.4 var(--text); letter-spacing: 0; }
+@media (min-width: 760px) { .ledger > li > div:first-child { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 14rem); gap: 1.5rem; align-items: baseline; } }`,
+  lead: `.lead { background: var(--brand); color: var(--brand-ink); border-radius: var(--round); padding: clamp(1.4rem, 5vw, 3rem); display: grid; gap: .8rem; justify-items: start; }
+.lead h2 { font-size: ${BIG(1.7, 4.4, 3.2)}; }
+.lead button { background: var(--brand-ink); color: var(--brand); border-color: var(--brand-ink); }
+@media (min-width: 760px) { .lead { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } .lead > button { grid-column: 2; grid-row: 1 / span 2; } }`,
+  cards: `.rows.cards { background: none; border: 0; box-shadow: none; display: grid; gap: 1rem; margin-top: 0; }
+.rows.cards > li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--round); grid-template-columns: minmax(0, 1fr); align-content: space-between; min-height: 9.5rem; }
+.cards > li > button { justify-self: start; }
+.cards > .now h2 { font-size: calc(1.9rem * var(--type-size)); }
+@media (min-width: 760px) { .rows.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cards > .now { grid-column: span 2; } }`,
+  index: `.index { counter-reset: row; }
+.index > li { counter-increment: row; grid-template-columns: 3.2rem minmax(0, 1fr) auto; }
+.index > li::before { content: counter(row); font: 1rem/1 var(--display); font-weight: 700; font-size: calc(2.2rem * var(--type-size)); color: var(--action); }
+@media (max-width: 759px) { .index > li > :is(.actions, div:has(> button + button)) { grid-column: 2 / -1; } }
+@media (min-width: 760px) { .index > li { grid-template-columns: 5rem minmax(0, 1fr) auto; } .index > li::before { font-size: calc(2.8rem * var(--type-size)); } }`,
   stage: `.stage { min-height: 100svh; padding: 0 1.25rem 1.5rem; display: grid; gap: 1rem; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; }
 .stage > * { width: min(100%, calc((100svh - 13rem) * var(--ratio))); min-width: min(100%, 20rem); }
 .stage > .bar { justify-self: stretch; width: auto; margin-inline: -1.25rem; padding: .9rem max(1.25rem, calc((100% - var(--page)) / 2)); background: var(--head); color: var(--head-ink); display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; align-items: baseline; }
@@ -400,7 +484,7 @@ main .board.board { display: block; aspect-ratio: var(--ratio); height: auto; ma
 @media (hover: hover) and (min-width: 760px) { .touch { display: none; } } /* controls only a touch screen needs */`;
 for (const id of ["stage", "desk", "frame"]) LAYOUT_CSS[id] += BOARD_CSS;
 // The class each layout is recognized by; a page without it left the layout.
-const MARK = { agenda: "agenda", split: "split", counted: "dots", stage: "stage", desk: "desk", frame: "frame" };
+const MARK = { agenda: "agenda", split: "split", counted: "dots", ledger: "ledger", lead: "lead", cards: "cards", index: "index", stage: "stage", desk: "desk", frame: "frame" };
 const SCENE_CSS = `.scene { position: relative; height: 100svh; overflow: hidden; }
 .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scene > h1 { position: absolute; margin: 0; left: 4vw; right: 4vw; bottom: 5vh; font-size: ${BIG(2.6, 11, 11)}; }`;
@@ -430,13 +514,18 @@ function starterBody(look, state) {
   const words = (row, tag = "h2") => `<${tag}>${escapeHtml(row.title)}</${tag}>${row.note ? `<p>${escapeHtml(row.note)}</p>` : ""}`;
   const button = "<button>Go</button>";
   const list = (cls, items, each) => `<ul class="${cls}">\n${items.map((row, i) => `  ${each(row, i)}`).join("\n")}\n</ul>`;
-  const head = `<header class="head"><h1>${name}</h1><p>One line that says what to do here.</p></header>`;
+  const main = '<button class="main">The main action</button>';
+  const head = `<header class="head"><h1>${name}</h1><p>One line that says what to do here.</p>${main}</header>`;
   const figures = '<p class="figure"><b>12</b> Now</p>\n<p class="figure"><b>48</b> Best</p>';
   const tools = (cls = "") => `<div class="tools"><button${cls}>Go</button></div>`;
   switch (look.layout) {
     case "agenda": return `${head}\n<main class="body">\n${list("rows agenda", rows, (row, i) => `<li${i ? "" : ' class="now"'}><span class="when">${escapeHtml(row.note || row.title)}</span><div><h2>${escapeHtml(row.title)}</h2></div>${button}</li>`)}\n</main>`;
-    case "split": return `<div class="split">\n<header class="side"><h1>${name}</h1><p>One line that says what to do here.</p><p class="figure"><b>${rows.length}</b> The number that matters</p></header>\n<main class="body">\n${list("rows", rows, (row) => `<li><div>${words(row)}</div>${button}</li>`)}\n</main>\n</div>`;
+    case "split": return `<div class="split">\n<header class="side"><h1>${name}</h1><p>One line that says what to do here.</p><p class="figure"><b>${rows.length}</b> The number that matters</p>${main}</header>\n<main class="body">\n${list("rows", rows, (row) => `<li><div>${words(row)}</div>${button}</li>`)}\n</main>\n</div>`;
     case "counted": return `${head}\n<main class="body">\n${list("rows counted", rows, (row, i) => `<li><div>${words(row)}</div><div class="dots" role="img" aria-label="${Math.max(1, 8 - i * 2)} of 10">${Array.from({ length: 10 }, (_, n) => `<i${n < Math.max(1, 8 - i * 2) ? ' class="taken"' : ""}></i>`).join("")}</div>${button}</li>`)}\n</main>`;
+    case "ledger": return `<header class="head ledger-bar"><h1>${name}</h1><p class="figure"><b>${rows.length}</b> The number that matters</p>${main}</header>\n<main class="body">\n${list("rows ledger", rows, (row) => `<li><div>${words(row)}</div>${button}</li>`)}\n</main>`;
+    case "lead": return `<header class="head"><h1>${name}</h1><p>One line that says what to do here.</p></header>\n<main class="body">\n<section class="lead"><div>${words(rows[0])}</div>${main}</section>\n${list("rows", rows.slice(1), (row) => `<li><div>${words(row)}</div>${button}</li>`)}\n</main>`;
+    case "cards": return `${head}\n<main class="body">\n${list("rows cards", rows, (row, i) => `<li${i ? "" : ' class="now"'}><div>${words(row)}</div>${button}</li>`)}\n</main>`;
+    case "index": return `${head}\n<main class="body">\n${list("rows index", rows, (row) => `<li><div>${words(row)}</div>${button}</li>`)}\n</main>`;
     case "stage": return `<main class="stage">\n<header class="bar"><h1>${name}</h1>${figures}</header>\n<canvas class="board"></canvas>\n${tools()}\n</main>`;
     case "desk": return `<main class="desk">\n<div class="side"><h1>${name}</h1>${figures}\n${tools()}</div>\n<div class="body"><canvas class="board"></canvas></div>\n</main>`;
     case "frame": return `<main class="frame side">\n<h1>${name}</h1>\n${figures}\n<canvas class="board"></canvas>\n${tools()}\n</main>`;
@@ -445,7 +534,7 @@ function starterBody(look, state) {
 }
 
 function starterPage(look, state, css) {
-  return `<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(state.name)}</title>\n<link rel="stylesheet" href="${css}"></head>\n<body>\n${starterBody(look, state)}${["agenda", "split", "counted"].includes(look.layout) ? '\n<p class="notice" role="status"></p>' : ""}\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(state.name)}</title>\n<link rel="stylesheet" href="${css}"></head>\n<body>\n${starterBody(look, state)}${LAYOUTS.page.some(({ id }) => id === look.layout) ? '\n<p class="notice" role="status"></p>' : ""}\n</body>\n</html>\n`;
 }
 
 function previewHtml(state) {
@@ -500,7 +589,8 @@ function pick(found, root, io) {
   fs.writeFileSync(path.join(root, WORK, "picked.json"), `${JSON.stringify(look, null, 2)}\n`);
   const shown = path.relative(root, path.join(out, "look.css")).split(path.sep).join("/");
   io.out(`Wrote ${shown} (colors, type and the "${look.layout}" layout) and fonts/ beside it. Variables: ${Object.keys(look.colors).map((name) => `--${name}`).join(", ")}, --display, --text${look.mood ? ", --round, --page" : ""}; add no other color.${look.mood ? `\nIt also styles forms, messages (.good, .bad, .quiet), .panel, dialog and .rows: write only the CSS that is missing. Full color stays in one place (.side or .head). Change the content width with --page, so titles and lists stay on one edge.${state.kind === "board" ? " Give on-screen direction keys the class touch: they are hidden where there is a mouse and room, and the board keeps the window." : ""}` : ""}
-Layout: ${look.idea}
+Layout: ${look.idea}${look.made ? `\nMade: ${look.made}. That is the one strong idea; keep the rest calm.` : ""}
+The first glance answers five things: where am I (the name; the open tab has aria-current), what is this (one line), what matters most (one large number or row), what can I do next (one filled button, the others outlines), what just happened (class "notice").
 ${found.once ? "Start the main screen from this page, real content in place of the samples." : started ? `Wrote ${path.posix.join(path.posix.dirname(shown), "index.html")}, a working start in this layout: edit it into the main screen, do not replace it.` : "There is an index.html already: move its main screen onto the markup below."} Keep its classes when a script renders the real data; the design check looks for them. If the layout cannot hold the main task, say so and arrange for the task.
 
 ${found.once ? starterPage(look, state, "look.css") : starterBody(look, state)}`);
@@ -570,4 +660,4 @@ function run(argv, root = process.cwd(), io = { out: (text) => console.log(text)
 
 if (require.main === module) process.exitCode = run(process.argv.slice(2));
 
-module.exports = { GROUNDS, LAYOUTS, MARK, PAGE_TYPES, TYPES, contrast, distance, isTrainedGround, lookCss, makeLooks, parseThings, problemWith, run, starterBody, starterPage, toLch };
+module.exports = { MAKES, GROUNDS, LAYOUTS, MARK, PAGE_TYPES, TYPES, contrast, distance, isTrainedGround, lookCss, makeLooks, parseThings, problemWith, run, starterBody, starterPage, toLch };

@@ -87,9 +87,9 @@ test("lite: always-on text plus its largest card and its largest skill stays wit
 // 4 Dec 2026 (0.3.11): the entry reads the same sections as 0.3.8's, gathered in one pack per path (tests/pack.test.cjs).
 test("new builds keep the 0.3.8 entry, read as one pack, and do not pause between parts", () => {
   const agents = read("AGENTS.md");
-  assert.match(agents, /do not start coding\. Follow R-NEW in `\.agents\/CORE\.md`: pick the pack before reading and read only it, whole: `\.agents\/packs\/new-app\.md`/);
+  assert.match(agents, /do not start coding\. Pick the pack before reading and read only it, whole\. A small app \([^)]*\): `\.agents\/packs\/small-build\.md` alone, without `\.agents\/CORE\.md`\. Else R-NEW in CORE\.md: `\.agents\/packs\/new-app\.md`/);
   assert.doesNotMatch(agents, /cards\/conductor\.md/);
-  assert.match(read(".agents/workflows/new-project/small.md"), /After "go ahead", no pauses between parts\./);
+  assert.match(read(".agents/workflows/new-project/small.md"), /\*\*The whole app in one reply:\*\*/);
   assert.match(read(".agents/lite/AGENTS.md"), /write one part at a time, no pauses/);
 });
 
@@ -97,15 +97,15 @@ test("new builds keep the 0.3.8 entry, read as one pack, and do not pause betwee
 // sit in Small build itself, not behind a pointer.
 test("Small build carries the outline rule and the page-check command inline", () => {
   const small = read(".agents/workflows/new-project/small.md");
-  assert.match(small, /approved outline \(map, beginner order, one running example, why each part comes next; the topics a learner of the subject expects, each in or out; half the questions ask why, how or what if, options shuffled each time they are shown\)/);
-  assert.match(small, /an HTML page: `node scripts\/uca-check\.cjs --page <page> --steps <file>`, not a fetch or your own script/);
+  assert.match(small, /starts with its outline: the map, beginner order, one running example; half the questions ask why or what if, options shuffled each time/);
+  assert.match(small, /then `node scripts\/uca-check\.cjs`, all as calls of the same reply/);
 });
 
 // 2 Dec 2026, OpenCode with Big Pickle on 0.3.9: "show the plan block, then build" and Small build's "then build" were read
 // literally; the model showed a plan and built at once, so the user never weighed in. Every new-build path now waits.
 test("every new-build path waits for go ahead after the plan", () => {
   assert.match(read("AGENTS.md"), /show the plan block and wait for "go ahead", then build\./);
-  assert.match(read(".agents/workflows/new-project/small.md"), /then stop and wait for "go ahead" or a correction\./);
+  assert.match(read(".agents/workflows/new-project/small.md"), /Then stop and wait for "go ahead"\./);
   assert.match(read(".agents/workflows/new-project/plan.md"), /Either way, no code before the plan is approved\./);
   for (const tier of ["lite", "standard", "full"]) assert.match(read(`.agents/${tier}/CORE.md`), /Show it once and wait; "go ahead"/, tier);
   for (const file of ["AGENTS.md", ".agents/workflows/new-project/small.md", ".agents/workflows/new-project/plan.md"]) {
@@ -117,10 +117,9 @@ test("every new-build path waits for go ahead after the plan", () => {
 // chose the stack alone, left a local server running, and put every quiz answer in the first option.
 test("the plan asks for approval with stack options; servers are stopped; answers vary", () => {
   const small = read(".agents/workflows/new-project/small.md");
-  assert.match(small, /one line "Stack: <pick> instead of <the others that fit>; trade-off: \.\.\.; switch when \.\.\."/);
-  assert.match(small, /End with "Is this plan OK\?" and at most 3 questions, each with options and your recommended answer first \(in the tool's question popup if it has one, else numbered\)/);
-  assert.match(small, /Stop any server or watcher you started before you report\./);
-  assert.match(small, /options shuffled each time they are shown/);
+  assert.match(small, /"Stack: <pick> instead of <other>; trade-off: \.\.\.; switch when \.\.\."/);
+  assert.match(small, /"Is this plan OK\?" and at most 3 questions, each with options and your recommended answer first/);
+  assert.match(small, /no script or server of your own/);
   const plan = read(".agents/workflows/new-project/plan.md");
   assert.match(plan, /one line "Stack: <pick> instead of <the others that fit>; trade-off and cost: \.\.\.; switch when \.\.\."/);
   assert.match(plan, /End with "Is this plan OK\?"/);
@@ -144,8 +143,9 @@ test("the stack follows who must see the data, and a tool's browser is used to c
   assert.ok(stack.indexOf("Accounts, shared data, other users or more than one device") < stack.indexOf("One person on one device"), "backend line first");
   assert.match(stack, /never data kept only in one browser/);
   assert.doesNotMatch(stack, /Pick the smallest stack/);
-  for (const file of [".agents/workflows/new-project/small.md", ".agents/workflows/new-project/plan.md"]) assert.match(read(file), /who must see the data on which devices/, file);
-  assert.match(read(".agents/workflows/new-project/small.md"), /Customers and an owner, a team, or data seen on another device is not small\./);
+  assert.match(read(".agents/workflows/new-project/plan.md"), /who must see the data on which devices/);
+  assert.match(read(".agents/workflows/new-project/small.md"), /on which devices the data must be seen/);
+  assert.match(read(".agents/workflows/new-project/small.md"), /More people or devices: `server\.js`/);
   assert.match(read(".agents/workflows/new-project/plan.md"), /and the packages it needs, so "go ahead" approves them/);
   for (const tier of ["standard", "full"]) assert.match(read(`.agents/${tier}/CORE.md`), /In existing code, make the smallest change that meets the request[^;]*; a new build gets what its users need\./, tier);
   assert.match(read(".agents/skills/testing-and-code-review/parts/user-check.md"), /do the main task in your tool's browser if it has one \(its page snapshot is text any model can read\)/);
@@ -188,7 +188,8 @@ test("both plan paths save plan.md and run the check before the plan is shown; t
   const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
   const save = /Before you show it, write it word for word to `\.uca\/chain\/plan\.md` under `## Decided`, `## Open` \(your questions\), `## Evidence` \(where each requirement came from\) and `## Next`, and run `node scripts\/uca-chain-check\.cjs` when installed; fix what it names once, then show it\. On "go ahead", move the answers into Decided\./;
   assert.match(read(".agents/workflows/new-project/plan.md"), save);
-  assert.match(read(".agents/workflows/new-project/small.md"), save);
+  // 30 Dec 2026: the small path shows the plan first and saves it with one command after "go ahead".
+  assert.match(read(".agents/workflows/new-project/small.md"), /with no tool call before it[\s\S]*After "go ahead", one command\*\* saves the plan word for word[\s\S]*uca-plan\.cjs - <<'PLAN'/);
   // 10 Dec sandbox: Haiku wrote architecture.md in 0 of 4 runs and every plan already held its content, so the step was cut.
   assert.doesNotMatch(read(".agents/workflows/new-project/steps.md"), /architecture\.md/);
   assert.doesNotMatch(read(".agents/workflows/new-project/small.md"), /architecture\.md/);
@@ -298,7 +299,9 @@ test("checks.md: only valid item cells cover planned requirements", () => {
 });
 
 test("both build paths write the steps file from the plan before the build and the check round writes checks.md", () => {
-  for (const file of ["steps.md", "small.md"]) {
+  const small = fs.readFileSync(path.join(root, ".agents", "workflows", "new-project", "small.md"), "utf8");
+  assert.match(small, /every file, then `\.uca-workspace\/steps\.txt`, then `node scripts\/uca-check\.cjs`/);
+  for (const file of ["steps.md"]) {
     const text = fs.readFileSync(path.join(root, ".agents", "workflows", "new-project", file), "utf8");
     assert.match(text, /first write the steps file \(`\.uca-workspace\/steps\.txt`\)/i, file);
     assert.match(text, /The round writes a line per requirement to `\.uca\/chain\/checks\.md`; add only what no step can show/, file);
@@ -349,7 +352,8 @@ test("a change after go ahead is written into plan.md, and an R dropped from the
   const dropped = plan.replace("(changed 15 Dec)", "(dropped by the user 15 Dec)");
   assert.deepEqual(checkChecks("checks.md", checks.replace("R3 waitlist | page check | PASS\n", ""), dropped).problems, []);
   assert.deepEqual(checkChecks("checks.md", checks, dropped).problems, []);
-  for (const file of [".agents/workflows/new-project/steps.md", ".agents/workflows/new-project/small.md", ".agents/packs/new-app.md", ".agents/packs/small-build.md"]) assert.match(read(file), /A change after "go ahead": add or edit its R in `plan\.md`, marked "\(changed\)"; rebuild its part, add its steps to the same steps file and check once\./, file);
+  assert.match(read(".agents/packs/small-build.md"), /A change after "go ahead": its R in `\.uca\/chain\/plan\.md`, marked "\(changed\)", the code, its steps in the same file, and the check, in one reply\./);
+  for (const file of [".agents/workflows/new-project/steps.md", ".agents/packs/new-app.md"]) assert.match(read(file), /A change after "go ahead": add or edit its R in `plan\.md`, marked "\(changed\)"; rebuild its part, add its steps to the same steps file and check once\./, file);
   assert.match(read(".agents/cards/conductor.md"), /then edit that R in `plan\.md`, marked "\(changed\)", and rebuild only its part; its steps join the same steps file/);
 });
 
@@ -363,7 +367,8 @@ test("a build stays in one context; the Conductor card is only for a user who as
   const conductor = read(".agents/cards/conductor.md");
   assert.match(conductor, /Planner in this chat, then the user's "go ahead"/);
   assert.match(conductor, /Builder and Tester each run as one subagent, given only its card path, `\.uca\/chain\/` and its part; at most 30 tool calls; it ends after writing its handoff\. You read only that handoff; subagents never call each other\./);
-  for (const file of [".agents/workflows/new-project/steps.md", ".agents/workflows/new-project/small.md", ".agents/packs/new-app.md", ".agents/packs/small-build.md"]) assert.doesNotMatch(read(file), /cards\/conductor|subagent/, file);
+  assert.match(read(".agents/packs/small-build.md"), /A change after "go ahead": its R in `\.uca\/chain\/plan\.md`, marked "\(changed\)", the code, its steps in the same file, and the check, in one reply\./);
+  for (const file of [".agents/workflows/new-project/steps.md", ".agents/packs/new-app.md"]) assert.doesNotMatch(read(file), /cards\/conductor|subagent/, file);
 });
 
 // v0.4 run proof (23 Dec 2026): "R2 | script | PASS" for a check that never ran used to pass.

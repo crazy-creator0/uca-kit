@@ -139,4 +139,44 @@ function shortFiles(chainRoot, written) {
   return out;
 }
 
-module.exports = { MARK, draftChecks, projectCard, requirements, settings, shortFiles, writeFiles };
+// A small app with a server (uca-check without options): the three files its owner needs. PROJECT.md comes when the work
+// goes on another day.
+function writeSmall(dir, chainRoot) {
+  const written = [];
+  const add = (name, text) => {
+    const file = path.join(dir, name);
+    if (fs.existsSync(file)) return;
+    fs.writeFileSync(file, text);
+    written.push(name);
+  };
+  const planText = chainRoot ? read(path.join(chainRoot, ".uca", "chain", "plan.md")) : "";
+  add(".gitignore", "node_modules/\n.env\n.env.*\n!.env.example\n.uca-workspace/\n.uca/private/\ndata/\n*.db\n*.db-*\n*.log\n");
+  const names = [...settings(dir)].sort();
+  if (names.length) add(".env.example", `# Copy to .env, then remove the # from a line and give it a value to change it.\n${names.map((name) => `# ${name}=`).join("\n")}\n`);
+  const scripts = pkgScripts(dir);
+  if (scripts.start) {
+    const title = (/^# (.+)$/m.exec(planText) || [])[1] || path.basename(path.resolve(dir));
+    const secret = names.find((name) => /PASS|PIN|SECRET/.test(name));
+    add("README.md", `# ${title}\n\n${[...requirements(planText).values()].map((text) => `- ${text}`).join("\n")}\n\n## Start\n\n\x60\x60\x60\nnpm start\n\x60\x60\x60\n\nThe address is printed at the start. It needs Node 22 or later${Object.keys(JSON.parse(read(path.join(dir, "package.json"))).dependencies || {}).length ? "; run \x60npm install\x60 once before" : ""}.\n${names.length ? `\nSettings: copy \x60.env.example\x60 to \x60.env\x60.${secret ? ` The password is \x60${secret}\x60 there; with none set, the first start makes one and prints it.` : ""}\n` : ""}`);
+  }
+  return written;
+}
+
+// What may be said to the user, line by line, from what the round saw and nothing else (30 Dec 2026: in 4 of 9 builds the
+// closing message said "works" for something that did not).
+function closingList(chainRoot, results) {
+  const chain = path.join(chainRoot, ".uca", "chain");
+  const wanted = requirements(read(path.join(chain, "plan.md")));
+  const runs = parseRuns(read(path.join(chain, "runs.md")));
+  const open = results.filter((result) => /^(?:twist|attack|first start)$/.test(result.name) && result.status === "FAIL").flatMap((result) => (result.lines.length ? result.lines : [result.detail]));
+  const ran = results.some((result) => result.name === "page" && result.run && /^(?:PASS|FAIL)$/.test(result.run.result));
+  const lines = [...wanted].map(([id, text]) => {
+    const own = ran && runs.filter((run) => run.check === "page" && (run.passed.includes(id) || run.failed.includes(id))).pop();
+    const gap = open.find((line) => new RegExp(`^(?:R\\d+, )*${id}\\b`).test(line));
+    return `- ${text.replace(/[.:]$/, "")}: ${!own ? "not tested" : own.failed.includes(id) ? "does not work yet" : gap ? `works, except: ${gap.replace(/^(?:R\d+(?:, )?)+: /, "").replace(/ Fix: .*$/, "")}` : "works (tried in a browser)"}`;
+  });
+  const rest = open.filter((line) => !/^R\d+/.test(line)).map((line) => `- known gap: ${line.replace(/ Fix: .*$/, "")}`);
+  return `Closing list. When no other round follows, give the user these lines, in their language, and claim no more than they say, now or when asked later:\n${[...lines, ...rest.slice(0, 5)].join("\n")}`;
+}
+
+module.exports = { MARK, closingList, writeSmall, draftChecks, projectCard, requirements, settings, shortFiles, writeFiles };

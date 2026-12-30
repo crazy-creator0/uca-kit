@@ -1002,6 +1002,28 @@ function findOtherForm({ selector, text }) {
   return line ? line.replace(/\s+/g, " ").trim().slice(0, 60) : "";
 }
 
+// The first glance: where am I, what is this, what can I do next, what just happened (30 Dec 2026, the maintainer's list).
+// Only what can be counted; what matters most is a person's call.
+function firstGlance() {
+  const found = [];
+  const inView = (item) => { const box = item.getBoundingClientRect(); return box.width > 0 && box.height > 0 && box.top < innerHeight && box.bottom > 0 && box.left < innerWidth && box.right > 0 && getComputedStyle(item).visibility !== "hidden"; };
+  const headings = [...document.querySelectorAll("h1, h2, [role=heading]")].filter(inView);
+  if (!headings.length || !document.title.trim() || /^(?:document|untitled|index|vite app|react app|home)$/i.test(document.title.trim())) found.push("where am I: give the page a name in <title> and a heading that is on the first screen");
+  const open = (item) => item.matches("[aria-current]:not([aria-current=false]), [aria-selected=true], [aria-pressed=true], [disabled], .active, .current, .selected, .on");
+  for (const group of document.querySelectorAll("nav, [role=tablist]")) {
+    const tabs = [...group.querySelectorAll("a, button, [role=tab]")].filter(inView);
+    if (tabs.length > 1 && !tabs.some(open) && !tabs.some((tab) => tab.parentElement !== group && open(tab.parentElement))) { found.push("where am I: no tab shows which one is open (aria-current on it)"); break; }
+  }
+  const usable = [...document.querySelectorAll("button, a[href], input:not([type=hidden]), select, textarea, [role=button]")].filter((item) => inView(item) && !item.disabled);
+  if (!usable.length) found.push("what can I do next: nothing on the first screen can be pressed or filled in");
+  const buttons = [...document.querySelectorAll("button, [role=button]")].filter((item) => inView(item) && !item.disabled && item.innerText.trim().length > 2 && !item.closest("nav, [role=tablist]"));
+  const paint = (item) => getComputedStyle(item).backgroundColor;
+  const filled = buttons.filter((item) => !/^(?:transparent|rgba\(.*, 0\))$/.test(paint(item)));
+  if (filled.length > 4 && filled.length === buttons.length && new Set(filled.map(paint)).size === 1) found.push(`what can I do next: ${filled.length} buttons look equally important: fill the main one, make the others outlines`);
+  if (document.querySelector("form, input:not([type=hidden]), textarea") && !document.querySelector("[role=status], [role=alert], [aria-live], output, dialog")) found.push("what just happened: there is no place for messages (an element with role=\"status\")");
+  return found;
+}
+
 // Steps run on the current device's page; "device" opens a separate browser context, as a second phone or laptop.
 async function runSteps(main, steps, report, session = { answer: "", pageErrors: [], consoleErrors: [], refused: [] }) {
   let leaves = false;
@@ -1019,6 +1041,7 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
   for (const step of steps) {
     missed = report.failed - failedBefore;
     const where = `line ${step.number}: ${describe(step)}`;
+    if (session.before && await session.before(step, page) === "stop") break; // uca-twist looks on, and may end the run here.
     try {
       if (step.kind === "device") {
         if (!devices.has(step.name)) {
@@ -1035,7 +1058,9 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
         deviceName = step.name;
         report.pass(where);
       } else if (step.kind === "open") {
-        const url = new URL(step.path, session.url || page.url());
+        // A page opened as a file has no "/": that is the page itself, and "/week.html" is the file beside it.
+        const file = (session.url || page.url()).startsWith("file:");
+        const url = file ? new URL(step.path.replace(/^\//, "") || session.url || page.url(), session.url || page.url()) : new URL(step.path, session.url || page.url());
         if (session.url && url.origin !== new URL(session.url).origin) throw new Error("only pages of the same local site");
         await page.goto(url.href, { waitUntil: "load", timeout: 15000 });
         pressed = null;
@@ -1188,8 +1213,10 @@ async function runSteps(main, steps, report, session = { answer: "", pageErrors:
       report.fail(where, why || message);
     }
     if (/^(click|open|device|reload|press|upload)$/.test(step.kind)) await lookAt(page, session).catch(() => {});
+    if (session.after) await session.after(step, page);
   }
   await lookAt(page, session).catch(() => {});
+  if (session.end) await session.end([...devices.values()]);
   for (const [name, opened] of devices) if (name !== "main") await opened.context().close().catch(() => {});
 }
 
@@ -1282,7 +1309,10 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
         return 3;
       }
       // Steps run once, at the first width; the other widths check layout only.
-      if (width === options.widths[0]) await runSteps(page, steps, report, session);
+      if (width === options.widths[0]) {
+        await runSteps(page, steps, report, session);
+        for (const line of await page.evaluate(firstGlance).catch(() => [])) report.note(`first glance, ${line}`);
+      }
       const facts = await page.evaluate(pageFacts);
       if (facts.overflow > 0 && facts.clipped) report.note(`no sideways scroll, but ${facts.overflow}px of the page is cut off by overflow-x hidden or clip: make sure nothing the user needs is in it`);
       else report.check(facts.overflow === 0, "no horizontal overflow", `${facts.overflow}px wider than the window`);
@@ -1314,4 +1344,4 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
 
 if (require.main === module) main().then((code) => { process.exitCode = code; });
 
-module.exports = { main, parseArgs, parseSteps, readSteps, resolveTarget, staticChecks, browserCandidates, findBrowser, keyDefinition, openBrowser };
+module.exports = { main, parseArgs, parseSteps, readSteps, resolveTarget, staticChecks, browserCandidates, findBrowser, keyDefinition, openBrowser, makeReport, runSteps, watchPage };

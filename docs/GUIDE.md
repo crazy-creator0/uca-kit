@@ -195,6 +195,24 @@ node scripts/uca-attack.cjs --start "PORT=3000 OWNER_PASSWORD=test-1 node server
 
 The **attack check** (standard and full) copies your app and its test data to a temporary folder, starts the copy on this computer and tries a fixed list on it: odd requests that stop the server, private files, people's phones and mail addresses at any address and owner actions without a login, made-up login cookies, cookie settings, wrong passwords in a row, and code typed into a text field. It names what got through and how to close it. It never touches your project's data or any other address, and it does not run an app whose data lives outside its folder. `uca-check --finish` runs it by itself. Nothing found means nothing on this list got through; it is not proof that an app is safe.
 
+```
+node scripts/uca-check.cjs
+```
+
+**One check round** (standard and full): once `.uca-workspace/steps.txt` is there, it needs no options. It finds the app, starts it in a copy without your data, does the steps, attacks the copy, does the steps again with a twist, looks at the first screen, and ends with a closing list that says "works" only for what it saw. When the start needs a setting, the steps file begins with `# start: OWNER_PASSWORD=test-1 node server.js`; another first page is `# page: /counter.html`.
+
+```
+node scripts/uca-twist.cjs [--start "node server.js"] --page index.html --steps steps.txt
+```
+
+The **twist check** does the steps with what nobody means: spaces as a name, a date in the year 0202 or long past, a number below zero, the same name in other capitals, a double click, a save that fails, the app started again, a "New race" button that throws the last one away. It takes 20 to 50 seconds, sees only what the steps reach, and names what it did and saw.
+
+```
+node scripts/uca-plan.cjs - <<'PLAN' ... PLAN
+```
+
+**Plan** saves the plan you approved in the chat, makes its look and prints what the first code needs, in one command.
+
 **Readiness** groups the Senior Bar checks, the audit and the wiring check into three levels: **Bronze** (safe to share), **Silver** (safe to show users), **Gold** (ready for production traffic). A level is reached when none of its checks, or those below it, fail. "Needs a human" findings are listed to confirm, not counted as failures, and checks that do not apply are left out. The percentage is checks passed out of checks that apply: a to-do list, not a measure of how ready a product is. Neither check can see problems reached through helper functions or visible only at run time, so no finding is not proof of safety. `--min` exits 1 below a level, for CI.
 
 The **target** for a project built with the kit is Silver and at least 80% of the checks that apply. Readiness shows whether it is met and, if not, the failing checks to fix first, lowest level first; a high percentage with a failing Bronze check does not count. The new-project workflow ends by reaching it (or saying what keeps the project below it), and the audit's fix plan aims at it. Change it with `--target <percent>` and `--target-level`, and use `--require-target` in CI. It is a goal for the work, not a measure of how good a product is.

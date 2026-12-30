@@ -44,6 +44,10 @@ class UsageError extends Error {}
 function usage() {
   return `uca-check — one check round in one command, one short report
 
+  node scripts/uca-check.cjs            all of it, once .uca-workspace/steps.txt is there: finds the app, starts it in a
+                                        copy without its data, and prints the closing list. First lines of the
+                                        steps file when they are needed: "# start: OWNER_PASSWORD=test-1 node server.js",
+                                        "# page: /counter.html"
   node scripts/uca-check.cjs [--dir <app folder>] [--start "<start command>"] [--page <url or file>]
        [--steps <steps file>] [--test "<test command>"] [--ui [file or folder]] [--readiness] [--finish] [--limit <seconds>]
 
@@ -595,6 +599,28 @@ function screenMissing(options, root) {
   return `the plan names a big screen ("${ON_BIG_SCREEN.exec(line)[0]}") and no step looks at it at that size. Fill it with the most the user named (all 12 of "up to 12"), then add two lines: "open <the big screen's page>" and "expect fits"`;
 }
 
+// With no page, start or steps given, the round finds them: the steps file at its usual place, the app beside the kit or in
+// the one folder that holds it, its own start command. 30 Dec 2026: wrong paths in these options cost one benchmark build three rounds in a row.
+const KIT_DIR = /^(?:node_modules|scripts|public|src|tests?|data|docs|dist|build|coverage)$|^\./;
+function findApp(root) {
+  const steps = path.join(".uca-workspace", "steps.txt");
+  if (!fs.existsSync(path.join(root, steps))) return null;
+  const text = fs.readFileSync(path.join(root, steps), "utf8");
+  const head = (name) => (new RegExp(`^\\s*#\\s*${name}:\\s*(\\S.*)$`, "im").exec(text) || [])[1];
+  const holds = (dir) => ["package.json", "index.html", path.join("public", "index.html"), "server.js"].some((name) => fs.existsSync(path.join(dir, name)));
+  const folders = holds(root) ? ["."] : fs.readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory() && !KIT_DIR.test(entry.name) && holds(path.join(root, entry.name))).map((entry) => entry.name);
+  if (folders.length !== 1) return { steps };
+  const dir = path.join(root, folders[0]);
+  let own = "";
+  try { own = (JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).scripts || {}).start || ""; } catch { /* no package.json */ }
+  if (!own && fs.existsSync(path.join(dir, "server.js"))) own = "node server.js";
+  const start = head("start") || own;
+  const page = head("page");
+  if (start) return { dir: folders[0], steps, start, page: typedAddress(page || "/") };
+  const file = page ? page.replace(/^\//, "") : ["index.html", path.join("public", "index.html")].find((name) => fs.existsSync(path.join(dir, name)));
+  return file ? { dir: folders[0], steps, page: file } : { dir: folders[0], steps };
+}
+
 async function round(options, root) {
   const began = Date.now();
   const left = () => Math.max(PART_MIN_MS, ROUND_LIMIT_MS - (Date.now() - began));
@@ -611,6 +637,8 @@ async function round(options, root) {
   };
   if (found && found.missing) wrongCommand(found.missing);
   let pageOption = options.page || (found && found.page) || null;
+  // "--dir app --page app/index.html": the page as seen from here.
+  if (pageOption && !options.start && !/^https?:/.test(pageOption) && !fs.existsSync(path.resolve(dir, pageOption)) && fs.existsSync(path.resolve(root, pageOption))) pageOption = path.resolve(root, pageOption);
   if (!options.start && /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])[:/]/.test(options.page || "") && !await reachable(options.page)) {
     wrongCommand(`NOT RUN: nothing answers at ${options.page}; add --start "<the command that starts the app>"`);
     pageOption = null;
@@ -640,10 +668,14 @@ async function round(options, root) {
   } else add("tests", "SKIP", "no test command (declare one: readiness asks for it)");
 
   let server = null;
+  // What the round types never meets the user's own data, and every round starts empty.
+  const trial = options.auto && options.start && !stepsFile.errors.length ? require("./uca-twist.cjs").freshCopy(dir) : null;
+  const leaveTrial = () => { if (trial) require("./uca-attack.cjs").removeCopy(trial); };
+  const command = trial ? `${/^\s*rm\s/.test(options.start) ? "" : `PORT=${await freePort()} `}${options.start.replace(/\bPORT=\S+\s+/, "")}` : options.start;
   try {
     if (options.start && !stepsFile.errors.length) {
-      server = await startServer(options.start, dir, options.page);
-      if (server.ok) add("start", "PASS", `${options.start}, ${server.url} answers`);
+      server = await startServer(command, trial || dir, options.page);
+      if (server.ok) add("start", "PASS", trial ? `${options.start}, in a copy without its data` : `${options.start}, ${server.url} answers`);
       else add("start", "FAIL", server.exited ? `${options.start} exited before ${server.url} answered` : `${server.url} did not answer in ${START_WAIT_MS / 1000} s`, tail(server.log.join("")));
     }
     if (pageOption && (!server || server.ok)) {
@@ -659,7 +691,7 @@ async function round(options, root) {
         const summary = (tail(result.output, 1)[0] || "passed").replace(/\.$/, "");
         add("page", "PASS", `${found ? `${pageOption} (found by itself), ` : ""}${summary}${browser ? ` in ${browser}` : ""}${options.steps ? "" : "; layout only: the user's steps need --steps"}`, [
           ...(stepsFile.onlyLooks ? ["the steps only look at the page: nothing is clicked, typed or uploaded, so the main task is not proved"] : []),
-          ...tail(result.output, 200).filter((line) => /^note\s+(?:data can be lost: |.*it scrolls away with the page)/.test(line)).map((line) => line.replace(/^note\s+/, "Change this: "))
+          ...tail(result.output, 200).filter((line) => /^note\s+(?:data can be lost: |first glance, |.*it scrolls away with the page)/.test(line)).map((line) => line.replace(/^note\s+/, "Change this: "))
         ], run);
       }
       else if (result.code === 2) {
@@ -690,6 +722,9 @@ async function round(options, root) {
       tested.status = again.code === 0 ? "PASS" : "FAIL";
       tested.run.result = tested.status;
     }
+  } catch (error) {
+    leaveTrial();
+    throw error;
   } finally {
     await stopServer(server && server.child);
   }
@@ -700,15 +735,33 @@ async function round(options, root) {
   const wanted = wantedNow(root).split(" ").filter(Boolean);
   const proved = new Set(((page && page.run.passed) || "").split(" "));
   const everything = page && page.status === "PASS" && wanted.length > 0 && wanted.every((id) => proved.has(id));
-  if ((options.finish || everything) && options.start && server && server.ok) {
-    const first = await firstStart(dir, options.start);
-    if (first) add("first start", first.status, first.detail, first.lines);
+  const last = options.finish || everything || options.auto;
+  const jobs = [];
+  if (last && options.start && server && server.ok) {
     if (fs.existsSync(path.join(__dirname, "uca-attack.cjs"))) {
       const { attack, lines } = require("./uca-attack.cjs");
-      const result = await attack({ dir, start: options.start, page: options.page, steps: options.steps && path.resolve(root, options.steps), limit: Math.min(45000, left()) });
-      add("attack", result.status, result.detail, lines(result));
+      jobs.push(async () => {
+        const result = await attack({ dir: trial || dir, start: command, page: options.page, steps: options.steps && path.resolve(root, options.steps), limit: Math.min(45000, left()) });
+        return ["attack", result.status, result.detail, lines(result)];
+      });
     }
+    jobs.push(async () => {
+      const first = await firstStart(dir, options.start);
+      return first && ["first start", first.status, first.detail, first.lines];
+    });
   }
+  // The steps once more with what nobody means. Steps that miss a lot say little about the app, so they are mended first.
+  if (last && page && options.steps && page.run.result !== "LAYOUT ONLY" && (page.status === "PASS" || results.find((result) => result.name === "page").failures <= 5) && fs.existsSync(path.join(__dirname, "uca-twist.cjs"))) {
+    const { twist, lines } = require("./uca-twist.cjs");
+    const chain = chainRoot(root);
+    const planText = chain ? fs.readFileSync(path.join(chain, ".uca", "chain", "plan.md"), "utf8") : "";
+    if (!options.start || (server && server.ok)) jobs.push(async () => {
+      const result = await twist({ dir, start: options.start && command, page: options.start ? options.page : pageOption, steps: path.resolve(root, options.steps), planText, limit: Math.min(50000, left()) });
+      return ["twist", result.status, result.detail, lines(result)];
+    });
+  }
+  for (const found of await Promise.all(jobs.map((job) => job()))) if (found) add(...found);
+  leaveTrial();
 
   if (options.ui.length) {
     const result = await runScript("uca-design-check.cjs", options.ui.map((item) => uiTarget(item, dir, root)), dir);
@@ -771,8 +824,12 @@ async function main(argv, root = process.cwd()) {
   }
   const chain = chainRoot(root);
   const finish = loadFinish();
+  if (!options.page && !options.start && !options.steps && !options.readiness) {
+    const found = findApp(root);
+    if (found) Object.assign(options, found, { dir: found.dir || options.dir, auto: true, ui: options.ui.length ? options.ui : [null] });
+  }
   const dir = path.resolve(root, options.dir);
-  const written = options.finish && finish && fs.existsSync(dir) ? finish.writeFiles(chain || root, dir) : [];
+  const written = options.auto && options.start && finish ? finish.writeSmall(dir, chain) : options.finish && finish && fs.existsSync(dir) ? finish.writeFiles(chain || root, dir) : [];
   if (roundsFailed(root) >= ROUND_CAP) {
     if (!options.readiness) {
       console.log(`Not run. ${CAP_TEXT}`);
@@ -788,6 +845,7 @@ async function main(argv, root = process.cwd()) {
   const stopped = recordRound(root, results);
   console.log(render(results, stopped, countRound(root, results)));
   await closeRound(chain, finish, written, options.finish, results.every((result) => result.status !== "FAIL"));
+  if (options.auto && chain && finish) console.log(finish.closingList(chain, results));
   return results.some((result) => result.status === "FAIL") ? 1 : 0;
 }
 
@@ -807,4 +865,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { freePort, runScript, startServer, stopServer, firstStart, readmeStart, parseArgs, uiTarget, prepareCommand, clearFiles, recordRound, countRound, roundsFailed, recordRuns, requirementResults, failedStepLines, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };
+module.exports = { findApp, freePort, runScript, startServer, stopServer, firstStart, readmeStart, parseArgs, uiTarget, prepareCommand, clearFiles, recordRound, countRound, roundsFailed, recordRuns, requirementResults, failedStepLines, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };

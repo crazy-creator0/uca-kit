@@ -79,7 +79,7 @@ test("the new-build steps run the round as one command and keep every check", ()
   assert.ok(!tiers.lite.include.includes("scripts/uca-check.cjs"), "lite ships no workflows");
   const small = fs.readFileSync(path.join(ROOT, ".agents", "workflows", "new-project", "small.md"), "utf8");
   const steps = fs.readFileSync(path.join(ROOT, ".agents", "workflows", "new-project", "steps.md"), "utf8");
-  assert.match(small, /an HTML page: `node scripts\/uca-check\.cjs --page <page> --steps <file>`, not a fetch or your own script\. Checks run as one round, one command/);
+  assert.match(small, /then `node scripts\/uca-check\.cjs`, all as calls of the same reply/);
   assert.match(steps, /one command when installed: `node scripts\/uca-check\.cjs`/);
   assert.match(steps, /runs the tests, the page check at phone and laptop width and the design check, then stops the app/);
   for (const pack of ["new-app.md", "small-build.md"]) {
