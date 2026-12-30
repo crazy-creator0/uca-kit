@@ -65,7 +65,7 @@ test("the page says it was created with the kit, and makes no result claims", ()
   assert.match(text, /Created with UCA Kit/);
   assert.match(text, /not proof that the kit improves results/);
   assert.ok(!/\b(guarantee[sd]?|proven|best[- ]in[- ]class|10x)\b/i.test(text.replace(/does not guarantee results/g, "").replace(/not guarantee/g, "")));
-  assert.match(text, /Benchmarked once, on one model, and it costs more/);
+  assert.match(text, /Benchmarked on one model, and it costs more/);
 });
 
 test("the video can be read as well as watched, and never starts by itself", () => {
