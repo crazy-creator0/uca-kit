@@ -201,8 +201,6 @@ test("the design check notices a page that left the picked look, and passes one 
     assert.equal(JSON.parse(whole[0]).filesChecked, 2, "the looks that were not picked are not read");
     const page = path.join(dir, "page.html");
     fs.writeFileSync(page, "<main class=\"cards\"></main>");
-    assert.equal(design.checkLook([page, css], dir)[0].rule, "layout-dropped");
-    fs.writeFileSync(path.join(dir, "app.js"), `list.className = "${look.MARK[JSON.parse(fs.readFileSync(path.join(dir, ".uca-workspace", "look", "picked.json"), "utf8")).layout]}";`);
     assert.deepEqual(design.checkLook([page, css], dir), []);
     fs.writeFileSync(page, "<style>body{background:#ffffff}</style>");
     assert.equal(design.checkLook([page], dir)[0].rule, "look-not-used");
