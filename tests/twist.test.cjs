@@ -159,6 +159,32 @@ test("the steps with a twist find what a hasty app lets through, and nothing in 
   assert.equal(lines(hasty).filter((line) => /0202/.test(line)).length, 1);
 });
 
+// What an outside round found missing on 31 Dec 2026: other words for the same things.
+const listPage = (body, script) => `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>T</title></head><body>${body}<script>const $ = (id) => document.getElementById(id); let all = JSON.parse(localStorage.getItem("all") || "[]"); const keep = (next) => { try { localStorage.setItem("all", JSON.stringify(next)); } catch { $("says").textContent = "Could not save"; return; } all = next; show(); }; ${script}; show();</script></body></html>`;
+const ROWS = (word) => `const show = () => { $("list").replaceChildren(...all.map((item, at) => { const p = document.createElement("p"); p.append(Object.values(item).join(" ")); const b = document.createElement("button"); b.textContent = "${word}"; b.onclick = () => keep(all.filter((_, i) => i !== at)); p.append(b); return p; })); }`;
+const CASES = {
+  ferry: { ok: false, kind: "past", steps: "# R1 go\ntype #sail 2027-05-21\nclick #go\nexpect text #list 2027\n", html: listPage('<h1>Harbour</h1><p>Plan a crossing for tomorrow or later.</p><label for="sail">Departure day</label><input id="sail" type="date" min="2000-01-01"><button id="go">Queue crossing</button><h2>Upcoming sailings</h2><p id="says"></p><div id="list"></div>', `${ROWS("Withdraw")}; $("go").onclick = () => { if (!$("sail").reportValidity() || !$("sail").value || all.some((item) => item.day === $("sail").value)) return; keep([...all, { day: $("sail").value }]); $("sail").value = ""; }`) },
+  lap: { ok: false, kind: "double", steps: "# R1 lap\ntype #bib 27\nclick #go\nexpect count #list>p 1\n", html: listPage('<h1>Laps</h1><label>Bib <input id="bib"></label><button id="go">Finish lap</button><p id="says"></p><div id="list"></div>', `${ROWS("Void lap")}; $("go").onclick = () => { if ($("bib").value) keep([...all, { bib: $("bib").value, at: Date.now() }]); }`) },
+  handles: { ok: false, kind: "same", steps: "# R1 handle\ntype #who Ravi\ntype #handle Finch\nclick #go\nexpect text #list Finch\nexpect text #list Ravi\n", html: listPage('<h1>Radio</h1><form id="f"><label>Operator <input id="who"></label><label>Handle <input id="handle" pattern="[A-Za-z0-9]+"></label><button id="go">Reserve</button></form><p id="says"></p><div id="list"></div>', `${ROWS("Release")}; $("f").onsubmit = (event) => { event.preventDefault(); const who = $("who").value.trim(), handle = $("handle").value; if (!who || !handle || all.some((item) => item.handle === handle)) return; keep([...all, { handle, who }]); $("f").reset(); }`) },
+  list: { ok: false, kind: "next", steps: "# R1 add\ntype #what Chickpeas\nclick #go\nexpect text #list Chickpeas\n", html: listPage('<h1>Market</h1><button id="fresh">New list</button><form id="f"><label>Item <input id="what"></label><button id="go">Put on list</button></form><p id="says"></p><div id="list"></div>', `${ROWS("Cross off")}; $("fresh").onclick = () => keep([]); $("f").onsubmit = (event) => { event.preventDefault(); const what = $("what").value.trim(); if (what) keep([...all, { what }]); $("f").reset(); }`) },
+  asks: { ok: true, steps: "# R1 add\ntype #what Chickpeas\nclick #go\nexpect text #list Chickpeas\n", html: listPage('<h1>Market</h1><button id="fresh">New list</button><form id="f"><label>Item <input id="what"></label><button id="go">Put on list</button></form><p id="says"></p><div id="list"></div>', `${ROWS("Cross off")}; $("fresh").onclick = () => { if (confirm("Empty the list?")) keep([]); }; $("f").onsubmit = (event) => { event.preventDefault(); const what = $("what").value.trim(); if (what) keep([...all, { what }]); $("f").reset(); }`) }
+};
+
+test("the twist goes by what happens, not by the words on the page", needs, async () => {
+  for (const [name, item] of Object.entries(CASES)) {
+    const dir = folder({ "index.html": item.html, "steps.txt": item.steps });
+    try {
+      const result = await twist({ dir, page: "index.html", steps: path.join(dir, "steps.txt") });
+      const sure = result.findings.filter((found) => !found.ask).map((found) => found.kind);
+      assert.deepEqual(sure, item.ok ? [] : [item.kind], `${name}: ${lines(result).join("\n")}`);
+      assert.equal(result.status, item.ok ? "PASS" : "FAIL", name);
+      if (item.ok) assert.ok(lines(result).every((line) => line.startsWith("To decide, no fault by itself: ")) && lines(result).length === 2, lines(result).join("\n"));
+    } finally {
+      gone(dir);
+    }
+  }
+});
+
 const SERVER = `const http = require("node:http"), fs = require("node:fs"), path = require("node:path");
 const file = path.join(__dirname, "data", "plants.json");
 fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -226,4 +252,18 @@ test("the first glance names what a person cannot see, and is silent on a clear 
   ]);
   assert.equal(good, "");
   for (const words of [/give the page a name/, /no tab shows which one is open/, /buttons look equally important/, /no place for messages/]) assert.match(bad, words);
+});
+
+test("two actions with the same strong fill are named once there are entries, one main action is not", needs, async () => {
+  const page = (cls) => `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>Pals</title><style>button{background:#1a4d2e;color:#fff}.quiet{background:none;color:#000}</style></head><body><h1>Pals</h1><p role="status"></p><button id="add">Add pal</button><div id="one" hidden><button${cls}>Copy address</button></div><script>add.onclick = () => { one.hidden = false; };</script></body></html>`;
+  for (const [cls, found] of [["", true], [' class="quiet"', false]]) {
+    const dir = folder({ "index.html": page(cls), "steps.txt": "click #add\nexpect text Copy address\n" });
+    try {
+      const { spawnSync } = require("node:child_process");
+      const ran = spawnSync(process.execPath, [path.join(__dirname, "..", "scripts", "uca-page-check.cjs"), path.join(dir, "index.html"), "--steps", path.join(dir, "steps.txt"), "--widths", "390"], { cwd: dir, encoding: "utf8" });
+      assert.equal(/"Add pal" and "Copy address" have the same strong fill/.test(ran.stdout), found, ran.stdout);
+    } finally {
+      gone(dir);
+    }
+  }
 });

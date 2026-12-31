@@ -1,5 +1,5 @@
 ## Size the plan first
-A small app (up to 3 screens, no payments, no outside service) follows "Small build" alone; a larger or riskier request gets the plan block below and the full steps. Either way, no code before the plan is approved.
+A small app (up to 3 screens, also one shared by a few people, no payments, no outside service) follows "Small build" alone; a larger or riskier request gets the plan block below and the full steps. Either way, no code before the plan is approved.
 
 **Project brief first** (an empty folder, or no clear direction): draft four short lines yourself, each marked assumed: title, description (one sentence), goal (what "done" means for the user), and the main task below. The user edits what is wrong; "go ahead" accepts them. Keep them in PROJECT.md under "Project brief" when the project will go on past this session; for a small one-off build the brief in the plan is enough. In an empty folder, skip R-PROJECT's discovery script (there is no code to read yet): a kept PROJECT.md starts with the brief, and run discovery once the first slice exists.
 
