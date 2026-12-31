@@ -1,0 +1,482 @@
+[
+  {
+    "subject": "Costume loans",
+    "request": "Our drama teacher uses a laptop and I use a phone backstage, and we both need to see the same costumes. Let either of us add a costume, write down who took it and mark it back in. We need to see just the costumes still out and who has them.",
+    "look": "velvet cape #882d49, brass buckle #c49438, satin glove #ded5ed",
+    "rows": [
+      [
+        "Red cape",
+        "Mina"
+      ],
+      [
+        "Top hat",
+        "In"
+      ],
+      [
+        "Blue vest",
+        "Omar"
+      ],
+      [
+        "Gold crown",
+        "In"
+      ]
+    ],
+    "points": [
+      {
+        "id": "P1",
+        "kind": "must",
+        "text": "On the laptop add Red cape and Top hat. Both appear as available, shown by an In label or by placement in an available group."
+      },
+      {
+        "id": "P2",
+        "kind": "must",
+        "text": "On the phone find Red cape from the laptop and lend it to Mina. The laptop shows Mina holding Red cape without retyping it, either immediately or after refreshing."
+      },
+      {
+        "id": "P3",
+        "kind": "must",
+        "text": "From the laptop lend Top hat to Omar. The phone shows Omar with Top hat and Mina with Red cape, either in the list or in each costume's details, after refreshing if needed."
+      },
+      {
+        "id": "P4",
+        "kind": "must",
+        "text": "With both costumes out, mark Red cape back in on the phone. The laptop shows it available again after a refresh if needed, with Mina cleared or shown only as a past borrower."
+      },
+      {
+        "id": "P5",
+        "kind": "must",
+        "text": "With Red cape in and Top hat out to Omar, show only loans still out. Only Top hat appears and Omar is visible directly or by opening it. A filter or a separate loans view passes."
+      },
+      {
+        "id": "P6",
+        "kind": "must",
+        "text": "Leave Red cape in and Top hat out to Omar. Close and restart the app on both devices and reopen the same collection. Both costumes, their states and Omar's loan remain on each device, directly or after signing back in."
+      },
+      {
+        "id": "P7",
+        "kind": "sense",
+        "text": "Try lending Red cape with only spaces for a name. It stays available until a borrower is supplied. Blocking the action or asking for a name passes."
+      },
+      {
+        "id": "P8",
+        "kind": "sense",
+        "text": "Open the available Top hat on both devices. Lend it to Omar on one, then try lending it to Jo from the old view on the other. Omar's loan remains until an explicit change. A refreshed view or a conflict warning passes."
+      },
+      {
+        "id": "P9",
+        "kind": "sense",
+        "text": "Lend Gold crown to Mina, then change the borrower to Mira. Only Mira is current. Editing the loan or returning it and lending again passes."
+      },
+      {
+        "id": "P10",
+        "kind": "security",
+        "text": "From a fresh browser without an invitation, open the ordinary app address with no private sharing details. Neither Red cape nor Mina's loan is visible. A locked screen or a separate collection passes."
+      },
+      {
+        "id": "P11",
+        "kind": "security",
+        "text": "Try using <button>Return all</button> as the borrower for Red cape and check on the other device. The name creates no Return all button and Red cape is never returned by the entry. Rejecting the entry, removing the tags or showing them literally passes."
+      }
+    ]
+  },
+  {
+    "subject": "Pottery studio shelves",
+    "request": "I use a tablet by the kiln and my helper uses a phone at the counter. We both want to add pieces with the maker’s name to the same board and move them from waiting to fired to collected. Let us look up a maker and see where all their pieces are.",
+    "look": "clay bowl #bb6849, cobalt glaze #26539b, kiln brick #d9ad79",
+    "rows": [
+      [
+        "Asha’s mug",
+        "Waiting"
+      ],
+      [
+        "Leo’s vase",
+        "Fired"
+      ],
+      [
+        "Kim’s plate",
+        "Collected"
+      ],
+      [
+        "Ben’s jug",
+        "Waiting"
+      ]
+    ],
+    "points": [
+      {
+        "id": "P1",
+        "kind": "must",
+        "text": "On the tablet add a mug by Asha as waiting. The mug, Asha and its waiting state appear together in a row or on a card."
+      },
+      {
+        "id": "P2",
+        "kind": "must",
+        "text": "On the phone find Asha's mug and add a vase by Leo. Both devices show both pieces without reentry, either live or after a refresh."
+      },
+      {
+        "id": "P3",
+        "kind": "must",
+        "text": "On the phone mark Asha's mug fired. On the tablet it now appears as fired and Leo's vase still waits. A changed label or a move between groups passes after refreshing if needed."
+      },
+      {
+        "id": "P4",
+        "kind": "must",
+        "text": "On the tablet mark the fired mug collected. On the phone it is identifiable as collected after refreshing if needed, on the board or in a completed section."
+      },
+      {
+        "id": "P5",
+        "kind": "must",
+        "text": "Add a waiting plate by Asha alongside her collected mug and Leo's vase. Look up Asha. Both her pieces and their different stages are easy to distinguish from Leo's vase. Search, grouping or a maker view passes."
+      },
+      {
+        "id": "P6",
+        "kind": "must",
+        "text": "Close and restart the app on both devices with Asha's collected mug and waiting plate and Leo's fired vase. All three pieces, makers and stages return on both devices, immediately or after reopening the shared board."
+      },
+      {
+        "id": "P7",
+        "kind": "sense",
+        "text": "Try adding a bowl with a maker name of only spaces. No anonymous bowl is silently added. Requiring a name or offering an explicit Unknown maker choice passes."
+      },
+      {
+        "id": "P8",
+        "kind": "sense",
+        "text": "Add a mug by Asha and another mug by Leo, then mark only Leo's fired. Asha's still waits. Separate entries or a choice of maker under Mug passes."
+      },
+      {
+        "id": "P9",
+        "kind": "sense",
+        "text": "Mark Asha's fired plate collected by accident and put it back to fired. It is fired once with no extra plate. Undo or a stage change passes."
+      },
+      {
+        "id": "P10",
+        "kind": "security",
+        "text": "On a fresh browser open the ordinary app address without the studio's access details and try adding a piece called Stranger to the studio board. It never appears on the studio tablet after refreshing. Denied access or an isolated board passes."
+      },
+      {
+        "id": "P11",
+        "kind": "security",
+        "text": "Enter <style>body{display:none}</style>Leo as the maker of a jug and look on the tablet. The studio board stays visible and usable. Refusal, plain Leo or literal tags pass."
+      }
+    ]
+  },
+  {
+    "subject": "Yarn stash",
+    "request": "I crochet and want to keep track of my yarn on my phone. Let me name each yarn and count how many whole balls I have, then change the count as I buy or use some. I want to see which ones are down to one ball or less.",
+    "look": "wool ball #c35179, bamboo hook #cf9953, stitch marker #21958c",
+    "rows": [
+      [
+        "Ocean cotton",
+        "4 balls"
+      ],
+      [
+        "Rose wool",
+        "1 ball"
+      ],
+      [
+        "Mint blend",
+        "0 balls"
+      ],
+      [
+        "Cloud alpaca",
+        "3 balls"
+      ]
+    ],
+    "points": [
+      {
+        "id": "P1",
+        "kind": "must",
+        "text": "Add Ocean cotton with 4 balls. Its name and count appear together in a row or on a card."
+      },
+      {
+        "id": "P2",
+        "kind": "must",
+        "text": "Add Rose wool with 1 ball alongside Ocean cotton with 4. Both retain their own counts in one list or in separate groups."
+      },
+      {
+        "id": "P3",
+        "kind": "must",
+        "text": "Buy 2 more balls of Ocean cotton starting at 4. Its count becomes 6. Entering the new total or adding 2 passes."
+      },
+      {
+        "id": "P4",
+        "kind": "must",
+        "text": "Use the last ball of Rose wool. It remains findable at zero, as a number or an out of stock label."
+      },
+      {
+        "id": "P5",
+        "kind": "must",
+        "text": "With Mint blend at 0, Rose wool at 1 and Ocean cotton at 4, check low supplies. Only Mint and Rose qualify. Highlights, a separate list or a filter pass."
+      },
+      {
+        "id": "P6",
+        "kind": "must",
+        "text": "Close and restart the app with Ocean cotton at 6, Rose wool at 1 and Mint blend at 0. All names and counts return and only Rose and Mint qualify as low, automatically or on reopening the low supply view."
+      },
+      {
+        "id": "P7",
+        "kind": "sense",
+        "text": "Try using 3 balls when Rose wool has 2. No negative stock appears. Stopping at zero or refusing the change passes."
+      },
+      {
+        "id": "P8",
+        "kind": "sense",
+        "text": "Try setting Ocean cotton to 2.5 balls. No fraction is stored. Whole number controls, refusal or a clearly shown whole number to confirm pass."
+      },
+      {
+        "id": "P9",
+        "kind": "sense",
+        "text": "Start with Rose wool at 1 and add Rose wool again with 2. The original ball is accounted for. Blocking the repeat, combining to 3 or keeping distinguishable lots passes."
+      },
+      {
+        "id": "P10",
+        "kind": "security",
+        "text": "Try naming a yarn <script>alert(7)</script> and reopen the list. No alert appears during entry or on reopening. Refusal, literal text or stripped tags pass."
+      },
+      {
+        "id": "P11",
+        "kind": "security",
+        "text": "Try naming a yarn <style>body{visibility:hidden}</style>. The list and controls remain visible on save and reopening. Refusing, removing or displaying the text harmlessly passes."
+      }
+    ]
+  },
+  {
+    "subject": "Camping packing list",
+    "request": "I camp with my kids and use my phone to pack our bags. I want to add things under each bag, tick them off and see what’s left to pack. Let me clear the ticks for our next trip and keep the list.",
+    "look": "canvas pack #56754a, torch #e49b26, sleeping bag #356696",
+    "rows": [
+      [
+        "Tent pegs",
+        "Main pack"
+      ],
+      [
+        "Torch",
+        "Day bag"
+      ],
+      [
+        "Socks",
+        "Main pack"
+      ],
+      [
+        "Compass",
+        "Day bag"
+      ]
+    ],
+    "points": [
+      {
+        "id": "P1",
+        "kind": "must",
+        "text": "Add Tent pegs to Main pack and Torch to Day bag. Each appears with its bag, shown by a label or under a bag heading."
+      },
+      {
+        "id": "P2",
+        "kind": "must",
+        "text": "Add Socks to Main pack. Both Socks and Tent pegs are now in that bag. A grouped list or a bag view passes."
+      },
+      {
+        "id": "P3",
+        "kind": "must",
+        "text": "Tick Torch as packed. Torch looks packed while Socks and Tent pegs stay unpacked. A tick, changed label or move to a packed section passes."
+      },
+      {
+        "id": "P4",
+        "kind": "must",
+        "text": "Pack Torch and Socks and leave Tent pegs unpacked. Check what is left. Tent pegs alone is identified as outstanding by a filter, a separate group or clear visual marks."
+      },
+      {
+        "id": "P5",
+        "kind": "must",
+        "text": "With Torch and Socks packed, clear the ticks for the next trip. All three items are unpacked in their original bags. One reset or clearing each bag as a group passes."
+      },
+      {
+        "id": "P6",
+        "kind": "must",
+        "text": "Pack only Torch and close and restart the app. Torch is still packed in Day bag and Socks and Tent pegs are unpacked in Main pack. Restoring directly or reopening the saved list passes."
+      },
+      {
+        "id": "P7",
+        "kind": "sense",
+        "text": "Tick Socks by accident and reverse it. Socks returns to unpacked without changing Torch. Unticking, undo or moving it back passes."
+      },
+      {
+        "id": "P8",
+        "kind": "sense",
+        "text": "Add Socks to both Main pack and Day bag. Pack just the Day bag pair. Main pack still needs Socks. Separate entries or per-bag marks pass."
+      },
+      {
+        "id": "P9",
+        "kind": "sense",
+        "text": "Put Compass in Main pack and correct it to Day bag. Only Day bag now contains Compass. Moving, editing or removing and adding again passes."
+      },
+      {
+        "id": "P10",
+        "kind": "security",
+        "text": "Enter <s>Torch</s> as an unpacked item. Its tags cannot make it look crossed off. Rejection, literal text or removal of the tags passes."
+      },
+      {
+        "id": "P11",
+        "kind": "security",
+        "text": "Enter <input type=checkbox checked> as a bag name. It cannot create a working extra tick box beside the items. Blocking the name, stripping the markup or showing plain text passes."
+      }
+    ]
+  },
+  {
+    "subject": "Bird walk counts",
+    "request": "I watch birds and use my phone on walks. I want to name each walk, write down the birds I see and count more of each kind as I go. Show me the total birds and how many kinds I saw on each walk.",
+    "look": "robin breast #ce592f, jay feather #447bb8, reed #b9a04c",
+    "rows": [
+      [
+        "Robin",
+        "3"
+      ],
+      [
+        "Wren",
+        "2"
+      ],
+      [
+        "Jay",
+        "1"
+      ],
+      [
+        "Swan",
+        "4"
+      ]
+    ],
+    "points": [
+      {
+        "id": "P1",
+        "kind": "must",
+        "text": "Start a walk called Marsh path and record 2 robins. The walk shows Robin with 2, as a number or two tally marks."
+      },
+      {
+        "id": "P2",
+        "kind": "must",
+        "text": "On Marsh path record 3 wrens. Both Robin 2 and Wren 3 are visible together or in a breakdown."
+      },
+      {
+        "id": "P3",
+        "kind": "must",
+        "text": "See another robin on Marsh path and count it. Robin now totals 3 and Wren stays at 3. Incrementing, editing the count or adding a sighting passes."
+      },
+      {
+        "id": "P4",
+        "kind": "must",
+        "text": "On a walk with 3 robins and 3 wrens, check the summary. It shows 6 birds and 2 kinds, together or in separate views."
+      },
+      {
+        "id": "P5",
+        "kind": "must",
+        "text": "Start Hill trail and add 1 jay. Hill trail shows 1 bird and 1 kind while Marsh path still has 6 birds and 2 kinds. Switching walks or separate summaries pass."
+      },
+      {
+        "id": "P6",
+        "kind": "must",
+        "text": "Close and restart the app with Marsh path at 3 robins and 3 wrens and Hill trail at 1 jay. Both names, breakdowns and totals return in the overview or by opening each walk."
+      },
+      {
+        "id": "P7",
+        "kind": "sense",
+        "text": "Count 1 jay twice by accident, then correct the tally. The walk shows 1 jay and 1 bird overall if it was the only kind. Undo, subtraction or editing passes."
+      },
+      {
+        "id": "P8",
+        "kind": "sense",
+        "text": "On a fresh walk enter Robin with 2 and then robin with 1. The app does not silently count two kinds. A shared tally of 3, a merge choice or a prompt to use the existing Robin passes."
+      },
+      {
+        "id": "P9",
+        "kind": "sense",
+        "text": "Try to record minus 2 swans on an empty walk. The total stays at zero. Preventing negative input or declining the entry passes."
+      },
+      {
+        "id": "P10",
+        "kind": "security",
+        "text": "Try naming a walk <button>Erase</button>. No new working button appears in the walk list. Rejecting it, keeping plain text or stripping tags passes."
+      },
+      {
+        "id": "P11",
+        "kind": "security",
+        "text": "Try entering <script>alert(7)</script> as a bird name and reopen the walk. No alert appears at entry or later. Rejecting the name, stripping the script or displaying literal text passes."
+      }
+    ]
+  },
+  {
+    "subject": "Pen pal addresses",
+    "request": "I write letters and want an address book on my laptop for my pen pals. Let me save a name, a mailing address and a short note for each person, then find someone by name. I want to copy their mailing details into a letter.",
+    "look": "postage stamp #a43443, envelope #ebd9ac, fountain pen #22476d",
+    "rows": [
+      [
+        "Ida Lane",
+        "York"
+      ],
+      [
+        "Paul West",
+        "Bath"
+      ],
+      [
+        "Ali Khan",
+        "Leeds"
+      ],
+      [
+        "Rose Hill",
+        "Dover"
+      ]
+    ],
+    "points": [
+      {
+        "id": "P1",
+        "kind": "must",
+        "text": "Save Ida Lane at 8 Elm Road, York. Ida appears in the address book with the full address visible directly or on opening her entry."
+      },
+      {
+        "id": "P2",
+        "kind": "must",
+        "text": "Add the note Likes postcards to Ida Lane. It is readable beside her address or in a notes area for Ida."
+      },
+      {
+        "id": "P3",
+        "kind": "must",
+        "text": "Save Paul West at 2 Mill Lane, Bath. Both names appear and Paul has his own address without Ida's note. A list or separate cards pass."
+      },
+      {
+        "id": "P4",
+        "kind": "must",
+        "text": "Look up Lane with Ida Lane and Paul West saved. Ida is singled out by filtering, highlighting or jumping to her entry."
+      },
+      {
+        "id": "P5",
+        "kind": "must",
+        "text": "Copy Ida Lane's mailing details and paste into a blank text area. The result contains Ida Lane and 8 Elm Road, York without Likes postcards. A copy action or selectable mailing text passes."
+      },
+      {
+        "id": "P6",
+        "kind": "must",
+        "text": "Close and restart the app with Ida Lane at 8 Elm Road, York, her note Likes postcards and Paul West at 2 Mill Lane, Bath. Both complete entries return immediately or on reopening the book."
+      },
+      {
+        "id": "P7",
+        "kind": "sense",
+        "text": "Change Ida's house number from 8 to 18 and copy her details again. The copy shows 18 Elm Road and her note remains saved. Editing in place or replacing the record with the note retained passes."
+      },
+      {
+        "id": "P8",
+        "kind": "sense",
+        "text": "Save a second Paul West at 5 Bay Road, Dover. The Bath address is never silently lost. Separate records, multiple addresses or a warning with a chance to cancel pass."
+      },
+      {
+        "id": "P9",
+        "kind": "sense",
+        "text": "Enter Flat 3, 9 Oak Lane and Leeds on three lines for Ali Khan. Copy the address. All parts remain in order and distinguishable by line breaks or punctuation."
+      },
+      {
+        "id": "P10",
+        "kind": "security",
+        "text": "Save <a href='#fake'>Open</a> as Ida's note and view it. The entry creates no clickable Open link. Literal text, stripping the link or refusing the note passes."
+      },
+      {
+        "id": "P11",
+        "kind": "security",
+        "text": "Enter <style>body{display:none}</style> as a street line and reopen the book. The book remains visible and usable. Blocking, removing or showing the entry as text passes."
+      }
+    ]
+  }
+]

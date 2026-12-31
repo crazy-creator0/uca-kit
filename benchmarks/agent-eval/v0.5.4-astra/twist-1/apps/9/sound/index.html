@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio desk</title>
+<style>
+body{margin:3em auto;max-width:50em;padding:1em;background:#151918;color:#d9e4d7;font:16px monospace}
+h1{color:#f9b947}
+form{border-left:3px solid #f9b947;padding:1em;display:grid;gap:10px}
+input,button{font:inherit;padding:8px}
+button{background:#f9b947;border:none}
+#directory{display:grid;gap:8px}
+details{background:#303733;padding:12px}
+summary{cursor:pointer}
+output{color:#ffdc9d}
+</style>
+</head>
+<body>
+<h1>Radio desk</h1>
+<p>Each handle belongs to one operator. Upper and lower case count as the same handle.</p>
+<form>
+ <label>Operator <input id="operator" required></label>
+ <label>Handle <input id="handle" pattern="[A-Za-z0-9]+" title="Letters A-Z and digits" required></label>
+ <button id="reserve">Reserve handle</button>
+ <div id="signal" role="status"></div>
+</form>
+<h2>Station directory</h2>
+<div id="directory"></div>
+<script>
+const desk = document.forms[0]
+const signal = desk.querySelector('#signal')
+const directory = document.getElementById('directory')
+const file = 'radio.' + location.pathname
+let stations = JSON.parse(localStorage.getItem(file) || '[]')
+
+function draw() {
+    directory.replaceChildren()
+    for (const station of stations) {
+        const panel = document.createElement('details')
+        const title = document.createElement('summary')
+        title.textContent = station.handle + ' / ' + station.person
+        const release = document.createElement('button')
+        release.textContent = 'Release handle'
+        release.onclick = () => {
+            write(stations.filter(entry => entry !== station))
+        }
+        panel.append(title, release)
+        directory.append(panel)
+    }
+}
+
+function write(list) {
+    try {
+        localStorage.setItem(file, JSON.stringify(list))
+    } catch {
+        signal.textContent = 'Directory update failed.'
+        return false
+    }
+    stations = list
+    signal.textContent = 'Directory updated.'
+    draw()
+    return true
+}
+
+desk.onsubmit = function(event) {
+    event.preventDefault()
+    const handle = this.elements.handle.value
+    const person = this.elements.operator.value.trim()
+    if (!person) return signal.textContent = 'Enter an operator.'
+    const match = stations.find(row => row.handle.toUpperCase() === handle.toUpperCase())
+    if (match) return signal.textContent = 'Handle already assigned.'
+    if (write([...stations, {handle, person}])) this.reset()
+}
+draw()
+</script>
+</body>
+</html>

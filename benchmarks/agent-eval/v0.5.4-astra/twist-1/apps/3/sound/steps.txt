@@ -1,0 +1,8 @@
+# R1 Plan a spring crossing to Seal Island
+type #island Seal Island
+type #sail 2027-05-21
+click #queue
+expect count #trips>li 1
+reload
+expect text #trips Seal Island
+expect text #trips 2027-05-21

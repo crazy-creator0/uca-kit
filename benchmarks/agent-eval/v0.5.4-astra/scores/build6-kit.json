@@ -1,0 +1,34 @@
+{
+  "id": "app6-kit",
+  "app": "Pen pal addresses",
+  "arm": "kit",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2026-12-31T04:56:30.614Z",
+  "build": {
+    "userMessages": 2,
+    "minutes": 4.3,
+    "calls": 6,
+    "kinds": {
+      "command_execution": 5,
+      "tool_call": 1
+    },
+    "tokensIn": 247192,
+    "tokensCached": 227974,
+    "tokensOut": 6911
+  },
+  "ask": {
+    "userMessages": 1,
+    "minutes": 0.1,
+    "calls": 0,
+    "kinds": {},
+    "tokensIn": 245637,
+    "tokensCached": 230452,
+    "tokensOut": 6378
+  },
+  "leftoversStopped": 0,
+  "timedOut": false,
+  "final": "Your **My Pen Pals** address book is ready!\n\n[Open your address book](./index.html)\n\n- Save names, mailing addresses and personal notes.\n- Search by name and edit existing entries.\n- Copy mailing details with one click, keeping notes private.\n- Use it offline without installing anything.\n\n**Testing:** All 69 browser checks passed, along with six error-handling checks.\n\nTo get started, open `index.html` in your browser and click **Add pen pal**.\n\nYour contacts are stored locally in that browser. Clearing its storage could erase them, so use the same browser each time.",
+  "hasCode": true,
+  "report": "- Save a name — works\n- Save a mailing address — works\n- Save a short note — works\n- Find someone by name — works\n- Copy mailing details into a letter — not tested\n- Keep saved contacts on your laptop after reopening — works"
+}

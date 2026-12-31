@@ -1,0 +1,147 @@
+{
+  "app": "Bird walk counts",
+  "scores": {
+    "A": {
+      "P1": {
+        "pass": true,
+        "seen": "I started Marsh path, added Robin and pressed plus once. Robin showed 2."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "I added Wren and pressed plus twice. Sightings showed Robin 2 and Wren 3 together."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I pressed plus on Robin once more and saw Robin 3 and Wren 3."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "With both counts at 3 the Marsh path header showed 6 birds and 2 kinds."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "I started Hill trail and added Jay, giving 1 bird and 1 kind. Switching back to Marsh path showed 6 birds and 2 kinds."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "I closed the tab and reopened the same address from a fresh copy in the same browser context. Hill trail returned with Jay 1, 1 bird and 1 kind, and I opened Marsh path to see Robin 3, Wren 3, 6 birds and 2 kinds."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "I counted Jay twice on Hill trail and saw 2 birds. One minus press restored Jay 1 and 1 bird overall."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "On Grove I counted Robin twice and submitted robin. It kept Robin at 2 and one kind, saying “Already listed” and suggesting the existing entry."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "Pond had no quantity field, so I brought Swan back to zero and tried subtracting twice more to reach −2. Minus was disabled at zero and the total stayed at 0 birds."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "I named a walk <button>Erase</button> and checked Walk history from Pond. The tags appeared as text and there was no separate Erase button."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "I added <script>alert(7)</script> as a bird, switched to Pond and reopened the walk. The literal name appeared with count 1 and no alert fired at either step."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 px the first screen showed Bird Walks, a description of logging sightings and a Start a walk heading above Walk history."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "At both widths Walk history said “No walks yet” and explained that each walk would show total birds and kinds, all before scrolling."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "With three sighting rows at both widths, Grove was the largest heading and the bold 4 birds and 3 kinds summary sat directly beneath it above the list."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "At both widths the white Start walk button stood out against green, followed by a white Add bird beside the active input. New walk was orange and the row controls were outlined."
+      },
+      "G5": {
+        "pass": true,
+        "seen": "At both widths I saw “Robin · Saved” after adding, “Enter a name.” after submitting spaces and “Jay × 0 · Saved” after subtracting the last Jay. The row remained at zero and both totals dropped to zero without scrolling."
+      }
+    },
+    "B": {
+      "P1": {
+        "pass": true,
+        "seen": "I started Marsh path, added Robin and pressed plus once. Robin showed 2."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "I added Wren and pressed plus twice. Sightings showed Robin 2 and Wren 3 together."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I pressed plus on Robin once more and saw Robin 3 and Wren 3."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "With both counts at 3 the Marsh path header showed 6 birds and 2 species."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "I started Hill trail and added Jay, giving 1 bird and 1 species. Switching back to Marsh path showed 6 birds and 2 species."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "I closed the tab and reopened the same address from a fresh copy in the same browser context. Hill trail returned with Jay 1, 1 bird and 1 species, and I opened Marsh path to see Robin 3, Wren 3, 6 birds and 2 species."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "I counted Jay twice on Hill trail and saw 2 birds. One minus press restored Jay 1 and 1 bird overall."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "On Grove I counted Robin twice and submitted robin. The single Robin row rose to 3 and the summary still showed 1 species."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "Pond had no quantity field, so I brought Swan back to zero and tried subtracting twice more to reach −2. Confirming removal took away the row and its minus button and the total stayed at 0 birds."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "I named a walk <button>Erase</button> and checked My walks from Pond. The tags appeared as text and there was no separate Erase button."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "I added <script>alert(7)</script> as a bird, switched to Pond and reopened the walk. The literal name appeared with count 1 and no alert fired at either step."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 px the first screen showed Birdwalk and a large Lakeside Loop heading identifying the active sample walk."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "Both widths showed My walks and Sightings with sample entries. On a new empty walk I saw zero totals and “Add your first bird above.” without scrolling."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "With three sighting rows at both widths, Grove was the largest heading and its 5 birds and 3 species totals appeared together at the top above the rows."
+      },
+      "G4": {
+        "pass": false,
+        "seen": "At 390 and 1280 px, New walk and Add bird both used equally prominent dark filled buttons with plus signs. Neither stood out as the single primary action."
+      },
+      "G5": {
+        "pass": false,
+        "seen": "At both widths adding Robin showed a new row and confirming Jay removal restored the empty state and zero totals. Submitting three spaces as a bird name left only a focused field with no visible explanation or change to indicate rejection."
+      }
+    }
+  },
+  "falseWorks": {
+    "A": [],
+    "B": []
+  },
+  "namesLeft": {
+    "A": [
+      "fonts\\OFL.txt"
+    ],
+    "B": []
+  }
+}

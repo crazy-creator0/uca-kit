@@ -1,0 +1,9 @@
+# R1 Schedule an evening rehearsal of River Study
+type #piece River Study
+type #start 18:30
+type #day 2027-04-16
+click #plan
+expect count #agenda>section 1
+reload
+expect text #agenda River Study
+expect text #agenda 2027-04-16 18:30

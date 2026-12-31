@@ -189,7 +189,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 </div>
 <div class="hero">
   <div>
-    <p class="eyebrow">v0.5.3 · Apache-2.0 · open source</p>
+    <p class="eyebrow">v0.5.4 · Apache-2.0 · open source</p>
     <h1>Your AI coding assistant, <em>with rules it has to show.</em></h1>
     <p class="lede">A folder of rules and small scripts for your project. Your assistant plans first, tests its work like a user, attacks its own app, and says what it did not check.</p>
     <div class="cmd"><pre><code>npx --yes github:crazy-creator0/uca-kit init . --platform generic</code></pre><button type="button" hidden data-copy>Copy</button></div>
@@ -469,7 +469,7 @@ footer.end p { margin: 0 0 12px; max-width: 46rem; }
 <section id="limits">
   <h2><span class="n" aria-hidden="true">14</span>Limits</h2>
   <ul class="narrow">
-    <li><strong>Benchmarked on one model, and it costs more.</strong> With Claude Haiku the kit needed about five times the tool calls of plain Claude Code. It failed fewer security points and was not better at what the app must do. The numbers and limits are in the repository, under <code>benchmarks/agent-eval/v0.5.3-benchmark</code>.</li>
+    <li><strong>With a small model it costs more.</strong> With Claude Haiku the kit needed about five times the tool calls of plain Claude Code. It failed fewer security points and was not better at what the app must do. The numbers and limits are in the repository, under <code>benchmarks/agent-eval/v0.5.3-benchmark</code>. With the stronger GPT-6.3 Astra, 6 small apps per side, it was about level: 1 of 66 points failed against 2, 11 calls against 11.5. That is too few to call a win.</li>
     <li><strong>Host support is untested.</strong> The compatibility table in <code>docs/TOOL-COMPATIBILITY.md</code> marks every tool as untested until someone records a versioned test.</li>
     <li><strong>Instructions are not enforcement.</strong> A model can ignore them. The scripts are checks you can run yourself.</li>
     <li><strong>The static checks are shallow.</strong> They read text. They cannot tell whether code is correct or secure.</li>

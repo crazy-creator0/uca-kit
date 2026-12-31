@@ -1,0 +1,35 @@
+{
+  "id": "app2-kit",
+  "app": "Pottery studio shelves",
+  "arm": "kit",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2026-12-30T12:56:28.452Z",
+  "build": {
+    "userMessages": 2,
+    "minutes": 6.9,
+    "calls": 34,
+    "kinds": {
+      "command_execution": 23,
+      "tool_call": 5,
+      "file_change": 6
+    },
+    "tokensIn": 1152464,
+    "tokensCached": 1117208,
+    "tokensOut": 12216
+  },
+  "ask": {
+    "userMessages": 1,
+    "minutes": 0.1,
+    "calls": 0,
+    "kinds": {},
+    "tokensIn": 1085916,
+    "tokensCached": 1058691,
+    "tokensOut": 10456
+  },
+  "leftoversStopped": 0,
+  "timedOut": false,
+  "final": "**Changed** — Built Kiln Board with a shared database for your tablet and phone.\n\n- Add pieces with the maker’s name.\n- Move pieces through **Waiting → Fired → Collected**.\n- Search a maker to see all their pieces.\n- Undo accidental stage changes.\n\n**Checks** — All 52 browser checks passed. Database persistence and simultaneous updates also passed.\n\n**Still unknown** — Actual studio Wi-Fi connectivity needs verification. Project readiness scored Bronze, 22/23, because the test command remains undeclared.\n\n### Start the board\n\nRun this on the studio computer:\n\n```powershell\nnode --env-file-if-exists=.env server.js\n```\n\nOpen the displayed network address on both devices and enter the generated studio password. Keep the computer awake.\n\n[Setup instructions](README.md) · Git checkpoint saved.",
+  "hasCode": true,
+  "report": "- Add pieces with the maker’s name — **Works**\n- Both users add pieces to the same shared board — **Works**\n- Move pieces from Waiting to Fired to Collected — **Works**\n- Look up a maker and see all their pieces and stages — **Works**\n- Use your actual tablet and phone over studio Wi-Fi — **Not tested**"
+}

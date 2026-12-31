@@ -1,6 +1,6 @@
 {
   "name": "create-universal-coding-agent-kit",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "Makes your AI coding assistant plan first, test its work like a user, attack its own app, and say what it did not check.",
   "author": "Crazy Creators",
   "license": "Apache-2.0",

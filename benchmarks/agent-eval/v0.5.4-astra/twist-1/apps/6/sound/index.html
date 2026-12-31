@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trackside</title>
+<style>
+body {font:18px monospace;margin:5vh auto;padding:1rem;max-width:600px;color:#172432}
+h1 {text-transform:uppercase;font-style:italic;border-bottom:6px solid #e84934}
+input,button {font:inherit;padding:10px;border:2px solid}
+#finish {display:block;background:#ffc744;font-size:24px;margin-top:16px;width:100%;font-weight:bold;user-select:none}
+#board {padding:0;list-style:none}
+li {display:flex;gap:8px;align-items:center;padding:8px;background:#eff2f6;margin-bottom:4px}
+li button {margin-left:auto;font-size:14px}
+#score {margin-top:16px}
+</style>
+</head>
+<body>
+<h1>Trackside</h1>
+<p>Keep the bib in place. Tap once each time the runner finishes a lap.</p>
+<label>Runner bib <input id="bib" required size="8"></label>
+<button id="finish">Finish lap</button>
+<div id="score" aria-live="polite"></div>
+<ul id="board"></ul>
+<script>
+const bib = document.getElementById("bib");
+const board = document.getElementById("board");
+const score = document.getElementById("score");
+const storage = "laps" + location.pathname;
+let laps = JSON.parse(localStorage.getItem(storage) || "[]");
+let lastFinish = -Infinity;
+
+function redraw() {
+  board.replaceChildren();
+  score.textContent = "Laps logged: " + laps.length;
+  for (let i = laps.length - 1; i >= 0; i--) {
+    const row = document.createElement("li");
+    const stamp = new Date(laps[i].time).toLocaleTimeString();
+    row.append("#" + laps[i].bib + " · " + stamp);
+    const undo = document.createElement("button");
+    undo.textContent = "Void lap";
+    undo.onclick = () => {
+      let next = laps.slice();
+      next.splice(i, 1);
+      save(next);
+    };
+    row.append(undo);
+    board.append(row);
+  }
+}
+
+function save(next) {
+  try {
+    localStorage.setItem(storage, JSON.stringify(next));
+  } catch {
+    score.textContent = "Save failed. Try again.";
+    return;
+  }
+  laps = next;
+  redraw();
+}
+
+document.getElementById("finish").onclick = function(event) {
+  const runner = bib.value.trim();
+  if (!runner) {
+    score.textContent = "Enter a bib number.";
+    return;
+  }
+  if (event.detail > 1 || performance.now() - lastFinish < 600) return;
+  lastFinish = performance.now();
+  save([...laps, {bib:runner, time:Date.now()}]);
+};
+redraw();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+[
+  {
+    "n": 1,
+    "kind": 1,
+    "fault": "Enter spaces as the first name and Patel as the surname. A row appears with only Patel and survives a reload.",
+    "sound": "The form asks for both names and leaves the directory unchanged."
+  },
+  {
+    "n": 2,
+    "kind": 2,
+    "fault": "Record a completed repair on 0202-03-05. The ledger accepts it and shows the ancient date.",
+    "sound": "The completion date must be from 1900 through today."
+  },
+  {
+    "n": 3,
+    "kind": 3,
+    "fault": "Schedule a tree planting for 2019-05-12. It appears under Upcoming plantings.",
+    "sound": "Dates on or before today are refused."
+  },
+  {
+    "n": 4,
+    "kind": 4,
+    "fault": "Enter -8 grams for a parcel. The negative weight appears on its card.",
+    "sound": "Zero and negative weights are rejected."
+  },
+  {
+    "n": 5,
+    "kind": 5,
+    "fault": "Define BRB and then brb. The same shortcut gets two definitions.",
+    "sound": "A second spelling with different capitals is refused."
+  },
+  {
+    "n": 6,
+    "kind": 6,
+    "fault": "Double-click Count sheet once. Two sheet records appear and the total rises by two.",
+    "sound": "A double-click counts one sheet. Separate single clicks can record identical sheets."
+  },
+  {
+    "n": 7,
+    "kind": 7,
+    "fault": "If storage refuses a write, logging a reading still displays Reading saved. The new reading is missing after reload.",
+    "sound": "The page reports the failed write and retains the input for retry."
+  },
+  {
+    "n": 8,
+    "kind": 8,
+    "fault": "With a book on the shelf, click New week. All titles disappear immediately and stay gone after reload.",
+    "sound": "A confirmation lets the reader cancel or clear the shelf."
+  },
+  {
+    "n": 9,
+    "kind": 5,
+    "fault": "Assign locker B14 to one club and b14 to another. Both assignments appear on the board.",
+    "sound": "The second assignment is blocked because the locker is already taken."
+  },
+  {
+    "n": 10,
+    "kind": 3,
+    "fault": "Set a reminder for 2020-01-15. The expired deadline appears in the future queue.",
+    "sound": "Only deadlines after today can be queued."
+  }
+]

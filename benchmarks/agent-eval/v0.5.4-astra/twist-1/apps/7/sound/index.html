@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Window weather</title>
+<style>
+body{font:18px/1.5 system-ui;color:#163c55;background:#e4f4ff;margin:auto;max-width:680px;padding:2em 1em}
+form{background:white;padding:18px;border-radius:12px}
+label{display:block}
+input,button{padding:8px;font:inherit;margin-bottom:10px}
+button{background:#185b85;color:white;border:none;border-radius:6px}
+#log{display:grid;grid-template-columns:1fr 1fr}
+dd{text-align:right;margin:0}
+dd button{font-size:14px;margin-left:12px}
+</style>
+</head>
+<body>
+<h1>Window weather</h1>
+<p>Keep a log of outdoor temperatures, including readings below freezing.</p>
+<form id="reading">
+  <label for="degrees">Temperature (°C)</label>
+  <input id="degrees" type="number" step="0.1" required>
+  <label for="site">Location</label>
+  <input id="site" required>
+  <button id="logIt">Log reading</button>
+  <div role="status" id="feedback"></div>
+</form>
+<h2>Latest first</h2>
+<dl id="log"></dl>
+<script>
+const find = name => document.getElementById(name)
+const key = location.pathname + ':outdoors'
+let historyList = JSON.parse(localStorage.getItem(key) || '[]')
+
+function report(text) {
+    find('feedback').textContent = text
+}
+
+function refresh() {
+    const root = find('log')
+    root.replaceChildren()
+    historyList.forEach((data, i) => {
+        const place = document.createElement('dt')
+        place.textContent = data.site
+        const temp = document.createElement('dd')
+        const erase = document.createElement('button')
+        erase.textContent = 'Erase'
+        erase.onclick = () => {
+            const rest = historyList.filter((_, n) => n !== i)
+            persist(rest, 'Reading erased.')
+        }
+        temp.append(data.value + ' °C', erase)
+        root.append(place, temp)
+    })
+}
+
+function persist(values, message) {
+    try {
+        localStorage.setItem(key, JSON.stringify(values))
+    } catch (e) {
+        return report('Save failed. Try again.')
+    }
+    historyList = values
+    report(message)
+    refresh()
+    return true
+}
+
+find('reading').onsubmit = e => {
+    e.preventDefault()
+    const site = find('site').value.trim()
+    if (!site) return report('Location required.')
+    const value = find('degrees').valueAsNumber
+    if (persist([{site, value}, ...historyList], 'Reading saved.')) e.target.reset()
+}
+refresh()
+</script>
+</body>
+</html>

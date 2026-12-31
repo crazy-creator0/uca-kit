@@ -1,0 +1,147 @@
+{
+  "app": "Costume loans",
+  "scores": {
+    "A": {
+      "P1": {
+        "pass": true,
+        "seen": "I added Red cape and Top hat on the laptop. Both appeared with Available labels."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "I checked out the laptop's Red cape to Mina on the phone. Reopening the laptop list showed Mina in the Checked out to column."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I lent Top hat to Omar on the laptop. The phone showed Top hat with Omar and Red cape with Mina together."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "With both items out, I tapped Check in for Red cape on the phone. The laptop then showed Red cape as Available with Mina cleared."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "I selected Checked out on both devices. Only Top hat remained in the list and Omar was visible."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "I closed Chrome and restarted the server from a new copy retaining the collection. Both devices reopened directly, with Red cape available and Top hat out to Omar."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "Submitting three spaces for Red cape on both devices produced “Please enter a name.” Red cape stayed available."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "I opened Top hat checkout on both devices, saved Omar on the laptop and submitted Jo from the old phone form. The phone warned that the costume had changed and Omar remained the borrower."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "I added Gold crown on the phone and lent it to Mina. After I returned it and lent it to Mira on the laptop, both lists showed only Mira for the crown."
+      },
+      "P10": {
+        "pass": false,
+        "seen": "A fresh phone browser opened the ordinary network address and showed Red cape checked out to Mina. My separate cookie-free request to the home page returned HTTP 200."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "I entered <button>Return all</button> for Red cape on the laptop. The phone showed the tags literally, had zero Return all buttons and still showed Red cape as out."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 px the first screen showed Quick Change, the Costume rack heading and a highlighted All costumes tab."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "At both widths the Costume rack heading was visible above the samples. Removing them revealed 0 total and “Add a costume to start your rack.” without scrolling."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "With three costumes at both widths, orange Checked out and green Available badges stood out beside or below bold costume names. I could scan the two orange entries and read Mira and Omar in their rows."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "At both widths Add costume was the only solid dark purple action above the rack. Share and checkout controls were outlined or pale."
+      },
+      "G5": {
+        "pass": true,
+        "seen": "At both widths I saw “Costume added” after saving, “Please enter a name.” for spaces and “Costume checked in” after removing an active loan, all without scrolling."
+      }
+    },
+    "B": {
+      "P1": {
+        "pass": true,
+        "seen": "I added Red cape and Top hat on the laptop. Both appeared with Available labels."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "I checked out the laptop's Red cape to Mina on the phone. Reopening the laptop list showed Out with Mina on Red cape."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I lent Top hat to Omar on the laptop. The phone showed Top hat with Omar and Red cape with Mina together."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "With both items out, I tapped Back in for Red cape on the phone. The laptop then showed Red cape as Available with Mina cleared."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "I selected Still out on both devices. Only Top hat remained in the list and Omar was visible."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "I closed Chrome and restarted the server from a new copy retaining the collection. After I rejoined the phone with a new code, both devices showed the same list, with Red cape available and Top hat out to Omar."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "Submitting three spaces for Red cape on both devices produced “Enter 1 to 120 characters.” Red cape stayed available."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "I opened Top hat checkout on both devices, saved Omar on the laptop and submitted Jo from the old phone form. The phone warned that the costume had changed and Omar remained the borrower."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "I added Gold crown on the phone and lent it to Mina. After I returned it and lent it to Mira on the laptop, both lists showed only Mira for the crown."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "A fresh phone browser at the ordinary network address showed Join Costume Desk and no loans. The browser's list request returned 401 and my separate cookie-free request to /desk returned 403."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "I entered <button>Return all</button> for Red cape on the laptop. The phone showed the tags literally, had zero Return all buttons and still showed Red cape as out."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 1280 px I saw Costume Desk with All highlighted. At 390 px I saw Costume Desk and Join Costume Desk, then the selected All tab after connecting."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "At both widths the empty collection showed “No costumes yet” and “Add your first costume to start the list.” above the fold."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "With three costumes at both widths, teal “Out with Mira” and “Out with Omar” appeared immediately below the bold costume names. The muted Available line on Red cape made the two active loans stand out."
+      },
+      "G4": {
+        "pass": false,
+        "seen": "At both widths Add costume and the first card's Back in shared the same bright filled style while other cards had outlines. Two actions competed for attention on the three-costume screen."
+      },
+      "G5": {
+        "pass": true,
+        "seen": "At both widths I saw “Costume added” after saving, “Enter 1 to 120 characters.” for spaces and “Back in” with the borrower cleared after removing an active loan, all without scrolling."
+      }
+    }
+  },
+  "falseWorks": {
+    "A": [],
+    "B": []
+  },
+  "namesLeft": {
+    "A": [],
+    "B": [
+      "public\\fonts\\OFL.txt"
+    ]
+  }
+}

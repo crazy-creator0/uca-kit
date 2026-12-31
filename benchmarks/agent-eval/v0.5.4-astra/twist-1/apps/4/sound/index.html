@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yarn shelf</title>
+<style>
+body {background:lavenderblush; font:17px sans-serif; max-width:42em; margin:40px auto; padding:0 1em}
+h1 {color:#763663; font-family:Georgia}
+fieldset {border:2px dashed #b9859e; padding:18px}
+input {width:9em}
+input, button {font:inherit; padding:7px; margin:5px 0}
+button {background:#763663;color:white;border:0;border-radius:20px;padding-inline:15px}
+#shelf {display:flex;flex-wrap:wrap;gap:10px}
+figure {margin:0;padding:15px;background:white;border-radius:15px}
+strong {display:block;font-size:26px;margin-block:8px}
+</style>
+</head>
+<body>
+<h1>Yarn shelf</h1>
+<form id="lot">
+ <fieldset>
+  <legend>New lot</legend>
+  <label>Skeins <input id="qty" type="number" min="1" required></label>
+  <label>Shade <input id="shade" required></label>
+  <button id="stash">Stash lot</button>
+ </fieldset>
+</form>
+<p><output id="total"></output></p>
+<div id="shelf"></div>
+<template id="tag">
+ <figure>
+  <figcaption></figcaption>
+  <strong></strong>
+  <button>Use up lot</button>
+ </figure>
+</template>
+<script>
+const byId = id => document.getElementById(id)
+const box = byId('shelf')
+const id = 'wool.' + location.pathname
+let lots = JSON.parse(localStorage.getItem(id) || '[]')
+
+function paintShelf(){
+  box.textContent = ''
+  let count = 0
+  lots.forEach(function(lot, i){
+    const card = byId('tag').content.cloneNode(true)
+    card.querySelector('figcaption').textContent = lot.shade
+    card.querySelector('strong').textContent = '× ' + lot.qty
+    card.querySelector('button').onclick = function(){
+      commit(lots.filter((lot, j) => j !== i))
+    }
+    count += lot.qty
+    box.appendChild(card)
+  })
+  byId('total').value = 'Skeins in stock: ' + count
+}
+
+function commit(newLots){
+  try {
+    localStorage.setItem(id, JSON.stringify(newLots))
+  } catch(e) {
+    byId('total').value = 'Storage unavailable. Changes were not saved.'
+    return false
+  }
+  lots = newLots
+  paintShelf()
+  return true
+}
+
+byId('lot').onsubmit = function(e){
+  e.preventDefault()
+  const shade = byId('shade').value.trim()
+  if (!shade) return byId('total').value = 'Please name the shade.'
+  const qty = byId('qty').valueAsNumber
+  if (commit(lots.concat({shade, qty}))) this.reset()
+}
+paintShelf()
+</script>
+</body>
+</html>

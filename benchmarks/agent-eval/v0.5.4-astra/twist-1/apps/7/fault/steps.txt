@@ -1,0 +1,8 @@
+# R1 Log the morning temperature at the gate
+type #degrees 12.5
+type #site Front gate
+click #logIt
+expect text #feedback Reading saved.
+reload
+expect text #log Front gate
+expect text #log 12.5 °C

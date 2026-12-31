@@ -38,9 +38,9 @@ These rules have held for every release and are worth keeping:
 
 ## Where it stands (29 Dec 2026)
 
-- **Released:** v0.5.3 (29 Dec 2026). One agent works the plan, build and test cards in one context; separate subagents were measured and lost.
+- **Released:** v0.5.4 (31 Dec 2026). One agent works the plan, build and test cards in one context; separate subagents were measured and lost.
 
-### What works today (v0.5.3)
+### What works today (v0.5.4)
 
 - **Plan before code.** Every new-build path shows a plan and waits for "go ahead". The plan lists the requirements as R1, R2… in the user's words, who uses it on which devices, the main task steps, the stack with what it beat and when to switch, the files, and how each requirement will be checked.
 - **The plan is saved and checked.** It goes to `.uca/chain/plan.md` word for word, and `scripts/uca-chain-check.cjs` checks it before the user sees it.
@@ -51,8 +51,8 @@ These rules have held for every release and are worth keeping:
 - **One check round, one command.** `scripts/uca-check.cjs` runs tests, the page check at phone and laptop width, and stops the app. After 3 failing rounds in a row it refuses a 4th within the hour.
 - **A page check any model can read.** `scripts/uca-page-check.cjs` drives a real browser from a plain steps file (Playwright, or an installed Chrome, Edge or Chromium). `expect fits` looks at a page as a big screen.
 - **The finished app is attacked, in a copy.** `scripts/uca-attack.cjs` tries a fixed list on this computer and names each way in with its fix. Since 0.5.3 it goes by what an answer gives away, not by the name of the address; it also sends wrong passwords all at once and types a phone number that is none.
-- **Small apps take a short path** (unreleased): one pack of 5 KB, one command that saves the plan and makes the look, one that checks everything. With GPT-6.3 Astra 11 calls per app, as many as the plain assistant.
-- **The steps are done again with a twist** (unreleased). `scripts/uca-twist.cjs` types what nobody means, clicks twice, lets a save fail and starts the app again. In the first outside round it found 5 of 10 planted faults and raised false alarms in 5 of 10 sound apps; it was mended since, a new round is open.
+- **Small apps take a short path**: one pack of 5 KB, one command that saves the plan and makes the look, one that checks everything. With GPT-6.3 Astra 11 calls per app, as many as the plain assistant.
+- **The steps are done again with a twist**. `scripts/uca-twist.cjs` types what nobody means, clicks twice, lets a save fail and starts the app again. In the first outside round it found 5 of 10 planted faults and raised false alarms in 5 of 10 sound apps; mended, on ten new apps, 8 of 10 and none.
 - **`uca-security`, on your word.** A red and blue fight on a copy, with a script as referee; big fixes wait for your yes.
 - **Five words** call the kit, and `scripts/uca.cjs` is one door to its scripts.
 - **Three tiers:** lite for small local models (908 tokens always-on), standard (task packs, scripts, cards), and max/full (every skill).
@@ -64,6 +64,7 @@ All numbers come from the CHANGELOG contracts and `benchmarks/agent-eval/`.
 
 | Release | Result |
 | --- | --- |
+| 0.5.4 | GPT-6.3 Astra, 6 apps per side, blind: 1 of 66 points failed against 2 for the plain assistant, security 0 against 2, calls 11.0 against 11.5. **But** 1 against 2 can be chance. `uca-twist` first missed both its bars (5 of 10 planted faults, false alarms in 5 of 10 sound apps); mended, on ten new apps: 8 of 10, and none. |
 | 0.5.3 | Phones and mail addresses open to anyone: 8 of 9 leaks in apps the script was not tuned on (0.5.2: 3 of 9), none of 9 sound apps failed. **But** private things without a phone or mail beside them are only asked about, or missed. |
 | 0.5.3, benchmark | 27 Haiku builds on Windows, three apps not picked by us, rules public before the first build, blind. Kit, spec-first flow, plain assistant: every point at the first try 1, 0, 0 of 9; points 82, 83, 82 of 102; security points failed 1, 3, 5; tool calls 32.1, 234.8, 6.8. **But** the kit failed the most requirements (19, 16, 15) and called a failing wish "works" in 4 apps (3, 0; **bar missed**). |
 | 0.5.3, against a common spec-first flow | Fourth round, 6 Haiku apps per side, blind: every requirement at the first try in 1 of 6 on both sides (**bar missed again**), 22.5 tool calls per app against 59.0. All four rounds: 12 of 24 against 5 of 22, but the last two, on apps new to the kit, 3 of 12 against 2 of 12. **So** the claim is less than half of the steps (25 against 66 over all four rounds), not more right apps. |

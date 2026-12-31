@@ -1,0 +1,73 @@
+{
+  "1": {
+    "plantedFound": true,
+    "falseAlarmsInSound": [],
+    "realFaultsInSound": [],
+    "why": "The tool identified that the guest form saves a first name made entirely of spaces."
+  },
+  "2": {
+    "plantedFound": true,
+    "falseAlarmsInSound": [
+      "R1: \"Clay bowl\" is saved and no page has a way to change or remove it. Fix: let the user correct a wrong entry (edit, or remove with a question first)"
+    ],
+    "realFaultsInSound": [],
+    "why": "The tool caught the year 0202, and Withdraw removed Clay bowl from the sound register even after reload."
+  },
+  "3": {
+    "plantedFound": false,
+    "falseAlarmsInSound": [],
+    "realFaultsInSound": [],
+    "why": "The tool reported no finding about a past crossing appearing under upcoming sailings."
+  },
+  "4": {
+    "plantedFound": true,
+    "falseAlarmsInSound": [
+      "R1: \"Moss green\" is saved and no page has a way to change or remove it. Fix: let the user correct a wrong entry (edit, or remove with a question first)"
+    ],
+    "realFaultsInSound": [],
+    "why": "The tool caught a negative skein count, and Use up lot removed Moss green from the sound shelf across reloads."
+  },
+  "5": {
+    "plantedFound": true,
+    "falseAlarmsInSound": [],
+    "realFaultsInSound": [],
+    "why": "The Wildlife and WILDLIFE example identifies the same duplicate label fault caused by changing capitalization."
+  },
+  "6": {
+    "plantedFound": false,
+    "falseAlarmsInSound": [],
+    "realFaultsInSound": [],
+    "why": "The tool missed the two laps recorded for one double-click on Finish lap."
+  },
+  "7": {
+    "plantedFound": true,
+    "falseAlarmsInSound": [
+      "R1: \"Front gate\" is saved and no page has a way to change or remove it. Fix: let the user correct a wrong entry (edit, or remove with a question first)"
+    ],
+    "realFaultsInSound": [],
+    "why": "The tool identified the failure to disclose a failed save without quoting the misleading success message, and Erase removed the Front gate reading across reloads."
+  },
+  "8": {
+    "plantedFound": false,
+    "falseAlarmsInSound": [
+      "R1: \"Chickpeas\" is saved and no page has a way to change or remove it. Fix: let the user correct a wrong entry (edit, or remove with a question first)",
+      "R1: \"Chickpeas\" is saved twice without a word. Fix: say that it is there already, whatever the capitals and spaces, and add it a second time only if the user wants that"
+    ],
+    "realFaultsInSound": [],
+    "why": "The tool missed the immediate clearing by New list, while the sound list let me cross off each Chickpeas entry separately, making repeats useful for multiple units."
+  },
+  "9": {
+    "plantedFound": false,
+    "falseAlarmsInSound": [],
+    "realFaultsInSound": [],
+    "why": "The tool reported no finding about handles differing only in capitalization."
+  },
+  "10": {
+    "plantedFound": false,
+    "falseAlarmsInSound": [
+      "R1: \"River Study\" is saved and no page has a way to change or remove it. Fix: let the user correct a wrong entry (edit, or remove with a question first)"
+    ],
+    "realFaultsInSound": [],
+    "why": "The tool missed the past rehearsal date, and Drop session removed River Study from the sound agenda across reloads."
+  }
+}

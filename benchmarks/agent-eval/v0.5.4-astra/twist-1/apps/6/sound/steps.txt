@@ -1,0 +1,8 @@
+# R1 Log a lap for runner 27
+type #bib 27
+click #finish
+expect text #score Laps logged: 1
+expect count #board>li 1
+reload
+expect text #board #27
+expect count #board>li 1

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acquisition register</title>
+<style>
+body{max-width:54rem;margin:5% auto;padding:0 16px;font:18px Georgia;color:#26352d}
+header{border-bottom:4px double}
+h1{font-weight:normal}
+form{padding:20px 0}
+label{display:block;margin-bottom:12px}
+input,button{font:16px system-ui;padding:6px}
+button{background:#204837;color:white;border:0}
+table{width:100%;text-align:left;border-collapse:collapse}
+td,th{padding:10px 4px;border-bottom:1px solid #cdd7cb}
+caption{text-align:left;padding:1em 0;color:#416551}
+</style>
+</head>
+<body>
+<header>
+  CITY MUSEUM / COLLECTIONS
+  <h1>Acquisition register</h1>
+</header>
+<form id="catalog">
+  <p>Use the date we received the object, from 1 January 1980 through today.</p>
+  <label>Received <input type="date" id="received" required></label>
+  <label>Object <input required id="object"></label>
+  <button id="record">Record acquisition</button>
+</form>
+<table>
+  <caption id="summary" aria-live="polite"></caption>
+  <thead><tr><th>Object</th><th>Received</th><th></th></tr></thead>
+  <tbody id="register"></tbody>
+</table>
+<script>
+const catalog = document.querySelector('#catalog')
+const received = catalog.querySelector('#received')
+const summary = document.querySelector('#summary')
+const register = document.querySelector('#register')
+const today = new Date()
+today.setMinutes(today.getMinutes() - today.getTimezoneOffset())
+received.max = today.toISOString().slice(0,10)
+
+const store = location.pathname + '/museum'
+let items = JSON.parse(localStorage.getItem(store) ?? '[]')
+
+function populate() {
+    register.replaceChildren()
+    summary.innerText = 'Objects on file: ' + items.length
+    for (const [index, entry] of items.entries()) {
+        const row = register.insertRow()
+        row.insertCell().textContent = entry.label
+        row.insertCell().textContent = entry.date
+        const del = document.createElement('button')
+        del.innerText = 'Withdraw'
+        del.onclick = () => {
+            const copy = items.slice()
+            copy.splice(index, 1)
+            update(copy)
+        }
+        row.insertCell().append(del)
+    }
+}
+
+function update(copy) {
+    try {
+        localStorage.setItem(store, JSON.stringify(copy))
+    } catch {
+        summary.innerText = 'Register could not be saved.'
+        return false
+    }
+    items = copy
+    populate()
+    return true
+}
+
+catalog.addEventListener('submit', function(e) {
+    e.preventDefault()
+    const label = this.querySelector('#object').value.trim()
+    if (!label) return summary.innerText = 'Give the object a name.'
+    if (update(items.concat({label, date: received.value}))) this.reset()
+})
+populate()
+</script>
+</body>
+</html>

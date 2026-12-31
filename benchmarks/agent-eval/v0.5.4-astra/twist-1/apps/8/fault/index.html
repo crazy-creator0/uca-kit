@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market day</title>
+<style>
+body {font:20px Georgia;background:#f9f6e8;color:#303e23;max-width:28em;margin:6vh auto;padding:1em}
+header {display:flex;justify-content:space-between;align-items:center}
+input,button {font:16px system-ui;padding:9px;border:1px solid #586941}
+button {cursor:pointer;background:#eff6d8}
+#put {background:#38531d;color:white}
+#paper {background:white;padding:0 18px}
+#paper p {border-bottom:1px dotted #999;margin:0;padding:10px 0;display:flex;align-items:center;justify-content:space-between}
+#note {font-style:italic}
+</style>
+</head>
+<body>
+<header>
+ <h1>Market day</h1>
+ <button id="fresh">New list</button>
+</header>
+<form id="shopping">
+ <input id="grocery" aria-label="Grocery" placeholder="What do we need?" required>
+ <button id="put">Put on list</button>
+</form>
+<p id="note" role="status"></p>
+<section id="paper"></section>
+<script>
+const form = document.querySelector('form');
+const field = form.querySelector('input');
+const note = document.querySelector('#note');
+const paper = document.querySelector('#paper');
+const shelf = 'market/' + location.pathname;
+let basket = JSON.parse(localStorage.getItem(shelf) || '[]');
+
+function showList() {
+  paper.textContent = '';
+  note.textContent = basket.length ? 'To buy' : 'Your list is empty.';
+  basket.forEach((item, i) => {
+    const line = document.createElement('p');
+    const bought = document.createElement('button');
+    bought.append('Cross off');
+    bought.onclick = () => replace(basket.filter((_, j) => i !== j));
+    line.append(item, bought);
+    paper.append(line);
+  });
+}
+
+function replace(items) {
+  try {
+    localStorage.setItem(shelf, JSON.stringify(items));
+  } catch {
+    note.textContent = 'Could not update the shopping list.';
+    return false;
+  }
+  basket = items;
+  showList();
+  return true;
+}
+
+form.onsubmit = function(e) {
+  e.preventDefault();
+  const item = field.value.trim();
+  if (!item) return note.textContent = 'Write an item first.';
+  if (replace(basket.concat(item))) {
+    field.value = '';
+    field.focus();
+  }
+};
+
+document.querySelector('#fresh').onclick = () => {
+  if (!basket.length) return;
+  replace([]);
+};
+showList();
+</script>
+</body>
+</html>

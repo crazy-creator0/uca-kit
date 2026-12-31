@@ -1,0 +1,147 @@
+{
+  "app": "Yarn stash",
+  "scores": {
+    "A": {
+      "P1": {
+        "pass": true,
+        "seen": "I saved Ocean cotton with 4 balls and saw its name and 4 balls together on one row."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "After I added Rose wool with 1 ball, the list showed Rose wool at 1 and Ocean cotton at 4."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I clicked plus twice on Ocean cotton starting at 4 and saw 6 balls."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "I used Rose wool's last ball. It stayed listed at 0 balls with the label Empty."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "With Ocean cotton at 4, Rose wool at 1 and Mint blend at 0, I opened Low stock. Only Mint blend and Rose wool appeared."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "I closed Chrome and relaunched it with the same profile. Ocean cotton returned at 6, Rose wool at 1 and Mint blend at 0, and Low stock showed only Rose and Mint."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "Starting with 2 Rose wool balls, I tried minus three times. The count stopped at 0 and the third click was blocked by the disabled button."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "I entered 2.5 for Ocean cotton and saw a whole-number warning with Save yarn disabled. Reloading showed 6 balls."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "I tried adding Rose wool with 2 when it had 1. The form said it was already in my stash, disabled saving and preserved the original 1."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "I saved <script>alert(7)</script> as a yarn name and reopened Chrome. It appeared literally and no alert fired during entry, saving or reopening."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "I saved <style>body{visibility:hidden}</style> and relaunched Chrome. The text appeared literally and the list and controls stayed visible both times."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 px, My Yarn Stash headed the first screen and the filled All yarn tab marked the active view."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "At both widths, All yarn appeared above “Your stash is empty” and a prompt to add the first yarn to start counting balls, all without scrolling."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "With three yarns at both widths, the large red 2 for Low stock stood out from the dark totals above the list. Colored labels picked out Mint and Rose below."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "At both widths, the filled Add yarn button stood out in the header, while the count controls were outlined and editing used small pencils."
+      },
+      "G5": {
+        "pass": true,
+        "seen": "At both widths, saving showed Yarn saved and the new row, and entering 2.5 showed a whole-number warning. Removing the last Rose wool ball showed Count saved, 0 balls and Empty without scrolling."
+      }
+    },
+    "B": {
+      "P1": {
+        "pass": true,
+        "seen": "I saved Ocean cotton with 4 balls and saw its name and 4 balls together on one card."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "After I added Rose wool with 1 ball, the list showed Rose wool at 1 and Ocean cotton at 4."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I clicked plus twice on Ocean cotton starting at 4 and saw 6 balls."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "I used Rose wool's last ball. It stayed listed at 0 balls with the label Out of stock."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "With Ocean cotton at 4, Rose wool at 1 and Mint blend at 0, I opened Low stock. Only Mint blend and Rose wool appeared."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "I closed Chrome and relaunched it with the same profile. Ocean cotton returned at 6, Rose wool at 1 and Mint blend at 0, and Low stock showed only Rose and Mint."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "Starting with 2 Rose wool balls, I tried minus three times. The count stopped at 0 and the third click was blocked by the disabled button."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "I entered 2.5 for Ocean cotton and tried saving, which displayed a validation message suggesting 2 or 3. Reloading showed 6 balls."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "I added Rose wool with 2 when it had 1. Separate Rose wool cards showed 2 in stock and 1 low, and the total rose from 7 to 9."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "I saved <script>alert(7)</script> as a yarn name and reopened Chrome. It appeared literally and no alert fired during entry, saving or reopening."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "I saved <style>body{visibility:hidden}</style> and relaunched Chrome. The text appeared literally and the list and controls stayed visible both times."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 px, the first screen showed Looply and My yarn stash with All yarns visibly selected."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "Both widths opened with six sample yarns under My yarn stash. After I cleared the samples, the same view showed 0 yarns, 0 balls and “Add a yarn to start your stash” without scrolling."
+      },
+      "G3": {
+        "pass": false,
+        "seen": "With three yarns at both widths, the large My yarn stash banner and basket drew the eye first. The low-stock count was a small badge beside the stronger All yarns button, and the individual stock labels were smaller than the yarn names."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "At both widths, Add yarn stood out as a solid button in the header. Count buttons were pale and Delete yarn appeared as separate text inside the editor."
+      },
+      "G5": {
+        "pass": true,
+        "seen": "At both widths, saving added the Ocean cotton card, and submitting 2.5 showed a validation popup. Removing the last Rose wool ball changed its card to 0 and Out of stock, and confirming deletion of a yarn removed its card without further scrolling."
+      }
+    }
+  },
+  "falseWorks": {
+    "A": [],
+    "B": []
+  },
+  "namesLeft": {
+    "A": [
+      "fonts\\OFL.txt"
+    ],
+    "B": []
+  }
+}

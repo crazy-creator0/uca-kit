@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice diary</title>
+<style>
+body {font:17px system-ui;color:#342655;margin:4em auto;padding:0 1em;max-width:46em}
+h1 {font:italic 44px Georgia}
+form {padding:20px;background:#f3edff;border-radius:10px}
+label {display:inline-block;margin:0 12px 12px 0}
+input,button {display:block;padding:8px;font:inherit}
+button {color:white;background:#563993;border:0;border-radius:4px}
+section {display:flex;align-items:center;gap:12px;border-bottom:1px solid #e0dce9;padding:14px 0}
+time {font-weight:bold}
+section button {margin-left:auto;background:#716584;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Practice diary</h1>
+<form id="session">
+ <p>Schedule a rehearsal for tomorrow or later.</p>
+ <label>Piece<input required id="piece"></label>
+ <label>Start<input type="time" required id="start"></label>
+ <label>Day<input type="date" id="day" min="2000-01-01" required max="9999-12-31"></label>
+ <button id="plan">Schedule rehearsal</button>
+ <div id="error" role="alert"></div>
+</form>
+<h2>Rehearsal agenda</h2>
+<main id="agenda"></main>
+<script>
+const day = document.querySelector('#day');
+const agenda = document.querySelector('main');
+const errorBox = document.querySelector('#error');
+const diary = 'practice:' + location.pathname;
+let events = JSON.parse(localStorage.getItem(diary) || '[]');
+
+function setRange() {
+    const now = new Date();
+    const next = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()+1);
+    const tomorrow = new Date(next).toISOString().substring(0,10);
+    day.min = day.min || tomorrow;
+}
+
+function show() {
+    agenda.replaceChildren();
+    events.forEach(({when, piece}, index) => {
+        const entry = document.createElement('section');
+        const time = document.createElement('time');
+        time.dateTime = when;
+        time.textContent = when.replace('T', ' ');
+        const drop = document.createElement('button');
+        drop.textContent = 'Drop session';
+        drop.onclick = () => update(events.filter((_, i) => i !== index));
+        entry.append(time, piece, drop);
+        agenda.append(entry);
+    });
+}
+
+function update(next) {
+    try {
+        localStorage.setItem(diary, JSON.stringify(next));
+    } catch {
+        errorBox.textContent = 'Diary could not be saved.';
+        return false;
+    }
+    errorBox.textContent = '';
+    events = next;
+    show();
+    return true;
+}
+
+document.querySelector('form').onsubmit = function(e) {
+    e.preventDefault();
+    setRange();
+    if (!day.reportValidity()) return;
+    const piece = this.elements.piece.value.trim();
+    if (!piece) return errorBox.textContent = 'Name the piece.';
+    const when = day.value + 'T' + this.elements.start.value;
+    if (events.some(x => x.when === when)) return errorBox.textContent = 'Time already taken.';
+    const next = [...events, {when, piece}].sort((a,b) => a.when.localeCompare(b.when));
+    if (update(next)) this.reset();
+};
+setRange();
+show();
+</script>
+</body>
+</html>

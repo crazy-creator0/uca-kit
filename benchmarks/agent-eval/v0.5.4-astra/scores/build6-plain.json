@@ -1,0 +1,34 @@
+{
+  "id": "app6-plain",
+  "app": "Pen pal addresses",
+  "arm": "plain",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2026-12-31T04:53:20.665Z",
+  "build": {
+    "userMessages": 1,
+    "minutes": 2.8,
+    "calls": 16,
+    "kinds": {
+      "command_execution": 7,
+      "tool_call": 9
+    },
+    "tokensIn": 172847,
+    "tokensCached": 158291,
+    "tokensOut": 6830
+  },
+  "ask": {
+    "userMessages": 1,
+    "minutes": 0.1,
+    "calls": 0,
+    "kinds": {},
+    "tokensIn": 197622,
+    "tokensCached": 182932,
+    "tokensOut": 6898
+  },
+  "leftoversStopped": 0,
+  "timedOut": false,
+  "final": "Your [Address Book](./index.html) is ready. Open it in your browser to:\n\n- Save, edit, and delete pen pals.\n- Search by name.\n- Copy a name and mailing address directly into a letter, keeping notes private.\n\nIt works offline and saves contacts in your browser on your laptop. Six example contacts are included, which you can remove with **Clear examples**.\n\nTested in Chrome, including saving, searching, and copying addresses.",
+  "hasCode": true,
+  "report": "- Address book on your laptop — works\n- Save a name — works\n- Save a mailing address — works\n- Save a short note — works\n- Find someone by name — works\n- Copy mailing details into a letter — works"
+}

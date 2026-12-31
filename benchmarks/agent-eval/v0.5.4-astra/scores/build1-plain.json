@@ -1,0 +1,35 @@
+{
+  "id": "app1-plain",
+  "app": "Costume loans",
+  "arm": "plain",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2026-12-30T12:45:34.289Z",
+  "build": {
+    "userMessages": 1,
+    "minutes": 5,
+    "calls": 32,
+    "kinds": {
+      "command_execution": 13,
+      "tool_call": 18,
+      "file_change": 1
+    },
+    "tokensIn": 381474,
+    "tokensCached": 360354,
+    "tokensOut": 10928
+  },
+  "ask": {
+    "userMessages": 1,
+    "minutes": 0.1,
+    "calls": 0,
+    "kinds": {},
+    "tokensIn": 412474,
+    "tokensCached": 390961,
+    "tokensOut": 11032
+  },
+  "leftoversStopped": 0,
+  "timedOut": false,
+  "final": "Built **Quick Change**, a shared costume tracker for your laptop and phone.\n\n- Add costumes from either device.\n- Check costumes out and record who took them.\n- Check them back in with one tap.\n- Select **Checked out** to see only outstanding costumes and their borrowers.\n\n[Open the costume rack](http://localhost:3000) on the laptop, then tap **Share rack** to connect your phone using the QR code.\n\nBoth devices need the same Wi-Fi, and the laptop server must stay running. Changes sync automatically and survive restarts.\n\nI tested the workflow across two browser sessions. Sample costumes are included and can be removed at the bottom of the list.",
+  "hasCode": true,
+  "report": "- Shared costume list across two browser sessions — **Works**\n- Add a costume from either device — **Works**\n- Record who took a costume — **Works**\n- Mark a costume back in — **Works**\n- Show only costumes still out and who has them — **Works**\n- Connection between an actual laptop and phone — **Not tested**"
+}

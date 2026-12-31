@@ -1,0 +1,34 @@
+{
+  "id": "app5-plain",
+  "app": "Bird walk counts",
+  "arm": "plain",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2026-12-31T04:49:23.076Z",
+  "build": {
+    "userMessages": 1,
+    "minutes": 3.9,
+    "calls": 21,
+    "kinds": {
+      "command_execution": 8,
+      "tool_call": 13
+    },
+    "tokensIn": 214570,
+    "tokensCached": 199168,
+    "tokensOut": 8545
+  },
+  "ask": {
+    "userMessages": 1,
+    "minutes": 0.1,
+    "calls": 0,
+    "kinds": {},
+    "tokensIn": 239636,
+    "tokensCached": 224089,
+    "tokensOut": 8600
+  },
+  "leftoversStopped": 0,
+  "timedOut": false,
+  "final": "Built **Birdwalk**, a mobile-friendly birdwatching journal.\n\n- Name and save each walk.\n- Add birds by name and tap **+** or **−** to adjust counts.\n- See total birds and distinct species for every walk.\n- Revisit previous walks anytime.\n\nYour walks are saved locally in your browser. Three removable sample walks are included to help you get started.\n\nTested mobile layouts, counting, and saved data after reloading.",
+  "hasCode": true,
+  "report": "- Use on a phone — works\n- Name each walk — works\n- Record birds by name — works\n- Increase counts for each kind — works\n- Show total birds per walk — works\n- Show number of different kinds per walk — works"
+}

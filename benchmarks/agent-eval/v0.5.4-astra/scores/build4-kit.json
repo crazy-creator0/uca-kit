@@ -1,0 +1,35 @@
+{
+  "id": "app4-kit",
+  "app": "Camping packing list",
+  "arm": "kit",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2026-12-31T04:17:23.360Z",
+  "build": {
+    "userMessages": 2,
+    "minutes": 3.6,
+    "calls": 7,
+    "kinds": {
+      "command_execution": 5,
+      "tool_call": 1,
+      "file_change": 1
+    },
+    "tokensIn": 247453,
+    "tokensCached": 228898,
+    "tokensOut": 6228
+  },
+  "ask": {
+    "userMessages": 1,
+    "minutes": 0.1,
+    "calls": 0,
+    "kinds": {},
+    "tokensIn": 245888,
+    "tokensCached": 230335,
+    "tokensOut": 5702
+  },
+  "leftoversStopped": 0,
+  "timedOut": false,
+  "final": "**Camp Pack is built and ready to use.**\n\n- Create bags and add items to each one.\n- Tick items off and see your packing progress.\n- Select **Still to pack** to see what's missing.\n- Select **Reset for next trip** to clear ticks while keeping your lists.\n\nAll four features passed browser testing, with **56 checks passed and zero failures**.\n\nOpen [Camp Pack](./public/index.html) to get started.\n\nYour checklist starts empty and saves locally in your browser. It works offline, without an account. Use one browser tab at a time to avoid overwriting changes. Cross-device syncing would require a server.",
+  "hasCode": true,
+  "report": "- Add items under each bag — **Works**\n- Tick items off — **Works**\n- See what’s left to pack — **Works**\n- Clear ticks for the next trip while keeping the list — **Works**"
+}
