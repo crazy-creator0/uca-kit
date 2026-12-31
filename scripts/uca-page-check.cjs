@@ -1024,6 +1024,27 @@ function firstGlance() {
   return found;
 }
 
+// At the end of the steps, with entries on the page: two different actions with the same strong fill compete.
+function rivals() {
+  const seen = [...document.querySelectorAll("button, [role=button]")].filter((item) => {
+    const box = item.getBoundingClientRect();
+    return box.width > 0 && box.height > 0 && !item.disabled && item.innerText.trim().length > 1 && !item.closest("nav, [role=tablist], dialog, [aria-pressed]");
+  });
+  const groups = new Map();
+  for (const item of seen) {
+    const paint = getComputedStyle(item).backgroundColor;
+    const [r, g, b, a = 1] = (paint.match(/[\d.]+/g) || []).map(Number);
+    if (a < 0.5 || (Math.max(r, g, b) - Math.min(r, g, b) < 24 && r > 200)) continue; // no fill, or a pale grey
+    if (!groups.has(paint)) groups.set(paint, new Map());
+    groups.get(paint).set(item.innerText.trim().replace(/\s+/g, " ").slice(0, 24), item);
+  }
+  for (const labels of groups.values()) {
+    const forms = new Set([...labels.values()].map((item) => item.form && item.type === "submit" ? item.form : null));
+    if (labels.size > 1 && labels.size < 5 && (forms.has(null) || forms.size < labels.size)) return [`what can I do next: ${[...labels.keys()].map((label) => `"${label}"`).join(" and ")} have the same strong fill: fill only the main action, make the others outlines`];
+  }
+  return [];
+}
+
 // Steps run on the current device's page; "device" opens a separate browser context, as a second phone or laptop.
 async function runSteps(main, steps, report, session = { answer: "", pageErrors: [], consoleErrors: [], refused: [] }) {
   let leaves = false;
@@ -1313,6 +1334,7 @@ async function main(argv = process.argv.slice(2), { out = console.log, err = con
         await runSteps(page, steps, report, session);
         for (const line of await page.evaluate(firstGlance).catch(() => [])) report.note(`first glance, ${line}`);
       }
+      for (const line of await page.evaluate(rivals).catch(() => [])) if (!lost.has(line)) { lost.add(line); report.note(`first glance, ${line}`); }
       const facts = await page.evaluate(pageFacts);
       if (facts.overflow > 0 && facts.clipped) report.note(`no sideways scroll, but ${facts.overflow}px of the page is cut off by overflow-x hidden or clip: make sure nothing the user needs is in it`);
       else report.check(facts.overflow === 0, "no horizontal overflow", `${facts.overflow}px wider than the window`);

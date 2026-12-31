@@ -274,3 +274,12 @@ test("arrangement and making are mixed: three looks never share a making, and fo
   // Only the look's own colors: their contrast is checked, a color written into a making would not be.
   for (const make of look.MAKES) assert.doesNotMatch(make.css, /#[0-9a-f]{3,6}\b/i, make.id);
 });
+
+test("pale things of the subject give a look too, in a stronger tone of their own hue", () => {
+  const { makeLooks, parseThings, strengthened } = require("../scripts/uca-look.cjs");
+  const things = strengthened(parseThings("Linen fabric #FAF6EF, Sage apron #829B83, Rose wool #E9D4D0"));
+  assert.ok(things.every((thing) => /^#[0-9a-f]{6}$/i.test(thing.hex)));
+  assert.equal(makeLooks(things, "page", 5, "calm").length, 3);
+  const same = parseThings("mat #1F6F78, garland #F29A1F, paper #F4EFE6");
+  assert.deepEqual(strengthened(same), same, "enough colors: nothing is changed");
+});

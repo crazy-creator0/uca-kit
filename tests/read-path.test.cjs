@@ -291,7 +291,7 @@ test("uca-read finds a section that lives in a part, and refuses a part path out
 
 test("a small build has its own short path, and it keeps what the full path checks", () => {
   const readFirst = section(read(".agents/workflows/new-project.md"), "Read first");
-  assert.match(readFirst, /for a small app \(up to 3 screens, no payments, no outside service\) read "Small build" now and follow it; otherwise read "Size the plan first" now/);
+  assert.match(readFirst, /for a small app \(up to 3 screens, also one shared by a few people, no payments, no outside service\) read "Small build" now and follow it; otherwise read "Size the plan first" now/);
   const small = read(".agents/workflows/new-project/small.md");
   assert.match(small, /Larger, or any doubt about the size: "Size the plan first" and the full Steps\./);
   for (const kept of [

@@ -51,8 +51,8 @@ These rules have held for every release and are worth keeping:
 - **One check round, one command.** `scripts/uca-check.cjs` runs tests, the page check at phone and laptop width, and stops the app. After 3 failing rounds in a row it refuses a 4th within the hour.
 - **A page check any model can read.** `scripts/uca-page-check.cjs` drives a real browser from a plain steps file (Playwright, or an installed Chrome, Edge or Chromium). `expect fits` looks at a page as a big screen.
 - **The finished app is attacked, in a copy.** `scripts/uca-attack.cjs` tries a fixed list on this computer and names each way in with its fix. Since 0.5.3 it goes by what an answer gives away, not by the name of the address; it also sends wrong passwords all at once and types a phone number that is none.
-- **Small apps take a short path** (unreleased): one pack of 5 KB, one command that saves the plan and makes the look, one that checks everything. Made to cut the calls; how many it takes is not measured yet.
-- **The steps are done again with a twist** (unreleased). `scripts/uca-twist.cjs` types what nobody means, clicks twice, lets a save fail and starts the app again. It named faults in 12 of the 14 older apps it ran on, the ones it was tuned on.
+- **Small apps take a short path** (unreleased): one pack of 5 KB, one command that saves the plan and makes the look, one that checks everything. With GPT-6.3 Astra 11 calls per app, as many as the plain assistant.
+- **The steps are done again with a twist** (unreleased). `scripts/uca-twist.cjs` types what nobody means, clicks twice, lets a save fail and starts the app again. In the first outside round it found 5 of 10 planted faults and raised false alarms in 5 of 10 sound apps; it was mended since, a new round is open.
 - **`uca-security`, on your word.** A red and blue fight on a copy, with a script as referee; big fixes wait for your yes.
 - **Five words** call the kit, and `scripts/uca.cjs` is one door to its scripts.
 - **Three tiers:** lite for small local models (908 tokens always-on), standard (task packs, scripts, cards), and max/full (every skill).

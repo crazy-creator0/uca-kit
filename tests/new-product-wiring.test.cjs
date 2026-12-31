@@ -291,7 +291,7 @@ test("cold-read fixes: the small build reads the Intake parts it points to, the 
 
 test("0.3.11 request fixes: pack pointer first, one readiness round, no script source, weak points kept private", () => {
   const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
-  assert.match(read(".agents/workflows/new-project.md"), /Pack: read `\.agents\/packs\/new-app\.md`, or `\.agents\/packs\/small-build\.md` for a small app \(up to 3 screens, no payments, no outside service\)/);
+  assert.match(read(".agents/workflows/new-project.md"), /Pack: read `\.agents\/packs\/new-app\.md`, or `\.agents\/packs\/small-build\.md` for a small app \(up to 3 screens, also one shared by a few people, no payments, no outside service\)/);
   const finish = read(".agents/workflows/new-project/finish.md");
   assert.match(finish, /uca-readiness\.cjs \.` once[^\n]*once more after fixes[^\n]*once it is met, stop/);
   assert.match(finish, /backlog, in `\.uca\/private\/next\.md`/);

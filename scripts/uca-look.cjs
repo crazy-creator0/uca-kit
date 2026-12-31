@@ -240,6 +240,18 @@ function parseThings(text) {
   });
 }
 
+// Linen, plaster, oat: a pale thing has a hue too. When too few things carry a color, theirs is made stronger, so that
+// nobody has to name others and run this again. Grey and purple-blue stay out.
+function strengthened(things) {
+  const usable = (thing) => thing.problem || (thing.color.C >= 0.045 && !isPurpleBlue(thing.color));
+  if (things.filter(usable).length >= 2) return things;
+  return things.map((thing) => {
+    if (usable(thing) || thing.color.C < 0.006 || isPurpleBlue({ ...thing.color, C: 0.1 })) return thing;
+    const hex = toHex(Math.min(thing.color.L, 0.72), 0.09, thing.color.H);
+    return { ...thing, hex, color: toLch(hex) };
+  });
+}
+
 function problemWith(things) {
   const bad = things.find((thing) => thing.problem);
   if (bad) return `"${bad.problem}" needs a name and a hex color, like "rubber mat #1F6F78".`;
@@ -384,6 +396,7 @@ p { margin: .2em 0 0; }
 button, .action { background: var(--action); color: var(--action-ink); font: 600 1rem/1.2 var(--text); border: 1.5px solid var(--action); border-radius: calc(var(--round) * .7); min-height: 44px; padding: .6rem 1.15rem; cursor: pointer; }
 button:is(.plain, .quiet) { background: none; color: inherit; border-color: currentColor; }
 a { color: inherit; }
+:where(body:has(button.main)) button:not(:where(.main, nav *)) { background: none; color: var(--action); }
 button:disabled { background: none; color: var(--quiet); border-color: var(--line); cursor: default; }
 label { display: grid; gap: .3rem; font-weight: 600; }
 input, select, textarea { width: 100%; min-height: 44px; font: inherit; font-weight: 400; color: var(--ink); background: var(--surface); border: 1.5px solid var(--quiet); border-radius: calc(var(--round) * .7); padding: .5rem .8rem; }
@@ -405,9 +418,9 @@ dialog, .panel { background: var(--surface); color: var(--ink); border: 1px soli
 .rows > li > :is(.actions, div:has(> button + button)) { display: flex; flex-wrap: wrap; gap: .5rem; }
 @media (max-width: 759px) { .rows > li > :is(.actions, div:has(> button + button)) { grid-column: 1 / -1; } }
 .rows > li + li { border-top: 1px solid var(--line); }
-/* One main action: filled. What stands in every row is an outline, but in the row that matters now. */
+/* One main action: filled (class "main"). Beside it every other button is an outline; without it, the row that matters now has it. */
 .rows button:not(.main) { background: none; color: var(--action); }
-.rows > .now button { background: var(--action); color: var(--action-ink); }
+body:not(:has(button.main)) .rows > .now button { background: var(--action); color: var(--action-ink); }
 .head button:not(.plain, .quiet) { background: var(--head-ink); color: var(--head); border-color: var(--head-ink); justify-self: start; margin-top: 1rem; }
 nav { display: flex; flex-wrap: wrap; gap: .5rem; }
 nav :is(a, button) { background: none; color: inherit; border: 1.5px solid transparent; min-height: 44px; padding: .55rem .9rem; font-weight: 600; text-decoration: none; }
@@ -622,7 +635,7 @@ function run(argv, root = process.cwd(), io = { out: (text) => console.log(text)
     io.err(USAGE);
     return 2;
   }
-  const things = parseThings(found.things);
+  const things = strengthened(parseThings(found.things));
   const problem = problemWith(things);
   if (problem) {
     io.err(problem);
@@ -660,4 +673,4 @@ function run(argv, root = process.cwd(), io = { out: (text) => console.log(text)
 
 if (require.main === module) process.exitCode = run(process.argv.slice(2));
 
-module.exports = { MAKES, GROUNDS, LAYOUTS, MARK, PAGE_TYPES, TYPES, contrast, distance, isTrainedGround, lookCss, makeLooks, parseThings, problemWith, run, starterBody, starterPage, toLch };
+module.exports = { strengthened, MAKES, GROUNDS, LAYOUTS, MARK, PAGE_TYPES, TYPES, contrast, distance, isTrainedGround, lookCss, makeLooks, parseThings, problemWith, run, starterBody, starterPage, toLch };
