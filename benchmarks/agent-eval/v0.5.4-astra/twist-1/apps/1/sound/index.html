@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meet the group</title>
+<style>
+body { margin: 4vh auto; padding: 1rem; max-width: 760px; background: #fff6ec; color: #482a26; font: 17px system-ui }
+h1 { margin: 0; font: bold 42px Georgia }
+form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px }
+input, button { display: block; padding: 10px; font: inherit; border: 1px solid; border-radius: 6px }
+form button { background: #993421; color: white }
+#guests { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 1em }
+article { background: white; padding: 14px; border-top: 5px solid coral }
+article button { padding: 4px; font-size: 14px; margin-top: 12px }
+#response { color: #903422; min-height: 24px }
+</style>
+</head>
+<body>
+<main>
+<h1>Meet the group</h1>
+<p>Make a badge for each visitor, even when first names match.</p>
+<form id="welcome">
+  <label>First name<input id="first" required></label>
+  <label>Hometown<input id="town" required></label>
+  <button id="join">Make badge</button>
+</form>
+<p id="response" role="status"></p>
+<section id="guests"></section>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const first = get('first'), town = get('town');
+const key = 'badges:' + location.pathname;
+let people = JSON.parse(localStorage.getItem(key) || '[]');
+
+function display() {
+  get('guests').replaceChildren();
+  people.forEach(({name, home}, index) => {
+    const badge = document.createElement('article');
+    const heading = document.createElement('h2');
+    heading.textContent = name;
+    const remove = document.createElement('button');
+    remove.textContent = 'Remove badge';
+    remove.onclick = () => save(people.filter((_, i) => i !== index), 'Badge removed.');
+    badge.append(heading, home, remove);
+    get('guests').append(badge);
+  });
+}
+
+function save(next, message) {
+  try {
+    localStorage.setItem(key, JSON.stringify(next));
+  } catch {
+    get('response').textContent = 'Could not save badge changes.';
+    return false;
+  }
+  people = next;
+  display();
+  get('response').textContent = message;
+  return true;
+}
+
+get('welcome').onsubmit = event => {
+  event.preventDefault();
+  const name = first.value.trim();
+  const home = town.value.trim();
+  if (!name || !home) {
+    get('response').textContent = 'Enter a first name and hometown.';
+    return;
+  }
+  if (save([...people, {name, home}], 'Badge added.')) event.target.reset();
+};
+display();
+</script>
+</body>
+</html>

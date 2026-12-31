@@ -1,0 +1,149 @@
+{
+  "app": "Pottery studio shelves",
+  "scores": {
+    "A": {
+      "P1": {
+        "pass": true,
+        "seen": "I added mug by Asha on the tablet using Add to Waiting. Row #1 showed Waiting, mug and Asha together."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "I found Asha’s mug on the phone and added vase by Leo there. Both devices showed both waiting pieces after refresh."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I marked Asha’s mug fired on the phone. The refreshed tablet showed the mug as Fired and Leo’s vase as Waiting."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "I marked the fired mug collected on the tablet. After refresh the phone showed Asha’s mug as Collected."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "I added a waiting plate by Asha and searched for Asha. Only her waiting plate and collected mug remained in view."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "I closed both browser sessions and opened new ones, signing back in with the studio password. Both showed Asha’s collected mug and waiting plate and Leo’s fired vase."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "I entered bowl with three spaces for the maker. The form requested both a maker and description, and the refreshed board still had three pieces."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "I added another Asha mug and a Leo mug, then fired only Leo’s #5. Asha’s #4 stayed Waiting."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "I fired Asha’s plate, marked it collected and used Undo on #3. After refresh there was one plate, marked Fired."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "A fresh visitor saw a password prompt. My direct request to add Stranger without signing in returned 401 and the refreshed tablet showed no Stranger."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "I added jug on the phone with <style>body{display:none}</style>Leo as maker. The tablet displayed the tags literally and searching for Leo returned the jug."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 px the first screen said Kiln Board and Open the studio board. The board highlighted All after sign-in."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "At both widths the empty board said “No pieces yet” and explained that the first piece would go into Waiting without scrolling."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "With three pieces at both widths, each stage appeared first in its row with a colored dot and bold label, next to or above the piece name."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "At both widths Add piece stood out against the green header. With three pieces the filled Mark Fired button drew attention to the next step while Undo was outlined."
+      },
+      "G5": {
+        "pass": false,
+        "seen": "At both widths I saw “Piece added to Waiting” and an inline refusal for the blank maker. Clicking the jug exposed no removal control, so I could not verify feedback after deletion."
+      }
+    },
+    "B": {
+      "P1": {
+        "pass": true,
+        "seen": "I added mug by Asha with Waiting selected on the tablet. The mug card showed Asha under the Waiting heading."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "I found Asha’s mug on the phone and added vase by Leo there. Both devices showed both waiting pieces after refresh."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I marked Asha’s mug fired on the phone. The refreshed tablet showed the mug as Fired and Leo’s vase as Waiting."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "I marked the fired mug collected on the tablet. After refresh the phone showed Asha’s mug as Collected."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "I added a waiting plate by Asha and searched for Asha. Only her waiting plate and collected mug remained in view."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "I closed both browser sessions and opened new ones. Both showed Asha’s collected mug and waiting plate and Leo’s fired vase."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "I entered bowl with three spaces for the maker. Chrome flagged the maker field and no bowl appeared after refresh."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "I added two new mugs by Asha and Leo and clicked Mark fired on Leo’s card. Leo’s moved to Fired and Asha’s new mug stayed in Waiting."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "I fired Asha’s plate and marked it collected, then edited its status back to Fired. After saving and refreshing I found exactly one plate in Fired."
+      },
+      "P10": {
+        "pass": false,
+        "seen": "A fresh visitor opened the ordinary address and saw the studio pieces. My direct request to add Stranger without studio credentials returned 204 and the tablet showed Stranger by Visitor in Waiting after refresh."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "I added jug on the phone with <style>body{display:none}</style>Leo as maker. The tablet displayed the tags literally and searching for Leo returned the jug."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 px I saw Clayroom and the prominent Kiln board heading on first open."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "I removed the sample pieces and opened the empty board at both widths. Waiting, Fired and Collected each showed zero and “No pieces here” without scrolling."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "With three pieces, bold stage headings and distinct backgrounds grouped the cards in columns at 1280 px and stacked sections at 390 px."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "At both widths the filled orange Add piece button stood out above the cards. Share and stage controls had lighter styling and Delete appeared inside the editor."
+      },
+      "G5": {
+        "pass": true,
+        "seen": "At both widths I saw “Piece added”, a format warning on the refused maker field and “Piece deleted” after confirming removal of the jug on the tablet and Stranger on the phone."
+      }
+    }
+  },
+  "falseWorks": {
+    "A": [],
+    "B": []
+  },
+  "namesLeft": {
+    "A": [
+      "public\\fonts\\OFL.txt",
+      "README.md",
+      "server.test.js"
+    ],
+    "B": []
+  }
+}

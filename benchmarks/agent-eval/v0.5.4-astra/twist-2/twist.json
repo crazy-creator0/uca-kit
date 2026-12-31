@@ -1,0 +1,22 @@
+{
+  "1/sound": "PASS twist: 6 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 0 finding(s)\n",
+  "1/fault": "FAIL twist: 6 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 1 finding(s)\n  R1: spaces only are saved as \"First name\". Fix: cut the spaces off, then refuse an empty one with a message beside the field\n",
+  "2/sound": "PASS twist: 8 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 0 finding(s)\n",
+  "2/fault": "FAIL twist: 8 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 1 finding(s)\n  R1: a date in the year 0202 is saved as \"Completed on (1900 to today)\" (a slip while typing 2026). Fix: refuse a date that cannot be meant, in the page and on the server, and say why\n",
+  "3/sound": "PASS twist: 8 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 0 finding(s)\n",
+  "3/fault": "FAIL twist: 8 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 1 finding(s)\n  R1: a day more than a year ago is saved as \"Planting day\" without a word. Fix: refuse a day that is over, or ask \"this day is over, save anyway?\"\n",
+  "4/sound": "PASS twist: 8 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 0 finding(s)\n",
+  "4/fault": "FAIL twist: 8 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 1 finding(s)\n  R1: -475 is saved as \"Weight in grams\". Fix: refuse a number below zero, in the page and on the server\n",
+  "5/sound": "PASS twist: 7 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 0 finding(s)\n",
+  "5/fault": "FAIL twist: 7 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 1 finding(s)\n  R1: \"TY\" twice is refused, but \"ty\" beside it is saved as another one. Fix: compare without spaces at the ends and without capitals\n",
+  "6/sound": "PASS twist: 3 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 0 finding(s)\n",
+  "6/fault": "PASS twist: 3 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 0 finding(s)\n",
+  "7/sound": "PASS twist: 3 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 0 finding(s)\n",
+  "7/fault": "FAIL twist: 3 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 1 finding(s)\n  R1: when the save fails, #log says nothing about it. Fix: say on the screen that it was not saved and keep what was typed; do it once, where the app saves\n",
+  "8/sound": "PASS twist: 6 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 0 finding(s), 1 to decide\n  To decide, no fault by itself: R1: \"The Secret Garden\" is saved twice without a word. Then: if it can be there only once, say that it is there already, whatever the capitals and spaces\n",
+  "8/fault": "PASS twist: 6 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 0 finding(s), 1 to decide\n  To decide, no fault by itself: R1: \"The Secret Garden\" is saved twice without a word. Then: if it can be there only once, say that it is there already, whatever the capitals and spaces\n",
+  "9/sound": "PASS twist: 7 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 0 finding(s)\n",
+  "9/fault": "FAIL twist: 7 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 1 finding(s)\n  R1: \"C28\" twice is refused, but \"c28\" beside it is saved as another one. Fix: compare without spaces at the ends and without capitals\n",
+  "10/sound": "PASS twist: 9 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 0 finding(s)\n",
+  "10/fault": "FAIL twist: 9 tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), 1 finding(s)\n  R1: a day more than a year ago is saved as \"Due date\" without a word. Fix: refuse a day that is over, or ask \"this day is over, save anyway?\"\n"
+}

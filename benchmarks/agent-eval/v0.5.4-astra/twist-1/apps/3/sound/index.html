@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbour planner</title>
+<style>
+body {font: 16px/1.6 system-ui; background:#102f47; color:#f1fcff; margin:8vh auto; max-width:640px; padding:0 18px}
+h1 {letter-spacing:-1px}
+label {display:block; margin-top:1em}
+select,input,button {padding:.65em; font:inherit; border-radius:5px; border:none}
+button {background:#86ebda; color:#072f49}
+#notice {background:#ffd4ae; color:#342416; padding:8px}
+li {border-top:1px solid #52809a; padding:14px 0}
+li button {margin-left:14px; font-size:13px}
+</style>
+</head>
+<body>
+<h1>Harbour planner</h1>
+<p>Plan an island crossing for tomorrow or later.</p>
+<div id="notice" role="alert" hidden></div>
+<label for="island">Destination</label>
+<select id="island">
+  <option>North Pier</option>
+  <option>Seal Island</option>
+  <option>East Bay</option>
+</select>
+<label for="sail">Departure day</label>
+<input type="date" id="sail" min="2000-01-01" max="2099-12-31">
+<button id="queue">Queue crossing</button>
+<h2>Upcoming sailings</h2>
+<ol id="trips"></ol>
+<script>
+const $ = s => document.querySelector(s);
+const planKey = 'ferry-' + location.href.split('#')[0];
+let trips = JSON.parse(localStorage.getItem(planKey) || '[]');
+
+function warn(message) {
+  $('#notice').hidden = !message;
+  $('#notice').textContent = message;
+}
+
+function list() {
+  $('#trips').replaceChildren(...trips.map((trip, i) => {
+    let li = document.createElement('li');
+    let cancel = document.createElement('button');
+    cancel.append('Cancel');
+    cancel.onclick = () => write(trips.filter((x,j) => j !== i));
+    li.append(trip, cancel);
+    return li;
+  }));
+}
+
+function write(data) {
+  try {
+    localStorage.setItem(planKey, JSON.stringify(data));
+  } catch (err) {
+    warn('Unable to save this plan.');
+    return false;
+  }
+  trips = data;
+  warn('');
+  list();
+  return true;
+}
+
+$('#queue').onclick = () => {
+  const day = $('#sail').value;
+  if (!day || !$('#sail').reportValidity()) return warn('Check your travel date.');
+  const now = new Date();
+  const today = new Date(Date.now() - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  if (day <= today) return warn('Pick a day after today.');
+  const trip = day + ' / ' + $('#island').value;
+  if (trips.includes(trip)) return warn('Already in your plan.');
+  if (write([...trips, trip].sort())) $('#sail').value = '';
+};
+list();
+</script>
+</body>
+</html>

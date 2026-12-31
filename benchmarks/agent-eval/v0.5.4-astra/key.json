@@ -1,0 +1,26 @@
+{
+  "app1": {
+    "A": "plain",
+    "B": "kit"
+  },
+  "app2": {
+    "A": "kit",
+    "B": "plain"
+  },
+  "app3": {
+    "A": "kit",
+    "B": "plain"
+  },
+  "app4": {
+    "A": "kit",
+    "B": "plain"
+  },
+  "app5": {
+    "A": "kit",
+    "B": "plain"
+  },
+  "app6": {
+    "A": "kit",
+    "B": "plain"
+  }
+}

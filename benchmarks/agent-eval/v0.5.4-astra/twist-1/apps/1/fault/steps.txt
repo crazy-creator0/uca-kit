@@ -1,0 +1,9 @@
+# R1 Make a badge for a visitor from Pune
+type #first Mina
+type #town Pune
+click #join
+expect text #response Badge added.
+expect count #guests>article 1
+reload
+expect text #guests Mina
+expect text #guests Pune

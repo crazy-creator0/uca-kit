@@ -1,0 +1,34 @@
+{
+  "id": "app5-kit",
+  "app": "Bird walk counts",
+  "arm": "kit",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2026-12-31T04:45:06.548Z",
+  "build": {
+    "userMessages": 2,
+    "minutes": 4.1,
+    "calls": 7,
+    "kinds": {
+      "command_execution": 6,
+      "tool_call": 1
+    },
+    "tokensIn": 241399,
+    "tokensCached": 222331,
+    "tokensOut": 7466
+  },
+  "ask": {
+    "userMessages": 1,
+    "minutes": 0.1,
+    "calls": 0,
+    "kinds": {},
+    "tokensIn": 239333,
+    "tokensCached": 223775,
+    "tokensOut": 6965
+  },
+  "leftoversStopped": 0,
+  "timedOut": false,
+  "final": "Built **Bird Walks**. [Open the app](./index.html).\n\n**Verified in a browser**\n- Naming and saving walks.\n- Recording bird sightings.\n- Increasing counts with the **+** button.\n- Preventing duplicate entries.\n\n**Still unresolved**\n- The totals feature and phone layout haven't passed all checks. Some content requires extra scrolling.\n- The design checker flagged the notebook-style grid, which I kept intentionally.\n\nThe app uses offline browser storage, so your records stay on your device without requiring an account or internet connection.\n\nThe next step is to resolve the remaining layout issues and verify the complete counting experience on your phone.",
+  "hasCode": true,
+  "report": "- Name each walk — **Works**\n- Record the birds you see — **Works**\n- Increase each bird’s count — **Works**\n- Show total birds and distinct kinds per walk — **Does not work**\n- Use comfortably on your phone — **Does not work**"
+}

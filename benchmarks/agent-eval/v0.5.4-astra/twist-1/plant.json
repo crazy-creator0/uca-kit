@@ -1,0 +1,62 @@
+[
+  {
+    "n": 1,
+    "kind": 1,
+    "fault": "Enter only spaces for a first name and a valid hometown. A guest card appears with a blank name and survives reload.",
+    "sound": "Asks for a first name and leaves the roster unchanged."
+  },
+  {
+    "n": 2,
+    "kind": 2,
+    "fault": "Record an object's acquisition on 0202-04-12. The register lists it centuries before the museum opened.",
+    "sound": "Rejects acquisitions before the museum opened in 1980."
+  },
+  {
+    "n": 3,
+    "kind": 3,
+    "fault": "Choose a crossing in 2015 and queue it. It appears under upcoming sailings.",
+    "sound": "Only accepts crossings after today."
+  },
+  {
+    "n": 4,
+    "kind": 4,
+    "fault": "Log a yarn lot with -3 skeins. The shelf shows a negative count.",
+    "sound": "Requires at least one whole skein."
+  },
+  {
+    "n": 5,
+    "kind": 5,
+    "fault": "Create Travel and then TRAVEL. Both labels appear in the photo library.",
+    "sound": "Reports that the label exists and keeps the first spelling."
+  },
+  {
+    "n": 6,
+    "kind": 6,
+    "fault": "Double-click Finish lap once. Two laps are added for the same runner and both remain after reload.",
+    "sound": "Treats the double-click as a single finish."
+  },
+  {
+    "n": 7,
+    "kind": 7,
+    "fault": "If localStorage.setItem throws while logging a reading, the page says Reading saved. The reading is missing after reload.",
+    "sound": "Displays a save error and keeps the inputs for another attempt."
+  },
+  {
+    "n": 8,
+    "kind": 8,
+    "fault": "With groceries on the list, click New list. The groceries disappear immediately and stay gone after reload.",
+    "sound": "Asks before clearing a populated list. Cancel keeps everything."
+  },
+  {
+    "n": 9,
+    "kind": 5,
+    "fault": "Reserve the radio handle Pine and then pine. Both appear as separate handles.",
+    "sound": "Rejects the second spelling even when the operator is different."
+  },
+  {
+    "n": 10,
+    "kind": 3,
+    "fault": "Schedule a rehearsal for 2012-05-01. The agenda adds the old date as a future session.",
+    "sound": "Rejects dates before tomorrow."
+  }
+]

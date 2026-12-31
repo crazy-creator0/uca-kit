@@ -1,0 +1,7 @@
+# R1 Add chickpeas to the shopping list
+type #grocery Chickpeas
+click #put
+expect text #paper Chickpeas
+expect count #paper>p 1
+reload
+expect text #paper Chickpeas

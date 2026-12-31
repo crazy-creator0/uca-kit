@@ -1,0 +1,8 @@
+# R1 Put four moss green skeins on the shelf
+type #qty 4
+type #shade Moss green
+click #stash
+expect text #total Skeins in stock: 4
+reload
+expect text #shelf Moss green
+expect text #total Skeins in stock: 4

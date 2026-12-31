@@ -1,0 +1,34 @@
+{
+  "id": "app3-plain",
+  "app": "Yarn stash",
+  "arm": "plain",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2026-12-30T13:07:54.101Z",
+  "build": {
+    "userMessages": 1,
+    "minutes": 3.7,
+    "calls": 35,
+    "kinds": {
+      "command_execution": 14,
+      "tool_call": 21
+    },
+    "tokensIn": 322996,
+    "tokensCached": 307005,
+    "tokensOut": 7273
+  },
+  "ask": {
+    "userMessages": 1,
+    "minutes": 0.2,
+    "calls": 0,
+    "kinds": {},
+    "tokensIn": 349172,
+    "tokensCached": 333017,
+    "tokensOut": 7353
+  },
+  "leftoversStopped": 0,
+  "timedOut": false,
+  "final": "Built **Looply**, a phone-friendly yarn tracker.\n\n- Name each yarn and choose its color.\n- Track whole balls using the **+** and **−** buttons.\n- Tap **Low stock** to see yarns with one ball or none left.\n- Search, edit, and delete yarns.\n\nYour changes save automatically in your browser. Six sample yarns are included, and you can clear them anytime.\n\nI tested the mobile layout, count controls, low-stock filtering, and saving after reload.",
+  "hasCode": true,
+  "report": "- Phone-friendly layout — works.\n- Name each yarn — works.\n- Count whole balls — works.\n- Increase counts when buying yarn — works.\n- Decrease counts when using yarn — works.\n- See yarns with one ball or less — works.\n- Use on a physical phone — not tested."
+}

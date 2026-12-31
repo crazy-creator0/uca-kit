@@ -1,0 +1,34 @@
+{
+  "id": "app4-plain",
+  "app": "Camping packing list",
+  "arm": "plain",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2026-12-31T04:12:59.616Z",
+  "build": {
+    "userMessages": 1,
+    "minutes": 3.9,
+    "calls": 32,
+    "kinds": {
+      "command_execution": 12,
+      "tool_call": 20
+    },
+    "tokensIn": 346868,
+    "tokensCached": 324779,
+    "tokensOut": 8392
+  },
+  "ask": {
+    "userMessages": 1,
+    "minutes": 0.1,
+    "calls": 0,
+    "kinds": {},
+    "tokensIn": 378605,
+    "tokensCached": 356358,
+    "tokensOut": 8468
+  },
+  "leftoversStopped": 0,
+  "timedOut": false,
+  "final": "Built **PackTrail**, a phone-friendly camping checklist.\n\n- Add bags and items for each family member.\n- Tick off packed items and track your progress.\n- Tap **Left to pack** to see what’s missing.\n- Use **Reset ticks** before your next trip without losing your list.\n\nI included editable camping examples to get you started. Changes save automatically in your browser on that device.\n\nTested the packing, filtering, saving, and reset flows at mobile screen sizes.",
+  "hasCode": true,
+  "report": "- Use on a phone — Works (tested at mobile screen sizes)\n- Add items under each bag — Works\n- Tick off packed items — Works\n- See what’s left to pack — Works\n- Clear ticks for the next trip — Works\n- Keep the list after clearing ticks — Works"
+}

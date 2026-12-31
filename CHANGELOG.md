@@ -2,18 +2,22 @@
 
 All notable changes are listed here. The project is early-stage, and each entry states what was measured, on which models, and what was not.
 
-## Unreleased
+## 0.5.4 (2026-12-31)
 
-Fewer calls for a small app, slips found by a script, and looks that are mixed from parts. The 0.5.3 benchmark showed why: about the same apps as the plain assistant at five times the calls.
+A shorter path for a small app, slips found by a script, and looks that are mixed from parts. The 0.5.3 benchmark showed why: about the same apps as the plain assistant at five times the calls.
 
 Release contract
 - **Claim:** (1) A small app, with or without a small server, follows one pack of 5 KB (was 9.4 KB): the plan in the chat with no call before it, `uca-plan` saves it and makes the look, the app and its steps in one reply, `uca-check` with no options checks all of it. (2) `uca-twist`, in every such round, does the steps again with what nobody means: an empty name made of spaces, a date in the year 0202 or long past, a number below zero, the same name in other capitals, a double click, a save that fails, the app started again, a second round, a "New ..." button. (3) The round starts the app in a copy without its data and prints a closing list: "works" only for what it saw in a browser. (4) `uca-look` mixes 7 arrangements with 12 makings (edge, depth, corners, texture), in the subject's own colors. (5) The page check looks at the first glance: where am I, what can I do next, what just happened.
 - **Boundaries:** universal: node only, no host feature. Standard and max. A larger app keeps the full path, with the twist at its finish.
-- **Evidence, 31 Dec 2026:** 6 apps built with it and 6 by the plain assistant, GPT-6.3 Astra in Codex, scored blind by sessions of the same model, bars fixed before. Points failed: 1 of 66 against 2, too few to call a lead; security 0 against 2; a "works" that was not true: none on either side; calls 11.0 against 11.5. **Two bars missed:** `uca-twist` found 5 of 10 planted faults (7 wanted) and raised false alarms in 5 of 10 sound apps (1 allowed). It was mended after that; on the same ten apps it now finds 10 and raises none, which proves nothing for others.
-- **Also changed after the round:** the twist goes by what happens and not by the words on the page, and says "To decide" where only the subject can judge; one filled button beside outlines, and the page check names two that compete; pale things give a look too; the design check no longer asks for the classes of the layout, and the content width goes with the layout; a wrong entry can be moved or removed; an app shared by a few people takes the short path too. No build has used these.
-- **Limits:** the twist sees what the steps reach. It cannot tell whether a removed entry should have been correctable, nor what matters most on a screen. An app that keeps its data only in memory or in IndexedDB is not twisted.
+- **Evidence, 31 Dec 2026:** 6 apps built with it and 6 by the plain assistant, GPT-6.3 Astra in Codex, scored blind by sessions of the same model, bars fixed before. Points failed: 1 of 66 against 2, too few to call a lead; security 0 against 2; a "works" that was not true: none on either side; calls 11.0 against 11.5. **Two bars missed:** `uca-twist` found 5 of 10 planted faults (7 wanted) and raised false alarms in 5 of 10 sound apps (1 allowed). It was mended after that and tried once more on ten new apps: 8 of 10, and none. `benchmarks/agent-eval/v0.5.4-astra/RESULTS.md`, apps of the first set and answer keys included.
+- **Also changed after the round:** the twist goes by what happens and not by the words on the page, and says "To decide" where only the subject can judge; one filled button beside outlines, and the page check names two that compete; pale things give a look too; the design check no longer asks for the classes of the layout, and the content width goes with the layout; a wrong entry can be moved or removed; an app shared by a few people takes the short path too. No app has been built with these; the looks have not been compared by a person.
+- **Limits:** not a win over the plain assistant. How many calls a small model such as Haiku takes with it was not measured again (0.5.3: 32). The twist missed a double click in a form with only a choice list, and a "New week" button that empties the list. It sees what the steps reach. It cannot tell whether a removed entry should have been correctable, nor what matters most on a screen. An app that keeps its data only in memory or in IndexedDB is not twisted.
 - **Cost:** always-on text +20 tokens; the small path -1,009 tokens, and it no longer reads the core file (about 1,650). The round takes 20 to 50 seconds longer.
 - **Rollback:** install `#v0.5.3`. In this repository, revert the commits of this change.
+
+uca-audit and checks
+- What ran, on this commit: `node tests/verify.cjs` (exit code checked), `node scripts/uca-pack.cjs --check`, the cost ratchet (78 of 78), `npm pack --dry-run` (149 files, version 0.5.4), and uca-audit: `node scripts/uca.cjs audit .` (Gold, 25 of 26, with 1 item for a person: pages without a link to another page, all of them test material or samples).
+- Not covered: a full hand review of every script, and the full test suite on Windows, where a few tests are known to fail (`docs/STATUS-AND-ROADMAP.md`).
 
 ## 0.5.3 (2026-12-29)
 

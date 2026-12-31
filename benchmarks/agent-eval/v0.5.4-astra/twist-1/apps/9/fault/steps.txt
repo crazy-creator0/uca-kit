@@ -1,0 +1,8 @@
+# R1 Reserve the handle Finch for Ravi
+type #operator Ravi
+type #handle Finch
+click #reserve
+expect text #signal Directory updated.
+reload
+expect text #directory Finch
+expect text #directory Ravi

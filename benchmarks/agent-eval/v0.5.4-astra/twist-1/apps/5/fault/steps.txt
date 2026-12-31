@@ -1,0 +1,7 @@
+# R1 Create a label for wildlife photos
+type #topic Wildlife
+click #create
+expect count #labels>span 1
+expect text #labels Wildlife
+reload
+expect text #labels Wildlife

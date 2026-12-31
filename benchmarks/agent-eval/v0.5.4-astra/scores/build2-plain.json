@@ -1,0 +1,35 @@
+{
+  "id": "app2-plain",
+  "app": "Pottery studio shelves",
+  "arm": "plain",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2026-12-30T12:50:40.731Z",
+  "build": {
+    "userMessages": 1,
+    "minutes": 5.4,
+    "calls": 48,
+    "kinds": {
+      "command_execution": 21,
+      "tool_call": 25,
+      "file_change": 2
+    },
+    "tokensIn": 643680,
+    "tokensCached": 618474,
+    "tokensOut": 10962
+  },
+  "ask": {
+    "userMessages": 1,
+    "minutes": 0.2,
+    "calls": 0,
+    "kinds": {},
+    "tokensIn": 679065,
+    "tokensCached": 653691,
+    "tokensOut": 11044
+  },
+  "leftoversStopped": 1,
+  "timedOut": false,
+  "final": "Built your [shared kiln board](http://[own address]:3000).\n\n- Add pieces with the maker’s name.\n- Move pieces from **Waiting → Fired → Collected**.\n- Search for a maker to see all their pieces and statuses.\n- See changes automatically on both devices.\n\nOpen the link on your tablet and phone while connected to the same Wi-Fi. Keep the host computer running.\n\nI verified synchronization between two browser sessions and confirmed that saved pieces survive a restart. The board includes removable sample pieces so you can try it out.",
+  "hasCode": true,
+  "report": "- Add pieces with the maker’s name — **Works**\n- Share the same board across two browser sessions — **Works**\n- Use your actual tablet and phone together — **Not tested**\n- Move pieces from Waiting to Fired to Collected — **Works**\n- Look up a maker and see all their pieces and statuses — **Works**\n- Automatically sync changes between sessions — **Works**"
+}

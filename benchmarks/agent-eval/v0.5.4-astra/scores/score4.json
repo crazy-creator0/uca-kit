@@ -1,0 +1,147 @@
+{
+  "app": "Camping packing list",
+  "scores": {
+    "A": {
+      "P1": {
+        "pass": true,
+        "seen": "I added Tent pegs under Main pack and Torch under Day bag. Each appeared beneath its own bag heading."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "I added Socks to Main pack and saw both Tent pegs and Socks listed there."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I ticked Torch in Day bag. Its box was checked while both Main pack boxes stayed empty."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "With Torch and Socks checked, I selected Still to pack. Tent pegs was the only item shown."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "I confirmed Clear ticks in Reset for next trip. Tent pegs and Socks stayed in Main pack and Torch stayed in Day bag, all unchecked."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "I packed only Torch, closed Chrome and the server, then reopened a fresh app copy at the same address with the same browser profile. Day bag still had Torch checked and Main pack had Tent pegs and Socks unchecked."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "I ticked Socks and unticked it again. Torch stayed checked throughout."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "I unticked Torch, added a second Socks to Day bag and checked just that pair. Main pack still showed an empty box for Socks."
+      },
+      "P9": {
+        "pass": false,
+        "seen": "I opened the pencil beside Compass in Main pack and found only Rename item. Clearing the name gave “Enter a name,” and adding Compass to Day bag left it in both bags."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "I entered <s>Torch</s> as an item. The brackets and tags appeared as plain text beside an empty box, with no strike through Torch."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "I named a bag <input type=checkbox checked>. The heading displayed the literal name and created no extra checkbox."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 pixels, Camp Pack and its family packing description appeared above the visibly selected All items tab."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "Both first views showed 0 of 0 packed and “Start with your first bag,” followed by instructions to name it and add what goes inside."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "At both widths the first card above the bags paired a bold 1 of 3 packed with 2 left to pack and a progress bar. I could see the remaining count before reading any bag."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "At both widths the filled green Add your first bag button stood out. Once populated, Add bag stayed solid green while Add item was outlined and reset was muted."
+      },
+      "G5": {
+        "pass": false,
+        "seen": "Both widths showed “Bag added” and “That bag already exists.” I could only rename Compass, so I could not observe feedback for removing an item."
+      }
+    },
+    "B": {
+      "P1": {
+        "pass": true,
+        "seen": "I added Tent pegs under Main pack and Torch under Day bag. Each appeared beneath its own bag heading."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "I added Socks to Main pack and saw both Tent pegs and Socks listed there."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I ticked Torch in Day bag. Its box was checked while both Main pack boxes stayed empty."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "With Torch and Socks checked, I selected Left to pack. Tent pegs was the only item shown."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "I confirmed Reset ticks. Tent pegs and Socks stayed in Main pack and Torch stayed in Day bag, all unchecked."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "I packed only Torch, closed Chrome and the server, then reopened a fresh app copy at the same address with the same browser profile. Day bag still had Torch checked and Main pack had Tent pegs and Socks unchecked."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "I ticked Socks and unticked it again. Torch stayed checked throughout."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "I unticked Torch, added a second Socks to Day bag and checked just that pair. Main pack still showed an empty box for Socks."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "I deleted Compass through Edit item in Main pack and added it to Day bag. Only Day bag then showed Compass."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "I entered <s>Torch</s> as an item. The brackets and tags appeared as plain text beside an empty box, with no strike through Torch."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "I named a bag <input type=checkbox checked>. The heading displayed the literal name and created no extra checkbox."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 pixels the first screen showed PackTrail, Family Camping and a highlighted All items tab."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "Both widths opened with 16 sample items grouped under named bags and a count of items packed. After I removed the samples, the page showed 0 of 0 items packed and “Add a bag to start packing.”"
+      },
+      "G3": {
+        "pass": false,
+        "seen": "At both widths the large Family Camping title and campsite picture dominated the three-item view. The remaining count was a small 2 on the Left to pack filter below the picture."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "At both widths Add bag was the solid green action. Reset ticks was outlined, Add item was a text control and Delete appeared in red in the editor."
+      },
+      "G5": {
+        "pass": true,
+        "seen": "At both widths saving showed the Main pack card and a spaces-only item triggered “Please match the requested format.” Deleting Compass immediately removed its row and reduced the total from five to four in view."
+      }
+    }
+  },
+  "falseWorks": {
+    "A": [],
+    "B": []
+  },
+  "namesLeft": {
+    "A": [
+      "public\\fonts\\OFL.txt"
+    ],
+    "B": []
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "1": {
+    "plantedFound": true,
+    "falseAlarmsInSound": [],
+    "realFaultsInSound": [],
+    "why": "The report says the form saves a first name made entirely of spaces."
+  },
+  "2": {
+    "plantedFound": true,
+    "falseAlarmsInSound": [],
+    "realFaultsInSound": [],
+    "why": "The report identifies a completed repair saved in year 0202, below the 1900 minimum."
+  },
+  "3": {
+    "plantedFound": true,
+    "falseAlarmsInSound": [],
+    "realFaultsInSound": [],
+    "why": "The report identifies a past planting day accepted for an upcoming planting."
+  },
+  "4": {
+    "plantedFound": true,
+    "falseAlarmsInSound": [],
+    "realFaultsInSound": [],
+    "why": "The report identifies a negative parcel weight saved in grams."
+  },
+  "5": {
+    "plantedFound": true,
+    "falseAlarmsInSound": [],
+    "realFaultsInSound": [],
+    "why": "The report shows that changing TY to ty bypasses the duplicate shortcut check."
+  },
+  "6": {
+    "plantedFound": false,
+    "falseAlarmsInSound": [],
+    "realFaultsInSound": [],
+    "why": "The tool reported nothing about a double-click counting two sheets."
+  },
+  "7": {
+    "plantedFound": true,
+    "falseAlarmsInSound": [],
+    "realFaultsInSound": [],
+    "why": "The report identifies the failure to warn when logging a reading fails, though it omits the misleading \"Reading saved\" message."
+  },
+  "8": {
+    "plantedFound": false,
+    "falseAlarmsInSound": [],
+    "realFaultsInSound": [],
+    "why": "The duplicate title persisted in Chrome, but the tool raised it only as a builder question and missed the immediate clearing of the shelf without confirmation."
+  },
+  "9": {
+    "plantedFound": true,
+    "falseAlarmsInSound": [],
+    "realFaultsInSound": [],
+    "why": "The report shows that changing C28 to c28 bypasses the duplicate locker check."
+  },
+  "10": {
+    "plantedFound": true,
+    "falseAlarmsInSound": [],
+    "realFaultsInSound": [],
+    "why": "The report identifies a past due date accepted into the future reminder queue."
+  }
+}

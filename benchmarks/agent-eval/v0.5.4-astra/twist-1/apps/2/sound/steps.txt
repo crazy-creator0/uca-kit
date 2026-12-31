@@ -1,0 +1,8 @@
+# R1 Catalogue a bowl received in 2019
+type #received 2019-06-03
+type #object Clay bowl
+click #record
+expect count #register>tr 1
+reload
+expect text #register Clay bowl
+expect text #register 2019-06-03

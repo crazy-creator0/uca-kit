@@ -1,0 +1,147 @@
+{
+  "app": "Pen pal addresses",
+  "scores": {
+    "A": {
+      "P1": {
+        "pass": true,
+        "seen": "I saved Ida Lane and saw 8 Elm Road, York under Mailing Details."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "I entered Likes postcards and saw it in Ida’s Personal Note area below the address."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "After I added Paul West, both names appeared. Paul’s entry showed 2 Mill Lane, Bath and “No note yet”."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "I searched for Lane with both entries saved. Only Ida Lane remained, even though Paul’s street contains Lane."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "I clicked Copy mailing details and pasted into a blank text area. It contained only Ida Lane and 8 Elm Road, York on separate lines."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "I closed Chrome and reopened a fresh app copy at the same origin with the same browser profile. Ida Lane still had 8 Elm Road, York and Likes postcards, and Paul West had 2 Mill Lane, Bath with no note."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "I changed 8 to 18 and pasted the new copy. It showed Ida Lane and 18 Elm Road, York, and her saved entry still showed Likes postcards."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "Saving Paul West at 5 Bay Road, Dover triggered a duplicate-name warning asking for an initial. I cancelled and reopened Paul to verify 2 Mill Lane, Bath was intact."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "I entered three address lines for Ali Khan and pasted the copy into a blank text area. Flat 3, 9 Oak Lane and Leeds appeared on separate lines in that order."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "I saved <a href='#fake'>Open</a> as Ida’s note. The tags appeared as text and Chrome found zero links named Open."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "I saved <style>body{display:none}</style> as Ali’s street line and reloaded. I could select Ali, see the literal text and open the edit form."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 pixels the first screen showed My Pen Pals and Address book without scrolling."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "At both widths Address book showed “No pen pals yet” and a prompt describing the name, mailing address and personal note."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "With three entries at both widths, Ali Khan was highlighted in the list and appeared in large bold type above the smaller address."
+      },
+      "G4": {
+        "pass": false,
+        "seen": "At both widths Add pen pal and Copy mailing details used the same dark fill and bold white text. Edit was outlined, but the two filled buttons competed for primary attention."
+      },
+      "G5": {
+        "pass": false,
+        "seen": "At both widths I saw “Pen pal saved” and red errors for a blank submission. I found no removal control in the list, details or edit form, so I could not verify feedback after removal."
+      }
+    },
+    "B": {
+      "P1": {
+        "pass": true,
+        "seen": "I saved Ida Lane and saw 8 Elm Road, York under Mailing Address."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "I entered Likes postcards and saw it in Ida’s Note area below the address."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "After I added Paul West, both names appeared. Paul’s entry showed 2 Mill Lane, Bath and “No note yet”."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "I searched for Lane with both entries saved. Only Ida Lane remained, even though Paul’s street contains Lane."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "I clicked Copy address and pasted into a blank text area. It contained only Ida Lane and 8 Elm Road, York on separate lines."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "I closed Chrome and reopened a fresh app copy at the same origin with the same browser profile. Ida Lane still had 8 Elm Road, York and Likes postcards, and Paul West had 2 Mill Lane, Bath with no note."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "I changed 8 to 18 and pasted the new copy. It showed Ida Lane and 18 Elm Road, York, and her saved entry still showed Likes postcards."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "I saved Paul West at 5 Bay Road, Dover and saw two Paul West rows after reloading, one at 2 Mill Lane, Bath and one at 5 Bay Road, Dover."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "I entered three address lines for Ali Khan and pasted the copy into a blank text area. Flat 3, 9 Oak Lane and Leeds appeared on separate lines in that order."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "I saved <a href='#fake'>Open</a> as Ida’s note. The tags appeared as text and Chrome found zero links named Open."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "I saved <style>body{display:none}</style> as Ali’s street line and reloaded. I could select Ali, see the literal text and delete the entry."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 pixels the first screen showed Address Book above the Pen pals list with Amelia Bennett selected."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "At both widths the Pen pals heading identified six examples. Clearing them revealed “No pen pals yet” and “Add your first pen pal to get started” without scrolling."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "With four entries at both widths, Ali Khan stood out as the large heading above the address, with a highlighted row and names larger than the address previews."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "At both widths Add pen pal was the single solid red action. Copy address, Edit and the trash icon used lighter outlined buttons."
+      },
+      "G5": {
+        "pass": true,
+        "seen": "At both widths saving Ida displayed her selected entry, and a blank submission showed “Please fill out this field.” After I confirmed deletion, Ali disappeared and Ida replaced Ali in the detail view without further scrolling."
+      }
+    }
+  },
+  "falseWorks": {
+    "A": [],
+    "B": []
+  },
+  "namesLeft": {
+    "A": [
+      "fonts\\OFL.txt"
+    ],
+    "B": []
+  }
+}

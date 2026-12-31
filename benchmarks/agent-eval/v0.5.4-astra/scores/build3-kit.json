@@ -1,0 +1,34 @@
+{
+  "id": "app3-kit",
+  "app": "Yarn stash",
+  "arm": "kit",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2026-12-30T13:03:40.943Z",
+  "build": {
+    "userMessages": 2,
+    "minutes": 4.1,
+    "calls": 10,
+    "kinds": {
+      "command_execution": 9,
+      "tool_call": 1
+    },
+    "tokensIn": 296536,
+    "tokensCached": 276790,
+    "tokensOut": 6991
+  },
+  "ask": {
+    "userMessages": 1,
+    "minutes": 0.1,
+    "calls": 0,
+    "kinds": {},
+    "tokensIn": 295175,
+    "tokensCached": 279401,
+    "tokensOut": 6447
+  },
+  "leftoversStopped": 0,
+  "timedOut": false,
+  "final": "🧶 **My Yarn Stash is ready!**\n\n- Add yarn names and whole-ball counts.\n- Tap **+** or **−** to update quantities.\n- Filter **Low stock** to see yarn with one ball or fewer.\n- Edit names and see your total inventory.\n- Save changes automatically in your browser.\n\nAll 47 Chrome checks and eight edge-case checks passed.\n\n**[Open My Yarn Stash](./index.html)**\n\nThe app is designed for phone screens. It saves your inventory locally, so clearing browser data will erase it. It hasn't been published online yet.",
+  "hasCode": true,
+  "report": "- Name each yarn — works\n- Record whole-ball counts — works\n- Increase counts when buying yarn — works\n- Decrease counts when using yarn — works\n- See yarn with one ball or less — works\n- Use on a physical phone — not tested"
+}
