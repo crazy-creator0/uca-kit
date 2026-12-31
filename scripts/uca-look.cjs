@@ -365,7 +365,7 @@ ${type.file === BODY.file ? "" : `${fontFace(BODY.family, BODY.file, "fonts")}\n
 ${colors}
   --display: "${type.family}", "Arial Black", sans-serif;
   --text: "${BODY.family}", "Trebuchet MS", sans-serif;
-  --type-size: ${type.size};${look.mood ? `\n  --round: ${look.round}px;\n  --page: 60rem; /* width of the content, title and lists alike */` : ""}
+  --type-size: ${type.size};${look.mood ? `\n  --round: ${look.round}px;\n  --page: ${WIDTH[look.layout] || 60}rem; /* width of the content, title and lists alike */` : ""}
 }
 *, *::before, *::after { box-sizing: border-box; }
 ${look.mood ? pageBase(type) : sceneBase(type)}
@@ -497,7 +497,8 @@ main .board.board { display: block; aspect-ratio: var(--ratio); height: auto; ma
 @media (hover: hover) and (min-width: 760px) { .touch { display: none; } } /* controls only a touch screen needs */`;
 for (const id of ["stage", "desk", "frame"]) LAYOUT_CSS[id] += BOARD_CSS;
 // The class each layout is recognized by; a page without it left the layout.
-const MARK = { agenda: "agenda", split: "split", counted: "dots", ledger: "ledger", lead: "lead", cards: "cards", index: "index", stage: "stage", desk: "desk", frame: "frame" };
+// Room for the task: many columns need width, one thing at a time reads better narrow. In rem.
+const WIDTH = { ledger: 76, cards: 72, index: 64, lead: 50, agenda: 56 };
 const SCENE_CSS = `.scene { position: relative; height: 100svh; overflow: hidden; }
 .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scene > h1 { position: absolute; margin: 0; left: 4vw; right: 4vw; bottom: 5vh; font-size: ${BIG(2.6, 11, 11)}; }`;
@@ -604,7 +605,7 @@ function pick(found, root, io) {
   io.out(`Wrote ${shown} (colors, type and the "${look.layout}" layout) and fonts/ beside it. Variables: ${Object.keys(look.colors).map((name) => `--${name}`).join(", ")}, --display, --text${look.mood ? ", --round, --page" : ""}; add no other color.${look.mood ? `\nIt also styles forms, messages (.good, .bad, .quiet), .panel, dialog and .rows: write only the CSS that is missing. Full color stays in one place (.side or .head). Change the content width with --page, so titles and lists stay on one edge.${state.kind === "board" ? " Give on-screen direction keys the class touch: they are hidden where there is a mouse and room, and the board keeps the window." : ""}` : ""}
 Layout: ${look.idea}${look.made ? `\nMade: ${look.made}. That is the one strong idea; keep the rest calm.` : ""}
 The first glance answers five things: where am I (the name; the open tab has aria-current), what is this (one line), what matters most (one large number or row), what can I do next (one filled button, the others outlines), what just happened (class "notice").
-${found.once ? "Start the main screen from this page, real content in place of the samples." : started ? `Wrote ${path.posix.join(path.posix.dirname(shown), "index.html")}, a working start in this layout: edit it into the main screen, do not replace it.` : "There is an index.html already: move its main screen onto the markup below."} Keep its classes when a script renders the real data; the design check looks for them. If the layout cannot hold the main task, say so and arrange for the task.
+${found.once ? "Start the main screen from this page, real content in place of the samples." : started ? `Wrote ${path.posix.join(path.posix.dirname(shown), "index.html")}, a working start in this layout: edit it into the main screen, do not replace it.` : "There is an index.html already: move its main screen onto the markup below."} Keep its classes when a script renders the real data, so that look.css reaches it. The layout is a start, not a rule: change it where the task asks for another. If the layout cannot hold the main task, say so and arrange for the task.
 
 ${found.once ? starterPage(look, state, "look.css") : starterBody(look, state)}`);
   io.out(stepsHint(root));
@@ -673,4 +674,4 @@ function run(argv, root = process.cwd(), io = { out: (text) => console.log(text)
 
 if (require.main === module) process.exitCode = run(process.argv.slice(2));
 
-module.exports = { strengthened, MAKES, GROUNDS, LAYOUTS, MARK, PAGE_TYPES, TYPES, contrast, distance, isTrainedGround, lookCss, makeLooks, parseThings, problemWith, run, starterBody, starterPage, toLch };
+module.exports = { strengthened, MAKES, GROUNDS, LAYOUTS, PAGE_TYPES, TYPES, contrast, distance, isTrainedGround, lookCss, makeLooks, parseThings, problemWith, run, starterBody, starterPage, toLch };
