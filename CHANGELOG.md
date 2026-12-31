@@ -2,6 +2,15 @@
 
 All notable changes are listed here. The project is early-stage, and each entry states what was measured, on which models, and what was not.
 
+## Unreleased
+
+`uca-twist` sees what it missed in the 0.5.4 round, and says what it did not try.
+
+- **The two misses:** a double click in a form with only a choice list, and "New week" (or month, day, page) that empties the list. A "Next week" that only turns a page is no finding.
+- **New:** an Edit, Change, Rename, Correct, Delete or Remove button that does nothing at all; and after a save that failed and said so, the same button pressed again: the entry must be there once, not twice, and what was typed not gone.
+- **Not tried** is printed in the result line, such as "not tried: a double click", so that a PASS does not look larger than it is.
+- **Evidence:** the 20 app pairs of both 0.5.4 rounds: all 20 planted faults, no false alarm. They were known while this was written, so that proves nothing for other apps.
+
 ## 0.5.4 (2026-12-31)
 
 A shorter path for a small app, slips found by a script, and looks that are mixed from parts. The 0.5.3 benchmark showed why: about the same apps as the plain assistant at five times the calls.

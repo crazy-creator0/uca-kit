@@ -31,6 +31,8 @@ const COUNT = /amount|price|cost|\bfee|qty|quantity|how.?many|count|servings|\bs
 const MAY_BE_BELOW = /balance|temperature|adjust|discount|change|refund|offset|points|score/i;
 const FAILED = /n[o']t (?:be )?(?:saved|save|stored|added|sent|recorded|reach)|could ?n[o']t|can ?n[o']t|failed|failure|error|\bfull\b|problem|unable|try again|offline|no connection|connection|went wrong|unsaved|no space|storage/i;
 const TOUCHES_OLD = /edit|rename|delete|remove|cancel|undo|correct|move/i;
+// Buttons that promise to do something to an entry; one for a choice made before it may rightly do nothing.
+const PROMISES = /^\W*(?:edit|change|rename|correct|delete|remove)\b(?!.*\b(?:selected|all|filters?)\b)/i;
 const CORRECTS = /edit|change|rename|correct|fix|update|delete|remove|undo|cancel|void|reopen|take off|move back/i;
 
 // ---------- the app: a new copy with no data for every run ----------
@@ -119,6 +121,8 @@ class App {
 const local = (page) => page.evaluate(() => { try { return JSON.stringify({ ...localStorage }); } catch { return ""; } }).catch(() => "");
 const shown = (page) => page.evaluate(() => document.body.innerText).catch(() => "");
 const items = (text) => (text.match(/[{,]/g) || []).length;
+// The same for a list that may be empty at first: its first entry then counts as much as the next one.
+const parts = (text) => (text.match(/[{,]|\[(?=[^\]\s])/g) || []).length;
 const count = (text, value) => (value ? text.toLowerCase().split(value.toLowerCase()).length - 1 : 0);
 
 // The field a "type" step names, with what the page says about it. A selector may hold spaces: the shortest that names a field wins.
@@ -160,6 +164,9 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
   // What it saw, but what only the subject can judge: told, and never a FAIL.
   const ask = (...found) => { const had = findings.length; find(...found); if (findings.length > had) findings[had].ask = true; };
   let tried = 0;
+  // What this app gives a reason to try, and what of it was really tried: the rest is said, never passed over.
+  const wanted = new Set(), done = new Set();
+  const did = (kind) => { tried += 1; done.add(kind); };
   const opened = await openBrowser();
   if (!opened) return { status: "SKIP", detail: "not run: no browser", findings, tried };
   const { browser } = opened;
@@ -255,7 +262,7 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
           gone = [...values.keys()].filter((value) => count(end.text, value) && !count(later, value));
           if (!gone.length) break;
         }
-        tried += 1;
+        did("started again");
         const from = gone.length && saves.find((save) => save.typed.some(({ field }) => field.text === gone[0]));
         if (from) find("restart", from.step, `"${gone[0]}" is gone after the ${app.server ? "app was started" : "page was opened"} again`, "save it when it is entered, and load what is saved on every start");
       }
@@ -293,7 +300,7 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
             }
           }
         }));
-        tried += 1;
+        did("correcting an entry");
         const from = saves.find((save) => save.typed.some(({ field }) => field.text === open[0]));
         if (!way) find("correct", from.step, `"${open[0]}" is saved and no page has a way to change or remove it`, "let the user correct a wrong entry (edit, or remove with a question first)");
       }
@@ -301,6 +308,7 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
 
     // 2. Each form with values nobody means. The page stays open while it refuses; once it saved one, a new start.
     const tasks = [];
+    if (forms.length > FORMS_MAX) wanted.add(`${forms.length - FORMS_MAX} more form(s)`);
     for (const form of forms.slice(0, FORMS_MAX)) {
       const names = form.typed.filter(({ field }) => field.tag === "INPUT" && field.type === "text" && field.text.length <= 120 && !/[;\n]|^[\d.,:\s/-]+$/.test(field.text) && !/optional|note|message|comment|remark/i.test(field.about));
       const main = names.find(({ field }) => steps.some((step) => /^expect/.test(step.kind) && step.text && step.text.includes(field.text))) || names[0];
@@ -317,6 +325,8 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
           probes.push({ kind: "below", part, value: `-${field.text}`, seen: `-${field.text}`, what: `-${field.text} is saved as "${field.label}"`, fix: "refuse a number below zero, in the page and on the server" });
         }
       }
+      const NAMES = { blank: "spaces only", year: "the year 0202", past: "a day long over", below: "a number below zero" };
+      for (const { kind } of probes) wanted.add(NAMES[kind]);
       if (probes.length) tasks.push(async () => { while (probes.length && left() > 6000) {
         let saved = false;
         await run(({ small, state, changed }) => ({
@@ -325,7 +335,7 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
             while (probes.length && !saved && left() > 3000) {
               const probe = probes.shift();
               const was = await state(page);
-              tried += 1;
+              did(NAMES[probe.kind]);
               await small(page, form.typed.map(({ step: item }) => (item === probe.part.step ? { ...item, selector: probe.part.field.selector, text: probe.value } : item)));
               const typedIn = await page.evaluate((selector) => (document.querySelector(selector) || {}).value, probe.part.field.selector).catch(() => null);
               if (typedIn !== probe.value) continue; // The field itself does not take it.
@@ -343,6 +353,7 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
       // A button in a list row: the second press meets another row, or undoes the first.
       const row = /nth|:first|:last|\b(?:li|tr)\b|\[data-/.test(form.step.selector || "");
       // The same entry twice; and when that is refused, the same in other letters.
+      if (main && !row) wanted.add("the same entry twice");
       if (main && !row) tasks.push(async () => {
         await run(({ small, state, changed }) => ({
           before: async (step, page) => {
@@ -356,7 +367,7 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
             };
             if (!await again(main, main.field.text)) return "stop";
             const exact = await again(main, main.field.text);
-            tried += 1;
+            did("the same entry twice");
             if (!exact) {
               // Which field may not come twice? The one that is refused although all others changed.
               for (const part of names) {
@@ -374,29 +385,31 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
       });
 
       // Two quick clicks on the button.
+      if (!row && form.step.kind === "click") wanted.add("a double click");
       if (!row && form.step.kind === "click") tasks.push(async () => {
-        const grown = (now, was) => (main ? count(now, main.field.text) - count(was, main.field.text) : items(now) - items(was));
+        const grown = (now, was) => (main ? count(now, main.field.text) - count(was, main.field.text) : parts(now) - parts(was));
         const once = grown(form.now, form.before);
         await run(({ state, changed }) => ({
           before: async (step, page) => {
             if (step !== form.step) return "";
             const was = await state(page);
-            const there = await page.evaluate((selector) => {
-              let button = null;
-              try { button = document.querySelector(selector); } catch { /* text= and other forms of Playwright */ }
+            const twoClicks = (from) => {
+              let button = from;
+              try { button = typeof from === "string" ? document.querySelector(from) : from; } catch { return false; }
               if (!button) return false;
               const press = (detail) => button.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail }));
               press(1);
               setTimeout(() => { if (button.isConnected && !button.disabled) press(2); }, 60);
               return true;
-            }, form.step.selector).catch(() => false);
-            if (!there) return "stop";
-            tried += 1;
+            };
+            // text= and other forms that only Playwright knows go through its own locator.
+            const there = await page.evaluate(twoClicks, form.step.selector).catch(() => false) || (page.keyboard && await page.locator(form.step.selector).first().evaluate(twoClicks, null, { timeout: 2000 }).catch(() => false));
+            if (!there || once <= 0) return "stop";
+            did("a double click");
             await changed(page, was);
             await sleep(500);
             const twice = grown(await state(page), was);
-            // The first entry of an empty list has no comma before it.
-            if (once > 0 && twice >= once * 2) find("double", form.step, `a double click on ${form.step.selector} saves ${main ? `"${main.field.text}"` : "the entry"} twice`, "switch the button off until the answer is there, and empty the form after it");
+            if (twice >= once * 2) find("double", form.step, `a double click on ${form.step.selector} saves ${main ? `"${main.field.text}"` : "the entry"} twice`, "switch the button off until the answer is there, and empty the form after it");
             return "stop";
           }
         }));
@@ -406,12 +419,16 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
     // 3. The save fails: a full or closed store, a server that is not reached.
     const kinds = saves.filter((save, index) => saves.findIndex((item) => item.step.selector === save.step.selector) === index && save.typed.every(({ field }) => !LOGIN.test(field.about)));
     const silent = [];
+    if (kinds.length) wanted.add("a failed save");
     for (const save of kinds.slice(0, FORMS_MAX)) tasks.push(async () => {
-      await run(({ small }) => ({
+      await run(({ small, state, changed }) => ({
         before: async (step, page) => {
           if (step !== save.step) return "";
           const was = await shown(page), stored = await local(page);
+          const began = await state(page);
           await page.evaluate(() => {
+            const { setItem } = Storage.prototype, { send } = XMLHttpRequest.prototype, { fetch } = window;
+            window.__ucaMend = () => { Storage.prototype.setItem = setItem; XMLHttpRequest.prototype.send = send; window.fetch = fetch; };
             Storage.prototype.setItem = () => { throw new DOMException("The quota has been exceeded.", "QuotaExceededError"); };
             window.fetch = () => Promise.reject(new TypeError("Failed to fetch"));
             XMLHttpRequest.prototype.send = function () { setTimeout(() => this.dispatchEvent(new Event("error")), 10); };
@@ -421,11 +438,27 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
           await sleep(900);
           if (page.url() !== address) return "stop"; // A form sent the plain way: the browser says it itself.
           if ((await local(page)) !== stored) return "stop"; // Saved all the same (localStorage.name = value): nothing failed.
-          tried += 1;
+          did("a failed save");
           const now = await shown(page);
           const fresh = now.split("\n").filter((line) => line.trim() && !was.includes(line.trim()));
           const said = save.says.find((words) => !was.includes(words) && now.includes(words));
-          if (fresh.some((line) => FAILED.test(line))) return "stop";
+          if (fresh.some((line) => FAILED.test(line))) {
+            // It said so. The user presses again once it works: the entry is there once, not twice and not lost.
+            const mine = save.typed.map(({ field }) => field).filter((field) => field.type === "text" && /[\p{L}]{3}/u.test(field.text) && count(save.now, field.text) > count(save.before, field.text))[0];
+            if (!mine) return "stop";
+            wanted.add("saving again after a failed save");
+            await page.evaluate(() => window.__ucaMend());
+            await small(page, [step]);
+            await changed(page, began);
+            await sleep(400);
+            const more = count(await state(page), mine.text) - count(began, mine.text), one = count(save.now, mine.text) - count(save.before, mine.text);
+            did("saving again after a failed save");
+            const typed = await page.evaluate(() => [...document.querySelectorAll("input, textarea")].map((item) => item.value).join("\n")).catch(() => mine.text);
+            const button = step.selector || step.key;
+            if (more >= one * 2) find("again", step, `the save failed and said so; ${button} pressed again saves "${mine.text}" twice`, "add the entry to the list only after the save worked");
+            else if (!more && !count(typed, mine.text) && !count(await shown(page), mine.text)) find("again", step, `the save failed and said so, but "${mine.text}" is gone from the form and was never saved`, "empty the form only after the save worked");
+            return "stop";
+          }
           const name = step.selector || step.key;
           if (said) find("save", step, `when the save fails, the page still says after ${name} "${said}" and nothing says that it was not saved`, "show the success only after the save worked; else say it was not saved, and keep that on the screen");
           else silent.push({ step, name });
@@ -434,7 +467,41 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
       }));
     });
 
+    // A button that promises to change or remove an entry and does nothing at all.
+    if (values.size) tasks.push(async () => { await run(({ state }) => ({
+      end: async ([page]) => {
+        let heard = 0;
+        page.on("dialog", () => { heard += 1; });
+        // Copying, printing and opening a window leave no trace in the page.
+        await page.evaluate(() => { window.__ucaHeard = 0; for (const [owner, name] of [[window, "open"], [window, "print"], [navigator.clipboard, "writeText"]]) if (owner) owner[name] = () => { window.__ucaHeard += 1; return name === "writeText" ? Promise.resolve() : null; }; }).catch(() => {});
+        const look = async () => `${await state(page)}\n${page.url()}\n${await page.evaluate(() => { const at = document.activeElement; return `${document.documentElement.outerHTML}\n${[...document.querySelectorAll("input, textarea, select, dialog, details")].map((item) => `${item.value} ${item.checked} ${item.open}`).join("|")}\n${scrollY} ${window.__ucaHeard} ${performance.getEntriesByType("resource").length}\n${at && !/^(?:BUTTON|A|BODY)$/.test(at.tagName) ? at.outerHTML : ""}`; })}`;
+        const seen = new Set();
+        while (seen.size < 4 && left() > 4000) {
+          // The gentle ones first: after a removal there may be nothing left to press.
+          const name = await page.evaluate(({ source, had }) => {
+            for (const item of document.querySelectorAll("[data-uca-press]")) item.removeAttribute("data-uca-press");
+            const called = (item) => (item.innerText.trim() || item.getAttribute("aria-label") || item.title || "").replace(/\s+/g, " ");
+            const all = [...document.querySelectorAll("button, [role=button]")].filter((item) => item.getClientRects().length && !item.disabled && item.getAttribute("aria-disabled") !== "true" && new RegExp(source, "i").test(called(item)) && !had.includes(called(item).split(" ")[0].toLowerCase()));
+            const button = all.find((item) => !/delete|remove/i.test(called(item))) || all[0];
+            if (!button) return "";
+            button.setAttribute("data-uca-press", "");
+            return called(button);
+          }, { source: PROMISES.source, had: [...seen] }).catch(() => "");
+          if (!name) return;
+          seen.add(name.split(" ")[0].toLowerCase());
+          const was = await look(), before = heard;
+          const pressed = await page.click("[data-uca-press]", { timeout: 1500 }).then(() => true, () => false);
+          if (!pressed) continue;
+          did("buttons that do nothing");
+          await sleep(700);
+          if (heard === before && await look() === was) find("dead", { number: steps[steps.length - 1].number, selector: name }, `"${name.slice(0, 40)}" is there to press and nothing happens`, "make it work, or take it away");
+          await (page.keyboard || page).press("Escape").catch(() => {});
+        }
+      }
+    })); });
+
     // 4. A second round after the first, with other names: what the first one left must still be there.
+    if (values.size) wanted.add("a second round");
     if (values.size && !steps.some((step) => step.kind === "click" && TOUCHES_OLD.test(step.selector))) {
       const pairs = [...new Map(steps.filter((step) => step.kind === "type").map((step) => [step.text, second(step.text)]))].filter(([from]) => from.length > 1).sort((a, b) => b[0].length - a[0].length);
       const swap = (value) => { const hit = pairs.find(([from]) => value === from) || pairs.find(([from]) => /[\p{L}]{3}/u.test(from) && value.includes(from)); return hit ? value.replace(hit[0], hit[1]) : value; };
@@ -446,7 +513,7 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
           let now = [];
           let asked = 0;
           pages[0].on("dialog", () => { asked += 1; });
-          tried += 1;
+          did("a second round");
           await small(pages[0], [{ number: 0, kind: "open", path: new URL(app.url).pathname }]).catch(() => {});
           await runSteps(pages[0], next, makeReport(), {
             ...plain(),
@@ -467,23 +534,29 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
     // A button for the next one ("New race", "Next round"): the one before it must not go with the click.
     if (values.size) tasks.push(async () => { await run(({ state }) => ({
       end: async ([page]) => {
-        const was = await state(page);
         let asked = false;
         page.on("dialog", () => { asked = true; });
-        const name = await page.evaluate(() => {
-          const button = [...document.querySelectorAll("button")].find((item) => item.getClientRects().length && !item.disabled && /^\W*(?:(?:start|begin|open)\s+)?(?:an?\s+|the\s+)?(?:new|next|another|reset|clear|start over)\b(?!\s+(?:page|month|week|day|year)\b)/i.test(item.innerText.trim()));
-          if (!button) return "";
-          button.click();
-          return button.innerText.trim().replace(/\s+/g, " ").slice(0, 40);
-        });
-        if (!name) return;
-        tried += 1;
-        await sleep(600);
-        const now = await state(page);
-        const names = [...values.keys()].filter((value) => count(was, value) && !count(now, value));
-        if (!names.length && items(was) - items(now) < 3) return;
-        // It asked first: whether the earlier one is still wanted is for the subject to say.
-        (asked ? ask : find)("next", { number: steps[steps.length - 1].number, selector: name }, `"${name}" throws away what was recorded before it, and no page shows it afterwards`, "keep the earlier ones in a list the user can open");
+        for (let index = 0; index < 4 && left() > 3000; index += 1) {
+          const was = await state(page);
+          asked = false;
+          const name = await page.evaluate((at) => {
+            window.__ucaNext = window.__ucaNext || [...document.querySelectorAll("button")].filter((item) => item.getClientRects().length && !item.disabled && /^\W*(?:(?:start|begin|open)\s+)?(?:an?\s+|the\s+)?(?:new|next|another|reset|clear|start over)\b/i.test(item.innerText.trim()));
+            const button = window.__ucaNext[at];
+            if (!button || !button.isConnected) return "";
+            button.click();
+            return button.innerText.trim().replace(/\s+/g, " ").slice(0, 40);
+          }, index).catch(() => "");
+          if (!name) return;
+          did("a \"New ...\" button");
+          await sleep(600);
+          const now = await state(page);
+          const names = [...values.keys()].filter((value) => count(was, value) && !count(now, value));
+          // "Next week" may only turn a page: there, only a name that is gone counts.
+          if (!names.length && (items(was) - items(now) < 3 || /\b(?:page|day|week|month|year)\b/i.test(name))) continue;
+          // It asked first: whether the earlier one is still wanted is for the subject to say.
+          (asked ? ask : find)("next", { number: steps[steps.length - 1].number, selector: name }, `"${name}" throws away what was recorded before it, and no page shows it afterwards`, "keep the earlier ones in a list the user can open");
+          return;
+        }
       }
     })); });
     await all(tasks);
@@ -496,7 +569,8 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
   }
   if (!tried) return { status: "SKIP", detail: "not run: no step saves anything it can see", findings, tried };
   const sure = findings.filter((item) => !item.ask).length;
-  return { status: sure ? "FAIL" : "PASS", detail: `${tried} tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), ${sure} finding(s)${findings.length > sure ? `, ${findings.length - sure} to decide` : ""}`, findings, tried };
+  const missed = [...wanted].filter((kind) => !done.has(kind));
+  return { status: sure ? "FAIL" : "PASS", detail: `${tried} tries nobody means (empty, wrong day, twice, a failed save, started again, a second round), ${sure} finding(s)${findings.length > sure ? `, ${findings.length - sure} to decide` : ""}${missed.length ? `; not tried: ${missed.join(", ")}` : ""}`, findings, tried };
 }
 
 const short = (text) => text.replace(/"([^"]{50})[^"]+"/g, '"$1…"');
