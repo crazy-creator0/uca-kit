@@ -1,0 +1,7 @@
+[
+  { "id": "G1", "kind": "glance", "text": "Where am I? Opened for the first time at 390 and at 1280 pixels wide, without scrolling: the page says what app this is, and with more than one page or tab, which one is open." },
+  { "id": "G2", "kind": "glance", "text": "What am I looking at? Without scrolling, what the main list or area holds has a name in plain words. With nothing entered yet, it says that it is empty and what will be there." },
+  { "id": "G3", "kind": "glance", "text": "What matters most? With 3 or 4 entries in it, the one piece of information this user needs first is clearly the strongest thing on the main screen, by size, weight or place." },
+  { "id": "G4", "kind": "glance", "text": "What can I do next? One main action stands out, its label says what happens, and lesser or dangerous actions look different from it." },
+  { "id": "G5", "kind": "glance", "text": "What just happened? After saving, after a refused entry and after removing something, a message or a clear change is seen without scrolling, and it says what happened." }
+]
