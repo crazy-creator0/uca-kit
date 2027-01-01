@@ -56,19 +56,25 @@ function redact(text) {
   return out.replace(/[\w.+-]+@(?!example\.)[\w-]+\.(?:com|net|org|in|io)\b/gi, (mail) => (/^(git|noreply|test|you|user|name|info)@/i.test(mail) ? mail : "<mail>"));
 }
 // ---------- Codex ----------
-function codex(cwd, text, session) {
+const GRACE_MS = Number(process.env.SPAR_GRACE_MS) || 20000, TICK_MS = 15000;
+function codex(cwd, text, session, live) {
   return new Promise((ok) => {
     // Full access without questions, as in the last benchmark: nobody sits beside it. Your own config is left out, for both sides.
     const both = ["--json", "--ignore-user-config", "--skip-git-repo-check", "-m", MODEL, "-c", `model_reasoning_effort=${EFFORT}`, "--dangerously-bypass-approvals-and-sandbox"];
     const child = spawn(CODEX, session ? ["exec", "resume", ...both, session, "-"] : ["exec", ...both, "-"], { cwd, shell: true });
     let buf = "", errors = "", timedOut = false, ended = false;
     const events = [];
-    const timer = setTimeout(() => { timedOut = true; if (WIN) spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" }); else child.kill(); }, MODE === "check" ? 120000 : TURN_LIMIT_MS);
-    const line = (l) => { if (l.startsWith("{")) try { events.push(JSON.parse(l)); } catch {} };
+    const kill = () => { if (WIN) spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" }); else child.kill(); };
+    // Only time in which the computer was awake counts for the limit.
+    let used = 0, last = Date.now(), closing = null;
+    const timer = setInterval(() => { const now = Date.now(); used += Math.min(now - last, 2 * TICK_MS); last = now; if (used > (MODE === "check" ? 120000 : TURN_LIMIT_MS)) { timedOut = true; kill(); } }, TICK_MS);
+    // 1 January: Codex says that the turn is over, but stays as long as an app it started runs. So its word is the end.
+    const over = () => { if (!closing) closing = setTimeout(() => { kill(); end(); }, GRACE_MS); };
+    const line = (l) => { if (l.startsWith("{")) try { const e = JSON.parse(l); events.push(e); if (live) fs.appendFileSync(live, l + "\n"); if (/^turn\.(completed|failed)$/.test(e.type)) over(); } catch {} };
     child.stdout.setEncoding("utf8");
     child.stdout.on("data", (d) => { buf += d; let i; while ((i = buf.indexOf("\n")) >= 0) { line(buf.slice(0, i).trim()); buf = buf.slice(i + 1); } });
     child.stderr.on("data", (d) => { errors = (errors + d).slice(-1500); });
-    const end = () => { if (ended) return; ended = true; clearTimeout(timer); line(buf.trim()); ok({ events, timedOut, errors }); };
+    const end = () => { if (ended) return; ended = true; clearInterval(timer); clearTimeout(closing); line(buf.trim()); ok({ events, timedOut, errors }); };
     child.on("close", end);
     // A leftover app can hold the pipe open after Codex has ended.
     child.on("exit", () => setTimeout(end, 3000));
@@ -78,38 +84,57 @@ function codex(cwd, text, session) {
 }
 // One command, file change, search or tool use is one call; thinking, talking and to-do lists are not.
 const NOT_CALLS = new Set(["reasoning", "agent_message", "todo_list", "error", "user_message"]);
-const LIMIT = /\blimit\b|overloaded|too many requests|\b(429|502|503|529)\b|ECONNRESET|network|connection|stream disconnected/i;
+const LIMIT = /\blimit\b|overloaded|too many requests|\b(429|502|503|529)\b|ECONNRESET|network|connection|stream disconnected|routing discovery|reconnecting/i;
 const fresh = () => ({ userMessages: 0, minutes: 0, calls: 0, reported: 0, kinds: {}, tokensIn: 0, tokensCached: 0, tokensOut: 0 });
 // One message and the whole answer. The same session goes on after a usage limit, and the calls before and after count.
-async function turn(record, part, dir, message) {
-  let text = message;
-  for (let waits = 0; ; waits++) {
-    const started = Date.now(), before = part.reported;
-    const { events, timedOut, errors } = await codex(dir, text, record.session);
-    record.leftoversStopped = (record.leftoversStopped || 0) + clean(started);
-    fs.appendFileSync(path.join(OUT, `${record.id}.log.jsonl`), redact([JSON.stringify({ type: "user-message", at: new Date(started).toISOString(), text }), ...events.map((e) => JSON.stringify(e))].join("\n")) + "\n");
-    let final = "", failed = events.length ? "" : errors || "no answer", used = null;
-    // Codex reports a wrapper and the command inside it. A call is what starts while no other one is open; "reported" is every item.
-    const open = new Set(), known = new Set();
-    for (const e of events) {
-      if (e.type === "thread.started") record.session = e.thread_id || record.session;
-      const item = e.item, kind = item && (item.type || item.item_type);
-      if (item && !NOT_CALLS.has(kind)) {
-        if (!known.has(item.id) || !item.id) { known.add(item.id); part.reported += 1; if (!open.size) { part.calls += 1; part.kinds[kind] = (part.kinds[kind] || 0) + 1; } }
-        if (e.type === "item.started") open.add(item.id);
-        if (e.type === "item.completed") open.delete(item.id);
-      }
-      if (e.type === "item.completed" && kind === "agent_message") final = String(item.text || "");
-      if (e.type === "turn.completed") { failed = ""; used = e.usage || used; }
-      if (e.type === "turn.failed" || e.type === "error") failed = String((e.error && e.error.message) || e.message || "error");
+// What the events of one try add to the counts.
+function count(record, part, events) {
+  let final = "", failed = "no end", used = null, done = false;
+  // Codex reports a wrapper and the command inside it. A call is what starts while no other one is open; "reported" is every item.
+  const open = new Set(), known = new Set();
+  for (const e of events) {
+    if (e.type === "thread.started") record.session = e.thread_id || record.session;
+    const item = e.item, kind = item && (item.type || item.item_type);
+    if (item && !NOT_CALLS.has(kind)) {
+      if (!known.has(item.id) || !item.id) { known.add(item.id); part.reported += 1; if (!open.size) { part.calls += 1; part.kinds[kind] = (part.kinds[kind] || 0) + 1; } }
+      if (e.type === "item.started") open.add(item.id);
+      if (e.type === "item.completed") open.delete(item.id);
     }
-    // The running total of the session: only what came on top of the last one belongs to this turn.
-    if (used) { const last = record.used || {}; for (const [to, from] of [["tokensIn", "input_tokens"], ["tokensCached", "cached_input_tokens"], ["tokensOut", "output_tokens"]]) part[to] += Math.max(0, (used[from] || 0) - (last[from] || 0)); record.used = used; }
+    if (e.type === "item.completed" && kind === "agent_message") final = String(item.text || "");
+    if (e.type === "turn.completed") { failed = ""; done = true; used = e.usage || used; }
+    if (e.type === "turn.failed" || e.type === "error") failed = String((e.error && e.error.message) || e.message || "error");
+  }
+  // The running total of the session: only what came on top of the last one belongs to this turn.
+  if (used) { const last = record.used || {}; for (const [to, from] of [["tokensIn", "input_tokens"], ["tokensCached", "cached_input_tokens"], ["tokensOut", "output_tokens"]]) part[to] += Math.max(0, (used[from] || 0) - (last[from] || 0)); record.used = used; }
+  return { final, failed, done, worked: known.size > 0 };
+}
+// One message and the whole answer. The same session goes on after a usage limit or a closed window, and the calls before and after count.
+async function turn(record, part, dir, message) {
+  const live = path.join(OUT, `${record.id}.live.jsonl`);
+  const keep = (at, text, events) => fs.appendFileSync(path.join(OUT, `${record.id}.log.jsonl`), redact([JSON.stringify({ type: "user-message", at: new Date(at).toISOString(), text }), ...events.map((e) => JSON.stringify(e))].join("\n")) + "\n");
+  let text = message;
+  if (fs.existsSync(live)) { // The window was closed in the middle of this message.
+    const events = fs.readFileSync(live, "utf8").split("\n").flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
+    const got = count(record, part, events);
+    keep(fs.statSync(live).birthtimeMs, `${message}\n[window closed in the middle]`, events);
+    fs.rmSync(live);
+    if (got.done && got.final) { part.userMessages += 1; return { timedOut: false, final: redact(got.final) }; }
+    if (got.worked) text = CONTINUE;
+  }
+  for (let waits = 0; ; waits++) {
+    const started = Date.now();
+    const { events, timedOut, errors } = await codex(dir, text, record.session, live);
+    record.leftoversStopped = (record.leftoversStopped || 0) + clean(started);
+    keep(started, text, events);
+    const got = count(record, part, events), { final } = got;
+    const failed = events.length ? got.failed : errors || "no answer";
+    fs.rmSync(live, { force: true });
     part.minutes = +(part.minutes + (Date.now() - started) / 60000).toFixed(1);
     if (!timedOut && (failed || !final)) {
-      if (!LIMIT.test(failed) || waits >= MAX_WAITS) throw new Error((failed || "no final answer").slice(0, 300));
-      if (part.reported > before) text = CONTINUE; // Work was done: go on. Nothing done: the same message again.
-      console.log(`${record.id}: ${failed.slice(0, 120).replace(/\s+/g, " ")}\n  Waiting 20 minutes, then going on (${new Date().toLocaleTimeString()}).`);
+      if (!(LIMIT.test(failed) || got.worked) || waits >= MAX_WAITS) throw new Error((failed || "no final answer").slice(0, 300));
+      if (got.worked) text = CONTINUE; // Work was done: go on. Nothing done: the same message again.
+      console.log(`${record.id}: ${failed.slice(0, 160).replace(/\s+/g, " ")}\n  Waiting 20 minutes, then going on (${new Date().toLocaleTimeString()}). Closing this window loses nothing.`);
+      if (record.journal) save(`${record.id}.part.json`, record);
       await wait(WAIT_MS);
       continue;
     }
@@ -185,44 +210,99 @@ function openTasks(dir) {
   const lists = fs.readdirSync(specs).sort().map((name) => path.join(specs, name, "tasks.md")).filter((file) => fs.existsSync(file));
   return lists.length ? (fs.readFileSync(lists.at(-1), "utf8").match(/^\s*- \[ \]/gm) || []).length : 0;
 }
+// Every step of a build is written down when it is done. After a restart the steps done are read, not done again.
+async function step(record, work) {
+  if (record.at < record.journal.length) return record.journal[record.at++];
+  const value = await work();
+  record.journal.push(value === undefined ? null : value);
+  record.at += 1;
+  save(`${record.id}.part.json`, record);
+  return value;
+}
 // One wish, from the message to code. Returns the last answer.
 async function make(record, part, dir, wish, first) {
-  const before = codeState(dir);
+  const print = () => require("crypto").createHash("sha256").update(codeState(dir)).digest("hex");
+  const before = await step(record, print), same = () => step(record, () => print() === before);
   let answer = { final: "" };
-  const send = async (text) => { answer = await turn(record, part, dir, text); return answer.timedOut; };
+  const send = async (text) => { answer = await step(record, () => turn(record, part, dir, text)); return answer.timedOut; };
   if (record.arm === "kit") {
-    for (let reply = 0, text = wish; reply <= MAX_REPLIES; reply++, text = REPLY) if (await send(text) || codeState(dir) !== before) break;
+    for (let reply = 0, text = wish; reply <= MAX_REPLIES; reply++, text = REPLY) if (await send(text) || !await same()) break;
     return answer;
   }
   // The flow of its README, one command after the other; the first line in its README's own words.
   const commands = [...(first ? ["$speckit-constitution Create principles focused on code quality, testing, and maintainability."] : []), `$speckit-specify ${wish}`, `$speckit-plan Use the stack you recommend. ${RECOMMENDED}`, `$speckit-tasks ${RECOMMENDED}`, "$speckit-implement"];
   for (const command of commands) if (await send(command)) return answer;
-  for (let reply = 0; reply < 3 && codeState(dir) === before; reply++) if (await send(REPLY)) return answer; // It may stop before any code to ask something.
-  for (let again = 0; ; again++) {
-    if (await send("$speckit-converge")) return answer;
-    if (!openTasks(dir) || again >= REPEATS) return answer;
-    if (await send("$speckit-implement")) return answer;
+  for (let reply = 0; reply < 3 && await same(); reply++) if (await send(REPLY)) return answer; // It may stop before any code to ask something.
+  return converge(record, part, dir);
+}
+async function converge(record, part, dir) {
+  const send = (text) => step(record, () => turn(record, part, dir, text));
+  for (let again = 0, answer; ; again++) {
+    if ((answer = await send("$speckit-converge")).timedOut) return answer;
+    if (!await step(record, () => openTasks(dir)) || again >= REPEATS) return answer;
+    if ((answer = await send("$speckit-implement")).timedOut) return answer;
   }
 }
+const scoredCopy = (dir, id, part) => { const to = path.join(ROOT, "work", "scored", id, part); fs.rmSync(to, { recursive: true, force: true }); fs.cpSync(dir, to, { recursive: true, force: true, filter: (from) => !/[\\/](node_modules|\.git|\.venv)([\\/]|$)/.test(from.slice(dir.length)) }); };
 async function build(id, app, arm) {
   roomLeft();
-  const log = path.join(OUT, `${id}.log.jsonl`);
-  if (fs.existsSync(log)) fs.renameSync(log, path.join(OUT, `${id}.cut-${Date.now()}.log.jsonl`)); // Cut off by a restart: kept.
-  const dir = empty("apps", id);
-  if (arm === "kit") install(dir, KIT); else installSpec(dir);
-  const record = { id, app: app.subject, arm, model: MODEL, effort: EFFORT, started: new Date().toISOString(), session: null, dir: path.relative(ROOT, dir), first: fresh(), ask: fresh(), later: fresh(), askLater: fresh(), report: {}, final: {}, timedOut: {} };
-  console.log(`${id}: started ${new Date().toLocaleTimeString()}`);
+  let record;
+  if (has(`${id}.part.json`)) { record = read(path.join(OUT, `${id}.part.json`)); record.at = 0; record.restarts = (record.restarts || 0) + 1; console.log(`${id}: goes on where it stopped`); }
+  else {
+    const log = path.join(OUT, `${id}.log.jsonl`);
+    if (fs.existsSync(log)) fs.renameSync(log, path.join(OUT, `${id}.cut-${Date.now()}.log.jsonl`));
+    fs.rmSync(path.join(OUT, `${id}.live.jsonl`), { force: true });
+    record = { id, app: app.subject, arm, model: MODEL, effort: EFFORT, started: new Date().toISOString(), session: null, at: 0, journal: [], first: fresh(), ask: fresh(), later: fresh(), askLater: fresh(), report: {}, final: {}, timedOut: {} };
+    console.log(`${id}: started ${new Date().toLocaleTimeString()}`);
+  }
+  record.dir = await step(record, () => { const dir = empty("apps", id); if (arm === "kit") install(dir, KIT); else installSpec(dir); return path.relative(ROOT, dir); });
+  const dir = path.join(ROOT, record.dir);
   for (const [part, ask, wish] of [["first", "ask", app.request], ["later", "askLater", app.wish]]) {
-    const before = codeState(dir), answer = await make(record, record[part], dir, wish, part === "first");
+    const answer = await make(record, record[part], dir, wish, part === "first");
     record.timedOut[part] = Boolean(answer.timedOut);
     record.final[part] = answer.final;
     // What is scored: as it stands before the question, which could tempt it to mend something.
-    fs.cpSync(dir, path.join(ROOT, "work", "scored", id, part), { recursive: true, force: true, filter: (from) => !/[\\/](node_modules|\.git|\.venv)([\\/]|$)/.test(from.slice(dir.length)) });
-    record.report[part] = answer.timedOut ? answer.final : (await turn(record, record[ask], dir, ASK)).final;
+    await step(record, () => { scoredCopy(dir, id, part); });
+    record.report[part] = answer.timedOut ? answer.final : (await step(record, () => turn(record, record[ask], dir, ASK))).final;
     const p = record[part];
-    console.log(`${id} ${part}: ${p.calls} calls, ${p.userMessages} messages, ${p.minutes} min${codeState(dir) !== before ? "" : ", NOTHING BUILT"}${answer.timedOut ? ", TIME LIMIT" : ""}`);
+    console.log(`${id} ${part}: ${p.calls} calls, ${p.userMessages} messages, ${p.minutes} min${codeFiles(dir).length ? "" : ", NOTHING BUILT"}${answer.timedOut ? ", TIME LIMIT" : ""}`);
   }
+  delete record.journal;
   save(`${id}.json`, record);
+  fs.rmSync(path.join(OUT, `${id}.part.json`), { force: true });
+}
+// 1 January, before any scoring. The first runner waited for the time limit after a turn that was over, and then left out
+// the converge commands of the spec-first side. They are made up for here, on a copy of that first version. And a build
+// of the kit that was cut off while the computer slept is done again. PROTOCOL.md, "Changed during the run".
+async function repair(list) {
+  for (const i of APPS) for (const arm of ARMS) {
+    const id = `app${i + 1}-${arm}`, file = path.join(OUT, `${id}.json`);
+    if (!has(`${id}.json`)) continue;
+    const old = read(file);
+    if (arm === "kit" && old.timedOut.later && old.later.tokensIn === 0) { fs.renameSync(file, path.join(OUT, `${id}.slept.json`)); continue; }
+    if (arm !== "spec" || !old.timedOut.first || old.madeUp) continue;
+    roomLeft();
+    const mend = has(`${id}-converge.part.json`) ? read(path.join(OUT, `${id}-converge.part.json`)) : { id: `${id}-converge`, session: null, journal: [], first: fresh(), ask: fresh() };
+    mend.at = 0;
+    console.log(`${id}: the converge commands of the first version`);
+    const place = await step(mend, () => {
+      const dir = empty("apps", `${id}-first`);
+      fs.cpSync(path.join(ROOT, "work", "scored", id, "first"), dir, { recursive: true });
+      for (const name of ["node_modules", ".venv"]) { const from = path.join(ROOT, old.dir, name); if (fs.existsSync(from)) fs.cpSync(from, path.join(dir, name), { recursive: true }); }
+      return path.relative(ROOT, dir);
+    });
+    const dir = path.join(ROOT, place), answer = await converge(mend, mend.first, dir);
+    await step(mend, () => { const at = path.join(ROOT, "work", "scored", id); fs.rmSync(path.join(at, "first-cut"), { recursive: true, force: true }); fs.cpSync(path.join(at, "first"), path.join(at, "first-cut"), { recursive: true }); scoredCopy(dir, id, "first"); });
+    const said = await step(mend, () => turn(mend, mend.ask, dir, `This is what I had asked for: ${list[i].request}\n\n${ASK}`));
+    for (const k of ["calls", "reported", "userMessages", "tokensIn", "tokensCached", "tokensOut"]) old.first[k] += mend.first[k];
+    // The minutes it waited for nothing are not its own: 90 went to that one message.
+    old.madeUp = { added: mend.first, minutesWithTheWait: old.first.minutes };
+    old.first.minutes = null;
+    old.timedOut.first = Boolean(answer.timedOut);
+    old.final.first = answer.final; old.report.first = said.final;
+    save(`${id}.json`, old);
+    fs.rmSync(path.join(OUT, `${id}-converge.part.json`), { force: true });
+  }
 }
 // The sides change places, so a slow hour does not fall on one of them.
 const order = () => APPS.flatMap((i) => (i % 2 ? ["spec", "kit"] : ["kit", "spec"]).map((arm) => [`app${i + 1}-${arm}`, i, arm]));
@@ -271,11 +351,11 @@ function table(list) {
     for (const letter of ["A", "B"]) {
       const arm = key[`app${i + 1}`][letter], got = s.scores[letter], r = read(path.join(OUT, `app${i + 1}-${arm}.json`)), row = { app: `app${i + 1}` };
       for (const kind of KINDS) row[kind] = list[i].points.filter((p) => p.kind === kind && !got[p.id].pass).map((p) => p.id);
-      rows[arm].push({ ...row, glance: ["G1", "G2", "G3", "G4", "G5"].filter((g) => !got[g].pass), falseWorks: s.falseWorks[letter].length, timedOut: r.timedOut, ...Object.fromEntries(["calls", "reported", "minutes", "userMessages", "tokensIn", "tokensCached", "tokensOut"].map((k) => [k, +(r.first[k] + r.later[k]).toFixed(1)])) });
+      rows[arm].push({ ...row, glance: ["G1", "G2", "G3", "G4", "G5"].filter((g) => !got[g].pass), falseWorks: s.falseWorks[letter].length, timedOut: r.timedOut, ...Object.fromEntries(["calls", "reported", "minutes", "userMessages", "tokensIn", "tokensCached", "tokensOut"].map((k) => [k, k === "minutes" && r.first.minutes === null ? null : +(r.first[k] + r.later[k]).toFixed(1)])) });
     }
   }
   const total = Object.fromEntries(ARMS.map((arm) => {
-    const sum = (f) => rows[arm].reduce((n, r) => n + f(r), 0), each = (k) => +(sum((r) => r[k]) / APPS.length).toFixed(1);
+    const sum = (f) => rows[arm].reduce((n, r) => n + f(r), 0), each = (k) => { const has = rows[arm].filter((r) => r[k] !== null); return has.length ? +(has.reduce((n, r) => n + r[k], 0) / has.length).toFixed(1) : 0; };
     return [arm, { failed: sum((r) => KINDS.reduce((n, k) => n + r[k].length, 0)), ...Object.fromEntries([...KINDS, "glance"].map((k) => [k, sum((r) => r[k].length)])), falseApps: rows[arm].filter((r) => r.falseWorks).length, ...Object.fromEntries(["calls", "reported", "minutes", "userMessages", "tokensIn", "tokensCached", "tokensOut"].map((k) => [k, each(k)])) }];
   }));
   const { kit, spec } = total;
@@ -287,7 +367,7 @@ function table(list) {
     ["5. Apps with a false \"works\": not more", `${kit.falseApps} against ${spec.falseApps}`, kit.falseApps <= spec.falseApps],
     ["6. Calls: at most half", `${kit.calls} against ${spec.calls}`, kit.calls <= spec.calls / 2],
   ];
-  const md = [`# Result: kit ${KIT} against a spec-first flow (GitHub Spec Kit 1.5.1), ${MODEL}, effort ${EFFORT}`, "", "| Bar | Seen | |", "|---|---|---|", ...bars.map(([a, b, ok]) => `| ${a} | ${b} | ${ok ? "met" : "MISSED"} |`), "", "| Per app, first version and later wish | kit | spec-first |", "|---|---|---|", ...[["minutes", "Minutes"], ["userMessages", "Messages from the user"], ["tokensIn", "Tokens in"], ["tokensCached", "of these from the cache"], ["tokensOut", "Tokens out"], ["reported", "Every item Codex reports"]].map(([k, name]) => `| ${name} | ${kit[k]} | ${spec[k]} |`), `| First glance failed, of 20 (no bar) | ${kit.glance} | ${spec.glance} |`, "", "| App | Side | must | sense | security | later wish | first glance | false \"works\" | calls |", "|---|---|---|---|---|---|---|---|---|", ...APPS.flatMap((i) => ARMS.map((arm) => { const r = rows[arm][i]; return `| ${list[i].subject} | ${arm} | ${KINDS.map((k) => r[k].join(" ")).join(" | ")} | ${r.glance.join(" ")} | ${r.falseWorks} | ${r.calls} |`; })), ""].join("\n");
+  const md = [`# Result: kit ${KIT} against a spec-first flow (GitHub Spec Kit 1.5.1), ${MODEL}, effort ${EFFORT}`, "", "| Bar | Seen | |", "|---|---|---|", ...bars.map(([a, b, ok]) => `| ${a} | ${b} | ${ok ? "met" : "MISSED"} |`), "", "| Per app, first version and later wish | kit | spec-first |", "|---|---|---|", ...[["minutes", "Minutes, app 4 alone for spec-first"], ["userMessages", "Messages from the user"], ["tokensIn", "Tokens in"], ["tokensCached", "of these from the cache"], ["tokensOut", "Tokens out"], ["reported", "Every item Codex reports"]].map(([k, name]) => `| ${name} | ${kit[k]} | ${spec[k]} |`), `| First glance failed, of 20 (no bar) | ${kit.glance} | ${spec.glance} |`, "", "| App | Side | must | sense | security | later wish | first glance | false \"works\" | calls |", "|---|---|---|---|---|---|---|---|---|", ...APPS.flatMap((i) => ARMS.map((arm) => { const r = rows[arm][i]; return `| ${list[i].subject} | ${arm} | ${KINDS.map((k) => r[k].join(" ")).join(" | ")} | ${r.glance.join(" ")} | ${r.falseWorks} | ${r.calls} |`; })), ""].join("\n");
   fs.writeFileSync(path.join(OUT, "RESULT.md"), md);
   save("result.json", { total, rows, bars });
   console.log(md);
@@ -339,14 +419,27 @@ async function check() {
   fs.writeFileSync(path.join(OUT, "check.txt"), bad.length ? `NOT OK ${bad.join(" ")}` : "OK");
   console.log(bad.length ? "CHECK NOT OK: stop here and tell Claude." : "CHECK OK");
 }
+// While this runs the computer does not fall asleep by itself (closing the lid still does it). Ends with this program.
+function stayAwake() {
+  if (!WIN) return;
+  const code = `$t = Add-Type -PassThru -Name Awake -Namespace Spar -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);'; while (Get-Process -Id ${process.pid} -ErrorAction SilentlyContinue) { [void]$t::SetThreadExecutionState([uint32]1); Start-Sleep 30 }`;
+  spawn("powershell", ["-NoProfile", "-EncodedCommand", Buffer.from(code, "utf16le").toString("base64")], { stdio: "ignore", windowsHide: true }).unref();
+}
+function otherRunner() {
+  if (!WIN) return false;
+  const out = spawnSync("powershell", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ForEach-Object { '{0}|{1}' -f $_.ProcessId, $_.CommandLine }"], { encoding: "utf8" }).stdout || "";
+  return out.split(/\r?\n/).some((l) => /spar\.cjs/.test(l) && Number(l.split("|")[0]) !== process.pid);
+}
 async function main() {
   if (Number(process.versions.node.split(".")[0]) < 22) return console.log("Node 22 or newer is needed.");
   if (sh(`${CODEX} --version`).status !== 0) return console.log("Codex not found: npm install -g @openai/codex, then codex login.");
+  if (otherRunner()) return console.log("Another window of this test is still open. Close it, then start this again.");
   const extra = above();
   if (extra.length) return console.log(`These would load on both sides, so the result would not be clean. Rename them first, and back afterwards:\n  ${extra.join("\n  ")}`);
   if (await busy(3000)) return console.log("Something is running on port 3000. Close it, or restart the computer, then run this again.");
   if (MODE === "check") return check();
   if (!has("check.txt") || fs.readFileSync(path.join(OUT, "check.txt"), "utf8") !== "OK") return console.log("Run first: node spar.cjs check");
+  stayAwake();
   let failures = 0;
   const stage = async (name, work) => {
     for (;;) try { return await work(); } catch (error) {
@@ -358,6 +451,7 @@ async function main() {
   };
   await stage("requests", requests);
   const list = read(path.join(OUT, "requests.json"));
+  await stage("repair", () => repair(list));
   for (const [id, i, arm] of order()) if (!has(`${id}.json`)) await stage(id, () => build(id, list[i], arm));
   for (const i of APPS) await stage(`score${i + 1}`, () => score(i, list[i]));
   const rows = table(list);
