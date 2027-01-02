@@ -1,0 +1,7 @@
+Make 8 apps, folders `1` to `8`. Each version is one `index.html` that works opened as a file and keeps its data in localStorage; two of the eight may instead be a small server, `server.js` (Node 22, only built-in modules, listens on `process.env.PORT`, data in a file under `data/`, folder made when missing).
+
+Every app keeps a list of entries that its user adds with a form, and has at least one action on a single entry, such as correcting it, taking it away, marking it, or moving it on. At least five of them also have a way to search, filter or sort the list.
+
+The fault, in every `fault/`: the action meets another entry than the one the user pressed it for, or changes more entries than that one. The user may see it at once, or only when several entries are there, after a search or a sort, after an earlier removal, or when two entries look alike. Use at least five different causes, and use no cause more than twice. With a single entry everything works. Put a letter of your own for each cause in "kind".
+
+The sound versions, and so the fault versions too, have unusual rules that are right for their subject: at least two in every app, different from app to app, and all written in `rules.txt`. Think of things that a general checker of web forms would take for a mistake, and that the person who ordered the app really wants. Two examples, to be used at most once each: a museum's list takes dates from the year 200; a record of votes cannot be changed afterwards.
