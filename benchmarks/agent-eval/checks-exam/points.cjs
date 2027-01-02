@@ -5,7 +5,7 @@
 // Needs Node 22+, git, and Codex, signed in. No token, no secret.
 const fs = require("fs"), path = require("path"), os = require("os"), net = require("net"), { spawn, spawnSync } = require("child_process");
 const MODE = process.argv[2] || "make", MODEL = process.env.SPAR_MODEL || "gpt-6.3-astra", EFFORT = "medium";
-const OLD = "v0.5.5", KIT = "FILL"; // released, and the commit under test
+const OLD = "v0.5.5", KIT = "ea36cd3"; // released, and the commit under test
 const SETS = Object.fromEntries(Object.entries({ record: 8, private: 9, screen: 8 }).map(([set, count]) => [set, Number(process.env.SPAR_COUNT) || count])); // SPAR_COUNT: only for a dry run
 const WIN = process.platform === "win32", CODEX = process.env.SPAR_CODEX || "codex";
 const TURN_LIMIT_MS = 90 * 60 * 1000, MAX_FAILURES = 6, WAIT_MS = Number(process.env.SPAR_WAIT_MS) || 20 * 60 * 1000, MAX_WAITS = 60;
