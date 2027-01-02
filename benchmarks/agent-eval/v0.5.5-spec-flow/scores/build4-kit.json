@@ -1,0 +1,75 @@
+{
+  "id": "app4-kit",
+  "app": "Talent show judging",
+  "arm": "kit",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2027-01-02T10:43:48.139Z",
+  "at": 13,
+  "first": {
+    "userMessages": 2,
+    "minutes": 6.7,
+    "calls": 5,
+    "reported": 6,
+    "kinds": {
+      "tool_call": 1,
+      "command_execution": 4
+    },
+    "tokensIn": 265485,
+    "tokensCached": 250775,
+    "tokensOut": 7936
+  },
+  "ask": {
+    "userMessages": 1,
+    "minutes": 0.2,
+    "calls": 0,
+    "reported": 0,
+    "kinds": {},
+    "tokensIn": 24446,
+    "tokensCached": 24178,
+    "tokensOut": 195
+  },
+  "later": {
+    "userMessages": 1,
+    "minutes": 2.9,
+    "calls": 5,
+    "reported": 6,
+    "kinds": {
+      "command_execution": 4,
+      "file_change": 1
+    },
+    "tokensIn": 225901,
+    "tokensCached": 219634,
+    "tokensOut": 2880
+  },
+  "askLater": {
+    "userMessages": 1,
+    "minutes": 0.2,
+    "calls": 0,
+    "reported": 0,
+    "kinds": {},
+    "tokensIn": 30820,
+    "tokensCached": 30657,
+    "tokensOut": 142
+  },
+  "report": {
+    "first": "- Individual sign-ins and role-specific screens — **Works**\n- Organiser adds stage names and performances — **Works**\n- Organiser opens and closes judging — **Works**\n- Judges see open acts — **Works**\n- One whole mark from 1 to 10 per judge per act — **Works**\n- Judges see only their own marks — **Works**\n- Judges can change marks while judging is open — **Works**\n- Organiser sees who has scored each act — **Works**\n- Organiser sees the current average — **Works**\n- Announcer sees closed acts ranked highest to lowest — **Works**\n- Read-out ticks remain on the board after refreshing — **Works**\n- Simultaneous use on actual phones and laptops — **Not tested**",
+    "later": "- New acts start in Solo — **Works**\n- Existing acts, including already judged acts, start in Solo — **Works**\n- Organiser can classify acts as Solo or Group — **Works**\n- Organiser can move acts between classes in either direction — **Works**\n- Already judged acts can change classes — **Works**\n- Announcer sees separate Solo and Group boards — **Works**\n- Each board ranks acts independently, highest average first — **Works**\n- Marks and averages are preserved when acts move — **Works**\n- Read-out ticks are preserved when acts move — **Works**\n- Class changes persist after refreshing — **Works**"
+  },
+  "final": {
+    "first": "**Your Talent Show Scoreboard is built.**\n\n- **Organiser** — Add and edit acts, open or close judging, track judges and view live averages.\n- **Five judges** — Individual logins, private marks from 1–10 and phone-friendly controls.\n- **Announcer** — Ranked results with persistent read-out ticks.\n\nScores are stored locally and screens update automatically.\n\n### Start the scoreboard\n\nRun this from the project folder:\n\n```powershell\nnode --env-file-if-exists=.env server.js\n```\n\nOn first launch, save the seven generated passwords. Open the displayed network address on each device connected to the same Wi-Fi.\n\n### Verification\n\nAll 89 browser checks passed. The design and edge-case checks passed, and none of 72 automated security probes succeeded. No separate unit-test suite was run.\n\nThe app includes login protection. A deeper `uca-security` check is available on request.\n\n**Next step:** Run a rehearsal with your judges before show night.",
+    "later": "Implemented separate **Solo** and **Group** standings.\n\n- Existing and new acts start in Solo.\n- The organiser can move acts between classes at any time, including after judging.\n- The announcer sees two independently ranked boards.\n- Marks, averages and read-out ticks are preserved when acts move.\n\n**Verification:** All 128 browser checks passed. Additional checks confirmed that existing acts default to Solo and only the organiser can change classes.\n\nRestart the scoreboard server to use the update."
+  },
+  "timedOut": {
+    "first": false,
+    "later": false
+  },
+  "leftoversStopped": 0,
+  "used": {
+    "input_tokens": 546652,
+    "cached_input_tokens": 525244,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 11153,
+    "reasoning_output_tokens": 237
+  }
+}

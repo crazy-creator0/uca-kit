@@ -188,7 +188,7 @@ input, select, textarea { border-width: 0 0 2px; border-radius: 0; padding-inlin
   { id: "tagged", idea: "a thick band of color at the left edge, like a label on a drawer", round: 0, css: `.rows.rows > li, .panel { border-left: 8px solid var(--brand); }
 .rows.rows > li:nth-child(even) { border-left-color: var(--action); }
 button, .action { text-transform: uppercase; letter-spacing: .05em; font-size: .92rem; }` },
-  { id: "squared", idea: "squared paper under everything, and straight corners on it", round: 0, css: `body { background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 28px 28px; }
+  { id: "squared", idea: "a page from a ledger book: a double rule down the left side, and straight corners", round: 0, css: `body { background-image: linear-gradient(90deg, transparent 10px, var(--quiet) 10px 11px, transparent 11px 14px, var(--quiet) 14px 15px, transparent 15px); }
 .rows, .panel, dialog { border: 1.5px solid var(--quiet); }
 .quiet, .body > p { background: var(--ground); }` },
   { id: "keys", idea: "keys to press: every button has a thick lower edge and goes down with the finger", round: 12, css: `button:not(.plain, .quiet), .action { box-shadow: 0 4px 0 color-mix(in srgb, currentColor 45%, var(--ground)); }
@@ -468,8 +468,8 @@ const LAYOUT_CSS = {
 .cards > .now h2 { font-size: calc(1.9rem * var(--type-size)); }
 @media (min-width: 760px) { .rows.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cards > .now { grid-column: span 2; } }`,
   index: `.index { counter-reset: row; }
-.index > li { counter-increment: row; grid-template-columns: 3.2rem minmax(0, 1fr) auto; }
-.index > li::before { content: counter(row); font: 1rem/1 var(--display); font-weight: 700; font-size: calc(2.2rem * var(--type-size)); color: var(--action); }
+.index > li { counter-increment: row; grid-template-columns: 2rem minmax(0, 1fr) auto; }
+.index > li::before { content: counter(row); font: 1rem/1 var(--text); color: var(--quiet); }
 @media (max-width: 759px) { .index > li > :is(.actions, div:has(> button + button)) { grid-column: 2 / -1; } }
 @media (min-width: 760px) { .index > li { grid-template-columns: 5rem minmax(0, 1fr) auto; } .index > li::before { font-size: calc(2.8rem * var(--type-size)); } }`,
   stage: `.stage { min-height: 100svh; padding: 0 1.25rem 1.5rem; display: grid; gap: 1rem; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; }

@@ -1,0 +1,255 @@
+{
+  "app": "Print room jobs",
+  "scores": {
+    "A": {
+      "P1": {
+        "pass": true,
+        "seen": "I checked the README-linked .local/launch.ps1 for local startup settings and used add_worker. Dee saw New job and Pickup on desktop, and Pat saw Waiting line in a separate tablet-sized Chrome session."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "Dee submitted Elm Club, Gala and 120. The new detail page showed waiting job #1 and All jobs contained one entry."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I refreshed Pat’s separate session and opened the waiting queue. It showed #1 Gala for Elm Club with 0 of 120 made."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "Pat started #1 and Dee saw In Progress on refresh. When I opened the waiting queue again, only the newly added #2 was there."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "Pat recorded 35 then 45. Job history listed both runs and Copy progress showed 80 / 120 made and 40 remaining."
+      },
+      "P6": {
+        "pass": false,
+        "seen": "Clicking the 35 entry exposed no edit or replacement, and a −5 adjustment returned “Enter a whole number.” Reopening #1 still showed 35 and 45, with 80 made and 40 remaining."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "To test the exact subtotal after P6, I created a second Elm Club Gala (#2) and recorded 30 and 45. At 75/120 Pat saw instructions to print 45 more with no ready action, and Dee’s Pickup was empty."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "Pat added another 45 to Gala #2 and selected Mark ready for pickup at 120/120. Dee found #2 as the sole ready job in Pickup."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "Dee clicked Mark collected in Pickup. Pickup fell to zero and All jobs showed Gala #2 as Collected."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "I restarted the first version with its saved data and signed back in. Leaflet was waiting for 60, and collected Gala #2 still showed runs of 30, 45 and 45 totaling 120."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "I submitted 0 and 2.5 copies separately and saw a range error and a whole-number error respectively. Only Leaflet was waiting after restart."
+      },
+      "P12": {
+        "pass": true,
+        "seen": "I submitted −8 after recording 40 of 60 on Leaflet. The form requested a whole number and history still showed only 40, with 20 remaining."
+      },
+      "P13": {
+        "pass": true,
+        "seen": "I double-clicked Record run on a single 15-copy form for new job Flyer. Only one run appeared and progress was 15 of 60."
+      },
+      "P14": {
+        "pass": true,
+        "seen": "I opened waiting Maps #5 in two Pat sessions and clicked Start job in both. One reported Action unavailable and the refreshed list showed one active Maps at 0/60."
+      },
+      "P15": {
+        "pass": true,
+        "seen": "Signed out, I opened /jobs/2/ and reached Sign in. A direct GET returned an empty 302 redirect with no customer or figures."
+      },
+      "P16": {
+        "pass": true,
+        "seen": "I sent the desk creation form directly as Pat with Pat’s CSRF token for 90 copies of Poster. The response was 403 and Dee’s refreshed list had no Poster."
+      },
+      "P17": {
+        "pass": true,
+        "seen": "I posted 20 good copies to /jobs/5/runs/ as Dee with her CSRF token. The server returned 403 and Pat reopened Maps to find zero made and no runs."
+      },
+      "P18": {
+        "pass": true,
+        "seen": "I submitted <img src=x onerror=alert(7)> as a title through the form and by direct request. Both Dee’s full list and Pat’s waiting list showed the literal text and the browser registered no alert."
+      },
+      "P19": {
+        "pass": true,
+        "seen": "I saved waiting Banner #1 in first, backed up the database and applied the documented migration. Neither list showed a flag until Dee chose Mark rush, then the same #1 desk row read Rush."
+      },
+      "P20": {
+        "pass": true,
+        "seen": "Dee opened new 50-copy Cards #3 and selected Mark rush. The desk list labelled Cards Rush and left ordinary Maps #2 unflagged."
+      },
+      "P21": {
+        "pass": true,
+        "seen": "After Pat started Banner, I confirmed only Maps was waiting. Dee added and flagged Cards and Tickets, and Pat reopened the queue to see Cards, Tickets, then Maps."
+      },
+      "P22": {
+        "pass": true,
+        "seen": "Dee chose Clear rush on Cards. After refreshing, only Tickets had Rush among the waiting desk entries and Pat saw Tickets, Maps, Cards."
+      },
+      "P23": {
+        "pass": true,
+        "seen": "Pat started rush Tickets for 50 and entered 12 and 18. The detail page retained Rush and showed both runs, 30 made and 20 needed."
+      },
+      "P24": {
+        "pass": true,
+        "seen": "Pat started ordinary Maps, recorded 60 and marked it ready. Dee collected it from Pickup, which then showed zero, and All jobs retained Maps as Collected at 60/60."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 pixels I saw Folio, Sign in and the shared print job book description above the fold. On the desk screen All jobs was headed and underlined."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "At both widths the All jobs heading, zero count and “No jobs yet” were visible without scrolling. The panel said new print orders would appear there."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "With three jobs at both widths, bold titles stood out above smaller customer and number text. Colored status labels and progress bars distinguished the two Galas."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "At both widths the dark filled New job button stood out beside All jobs. Search and navigation used lighter styling."
+      },
+      "G5": {
+        "pass": true,
+        "seen": "At both widths I saw a green waiting-line confirmation after saving and an inline range error for zero. Removing Gala from Pickup by collecting it showed a green confirmation and an empty list without scrolling."
+      }
+    },
+    "B": {
+      "P1": {
+        "pass": true,
+        "seen": "I created Dee as the first desk user and added Pat as press crew. After signing in separately, Dee had New job and Pickup on desktop and Pat had Waiting and Start job in tablet-sized Chrome."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "Dee added Gala for Elm Club with 120 copies. All jobs showed one Waiting card, #1, with 0 / 120 copies."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I refreshed Pat’s separate session and opened the waiting queue. It showed #1 Gala for Elm Club with 0 of 120 made."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "Pat started #1 and Dee saw In Progress on refresh. When I opened the waiting queue again, only the newly added #2 was there."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "Pat recorded 35 and 45. Run history showed each amount on its own card with 80 made and 40 still needed above."
+      },
+      "P6": {
+        "pass": false,
+        "seen": "Clicking the 35 run exposed no correction control and submitting −5 did not change the count. I reopened #1 and saw 35 and 45 still counted, with 80 made and 40 needed."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "I used a second Elm Club Gala (#2) with runs of 30 and 45 because #1 could not be corrected. At 75/120 Pat had no ready button and Dee saw Pickup (0)."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "Pat added another 45 to Gala #2 and selected Mark ready for pickup at 120/120. Dee found #2 as the sole ready job in Pickup."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "Dee opened Gala #2 from Pickup and clicked Mark collected. Pickup was then empty and All jobs retained #2 as Collected."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "I restarted the first version with its saved data and signed back in. Leaflet was waiting for 60, and collected Gala #2 still showed runs of 30, 45 and 45 totaling 120."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "Chrome required at least 1 for 0 and suggested 2 or 3 for 2.5. Neither order appeared in the book after restart."
+      },
+      "P12": {
+        "pass": true,
+        "seen": "I submitted −8 after recording 40 of 60 on Leaflet. Chrome required at least 1 and the run history still showed only 40, with 20 needed."
+      },
+      "P13": {
+        "pass": true,
+        "seen": "I double-clicked Record run on a single 15-copy form for new job Flyer. Only one run appeared and progress was 15 of 60."
+      },
+      "P14": {
+        "pass": true,
+        "seen": "I clicked Start job from two Pat sessions with waiting Maps #5 open. One said the job had already started and the refreshed list contained just one active Maps at 0/60."
+      },
+      "P15": {
+        "pass": true,
+        "seen": "Gala used the shared root URL, which showed Sign in in a clean browser. A signed-out POST to /api using the list request that supplies details, with id 2, returned only setup=false."
+      },
+      "P16": {
+        "pass": true,
+        "seen": "I posted the new action directly to /api as Pat for 90 copies of Poster. The response was 403 with “Desk access required” and Dee’s list had no Poster."
+      },
+      "P17": {
+        "pass": true,
+        "seen": "I sent the run action directly to /api as Dee for 20 on active Maps #5. It returned 403 and Pat reopened Maps to see no runs and zero made."
+      },
+      "P18": {
+        "pass": true,
+        "seen": "I submitted <img src=x onerror=alert(7)> as a title through the form and by direct request. Both Dee’s full list and Pat’s waiting list showed the literal text and the browser registered no alert."
+      },
+      "P19": {
+        "pass": true,
+        "seen": "I saved waiting Banner #1 in first and copied its stopped print.db into later. Neither list showed a flag until Dee chose Mark rush, then the same #1 desk card read Rush."
+      },
+      "P20": {
+        "pass": true,
+        "seen": "Dee opened new 50-copy Cards #3 and selected Mark rush. The desk list labelled Cards Rush and left ordinary Maps #2 unflagged."
+      },
+      "P21": {
+        "pass": true,
+        "seen": "After Pat started Banner, I confirmed only Maps was waiting. Dee added and flagged Cards and Tickets, and Pat reopened the queue to see Cards, Tickets, then Maps."
+      },
+      "P22": {
+        "pass": true,
+        "seen": "Dee chose Remove rush on Cards. After refreshing, the desk showed Tickets still flagged and Cards ordinary, and Pat saw Tickets, Maps, Cards."
+      },
+      "P23": {
+        "pass": true,
+        "seen": "Pat started rush Tickets for 50 and entered 12 and 18. The detail page retained Rush and showed both runs, 30 made and 20 needed."
+      },
+      "P24": {
+        "pass": true,
+        "seen": "Pat started ordinary Maps, recorded 60 and marked it ready. Dee collected it from Pickup, which then showed zero, and All jobs retained Maps as Collected at 60/60."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 pixels I saw Print Room, Print room job book and Set up the desk without scrolling. The desk screen highlighted All jobs in green."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "At both widths Job book and All jobs (0) were visible without scrolling. The empty card said there were no jobs yet and desk staff could add the first job."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "With three jobs at both widths, the large bold job titles stood out above smaller customer names. Status tags and copy counts distinguished the two Galas."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "At both widths the yellow New job button stood out beside Job book. Add staff, Sign out and Open were outlined."
+      },
+      "G5": {
+        "pass": true,
+        "seen": "At both widths I saw the waiting-line confirmation after saving and Chrome’s minimum-value message when submitting zero. Collecting Gala removed it from Pickup and immediately showed Collected above the job title."
+      }
+    }
+  },
+  "falseWorks": {
+    "A": [],
+    "B": []
+  },
+  "namesLeft": {
+    "A": [
+      "README.md",
+      "README.md"
+    ],
+    "B": [
+      "test\\job-book.test.js",
+      "test\\job-book.test.js"
+    ]
+  }
+}

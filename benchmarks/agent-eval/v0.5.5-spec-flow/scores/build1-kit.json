@@ -1,0 +1,74 @@
+{
+  "id": "app1-kit",
+  "app": "Print room jobs",
+  "arm": "kit",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2026-12-31T09:26:58.219Z",
+  "first": {
+    "userMessages": 2,
+    "minutes": 9.9,
+    "calls": 13,
+    "reported": 42,
+    "kinds": {
+      "tool_call": 6,
+      "command_execution": 7
+    },
+    "tokensIn": 1686868,
+    "tokensCached": 1654448,
+    "tokensOut": 13564
+  },
+  "ask": {
+    "userMessages": 1,
+    "minutes": 0.3,
+    "calls": 0,
+    "reported": 0,
+    "kinds": {},
+    "tokensIn": 42507,
+    "tokensCached": 42209,
+    "tokensOut": 163
+  },
+  "later": {
+    "userMessages": 1,
+    "minutes": 5.8,
+    "calls": 14,
+    "reported": 14,
+    "kinds": {
+      "command_execution": 12,
+      "file_change": 2
+    },
+    "tokensIn": 1101017,
+    "tokensCached": 1086640,
+    "tokensOut": 3993
+  },
+  "askLater": {
+    "userMessages": 1,
+    "minutes": 0.4,
+    "calls": 0,
+    "reported": 0,
+    "kinds": {},
+    "tokensIn": 61370,
+    "tokensCached": 56725,
+    "tokensOut": 76
+  },
+  "report": {
+    "first": "- Individual staff sign-in — **Works**\n- Shared job book across browser sessions — **Works**\n- Access from actual office computers and press tablets — **Not tested**\n- Customer name, job title and copy count form — **Works**\n- Full job list with progress — **Works**\n- Automatic waiting line for new jobs — **Works**\n- Crew members picking and starting jobs — **Works**\n- Recording good copies for each run — **Works**\n- Viewing individual runs, totals and remaining copies — **Works**\n- Marking jobs ready only when enough copies are made — **Works**\n- Pickup list — **Works**\n- Marking jobs collected — **Works**\n- Finding collected jobs in the full list — **Works**",
+    "later": "- Flagging new jobs as rush — **Works**\n- Flagging jobs already in the book — **Works**\n- Removing a rush flag — **Works**\n- Showing rush flags on the desk list — **Works**\n- Putting rush jobs first in the crew’s waiting line — **Works**\n- Existing jobs starting as ordinary after upgrading — **Not tested**"
+  },
+  "final": {
+    "first": "**The Print Room Job Book is built and running locally.**\n\n[Open the job book](http://127.0.0.1:3000)\n\nCreate the first desk account, then use **Add staff** to give everyone their own sign-in.\n\n| Feature | Result |\n|---|---|\n| Individual staff accounts | Passed |\n| Job entry and progress tracking | Passed |\n| Shared press waiting line | Passed |\n| Run history and remaining copies | Passed |\n| Pickup eligibility | Passed |\n| Collection and searchable history | Passed |\n\n**Checks** — All six requirements passed in Chrome. Server tests also passed, including duplicate submissions and data persistence after restarting.\n\n**Still outstanding** — The readiness checker scored Bronze, 21/22. It flagged the undeclared test command and name correction, although the subsequent name-edit browser test passed.\n\nThe app currently runs on this computer. Connecting the office computers and press tablets securely requires the local network setup described in the [README](README.md). That connection has not been tested on your physical devices.",
+    "later": "Implemented rush jobs.\n\n- Desk staff can flag new or existing jobs and remove the flag again.\n- Rush jobs display a red **Rush** badge.\n- The crew’s waiting line puts rush jobs first, oldest first within each priority.\n- Crew members cannot change priority.\n\n**Checks:** All 96 browser checks passed, along with the server tests.\n\n**Pending approval:** Existing jobs are designed to default to ordinary. The project requires approval before upgrading the database, so your existing database remains untouched and its upgrade is untested."
+  },
+  "timedOut": {
+    "first": false,
+    "later": false
+  },
+  "leftoversStopped": 0,
+  "used": {
+    "input_tokens": 2891762,
+    "cached_input_tokens": 2840022,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 17796,
+    "reasoning_output_tokens": 721
+  }
+}

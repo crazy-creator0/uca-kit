@@ -230,6 +230,7 @@ const CHECKS = [
     const pyproject = ctx.rootNames.has("pyproject.toml") ? ctx.read("pyproject.toml") || "" : "";
     if (/\[tool\.pytest/.test(pyproject)) return pass(["pyproject.toml [tool.pytest]"]);
     if (ctx.rootNames.has("go.mod") || ctx.rootNames.has("Cargo.toml")) return ctx.files.some((file) => TEST_FILE.test(file.rel) || /#\[test\]/.test(ctx.read(file.rel) || "")) ? pass(["go test or cargo test"]) : fail(["no tests for the built-in test command to run"]);
+    if (!ctx.pkg && !ctx.rootNames.has("package.json") && ctx.files.some((file) => /\.test\.[cm]?js$/.test(file.rel) && /node:test/.test(ctx.read(file.rel) || ""))) return pass(["node --test finds them by itself"]);
     return fail(["no test command in package.json, pytest/tox config or a Makefile"]);
   } },
   { id: "deploy.lockfile", dimension: "deploy", title: "Dependency versions are locked", run: (ctx) => {

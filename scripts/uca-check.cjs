@@ -58,7 +58,7 @@ function usage() {
   --page       the page to check, http://localhost:PORT/path or an HTML file (left out: index.html is
                found by itself; an app that needs starting is reported as page NOT RUN)
   --steps      the user's steps for the page check (see uca-page-check.cjs --help)
-  --test       the test command (default: npm test when package.json declares one)
+  --test       the test command (default: npm test when package.json declares one; node --test without a package.json)
   --ui         UI files or folder for the design check (no path: the app's folder)
   --readiness  also run readiness (once at the finish, not every round)
   --finish     the whole finish in this round: attacks a copy of the app (uca-attack.cjs), writes .gitignore, .env.example, PROJECT.md and
@@ -233,7 +233,11 @@ function defaultTest(dir) {
     const test = pkg.scripts && pkg.scripts.test;
     if (test && !/no test specified/.test(test)) return "npm test";
   } catch {
-    // No package.json: no default test command.
+    // No package.json.
+    if (fs.existsSync(path.join(dir, "package.json"))) return null;
+    // Node finds its own tests, so such a project needs no file only to name them.
+    const inside = (name) => { try { return fs.readdirSync(path.join(dir, name)).map((file) => path.join(dir, name, file)); } catch { return []; } };
+    if ([".", "test", "tests"].flatMap(inside).some((file) => /\.test\.[cm]?js$/.test(file) && /node:test/.test(fs.readFileSync(file, "utf8")))) return "node --test";
   }
   return null;
 }
@@ -399,6 +403,14 @@ function wantedNow(root) {
   const finish = chain && loadFinish();
   return finish ? [...finish.requirements(fs.readFileSync(path.join(chain, ".uca", "chain", "plan.md"), "utf8")).keys()].join(" ") : "";
 }
+// Every R the plan names anywhere, and each that was changed: a later wish is often added at the end of the plan, outside
+// its list ("Part 2, R10 (changed)"). On 1 January 2027 such a wish got one round, because the first version had used two.
+function planMarks(root) {
+  const chain = chainRoot(root);
+  if (!chain) return "";
+  const text = fs.readFileSync(path.join(chain, ".uca", "chain", "plan.md"), "utf8");
+  return [...new Set([...(text.match(/\bR\d+\b/g) || []), ...[...text.matchAll(/\b(R\d+)\b[^\n]{0,12}\(changed\b/gi)].map((match) => `${match[1]}*`)])].sort().join(" ");
+}
 function readState(root) {
   let state = {};
   try {
@@ -406,7 +418,7 @@ function readState(root) {
   } catch {
     // No round yet.
   }
-  const wanted = wantedNow(root);
+  const wanted = planMarks(root);
   const before = new Set((state._wanted || "").split(" "));
   if (state._wanted && wanted.split(" ").some((id) => !before.has(id))) state = {};
   return { ...state, ...(wanted ? { _wanted: wanted } : {}) };
@@ -429,8 +441,15 @@ function recordRound(root, results, today = new Date().toISOString().slice(0, 10
     // failed round (23 Dec: 32 failures down to 3 stopped a build with the fix for the 3 already known). The cap on
     // rounds in a row still ends it.
     const progress = entry.failures > 0 && result.failures > 0 && result.failures < entry.failures;
-    if (!progress) entry.failedRounds += 1;
-    entry.failures = result.failures;
+    // Many more than last time: the last edit broke what worked. That is another failure than the first one, and ending
+    // here would hand over the worse app (1 January 2027: 1 failed step became 35, and "add" opened an empty window). Once.
+    const worse = entry.failures > 0 && result.failures > entry.failures + 2 && !entry.worse;
+    if (worse) {
+      entry.worse = true;
+      result.worse = entry.failures;
+    }
+    if (!progress && !worse) entry.failedRounds += 1;
+    if (!worse) entry.failures = result.failures;
     if (entry.failedRounds >= 2 && !entry.written) {
       appendWeakSpot(root, `- ${today} ${result.name}: failed in two check rounds: ${result.detail}`);
       entry.written = true;
@@ -791,6 +810,8 @@ function render(results, stopped, failedRounds = 0) {
   if (!failed.length) lines.push("All checks that apply passed.");
   else {
     const again = failed.filter((result) => !stopped.includes(result.name));
+    const worse = failed.find((result) => result.worse);
+    if (worse) lines.push(`WORSE THAN THE ROUND BEFORE: ${worse.worse} failed then, ${worse.failures} now. Your last edit broke what worked. Take that edit back first, then mend the ${worse.worse} in another way. Never end with this version.`);
     if (failedRounds >= ROUND_CAP) lines.push(CAP_TEXT);
     else if (again.length) lines.push(`Next: fix every FAIL above (${again.map((result) => result.name).join(", ")}), then run this command once more.`);
     if (stopped.length && failedRounds < ROUND_CAP) lines.push(`Stop: ${stopped.join(", ")} failed in two rounds and is in .uca/private/next.md. Do not fix it a third time or re-check it with a script of your own: move on and report it under Still unknown.`);

@@ -46,9 +46,10 @@ Add it to the command, for example `--tier lite`.
 
 - **Not a guarantee.** A model can ignore instructions. The scripts are checks you can run yourself.
 - **With a small model it costs more.** 27 small apps with Claude Haiku, scored blind: beside the plain assistant the kit took about five times the tool calls (32 against 7), failed fewer security points (1 against 5), and was **not better at what the app must do**. Beside a common spec-first flow it took far fewer calls (32 against 235) for about the same apps: [results](benchmarks/agent-eval/v0.5.3-benchmark/RESULTS.md), [an earlier run](benchmarks/agent-eval/v0.4-benchmark/RESULTS.md). Later runs are in the [guide](docs/GUIDE.md#what-to-know-first).
-- **On a stronger model it is about level.** 6 small apps per side with GPT-6.3 Astra (kit 0.5.4 before its last fixes): 1 of 66 points failed against 2, 11 calls against 11.5, security points 0 against 2. Too few to call a win: [results](benchmarks/agent-eval/v0.5.4-astra/RESULTS.md).
+- **Medium apps: about the same apps for about a tenth of the calls.** 4 apps per side with GPT-6.3 Astra against a common spec-first flow: 4 of 96 points failed against 6 (the lead we had asked for was missed), 21 calls against 202.5. Few apps, run by us: [results](benchmarks/agent-eval/v0.5.5-spec-flow/RESULTS.md).
+- **Small apps on a stronger model: about level with the plain assistant.** 6 small apps per side with GPT-6.3 Astra (kit 0.5.4 before its last fixes): 1 of 66 points failed against 2, 11 calls against 11.5, security points 0 against 2. Too few to call a win: [results](benchmarks/agent-eval/v0.5.4-astra/RESULTS.md).
 - **Not tested on every tool.** See [which ones](docs/TOOL-COMPATIBILITY.md).
-- **It keeps your files.** To see first what it would write: `npx --yes github:crazy-creator0/uca-kit init . --dry-run`. For a fixed version: `npx --yes github:crazy-creator0/uca-kit#v0.5.4 init . --platform generic`.
+- **It keeps your files.** To see first what it would write: `npx --yes github:crazy-creator0/uca-kit init . --dry-run`. For a fixed version: `npx --yes github:crazy-creator0/uca-kit#v0.5.5 init . --platform generic`.
 - Git is recommended, but it is not required to keep working locally.
 
 ## More

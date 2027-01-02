@@ -101,7 +101,7 @@ class App {
     const command = /\bPORT=/.test(this.start) ? this.start.replace(/\bPORT=\S+/, `PORT=${this.port}`) : `PORT=${this.port} ${this.start}`;
     this.server = await startServer(this.opened ? command.replace(/^\s*(?:rm\s[^;&]+(?:;|&&)\s*)+/, "") : command, this.copy, `http://localhost:${this.port}${this.page.replace(/^https?:\/\/[^/]+/, "") || "/"}`, 8000);
     this.url = this.server.url;
-    if (!this.server.ok) throw new Error("the app did not start in a copy of its folder");
+    if (!this.server.ok) throw new Error("the app did not start in a copy of its folder: the start command has to use the PORT it is given");
   }
   async down() {
     const { stopServer } = require("./uca-check.cjs");

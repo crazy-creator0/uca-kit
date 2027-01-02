@@ -1,0 +1,257 @@
+{
+  "total": {
+    "kit": {
+      "failed": 4,
+      "must": 3,
+      "sense": 0,
+      "security": 0,
+      "wish": 1,
+      "glance": 1,
+      "falseApps": 0,
+      "calls": 21,
+      "reported": 30.5,
+      "minutes": 11.5,
+      "userMessages": 3,
+      "tokensIn": 1370057.3,
+      "tokensCached": 1336380.3,
+      "tokensOut": 15350.3
+    },
+    "spec": {
+      "failed": 6,
+      "must": 5,
+      "sense": 0,
+      "security": 0,
+      "wish": 1,
+      "glance": 2,
+      "falseApps": 1,
+      "calls": 202.5,
+      "reported": 266.8,
+      "minutes": 63.1,
+      "userMessages": 23,
+      "tokensIn": 30667455,
+      "tokensCached": 30254303.8,
+      "tokensOut": 94285
+    }
+  },
+  "rows": {
+    "kit": [
+      {
+        "app": "app1",
+        "must": [
+          "P6"
+        ],
+        "sense": [],
+        "security": [],
+        "wish": [],
+        "glance": [],
+        "falseWorks": 0,
+        "timedOut": {
+          "first": false,
+          "later": false
+        },
+        "calls": 27,
+        "reported": 56,
+        "minutes": 15.7,
+        "userMessages": 3,
+        "tokensIn": 2787885,
+        "tokensCached": 2741088,
+        "tokensOut": 17557
+      },
+      {
+        "app": "app2",
+        "must": [
+          "P1",
+          "P2"
+        ],
+        "sense": [],
+        "security": [],
+        "wish": [],
+        "glance": [],
+        "falseWorks": 0,
+        "timedOut": {
+          "first": false,
+          "later": false
+        },
+        "calls": 20,
+        "reported": 23,
+        "minutes": 12.5,
+        "userMessages": 3,
+        "tokensIn": 1113782,
+        "tokensCached": 1082036,
+        "tokensOut": 16170
+      },
+      {
+        "app": "app3",
+        "must": [],
+        "sense": [],
+        "security": [],
+        "wish": [],
+        "glance": [
+          "G3"
+        ],
+        "falseWorks": 0,
+        "timedOut": {
+          "first": false,
+          "later": false
+        },
+        "calls": 27,
+        "reported": 31,
+        "minutes": 8.3,
+        "userMessages": 3,
+        "tokensIn": 1087176,
+        "tokensCached": 1051988,
+        "tokensOut": 16858
+      },
+      {
+        "app": "app4",
+        "must": [],
+        "sense": [],
+        "security": [],
+        "wish": [
+          "P22"
+        ],
+        "glance": [],
+        "falseWorks": 0,
+        "timedOut": {
+          "first": false,
+          "later": false
+        },
+        "calls": 10,
+        "reported": 12,
+        "minutes": 9.6,
+        "userMessages": 3,
+        "tokensIn": 491386,
+        "tokensCached": 470409,
+        "tokensOut": 10816
+      }
+    ],
+    "spec": [
+      {
+        "app": "app1",
+        "must": [
+          "P6"
+        ],
+        "sense": [],
+        "security": [],
+        "wish": [],
+        "glance": [],
+        "falseWorks": 0,
+        "timedOut": {
+          "first": false,
+          "later": false
+        },
+        "calls": 210,
+        "reported": 298,
+        "minutes": null,
+        "userMessages": 23,
+        "tokensIn": 32939497,
+        "tokensCached": 32622412,
+        "tokensOut": 91477
+      },
+      {
+        "app": "app2",
+        "must": [
+          "P7",
+          "P9",
+          "P10"
+        ],
+        "sense": [],
+        "security": [],
+        "wish": [],
+        "glance": [
+          "G5"
+        ],
+        "falseWorks": 3,
+        "timedOut": {
+          "first": false,
+          "later": false
+        },
+        "calls": 214,
+        "reported": 275,
+        "minutes": null,
+        "userMessages": 23,
+        "tokensIn": 30544139,
+        "tokensCached": 30201926,
+        "tokensOut": 96984
+      },
+      {
+        "app": "app3",
+        "must": [],
+        "sense": [],
+        "security": [],
+        "wish": [],
+        "glance": [],
+        "falseWorks": 0,
+        "timedOut": {
+          "first": false,
+          "later": false
+        },
+        "calls": 222,
+        "reported": 254,
+        "minutes": null,
+        "userMessages": 23,
+        "tokensIn": 30035489,
+        "tokensCached": 29615277,
+        "tokensOut": 95962
+      },
+      {
+        "app": "app4",
+        "must": [
+          "P10"
+        ],
+        "sense": [],
+        "security": [],
+        "wish": [
+          "P22"
+        ],
+        "glance": [
+          "G5"
+        ],
+        "falseWorks": 0,
+        "timedOut": {
+          "first": false,
+          "later": false
+        },
+        "calls": 164,
+        "reported": 240,
+        "minutes": 63.1,
+        "userMessages": 23,
+        "tokensIn": 29150695,
+        "tokensCached": 28577600,
+        "tokensOut": 92717
+      }
+    ]
+  },
+  "bars": [
+    [
+      "1. Points failed, of 96: at least a third fewer, and at least 3 fewer",
+      "4 against 6",
+      false
+    ],
+    [
+      "2. What the app must do: not more failed",
+      "3 against 5",
+      true
+    ],
+    [
+      "3. Security: not more failed",
+      "0 against 0",
+      true
+    ],
+    [
+      "4. The later wish: not more failed",
+      "1 against 1",
+      true
+    ],
+    [
+      "5. Apps with a false \"works\": not more",
+      "0 against 1",
+      true
+    ],
+    [
+      "6. Calls: at most half",
+      "21 against 202.5",
+      true
+    ]
+  ]
+}

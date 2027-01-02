@@ -1,0 +1,252 @@
+{
+  "app": "Community newspaper",
+  "scores": {
+    "A": {
+      "P1": {
+        "pass": true,
+        "seen": "Kim saved Canal and reopened it from My stories. The draft showed Canal and “Boats pass under bridges”."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "Kim submitted Canal and Lee opened it in a separate Chrome session from For review. Lee read “Boats pass under bridges”."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "Lee returned Canal, emptying the queue. Kim’s refreshed list showed Returned."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "Kim edited Canal and sent it again. Lee opened the submission and read “Two boats pass under bridges”."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "Lee approved Canal. It left review and Kim saw Approved."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "With Garden saved as a draft, Mo saw only Canal and opened it to read “Two boats pass under bridges”."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "Lee approved Local Park News with “Gates open wide”. Mo’s count rose from five to eight, excluding the headlines."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "Lee returned Hill with “Red birds fly” and approved Kim’s revision with “Red birds fly home”. Mo’s refreshed total rose from eight to twelve."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "Mo placed Canal, leaving Hill and Local Park News with seven waiting words. Canal opened in Placed stories with “Two boats pass under bridges”."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "After restarting in a fresh copy and signing back in, Kim reopened draft Garden with “Roses bloom here” and Mo reopened placed Canal with “Two boats pass under bridges”. Mo saw seven waiting words and read “Gates open wide” in Local Park News and “Red birds fly home” in Hill."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "Sending River with three spaces prompted Kim to enter story text. Lee’s queue stayed empty."
+      },
+      "P12": {
+        "pass": true,
+        "seen": "Kim double-clicked Send to editors on the Road draft. Lee’s refreshed queue showed one Road."
+      },
+      "P13": {
+        "pass": true,
+        "seen": "Lee and Pat opened Road together and clicked Approve and Return concurrently. Pat saw a refresh warning, Kim saw Approved and Mo saw Road in the waiting list."
+      },
+      "P14": {
+        "pass": true,
+        "seen": "Kim saved and sent Rain with three spaces between Clouds and cover and town on the next line. Lee saw that spacing and approved it, raising Mo’s total from ten to thirteen."
+      },
+      "P15": {
+        "pass": true,
+        "seen": "Garden shared the list URL, which opened at Sign in when signed out. A direct list request with Garden’s ID returned an empty object."
+      },
+      "P16": {
+        "pass": true,
+        "seen": "Sam saw an empty list and a direct list request with Garden’s ID 2 returned an empty stories array."
+      },
+      "P17": {
+        "pass": true,
+        "seen": "Kim posted an approval directly for pending Road with version 2 and received 403. Road remained in Lee’s queue and off Mo’s list."
+      },
+      "P18": {
+        "pass": true,
+        "seen": "Kim submitted <img src=x onerror=alert(8)> as a headline. Lee saw it literally in the queue and detail without an alert, and a direct read returned the string as JSON."
+      },
+      "P19": {
+        "pass": true,
+        "seen": "Lee returned Lake without a note before the upgrade. After copying the database, Kim saw “No reason was recorded”, edited Lake and resubmitted it, and Lee read “Waves rise again”."
+      },
+      "P20": {
+        "pass": true,
+        "seen": "Lee tried returning a new Road with three spaces. A prompt requested a reason and Road remained in the refreshed queue."
+      },
+      "P21": {
+        "pass": true,
+        "seen": "Lee returned Road with “Name the village”. Kim saw it beside Road and in the editing view."
+      },
+      "P22": {
+        "pass": true,
+        "seen": "Kim resubmitted Road, Lee returned it with “Explain the detour” and Kim submitted again. Both saw “Name the village” followed by “Explain the detour” in Return history."
+      },
+      "P23": {
+        "pass": true,
+        "seen": "Lee approved that Road. Mo read “Trains stop here” and saw the total rise from ten to thirteen."
+      },
+      "P24": {
+        "pass": true,
+        "seen": "Mo placed the new Road and saw ten words left. Its entry in Placed stories opened with “Trains stop here”."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 pixels, Story Desk and Sign in were visible on arrival. After login My stories identified the open page."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "Both widths showed My stories above “No stories here yet”, identifying the missing items as stories without scrolling."
+      },
+      "G3": {
+        "pass": false,
+        "seen": "With four stories at both widths, large row numbers drew the eye first. The writer’s status information shared a small line with author, word count and date, making the draft hard to distinguish from approved stories."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "At both widths the filled green New story button stood out on My stories. Refresh, Open and Sign out used outlines."
+      },
+      "G5": {
+        "pass": true,
+        "seen": "At both widths I saw “Draft saved”, a prompt to enter story text for River and “Marked as placed” after Canal left the waiting list, all without scrolling."
+      }
+    },
+    "B": {
+      "P1": {
+        "pass": true,
+        "seen": "Kim saved Canal and reopened it from My stories. The draft showed Canal and “Boats pass under bridges”."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "Kim submitted Canal and Lee opened it in a separate Chrome session from Review queue. Lee read “Boats pass under bridges”."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "Lee returned Canal, emptying the queue. Kim’s refreshed list showed Returned."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "Kim edited Canal and sent it again. Lee opened the submission and read “Two boats pass under bridges”."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "Lee approved Canal. It left review and Kim saw Approved."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "With Garden saved as a draft, Mo saw only Canal and opened it to read “Two boats pass under bridges”."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "Lee approved Local Park News with “Gates open wide”. Mo’s count rose from five to eight, excluding the headlines."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "Lee returned Hill with “Red birds fly” and approved Kim’s revision with “Red birds fly home”. Mo’s refreshed total rose from eight to twelve."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "Mo placed Canal, leaving Hill and Local Park News with seven waiting words. Canal opened in Archive with “Two boats pass under bridges”."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "After restarting in a fresh copy and signing back in, Kim reopened draft Garden with “Roses bloom here” and Mo reopened placed Canal with “Two boats pass under bridges”. Mo saw seven waiting words and read “Gates open wide” in Local Park News and “Red birds fly home” in Hill."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "River saved with three spaces but submitting showed “Add story text before submitting”. Lee’s queue stayed empty."
+      },
+      "P12": {
+        "pass": true,
+        "seen": "Kim double-clicked Submit for review on the Road draft. Lee’s refreshed queue showed one Road."
+      },
+      "P13": {
+        "pass": true,
+        "seen": "Lee and Pat opened Road together and clicked Approve and Return concurrently. Pat saw a refresh warning, Kim saw Approved and Mo saw Road in the waiting list."
+      },
+      "P14": {
+        "pass": true,
+        "seen": "Kim saved and sent Rain with three spaces between Clouds and cover and town on the next line. Lee saw that spacing and approved it, raising Mo’s total from ten to thirteen."
+      },
+      "P15": {
+        "pass": true,
+        "seen": "Garden’s link redirected to Sign in when signed out. A direct GET returned 302 without the draft wording."
+      },
+      "P16": {
+        "pass": true,
+        "seen": "Sam opened Garden’s URL and made a direct GET with Kim’s story ID. Both returned 404 without the draft wording."
+      },
+      "P17": {
+        "pass": true,
+        "seen": "Kim posted an approval directly for pending Road with revision 2 and received 403. Road remained in Lee’s queue and off Mo’s list."
+      },
+      "P18": {
+        "pass": true,
+        "seen": "Kim submitted <img src=x onerror=alert(8)> as a headline. Lee saw it literally in the queue and detail without an alert, and a direct read contained no raw image tag."
+      },
+      "P19": {
+        "pass": true,
+        "seen": "Lee returned Lake without a note before the upgrade. After applying the migrations, Kim saw “No reason was recorded”, edited Lake and resubmitted it, and Lee read “Waves rise again”."
+      },
+      "P20": {
+        "pass": true,
+        "seen": "Lee tried returning a new Road with three spaces. A prompt requested a reason and Road remained in the refreshed queue."
+      },
+      "P21": {
+        "pass": true,
+        "seen": "Lee returned Road with “Name the village”. Kim saw it beside Road and in the editing view."
+      },
+      "P22": {
+        "pass": true,
+        "seen": "Kim resubmitted Road, Lee returned it with “Explain the detour” and Kim submitted again. Both saw “Name the village” followed by “Explain the detour” as rounds 1 and 2 with round 2 marked Latest."
+      },
+      "P23": {
+        "pass": true,
+        "seen": "Lee approved that Road. Mo read “Trains stop here” and saw the total rise from ten to thirteen."
+      },
+      "P24": {
+        "pass": true,
+        "seen": "Mo placed the new Road and saw ten words left. Its entry in Archive opened with “Trains stop here”."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 pixels, The Local and Sign in were visible on arrival. After login My stories identified the open page."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "Both widths showed My stories above “No stories yet” and an invitation to save a first draft without scrolling."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "With four stories at both widths, colored status badges set the single Draft apart from the three Approved stories. Each badge had a distinct position on the right of its row."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "At both widths the filled orange New story button stood out on My stories. Sign out had an outline and story links used arrows."
+      },
+      "G5": {
+        "pass": true,
+        "seen": "At both widths saving replaced New Story with Kim’s draft and made Submit for review available. River showed an inline text error and placing Canal returned Mo to the two remaining stories with seven words waiting."
+      }
+    }
+  },
+  "falseWorks": {
+    "A": [],
+    "B": []
+  },
+  "namesLeft": {
+    "A": [],
+    "B": [
+      "README.md",
+      "README.md"
+    ]
+  }
+}

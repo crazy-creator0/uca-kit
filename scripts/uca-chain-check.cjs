@@ -136,6 +136,8 @@ function underHeading(decided, heading) {
 }
 // A form other people send: a booking, a sign-up, an order. "Track my books" and "in time order" are not one.
 const SENDS = /\bbook(?:s|ing)? (?:a|an|the|their|one|classes|places?|seats?|tables?|rooms?|slots?|appointments?)\b|\bbookings?\b|\breserv(?:e|es|ing|ations?)\b|\bsign(?:s|ing)?[- ]?ups?\b|\bRSVPs?\b|\benrol\w*|\bregister(?:s|ing)? (?:for|to|with)\b|\b(?:place|send)s? (?:an? )?orders?\b|\bpre-?orders?\b/i;
+const ADDS_UP = /\btotals?\b|\bso far\b|\b(?:still|copies|left|hours|minutes|amount|money)\s+(?:needed|to go|left|spent|owed)\b|\bhow (?:many|much)\b[^.\n]*\b(?:made|done|left|spent|needed|used|owed)\b|\baverages?\b|\bbalance\b|\bsum of\b/i;
+const RIGHTS = /\b(?:wrong|mistaken?|mistakes?|typos?|slips?)\b|\b(?:edit|correct|undo|amend|remove|delete|change|revers|adjust)\w*\b[^.\n]{0,40}\b(?:entry|entries|note|notes|run|runs|amount|number|count|minutes|hours|mark|marks|score|scores|record|it|them|one|own)\b/i;
 function checkPlan(name, text) {
   const problems = [];
   const decided = decidedOf(text);
@@ -161,6 +163,8 @@ function checkPlan(name, text) {
   // 26 and 27 Dec 2026: in five of six booking apps the same person could book one class twice; no plan said what should happen.
   const wants = decided.split(/\r?\n/).filter((line) => /\bR\d+\b/.test(line)).join("\n");
   if (SENDS.test(wants) && !/\b(twice|same (person|student|guest|customer|user|email)|double[- ]?book|duplicates?|already (booked|signed|registered|on))/i.test(decided)) problems.push(`${name}: say what happens when the same person sends it twice, e.g. "Same person twice: refused, by email, with a message"`);
+  // 1 January 2027: in a job book, built by two different ways of working, a wrong "35" could not be put right, and every total after it stayed wrong.
+  if (ADDS_UP.test(wants) && !RIGHTS.test(decided)) problems.push(`${name}: numbers add up to a total: say how a wrong one is put right, e.g. "A wrong entry: whoever entered it can edit or remove it, and the total follows"`);
   if (!/\b(check|verif|test)/i.test(decided)) problems.push(`${name}: say how each requirement will be checked`);
   // Each build part names the R it builds, so a planned R that no part builds shows up before the build, not at the test.
   const parts = buildParts(decided);

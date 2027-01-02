@@ -391,6 +391,9 @@ class DevtoolsPage {
     loaded.catch(() => {});
     const result = await this.send("Page.navigate", { url });
     if (result.errorText) throw new Error(`${result.errorText} at ${url}`);
+    // "open /#3" on a page that is open already only moves within it: no load follows, and waiting for one looked like an
+    // app that hangs. A build then mended what was not broken, and broke it (1 January 2027).
+    if (!result.loaderId) return this.settle();
     await loaded;
   }
 

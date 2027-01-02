@@ -2,14 +2,21 @@
 
 All notable changes are listed here. The project is early-stage, and each entry states what was measured, on which models, and what was not.
 
-## Unreleased
+## 0.5.5 (2027-01-02)
 
-`uca-twist` sees what it missed in the 0.5.4 round, and says what it did not try.
+The checks no longer break a sound app. Four medium apps against a common spec-first flow: about the same apps for about a tenth of the calls, and one of six bars missed.
 
-- **The two misses:** a double click in a form with only a choice list, and "New week" (or month, day, page) that empties the list. A "Next week" that only turns a page is no finding.
-- **New:** an Edit, Change, Rename, Correct, Delete or Remove button that does nothing at all; and after a save that failed and said so, the same button pressed again: the entry must be there once, not twice, and what was typed not gone.
-- **Not tried** is printed in the result line, such as "not tried: a double click", so that a PASS does not look larger than it is.
-- **Evidence:** the 20 app pairs of both 0.5.4 rounds: all 20 planted faults, no false alarm. They were known while this was written, so that proves nothing for other apps.
+Release contract
+- **Claim:** (1) The page check opens an address that only moves within the open page (`/#1`); without Playwright it waited for a load that never comes and called a sound app broken. (2) When a repair makes many more steps fail than before, the round says so and asks for that edit back, once, instead of ending the build in that state. (3) A later wish starts the count of failed rounds again, also when the plan marks it as changed or adds it at its end. (4) Node's own tests run without a `package.json`. (5) The plan says how a wrong number is put right when numbers add up to a total. (6) The looks no longer draw the squared paper that the design check calls a trained look, and the row numbers of one arrangement are quiet. (7) `uca-twist` sees what it missed in 0.5.4: a double click in a form with only a choice list, and "New week" (or month, day, page) that empties the list; also an Edit or Delete button that does nothing, and saving again after a save that failed. It prints what it did not try.
+- **Boundaries:** universal: node only, no host feature. No new command, no new stop.
+- **Evidence, 31 Dec 2026 to 2 Jan 2027:** GPT-6.3 Astra, 4 medium apps per side, each with a later wish, scored blind, bars fixed before. Points failed 4 of 96 against 6 (**bar missed**, 3 fewer were wanted), security 0 and 0, apps with a false "works" 0 against 1, calls per app 21 against 202.5. `benchmarks/agent-eval/v0.5.5-spec-flow/RESULTS.md`. That was the kit with (7) and without (1) to (6).
+- **Limits:** (1) to (6) come from the losses of that round and have tests, but no app has been built with them. Four apps per side are few, and the run was ours. (7) finds all 20 planted faults of the two 0.5.4 rounds without a false alarm, but they were known while it was written. Known and open: a promise to keep data through a change does not yet lead to the question who can still see it.
+- **Cost:** always-on text unchanged; the larger path +22 tokens (the plan line).
+- **Rollback:** install `#v0.5.4`. In this repository, revert the commits of this change.
+
+uca-audit and checks
+- What ran, on this commit: `node tests/verify.cjs` (exit code checked), `node scripts/uca-pack.cjs --check`, the cost ratchet, `npm pack --dry-run` (149 files, version 0.5.5), and uca-audit: `node scripts/uca.cjs audit .` (Gold, 25 of 26, with 1 item for a person: pages without a link to another page, all of them test material or samples).
+- Not covered: a full hand review of every script, and the full test suite on Windows, where a few tests are known to fail (`docs/STATUS-AND-ROADMAP.md`).
 
 ## 0.5.4 (2026-12-31)
 

@@ -184,3 +184,9 @@ test("trained-look rules stay quiet on single uses and on the product's own word
   const ids = ruleIds("<h2>01 / Menu</h2><p>Ship it Tuesday. Our kitchen holds up to forty.</p><style>.a{background:linear-gradient(90deg,#fff,#000)}</style>");
   for (const id of ["numbered-section-labels", "grid-paper-background", "status-panel", "stock-lines"]) assert.equal(ids.has(id), false, id);
 });
+
+// 1 January 2027: the look file drew squared paper, the design check called it a trained look, and a build lost a round.
+test("no look the kit writes itself is flagged by the design check", () => {
+  const { MAKES, LAYOUTS } = require("../scripts/uca-look.cjs");
+  for (const part of [...MAKES, ...Object.values(LAYOUTS)]) assert.deepEqual([...ruleIds(`<style>${part.css || ""}</style>`)].filter((id) => id !== "no-design-tokens"), [], part.id || part.idea);
+});

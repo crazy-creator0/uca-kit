@@ -54,6 +54,12 @@ test("each missing basic is reported", () => {
   }
 });
 
+test("Node's own test files without a package.json need no declared command", () => {
+  const files = { "server.js": "console.log(1);\n", "test/a.test.js": 'require("node:test")("a", () => {});\n' };
+  assert.equal(status(evaluate(project(files)), "tests.command-declared"), "pass");
+  assert.equal(status(evaluate(project({ ...files, "package.json": "{}" })), "tests.command-declared"), "fail");
+});
+
 test("a hard-coded secret fails, and the value is never printed", () => {
   const secret = "sk-abcdefghijklmnopqrstuvwxyz123456";
   const dir = project({ ...GOOD, "src/leak.js": `const key = "${secret}";\n` });
