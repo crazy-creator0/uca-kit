@@ -132,23 +132,25 @@ When one model keeps failing, a script decides when to pass the task to the next
 Run your check through the guard instead of running it directly:
 
 ```bash
-node scripts/uca-guard.cjs run --goal "make the login test pass" -- npm test
+node scripts/uca-guard.cjs run --task fix --goal "make the login test pass" -- npm test
 ```
 
-The guard hands off when it sees the same error twice, a check that is worse than the previous run, 3 or more files changed since the last passing check, empty or garbled output, or a timeout. It then, in this order: saves the files you changed under `.uca/backup/<time>/`, puts the project back to the last passing state, writes `HANDOFF.md`, and prints `Switch to model N: <name> (tier: <tier>)`. It does not switch models: you or your host do that, and the next model must re-run the checks before trusting `HANDOFF.md`. When the last model on the list fails, it prints `STOP` and exits 4; it never returns to an earlier model, and later runs refuse until a person runs `reset`.
+The guard hands off when it sees the same error twice, a check that is worse than the previous run, too many files changed since the last passing check (see below), empty or garbled output, or a timeout. It then, in this order: saves the files you changed under `.uca/backup/<time>/`, puts the project back to the last passing state, writes `HANDOFF.md`, and prints `Switch to model N: <name> (tier: <tier>)`. It does not switch models: you or your host do that, and the next model must re-run the checks before trusting `HANDOFF.md`. When the last model on the list fails, it prints `STOP` and exits 4; it never returns to an earlier model, and later runs refuse until a person runs `reset`.
+
+**How much may change** depends on the work, said with `--task`, and counts only while the check fails: `fix` 3 files (also without `--task`), `feature` 8, `refactor` 15. With `feature` and `refactor` the first failure after a pass does not put the work back either, because such work is red for a while on its way. Set your own numbers with `"maxFiles": { "fix": 2, "refactor": 25 }` (or one number for everything) in `.uca/config.json`. Lock files, snapshots and source maps are not counted, and a moved file counts once. After a failed check the limit can only get tighter until a check passes, so a model cannot rename a bug fix that went wrong to a refactor.
 
 Exit codes: 0 passed, 1 failed with no trigger yet, 2 usage or config error, 3 handoff written, 4 STOP. `status` shows the current model; `reset` clears the guard's state (not your config or backups).
 
 What to know before relying on it:
 - `HANDOFF.md` is built only from tool output (commands, exit codes, redacted output) and the goal in your words. No model writes any conclusion in it. Redaction is best effort: it masks common key shapes, `Authorization` headers, `password=`-style assignments and `.env`-style `NAME=value` lines, but read the file before you share it.
-- The guard keeps its own copy of the project at the last passing check under `.uca/passing/`, so it works without Git and never runs Git. It skips `node_modules`, `.git`, build folders and files over 1 MB, and refuses to track a project over 5,000 files (it says so and does not restore).
-- A pass followed by any failure counts as "worse", so the first regression after a pass triggers a handoff. This follows the tier plan; it is strict.
+- The guard keeps its own copy of the project at the last passing check under `.uca/passing/`, so it works without Git. It skips `node_modules`, `.git`, build folders and files over 1 MB, and refuses to track a project over 5,000 files (it says so and does not restore).
+- With `fix`, or without `--task`, a pass followed by any failure counts as "worse", so the first regression after a pass triggers a handoff. It is strict on purpose.
 - If a `.gitignore` already exists, the guard appends `HANDOFF.md`, `.uca/state.json`, `.uca/guard.lock`, `.uca/backup/` and `.uca/passing/`. It never creates one, and `.uca/manifest.json` and `.uca/config.json` stay committable.
 - Files that usually hold secrets (`.env*`, `*.pem`, `*.key`, `id_rsa*`, `.npmrc`, `credentials*`, `secrets*` and similar) are never tracked, copied into `.uca/passing/` or backups, or restored.
 - If `checks` is listed in the config, `run -- <command>` accepts only a listed check, so a trivial command cannot be recorded as a pass. Run without a command to run all listed checks.
 - A check that exits 0 but prints a failure count above zero is treated as failed.
-- Changing `models` or `checks` after the guard started is refused until you run `reset`, so a model cannot quietly reorder your list. A lock file stops two runs from overwriting each other's state. Restores never write through a symlinked folder, and output over 200,000 characters is cut before it is redacted or stored.
-- `allowGit` is accepted for compatibility with the tier plan but is not used: the guard never runs Git.
+- Changing `models`, `checks` or `maxFiles` after the guard started is refused until you run `reset`, so a model cannot quietly reorder your list. A lock file stops two runs from overwriting each other's state. Restores never write through a symlinked folder, and output over 200,000 characters is cut before it is redacted or stored.
+- `"allowGit": true` lets the guard ask Git one thing, which files it ignores (`git check-ignore`). Those are then not counted, copied or put back, so a local database or a build folder stays as it is. Without it the guard never runs Git.
 - **This is a safeguard against honest mistakes, not a security boundary.** A model that deletes `.uca/`, edits `.uca/state.json` or runs `reset` can get around it, and a check that lies (for example `npm test || true`) can fake a pass. The core rules tell models not to, but you should still read `HANDOFF.md` and the diff yourself.
 - Windows paths and quoting are handled in code but the guard's own tests run only on Linux CI. A timed-out check is killed, but programs it started through a shell may keep running.
 - Tested with scripted checks only. Not yet run with real models; see `EVALUATION.md` and `benchmarks/handoff-test.md`.
@@ -161,9 +163,18 @@ node scripts/uca-senior-check.cjs [project folder] [--json] [--list] [--min 70]
 
 A read-only checklist of what a carefully built project usually has: a README that says how to run it, tests and a test command, `.env` kept out of Git with an `.env.example`, no secret written into the source, a lockfile, a declared runtime, and basic accessibility on HTML pages. Risky patterns (`eval`, `innerHTML`, TLS checks turned off) are listed as hints with file and line, not scored. It never runs your code, never writes, never reads `.env` or key files, and never prints a secret value. A high score does not prove senior-grade quality; a low one is a to-do list. Standard and full tiers install it.
 
+## History: what each piece of work changed
+
+```
+node scripts/uca-history.cjs orders.js          what was added, changed and removed there, newest first
+node scripts/uca-history.cjs record --title "Owner can cancel an order"
+```
+
+After a round in which everything passed, `uca-check` compares the code and the plan with the last entry and adds a new one to `.uca/history.md` (standard and max): requirements that are new, changed or dropped; addresses, tables and columns, pages, settings, packages and exported functions that were added, changed or removed; what is marked `@deprecated`. The script writes it, not the model. Before an edit the agent asks for a file or a word and gets only the lines about it, and a note when files changed since the last entry. The first call only remembers the project as it is. It does not see what a function does inside: then the entry names the file, or what you give with `--title`. Names only are kept, never a value. Commit `.uca/history.md` and `.uca/history.json` if your team should share them.
+
 ## The words and the one door
 
-The user can say five words, in any chat: `uca-check`, `uca-audit`, `uca-security`, `uca-notes`, `uca-help` (standard and max; lite knows `uca-notes`). They are plain text the rules know, not registered slash commands. In a terminal, `node scripts/uca.cjs <name>` runs the script behind a name (`check`, `page`, `attack`, `security`, `audit`, `plan`, `design`, `look`, `notes`, `discover`, `read`, `guard`); without a name it lists what is installed. Every script also runs under its own file name, as before.
+The user can say five words, in any chat: `uca-check`, `uca-audit`, `uca-security`, `uca-notes`, `uca-help` (standard and max; lite knows `uca-notes`). They are plain text the rules know, not registered slash commands. In a terminal, `node scripts/uca.cjs <name>` runs the script behind a name (`check`, `page`, `attack`, `security`, `audit`, `plan`, `design`, `look`, `notes`, `discover`, `history`, `read`, `guard`); without a name it lists what is installed. Every script also runs under its own file name, as before.
 
 **uca-security** makes a copy of your app in `.uca-workspace/security/` (kept out of Git), looks for ways in, and counts one only when it really gets in. It closes them in the copy, checks that the app's normal use still works, and changes your app once, at the end. A big fix (login, saved data, many files) waits for your yes, and `node scripts/uca-security.cjs undo` puts the old files back. An app with an AI model is tested against a stand-in that always obeys the attacker, so no key and no cost. With `max`, on a tool that can start agents, a second agent checks big fixes. In our tests on 4 small apps with 24 planted holes the fixed list alone found 9 and this found 23; on 3 AI apps with 16 holes, 0 and 13. It also made about 6 false claims on sound apps, more than we allowed. One model, one run each: `benchmarks/agent-eval/red-blue/RESULTS.md`. Nothing found is not proof that an app is safe.
 
@@ -195,6 +206,24 @@ node scripts/uca-attack.cjs --start "PORT=3000 OWNER_PASSWORD=test-1 node server
 ```
 
 The **attack check** (standard and full) copies your app and its test data to a temporary folder, starts the copy on this computer and tries a fixed list on it: odd requests that stop the server, private files, people's phones, mail addresses, homes, birth dates, health, ID numbers, bank details, salaries and notes at any address (it goes by the name of the field they were typed into) and owner actions without a login, made-up login cookies, cookie settings, wrong passwords in a row, and code typed into a text field. It names what got through and how to close it. It never touches your project's data or any other address, and it does not run an app whose data lives outside its folder. `uca-check --finish` runs it by itself. Nothing found means nothing on this list got through; it is not proof that an app is safe.
+
+```
+node scripts/uca-attack.cjs --start "PORT=3000 node server.js" --changed            what is new since the last clean attack
+node scripts/uca-attack.cjs --start "PORT=3000 node server.js" --changed routes/orders.js
+node scripts/uca-scope.cjs routes/orders.js                                         only prints what the file can reach
+```
+
+**Only what changed** (standard and full), for a larger app: `--changed` attacks the addresses that a change can reach, with the login and the files every time. `uca-security.cjs begin --changed` does the same for the fight of red and blue, so the agent reads and attacks the new part and not the whole app. A changed file counts for the addresses it answers, or for those of the files that use it. In doubt everything is attacked: a login file, the packages, the file that starts the server, a file that nothing visibly uses. So it saves work only where the addresses are split over several files: in Ghost, a large app whose parts meet in a few files, none of 32 files we tried could be narrowed down. The result always says "ONLY WHAT CHANGED", and `uca-check` still attacks everything.
+
+**What the app needs in the copy** goes into `.uca/config.json`, all parts optional:
+
+```json
+{ "attack": { "seed": "node scripts/seed.js",
+              "settings": { "DATABASE_URL": "postgres://localhost/shop_test" },
+              "answers": { "/v1/charges": { "id": "ch_1", "paid": true } } } }
+```
+
+`seed` runs once in the copy before the app starts. `settings` are the app's settings there. A setting with an http address, such as `PAY_URL=https://...`, is turned to a stand-in on this computer that answers with `answers`, or `{}`; a service whose address is written in the code is not covered. A database must be on this computer: name a test database, because the attack writes to it and it is not copied.
 
 ```
 node scripts/uca-check.cjs

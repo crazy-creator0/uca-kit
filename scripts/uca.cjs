@@ -20,6 +20,7 @@ const COMMANDS = {
   look: { files: ["uca-look"], does: "make a look for this app" },
   notes: { files: ["uca-project-check"], does: "check PROJECT.md and its notes" },
   discover: { files: ["uca-project-discover"], does: "draft PROJECT.md from the project" },
+  history: { files: ["uca-history"], does: "what earlier work added, changed and removed, by file or word" },
   read: { files: ["uca-read"], does: "print the short part of a skill or workflow" },
   guard: { files: ["uca-guard"], does: "run a check and hand over when a model gets worse" },
   usage: { files: ["uca-usage"], does: "local usage counts and caps" }

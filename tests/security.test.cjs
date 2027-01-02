@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { spawnSync } = require("node:child_process");
 
 const { begin, bigReasons, changes, judge, land, loadProof, referee, shape, undo } = require("../scripts/uca-security.cjs");
 
@@ -213,4 +214,20 @@ http.createServer(async (q, r) => { try { let b = ""; for await (const x of q) b
   assert.match(first.proofs[0].why, /private/);
   fs.writeFileSync(path.join(blue, "server.js"), app(true));
   assert.deepEqual(verdicts(await judge(dir)), { "link.cjs": "closed", "tool.cjs": "closed" });
+});
+
+test("a second fight looks only at what is new since the first, and says so", () => {
+  const dir = folder({
+    "server.js": 'const http = require("node:http"); const parts = [require("./a.js"), require("./b.js")];\nhttp.createServer((q, r) => { if (!parts.some((part) => part(q, r))) r.end("home"); }).listen(process.env.PORT);',
+    "a.js": 'module.exports = (req, res) => req.url === "/api/a" && (res.end("[]"), true);',
+    "b.js": 'module.exports = (req, res) => req.url === "/api/b" && (res.end("[]"), true);',
+  });
+  const cli = (...args) => spawnSync(process.execPath, [path.join(__dirname, "..", "scripts", "uca-security.cjs"), "begin", "--start", "PORT=3000 node server.js", "--dir", dir, ...args], { encoding: "utf8" });
+  require("../scripts/uca-scope.cjs").remember(dir, "war");
+  assert.match(cli("--changed").stdout, /No fight needed: what changed \(nothing\)/);
+  fs.appendFileSync(path.join(dir, "b.js"), "\n// new");
+  fs.mkdirSync(path.join(dir, ".uca-workspace"), { recursive: true });
+  const { stdout } = cli("--changed");
+  assert.match(stdout, /ONLY THE CHANGE since the last attack[^\n]*: red reads b\.js and what they use, and attacks \/api\/b\./);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, ".uca-workspace", "security", "war.json"), "utf8")).changed, ["b.js"]);
 });

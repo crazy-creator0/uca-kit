@@ -3,7 +3,7 @@ If the request changes or replaces the existing language/framework/database/runt
 # Workflow: Feature Development
 
 1. Restate the user-visible behavior and acceptance criteria. If `.uca/chain/plan.md` exists, they become its next R, marked "(changed)", in a part, with a checks.md line.
-2. Inspect relevant files, architecture, API contracts, and tests.
+2. Run `node scripts/uca-history.cjs <file or word>`: what earlier work added, changed and removed there. Inspect relevant files, architecture, API contracts, and tests.
 3. Identify the smallest vertical slice and likely failure modes.
 4. State a short plan and any important assumptions.
 5. Implement a focused change using existing conventions.

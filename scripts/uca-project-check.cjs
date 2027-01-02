@@ -219,6 +219,7 @@ function main(argv = process.argv.slice(2)) {
     return 2;
   }
 
+  if (fs.existsSync(path.join(root, ".uca", "history.md"))) console.log("Before you edit a file: node scripts/uca-history.cjs <file or word> tells what earlier work added, changed and removed there.");
   const { problems, sourceCount, verifiedAt, quoteCount, quotesFound } = checkCard({ cardPath, root });
   const note = mainTaskNote(fs.readFileSync(cardPath, "utf8"));
   if (note) console.log(note);

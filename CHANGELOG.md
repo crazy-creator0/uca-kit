@@ -12,7 +12,14 @@ What an outside reader found missing in the checks. The exam for these parts is 
 - The list with no entry, a few, forty and a name of 60 letters, at 390 and 1280 px: cut text, things on each other, a button out of reach, an empty list that says nothing.
 - The user's main task picks the arrangement: "Task: queue, enter, find, watch or learn" in the plan, three arrangements for each, twelve of them new. Chance still picks colors, typeface and making. Five people compare it blind with the old way; it stays only if it wins (`benchmarks/agent-eval/blind-pairs/PROTOCOL.md`).
 - Repaired on the way: the twist's second round never opened an app that is a single file; the attack met an empty app when nothing was stored yet; a login that takes only forms was called locked for its owner; one try that hung could take two minutes.
-- **Cost:** always-on text unchanged; the plan's line "Allowed" and the word for the main task add 46 tokens to the small path.
+- **Cost:** the plan's line "Allowed" and the word for the main task add 46 tokens to the small path; the guard's `--task` adds 8 to the always-on text, and asking for a file's history 25 to a feature.
+
+For larger projects. These parts came after the exam's version was fixed and are not in it; they have tests, and no app was built with them yet.
+
+- The guard's limit fits the work: `--task fix` 3 files (as before), `feature` 8, `refactor` 15, or your own numbers in `maxFiles`. A feature or a refactor is no longer put back at the first failed check after a pass. Lock files and snapshots do not count, a moved file counts once, and with `allowGit` the files Git ignores are left alone. After a failed check the limit can only get tighter.
+- `uca-history`: what each piece of work added, changed, marked as old and removed, compared by the script after a passing round and read by file or word before an edit. Tried on two versions of Ghost (about 900 files, under a second). It does not see a change inside a function.
+- `--changed` for `uca-attack` and `uca-security`: only the addresses a change can reach. In doubt it attacks everything, which in Ghost was the case for all 32 files tried; it helps where the addresses are split over files. `uca-check` still attacks everything.
+- `attack` in `.uca/config.json`: a seed command, settings and made-up answers of outside services for the copy. An app with an http address in its start command used to be skipped and is now attacked with a stand-in in that place.
 
 ## 0.5.5 (2027-01-02)
 

@@ -5,7 +5,8 @@
 // is the referee: a way in counts only when it works here, and is closed only when it stops working and the normal use
 // beside it still does. Nobody's word counts.
 //
-//   node scripts/uca-security.cjs begin --start "<start command>" [--page /] [--steps <file>] [--dir <app folder>]
+//   node scripts/uca-security.cjs begin --start "<start command>" [--page /] [--steps <file>] [--dir <app folder>] [--changed [<file>,<file>]]
+//       --changed: only what is new since the last fight can reach, for a larger app (uca-scope.cjs)
 //       the script attacks first, then blue's copy is made in .uca-workspace/security/blue
 //   node scripts/uca-security.cjs judge     red's proofs and the script's findings, on the app as it was and on blue's copy
 //   node scripts/uca-security.cjs land [--agreed "<the user's words>"]     blue's change goes into the app, once, after a clean judge
@@ -34,6 +35,7 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { attack, copyApp, lines, modelIn, OUTSIDE, removeCopy, send, writeReport } = require("./uca-attack.cjs");
 const { standIn } = require("./uca-standin.cjs");
+const { prepare, remember, scopeFor } = require("./uca-scope.cjs");
 
 const POINTS = { critical: 100, high: 50, medium: 20 };
 const NOT_SOURCE = /^(?:node_modules|\.git|\.agents|\.claude|\.opencode|\.uca|\.uca-workspace|\.next|dist|coverage)$/;
@@ -118,19 +120,22 @@ async function withoutOutside(run) {
 // "clear" also runs the "rm" in front of the start command, which empties the test data of the copy.
 const portsTaken = new Set();
 async function onCopy({ dir, start, page = "/" }, part, { clear = false, first = null, fixed = null } = {}) {
-  const { freePort, startServer, stopServer } = require("./uca-check.cjs");
+  const { freePort, runCommand, startServer, stopServer } = require("./uca-check.cjs");
   let port = await freePort();
   while (portsTaken.has(port)) port = await freePort();
   portsTaken.add(port); // Side by side, two copies on one port would judge the wrong app.
   const model = await standIn();
-  const mine = start.replace(/\bPORT=\S+/, `PORT=${port}${modelIn(dir) ? ` ${model.settings}` : ""}`);
+  const ready = await prepare(dir, start, port);
+  const mine = ready.refused ? start : ready.start.replace(/\bPORT=\S+/, `PORT=${port}${modelIn(dir) ? ` ${model.settings}` : ""}`);
   const { seen, trap } = model;
   const command = clear ? mine : mine.replace(/^\s*(?:rm\s[^;&]+(?:;|&&)\s*)+/, "");
   const copy = copyApp(dir);
   let server = null;
   let timer = null;
   try {
+    if (ready.refused) return { error: ready.refused };
     const address = `http://localhost:${port}${page.replace(/^https?:\/\/[^/]+/, "") || "/"}`;
+    if (ready.seed && (await runCommand(ready.seed, copy, 30000)).code !== 0) return { error: 'the "seed" command in .uca/config.json failed' };
     server = await startServer(command, copy, address, 10000);
     if (!server.ok) return { error: "the app did not start" };
     const ask = (request) => send(port, typeof request === "string" ? { target: request } : { ...request, body: request.body && typeof request.body === "object" ? JSON.stringify(request.body) : request.body ?? null });
@@ -159,6 +164,7 @@ async function onCopy({ dir, start, page = "/" }, part, { clear = false, first =
     clearTimeout(timer);
     await stopServer(server && server.child);
     await model.close();
+    if (ready.service) await ready.service.close();
     removeCopy(copy);
   }
 }
@@ -239,7 +245,7 @@ async function compareUse(before, after, steps) {
   return fresh.length ? { broke: fresh.join("; ") } : { same: true };
 }
 
-function begin({ dir, start, page, steps }) {
+function begin({ dir, start, page, steps, changed = null }) {
   const home = arena(dir);
   fs.mkdirSync(path.join(home, "proofs"), { recursive: true });
   fs.writeFileSync(path.join(home, ".gitignore"), "*\n");
@@ -249,10 +255,12 @@ function begin({ dir, start, page, steps }) {
   // Test data that the app keeps in the workspace folder comes along; the fight itself does not.
   const workspace = path.join(dir, ".uca-workspace");
   for (const name of fs.readdirSync(workspace)) if (name !== "security") fs.cpSync(path.join(workspace, name), path.join(blue, ".uca-workspace", name), { recursive: true });
+  const settings = path.join(dir, ".uca", "config.json");
+  if (fs.existsSync(settings)) fs.cpSync(settings, path.join(blue, ".uca", "config.json"), { recursive: true });
   // Its own packages and its own git: an install or an undo in the copy must not reach the real project.
   if (fs.existsSync(path.join(dir, "node_modules"))) fs.cpSync(path.join(dir, "node_modules"), path.join(blue, "node_modules"), { recursive: true });
   spawnSync("git", ["init", "-q"], { cwd: blue, stdio: "ignore" });
-  fs.writeFileSync(path.join(home, "war.json"), JSON.stringify({ start, page, steps, source: prints(dir) }, null, 2));
+  fs.writeFileSync(path.join(home, "war.json"), JSON.stringify({ start, page, steps, changed, source: prints(dir) }, null, 2));
   return blue;
 }
 
@@ -282,7 +290,7 @@ async function judge(dir) {
     }
   };
   const [script, use] = await withoutOutside(() => Promise.all([
-    after ? referee(found, { ...after, steps: war.steps }) : { closed: [], open: found.findings, broke: [] },
+    after ? referee(found, { ...after, steps: war.steps, changed: war.changed }) : { closed: [], open: found.findings, broke: [] },
     after ? (war.steps ? compareUse(before, after, war.steps) : { skipped: "no --steps file was given" }) : null, worker(), worker(), worker(),
   ]));
   const by = (verdict) => proofs.filter((item) => item.verdict === verdict);
@@ -300,6 +308,7 @@ async function judge(dir) {
     judged: prints(blue),
   };
   fs.writeFileSync(path.join(home, "result.json"), JSON.stringify(out, null, 2));
+  if (!after && names.length && !by("open").length && !script.open.length) remember(dir, "war");
   return out;
 }
 
@@ -361,12 +370,13 @@ function report(out) {
   return [`Referee: red ${out.points.red}, blue ${out.points.blue}. ${state}`, ...rows].join("\n");
 }
 
-const USAGE = 'Usage: node scripts/uca-security.cjs begin --start "PORT=3000 node server.js" [--page /] [--steps <file>] [--dir <app>] | judge | land [--agreed "<the user\'s words>"] | undo';
+const USAGE = 'Usage: node scripts/uca-security.cjs begin --start "PORT=3000 node server.js" [--page /] [--steps <file>] [--dir <app>] [--changed [<file>,<file>]] | judge | land [--agreed "<the user\'s words>"] | undo';
 
 async function main([action, ...argv]) {
-  const options = { "--dir": ".", "--start": null, "--page": "/", "--steps": null, "--agreed": null };
+  const options = { "--dir": ".", "--start": null, "--page": "/", "--steps": null, "--agreed": null, "--changed": null };
   let wrong = !["begin", "judge", "land", "undo"].includes(action);
   for (let index = 0; index < argv.length; index += 2) {
+    if (argv[index] === "--changed" && (!argv[index + 1] || argv[index + 1].startsWith("--"))) argv = [...argv.slice(0, index + 1), "last", ...argv.slice(index + 1)];
     if (!(argv[index] in options) || !argv[index + 1]) wrong = true;
     else options[argv[index]] = argv[index + 1];
   }
@@ -379,11 +389,18 @@ async function main([action, ...argv]) {
     const steps = options["--steps"] && path.resolve(options["--steps"]);
     if (!/\bPORT=/.test(options["--start"])) throw new Error('not run: put PORT= in --start, as in "PORT=3000 node server.js"');
     if (steps && !fs.existsSync(steps)) throw new Error(`not run: no steps file at ${steps}`);
-    const red = await attack({ dir, start: options["--start"], page: options["--page"], steps });
+    const asked = options["--changed"];
+    const scope = asked ? scopeFor(dir, asked === "last" ? true : asked.split(",").map((name) => name.trim()).filter(Boolean), "war") : { all: "" };
+    const changed = scope.all === undefined ? scope.changed : null;
+    if (changed && !scope.routes.length) {
+      console.log(`No fight needed: what changed (${changed.join(", ") || "nothing"}) reaches no address of the app.`);
+      return 0;
+    }
+    const red = await attack({ dir, start: options["--start"], page: options["--page"], steps, changed });
     if (red.status === "SKIP") throw new Error(red.detail);
-    const blue = begin({ dir, start: options["--start"], page: options["--page"], steps });
+    const blue = begin({ dir, start: options["--start"], page: options["--page"], steps, changed });
     writeReport(dir, red);
-    console.log([`Script: ${red.detail}`, ...lines(red).map((line) => `  ${line}`), `Red writes its proofs in ${path.join(arena(dir), "proofs")}, blue fixes only in ${blue}. Then: judge`].join("\n"));
+    console.log([`Script: ${red.detail}`, ...lines(red).map((line) => `  ${line}`), ...(changed ? [`ONLY THE CHANGE${scope.since ? ` since ${scope.since}` : ""}: red reads ${scope.files.join(", ")} and what they use, and attacks ${scope.routes.join(", ")}. Tell the user that the rest was not attacked.`] : asked ? [`Everything is attacked: ${scope.all}.`] : []), `Red writes its proofs in ${path.join(arena(dir), "proofs")}, blue fixes only in ${blue}. Then: judge`].join("\n"));
     return 0;
   }
   if (action === "judge") {
@@ -393,6 +410,7 @@ async function main([action, ...argv]) {
   }
   if (action === "land") {
     const out = land(dir, options["--agreed"]);
+    remember(dir, "war");
     console.log([`Landed: ${out.files.join(", ")}. "undo" puts the old files back.`, ...(out.packages ? ["The packages changed: install them in the app too."] : []), ...(out.left.length ? [`Left out (data or other files): ${out.left.join(", ")}`] : [])].join("\n"));
     return 0;
   }

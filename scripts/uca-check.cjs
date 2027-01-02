@@ -763,6 +763,7 @@ async function round(options, root) {
       const { attack, lines } = require("./uca-attack.cjs");
       jobs.push(async () => {
         const result = await attack({ dir: trial || dir, planText, start: command, page: options.page, steps: options.steps && path.resolve(root, options.steps), limit: Math.min(45000, left()) });
+        if (result.status === "PASS" && fs.existsSync(path.join(__dirname, "uca-scope.cjs"))) require("./uca-scope.cjs").remember(dir);
         return ["attack", result.status, result.detail, lines(result)];
       });
     }
@@ -871,6 +872,15 @@ async function main(argv, root = process.cwd()) {
   console.log(render(results, stopped, countRound(root, results)));
   await closeRound(chain, finish, written, options.finish, results.every((result) => result.status !== "FAIL"));
   if (options.auto && chain && finish) console.log(finish.closingList(chain, results));
+  // What this work added, changed and removed, kept for the next one. Only once the user's steps or the tests passed.
+  if (results.some((result) => /^(?:page|tests)$/.test(result.name) && result.status === "PASS") && results.every((result) => result.status !== "FAIL") && fs.existsSync(path.join(__dirname, "uca-history.cjs"))) {
+    try {
+      const text = require("./uca-history.cjs").record(chain || root, { dir });
+      if (text) console.log(`History: "${text.split("\n")[0].slice(14)}" added to .uca/history.md.`);
+    } catch (error) {
+      console.log(`History not written: ${error.message}`);
+    }
+  }
   return results.some((result) => result.status === "FAIL") ? 1 : 0;
 }
 
@@ -890,4 +900,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { findApp, freePort, runScript, startServer, stopServer, firstStart, readmeStart, parseArgs, uiTarget, prepareCommand, clearFiles, recordRound, countRound, roundsFailed, recordRuns, requirementResults, failedStepLines, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };
+module.exports = { findApp, freePort, runCommand, runScript, startServer, stopServer, firstStart, readmeStart, parseArgs, uiTarget, prepareCommand, clearFiles, recordRound, countRound, roundsFailed, recordRuns, requirementResults, failedStepLines, ROUND_CAP, appendWeakSpot, readinessSummary, render, main };

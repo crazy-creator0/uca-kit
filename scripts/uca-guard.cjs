@@ -2,10 +2,11 @@
 "use strict";
 
 // Handoff guard. Runs a check, remembers the result, and decides IN CODE (not in the model) when work should pass to the
-// next model on the user's list. Dependency-free. It never edits .uca/config.json, never runs Git, and never switches
-// models: it prints which model to switch to and the user or host does the switch.
+// next model on the user's list. Dependency-free. It never edits .uca/config.json and never switches models: it prints
+// which model to switch to and the user or host does the switch. It asks Git one thing, which files it ignores, and only
+// when .uca/config.json says "allowGit": true.
 //
-//   node scripts/uca-guard.cjs run [--goal "<your words>"] [--timeout <ms>] -- <check command>
+//   node scripts/uca-guard.cjs run [--task fix|feature|refactor] [--goal "<your words>"] [--timeout <ms>] -- <check command>
 //   node scripts/uca-guard.cjs status [--json]
 //   node scripts/uca-guard.cjs reset
 //
@@ -41,6 +42,12 @@ const HANDOFF_RUNS = 5;
 const HANDOFF_OUTPUT = 4000;
 const DEFAULT_TIMEOUT_MS = 600000;
 const REDACTED = "[REDACTED]";
+
+// How many files may differ from the last passing state while the check fails. A bug fix that touches eight files went
+// astray; a feature or a refactor does not. "maxFiles" in .uca/config.json sets other numbers.
+const TASK_LIMITS = { fix: 3, feature: 8, refactor: 15 };
+// Written by a tool and not by whoever does the work: restored like the rest, but never counted.
+const NOT_COUNTED = /(?:^|\/)(?:package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|poetry\.lock|uv\.lock|Pipfile\.lock|Cargo\.lock|composer\.lock|Gemfile\.lock|go\.sum)$|\.snap$|\.tsbuildinfo$|\.(?:js|css)\.map$/;
 
 const maxFiles = () => Number(process.env.UCA_GUARD_MAX_FILES) > 0 ? Number(process.env.UCA_GUARD_MAX_FILES) : DEFAULT_MAX_FILES;
 const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
@@ -161,15 +168,16 @@ const measure = (run) => (run.status === "pass" ? 0 : Math.max(1, Number.isFinit
 const isWorse = (previous, current) => measure(current) > measure(previous);
 
 // The script, not the model, decides. Returns the reasons a handoff is due (empty when none).
-function detectTriggers({ previous, current, changedCount }) {
+function detectTriggers({ previous, current, changedCount, limit = TASK_LIMITS.fix, task = "fix" }) {
   const reasons = [];
   if (current.status === "pass") return reasons;
   if (current.status === "timeout") reasons.push("timeout");
   if (current.status === "empty") reasons.push("empty output");
   if (current.status === "garbled") reasons.push("garbled output");
   if (previous && previous.status === "fail" && current.status === "fail" && previous.signature && previous.signature === current.signature) reasons.push("same error twice");
-  if (previous && isWorse(previous, current)) reasons.push("checks worse than the previous run");
-  if (changedCount >= 3) reasons.push("3 or more files changed since the last passing state");
+  // A feature or a refactor is red for a while on its way: the first failure after a pass says nothing yet.
+  if (previous && isWorse(previous, current) && (task === "fix" || previous.status !== "pass")) reasons.push("checks worse than the previous run");
+  if (changedCount >= limit) reasons.push(`${limit} or more files changed since the last passing state`);
   return reasons;
 }
 
@@ -233,6 +241,27 @@ function diffMaps(before, after) {
 }
 
 const totalChanged = (change) => change.added.length + change.modified.length + change.deleted.length;
+// The files somebody worked on: a moved file (the same content under a new name) is one, generated files are none.
+function countedChanges(change, before, after) {
+  const gone = change.deleted.filter((key) => !NOT_COUNTED.test(key)).map((key) => before[key]);
+  const added = change.added.filter((key) => !NOT_COUNTED.test(key));
+  for (const key of added) {
+    const at = gone.indexOf(after[key]);
+    if (at !== -1) gone.splice(at, 1);
+  }
+  return added.length + change.modified.filter((key) => !NOT_COUNTED.test(key)).length + gone.length;
+}
+
+// What Git ignores is no part of the work: a database or a build folder would count as a change and be put back by a
+// restore. Asked only with "allowGit": true; without an answer from Git every file stays in.
+function withoutIgnored(root, files) {
+  const keys = Object.keys(files);
+  if (!keys.length) return files;
+  const asked = spawnSync("git", ["check-ignore", "--stdin", "-z"], { cwd: root, input: keys.join("\0"), encoding: "utf8", timeout: 10000, maxBuffer: 20 * 1024 * 1024, windowsHide: true });
+  if (asked.error || asked.status !== 0) return files;
+  const ignored = new Set(asked.stdout.split("\0"));
+  return Object.fromEntries(Object.entries(files).filter(([key]) => !ignored.has(key)));
+}
 const EMPTY_CHANGE = () => ({ added: [], modified: [], deleted: [] });
 
 // Copies a file to a place inside the project. The folder is checked before and after it is created, the destination
@@ -369,7 +398,7 @@ function ensureIgnored(root) {
 // ---------- config and state ----------
 
 function loadConfig(root) {
-  const config = { tier: "standard", models: [], checks: [], allowGit: false };
+  const config = { tier: "standard", models: [], checks: [], allowGit: false, maxFiles: null };
   let raw;
   try {
     raw = fs.readFileSync(path.join(root, CONFIG_PATH), "utf8");
@@ -404,6 +433,12 @@ function loadConfig(root) {
     if (typeof data.allowGit !== "boolean") throw usageError(`${toPosix(CONFIG_PATH)}: allowGit must be true or false.`);
     config.allowGit = data.allowGit;
   }
+  if (data.maxFiles !== undefined) {
+    const whole = (value) => Number.isInteger(value) && value >= 1;
+    const perTask = data.maxFiles && typeof data.maxFiles === "object" && !Array.isArray(data.maxFiles) && Object.entries(data.maxFiles).every(([task, value]) => own(TASK_LIMITS, task) && whole(value));
+    if (!whole(data.maxFiles) && !perTask) throw usageError(`${toPosix(CONFIG_PATH)}: maxFiles must be a whole number, or numbers for ${Object.keys(TASK_LIMITS).join(", ")}.`);
+    config.maxFiles = data.maxFiles;
+  }
   return config;
 }
 
@@ -417,6 +452,7 @@ function validState(data) {
   if (data.version !== STATE_VERSION || !Array.isArray(data.runs) || !Array.isArray(data.handoffs)) return false;
   if (!Number.isInteger(data.modelIndex) || data.modelIndex < 0) return false;
   if (data.stopped !== undefined && typeof data.stopped !== "boolean") return false;
+  if (data.task !== undefined && data.task !== null && !own(TASK_LIMITS, data.task)) return false;
   if (!validSnapshot(data.baseline) || !validSnapshot(data.lastPass)) return false;
   if (data.lastPass && data.lastPass.mirror !== undefined && typeof data.lastPass.mirror !== "boolean") return false;
   return true;
@@ -573,13 +609,26 @@ function acquireLock(root, staleMs) {
 }
 
 // The model list and the check list steer what the guard does. A change after the guard started is refused, so a model cannot quietly reorder them.
-const configFingerprint = (config) => crypto.createHash("sha1").update(JSON.stringify({ models: config.models, checks: config.checks })).digest("hex").slice(0, 16);
+const configFingerprint = (config) => crypto.createHash("sha1").update(JSON.stringify({ models: config.models, checks: config.checks, ...(config.maxFiles === null ? {} : { maxFiles: config.maxFiles }) })).digest("hex").slice(0, 16);
 function assertConfigUnchanged(state, config) {
   const fingerprint = configFingerprint(config);
   if (state.configHash && state.configHash !== fingerprint) {
-    throw usageError('"models" or "checks" in .uca/config.json changed after the guard started. If you changed them on purpose, run "reset" (it clears the guard state, not your config). If you did not, restore the file.');
+    throw usageError('"models", "checks" or "maxFiles" in .uca/config.json changed after the guard started. If you changed them on purpose, run "reset" (it clears the guard state, not your config). If you did not, restore the file.');
   }
   state.configHash = fingerprint;
+}
+
+const limitOf = (config, task) => (Number.isInteger(config.maxFiles) ? config.maxFiles : (config.maxFiles || {})[task] || TASK_LIMITS[task]);
+// The kind of work is said before it goes wrong: after a failed check it can only get tighter, until a check passes.
+function settleTask(state, config, asked, log) {
+  if (asked !== undefined && !own(TASK_LIMITS, asked)) throw usageError(`--task must be one of ${Object.keys(TASK_LIMITS).join(", ")}.`);
+  if (asked === undefined) return state.task || "fix";
+  const now = state.task || (state.runs.some((run) => run.status !== "pass") ? "fix" : null);
+  if (now && limitOf(config, asked) > limitOf(config, now)) {
+    log(`Note: this work was checked as "${now}" and failed, so its limit of ${limitOf(config, now)} files stays until a check passes.`);
+    return now;
+  }
+  return asked;
 }
 
 const modelAt = (config, index) => (config.models[index] ? { name: config.models[index].name, tier: config.models[index].tier } : null);
@@ -611,6 +660,8 @@ function runLocked(root, options, tokens, log, config, timeoutMs) {
   }
   assertConfigUnchanged(state, config);
   if (options.goal) state.goal = redact(options.goal);
+  const task = settleTask(state, config, options.task, log);
+  const limit = limitOf(config, task);
 
   // Before any file is hashed, so the guard's own .gitignore edit is never counted as a change.
   fs.mkdirSync(path.join(root, ".uca"), { recursive: true });
@@ -632,13 +683,17 @@ function runLocked(root, options, tokens, log, config, timeoutMs) {
   };
 
   const walked = walkFiles(root, maxFiles());
+  if (config.allowGit) walked.files = withoutIgnored(root, walked.files);
   const tracking = !walked.overflow;
-  const reference = state.lastPass ? state.lastPass.files : state.baseline ? state.baseline.files : null;
+  const kept = state.lastPass ? state.lastPass.files : state.baseline ? state.baseline.files : null;
+  const reference = kept && config.allowGit ? withoutIgnored(root, kept) : kept;
   const change = tracking && reference ? diffMaps(reference, walked.files) : EMPTY_CHANGE();
+  const counted = tracking && reference ? countedChanges(change, reference, walked.files) : 0;
   if (!state.baseline) state.baseline = { at: stamp, files: walked.files };
 
   const previous = state.runs.length ? state.runs[state.runs.length - 1] : state.lastPass ? { status: "pass", failCount: 0 } : null;
-  const reasons = detectTriggers({ previous, current: run, changedCount: totalChanged(change) });
+  const reasons = detectTriggers({ previous, current: run, changedCount: counted, limit, task });
+  state.task = status === "pass" || reasons.length ? null : task;
   state.runs.push(run);
   if (state.runs.length > MAX_RUNS_KEPT) state.runs = state.runs.slice(-MAX_RUNS_KEPT);
 
@@ -661,13 +716,13 @@ function runLocked(root, options, tokens, log, config, timeoutMs) {
     state.runs = [run];
     saveState(root, state);
     log(`Guard: check passed. ${mirror ? `Saved as the last passing state (${state.lastPass.fileCount} files).` : "No copy of this state was kept."}`);
-    if (totalChanged(change) >= 3) log(`Note: ${totalChanged(change)} files changed in one step. Smaller steps are easier to undo.`);
+    if (counted >= limit) log(`Note: ${counted} files changed in one step. Smaller steps are easier to undo.`);
     return EXIT.pass;
   }
 
   if (!reasons.length) {
     saveState(root, state);
-    log(`Guard: check failed (${status}, exit ${run.exitCode}). No handoff trigger yet. Fix one thing, then run the check again.`);
+    log(`Guard: check failed (${status}, exit ${run.exitCode}). No handoff trigger yet. Fix one thing, then run the check again.${counted ? ` Files changed: ${counted} (${task}: at ${limit} the work is put back).` : ""}`);
     return EXIT.fail;
   }
 
@@ -680,7 +735,7 @@ function runLocked(root, options, tokens, log, config, timeoutMs) {
   else if (!state.lastPass) restore = { attempted: false, reason: "no check has passed yet, so there is no passing state to return to. Your files were left as they are." };
   else if (!state.lastPass.mirror) restore = { attempted: false, reason: "the guard has no saved copy of the last passing state. Your files were left as they are." };
   else {
-    const result = restoreLastPass(root, state.lastPass, walked.files);
+    const result = restoreLastPass(root, { ...state.lastPass, files: reference }, walked.files);
     restore = { attempted: true, ...result };
   }
   log(restore.attempted ? `Restored the last passing state (${restore.restored.length} put back, ${restore.removed.length} removed${restore.skipped.length ? `, ${restore.skipped.length} skipped` : ""}).` : `Not restored: ${restore.reason}`);
@@ -738,13 +793,17 @@ function cmdReset(root, log) {
 
 const HELP = `UCA handoff guard
 
-  node scripts/uca-guard.cjs run [--goal "<your words>"] [--timeout <ms>] [--project-root <dir>] -- <check command>
+  node scripts/uca-guard.cjs run [--task fix|feature|refactor] [--goal "<your words>"] [--timeout <ms>] [--project-root <dir>] -- <check command>
   node scripts/uca-guard.cjs status [--json] [--project-root <dir>]
   node scripts/uca-guard.cjs reset [--project-root <dir>]
 
 Without a command after "--", "run" uses the "checks" list in .uca/config.json.
+--task says how many files may change while the check fails: fix ${TASK_LIMITS.fix} (also without --task), feature ${TASK_LIMITS.feature}, refactor ${TASK_LIMITS.refactor};
+with feature and refactor the first failure after a pass is no reason to put the work back.
+"maxFiles" in .uca/config.json sets other numbers. Lock files and snapshots are not counted, a moved file counts once.
 Exit codes: 0 passed, 1 failed (no trigger), 2 usage or config error, 3 handoff written (switch model), 4 STOP.
-The guard never edits .uca/config.json, never runs Git, and never switches models itself.`;
+The guard never edits .uca/config.json and never switches models itself. It asks Git which files are ignored only when
+"allowGit" is true there.`;
 
 function parseArgs(argv) {
   const args = argv.slice(2);
@@ -755,7 +814,7 @@ function parseArgs(argv) {
   const options = {};
   for (let i = 0; i < before.length; i += 1) {
     const arg = before[i];
-    if (arg === "--goal" || arg === "--timeout" || arg === "--project-root") {
+    if (arg === "--goal" || arg === "--task" || arg === "--timeout" || arg === "--project-root") {
       if (i + 1 >= before.length) throw usageError(`${arg} needs a value.`);
       options[arg.slice(2)] = before[(i += 1)];
     } else if (arg === "--json") options.json = true;
@@ -787,6 +846,6 @@ function main(argv, out = (line) => process.stdout.write(`${line}\n`)) {
   }
 }
 
-module.exports = { main, copyInto, redact, detectTriggers, isWorse, classify, failCountOf, errorSignature, looksGarbled, safeJoin, withinRoot, toPosix, diffMaps, EXIT };
+module.exports = { main, copyInto, redact, detectTriggers, isWorse, classify, failCountOf, errorSignature, looksGarbled, safeJoin, withinRoot, toPosix, diffMaps, countedChanges, TASK_LIMITS, EXIT };
 
 if (require.main === module) process.exitCode = main(process.argv);

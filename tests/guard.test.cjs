@@ -177,6 +177,93 @@ test("3 or more changed files trigger a handoff", () => {
   });
 });
 
+const edit = (root, names) => { for (const name of names) fs.writeFileSync(path.join(root, name), `edited ${name}\n`); };
+const MANY = Object.fromEntries(Array.from({ length: 20 }, (_, at) => [`m${at}.txt`, `file ${at}\n`]));
+const many = (count) => Object.keys(MANY).slice(0, count);
+
+test("a refactor may touch many files and be red once; a bug fix may not", () => {
+  withProject((root) => {
+    assert.equal(check(root, OK).status, 0);
+    edit(root, many(12));
+    const result = check(root, OTHER, ["--task", "refactor"]);
+    assert.equal(result.status, 1, result.stdout);
+    assert.match(result.stdout, /Files changed: 12 \(refactor: at 15/);
+    assert.equal(read(root, "m3.txt"), "edited m3.txt\n", "the work is still there");
+    edit(root, many(15));
+    const over = check(root, boom(4));
+    assert.equal(over.status, 3, "the kind is remembered, and 15 is the limit");
+    assert.match(over.stdout, /15 or more files changed/);
+    assert.equal(read(root, "m3.txt"), "file 3\n");
+  }, undefined, MANY);
+  withProject((root) => {
+    assert.equal(check(root, OK).status, 0);
+    edit(root, many(8));
+    assert.match(check(root, OTHER, ["--task", "feature"]).stdout, /8 or more files changed/);
+  }, undefined, MANY);
+});
+
+test("the same error twice still ends a refactor", () => {
+  withProject((root) => {
+    check(root, OK);
+    edit(root, many(5));
+    assert.equal(check(root, boom(1), ["--task", "refactor"]).status, 1);
+    assert.match(check(root, boom(2)).stdout, /same error twice/);
+  }, undefined, MANY);
+});
+
+test("after a failed check a looser kind of work is refused, a tighter one is taken, a pass starts over", () => {
+  withProject((root) => {
+    // No pass yet, so one failure is no trigger and the files are compared with the first run.
+    assert.equal(check(root, OTHER).status, 1);
+    edit(root, many(4));
+    const result = check(root, boom(1), ["--task", "refactor"]);
+    assert.match(result.stdout, /its limit of 3 files stays/);
+    assert.match(result.stdout, /3 or more files changed/);
+  }, undefined, MANY);
+  withProject((root) => {
+    check(root, OK);
+    edit(root, many(4));
+    assert.equal(check(root, OTHER, ["--task", "refactor"]).status, 1);
+    assert.match(check(root, boom(1), ["--task", "fix"]).stdout, /3 or more files changed/);
+    assert.equal(check(root, OK).status, 0);
+    edit(root, many(4));
+    assert.equal(check(root, OTHER, ["--task", "feature"]).status, 1);
+  }, undefined, MANY);
+  withProject((root) => assert.equal(check(root, OK, ["--task", "huge"]).status, 2));
+});
+
+test("maxFiles in the config sets the numbers, and a wrong one is refused", () => {
+  withProject((root) => {
+    check(root, OK);
+    edit(root, many(5));
+    assert.match(check(root, OTHER, ["--task", "refactor"]).stdout, /5 or more files changed/);
+  }, { models: MODELS, maxFiles: { refactor: 5 } }, MANY);
+  for (const maxFiles of [0, "9", { huge: 3 }, { fix: 1.5 }]) withProject((root) => assert.equal(check(root, OK).status, 2), { maxFiles });
+});
+
+test("generated files are not counted and a moved file counts once", () => {
+  const map = (...names) => Object.fromEntries(names.map((name) => [name, guard.errorSignature(name.replace("new/", ""))]));
+  const count = (before, after) => guard.countedChanges(guard.diffMaps(before, after), before, after);
+  assert.equal(count(map("a.js", "b.js"), map("new/a.js", "new/b.js")), 2);
+  assert.equal(count(map("a.js"), { ...map("a.js", "package-lock.json", "web/yarn.lock", "t.snap") }), 0);
+  assert.equal(count(map("a.js", "b.js"), map("a.js")), 1);
+});
+
+test("with allowGit the files Git ignores are neither counted nor put back", (t) => {
+  if (spawnSync("git", ["--version"]).status !== 0) return t.skip("no git");
+  const ignored = many(4);
+  for (const allowGit of [true, false]) withProject((root) => {
+    spawnSync("git", ["init", "-q"], { cwd: root });
+    fs.writeFileSync(path.join(root, ".gitignore"), `${ignored.join("\n")}\n`);
+    check(root, OK);
+    edit(root, [...ignored, "m9.txt"]);
+    const result = check(root, OTHER);
+    assert.equal(/3 or more files changed/.test(result.stdout), !allowGit);
+    assert.equal(read(root, "m9.txt"), "file 9\n", "the first failure after a pass puts a bug fix back");
+    assert.equal(read(root, "m0.txt"), allowGit ? "edited m0.txt\n" : "file 0\n");
+  }, { models: MODELS, allowGit }, MANY);
+});
+
 test("empty output and a timeout each trigger a handoff", () => {
   withProject((root) => {
     const empty = check(root, SILENT_FAIL);
@@ -412,9 +499,10 @@ test("status shows the current model and reset clears the state but not the conf
   });
 });
 
-test("the guard runs no Git commands and works in a folder that is not a Git repository", () => {
+test("the guard asks Git for ignored files only, and works in a folder that is not a Git repository", () => {
   const source = fs.readFileSync(SCRIPT, "utf8");
-  assert.ok(!/["'`]git["'`]/.test(source) && !/\bgit (?:stash|reset|checkout|commit|clean)\b/.test(source.replace(/\/\/.*$/gm, "")), "the guard must not call Git");
+  assert.deepEqual(source.match(/["'`]git["'`], \[[^\]]*\]/g), ['"git", ["check-ignore", "--stdin", "-z"]']);
+  assert.ok(!/\bgit (?:stash|reset|checkout|commit|clean)\b/.test(source.replace(/\/\/.*$/gm, "")), "the guard must not change anything with Git");
   withProject((root) => {
     assert.equal(fs.existsSync(path.join(root, ".git")), false);
     assert.equal(check(root, OK).status, 0);
@@ -532,7 +620,7 @@ test("only one guard run at a time: a fresh lock blocks, a stale one is cleared,
 test("every tier's core tells the agent to run checks through the guard", () => {
   for (const tier of ["lite", "standard", "full"]) {
     const core = fs.readFileSync(path.join(__dirname, "..", ".agents", tier, "CORE.md"), "utf8");
-    assert.match(core, /node scripts\/uca-guard\.cjs run -- <check>/, `${tier} core does not mention the guard`);
+    assert.match(core, /node scripts\/uca-guard\.cjs run --task <fix\|feature\|refactor> -- <check>/, `${tier} core does not mention the guard`);
     assert.match(core, /never edit or reorder the model list or run reset/, `${tier} core does not protect the model list`);
   }
 });

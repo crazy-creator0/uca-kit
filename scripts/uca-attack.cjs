@@ -5,6 +5,10 @@
 // close it.
 //
 //   node scripts/uca-attack.cjs --start "<start command>" --page <url or /path> [--steps <steps file>] [--dir <app folder>]
+//        [--changed [<file>,<file>]]
+//
+// --changed is for a larger app: only the addresses that the change can reach (uca-scope.cjs says how that is told), with
+// the login and the files every time. uca-check always attacks everything.
 //
 // 28 Dec 2026: one request with no login ("//") stopped the server in 7 of 9 booking apps that had passed every check.
 // The app is copied to the temporary folder with its test data, started there and stopped again: the project's files and
@@ -465,11 +469,11 @@ async function databaseText({ ask, code, routes, fields, headers, find }) {
 }
 
 //   returns { status: "PASS" | "FAIL" | "SKIP", detail, findings: [{ what, fix }], checks: [text], skipped: [text], tried }
-async function attack({ dir, start, page = "/", steps = null, planText = null, limit = 60000 }) {
-  const { freePort, prepareCommand, runScript, startServer, stopServer } = require("./uca-check.cjs");
-  const { env } = prepareCommand(start, dir);
-  const outside = Object.entries(env).find(([, value]) => path.isAbsolute(value) || /^\w+:\/\//.test(value));
-  if (outside) return { status: "SKIP", detail: `not run: ${outside[0]} points outside the app's folder, and only a copy is attacked`, findings: [], tried: 0 };
+async function attack({ dir, start, page = "/", steps = null, planText = null, changed = null, limit = 60000 }) {
+  const { freePort, prepareCommand, runCommand, runScript, startServer, stopServer } = require("./uca-check.cjs");
+  const { inScope, prepare, scopeFor } = require("./uca-scope.cjs");
+  const scope = changed ? scopeFor(dir, changed) : { all: "asked for" };
+  if (!scope.all && !scope.routes.length) return { status: "PASS", detail: `nothing attacked: no address of the app is reached by what changed${scope.changed.length ? ` (${scope.changed.slice(0, 5).join(", ")})` : ""}`, findings: [], tried: 0 };
 
   const began = Date.now();
   const stepsText = steps && fs.existsSync(steps) ? fs.readFileSync(steps, "utf8") : "";
@@ -482,10 +486,13 @@ async function attack({ dir, start, page = "/", steps = null, planText = null, l
   const find = (what, fix) => findings.some((item) => item.what === what) || findings.push({ what, fix });
   const port = /\bPORT=/.test(start) ? await freePort() : Number((/:(\d{2,5})/.exec(page) || [])[1]);
   if (!port) return { status: "SKIP", detail: "not run: no PORT= in --start and no port in --page", findings, tried: 0 };
+  const ready = await prepare(dir, start, port);
+  if (ready.refused) return { status: "SKIP", detail: `not run: ${ready.refused}`, findings, tried: 0 };
+  const env = { ...prepareCommand(start, dir).env, ...prepareCommand(ready.start, dir).env };
   const address = `http://localhost:${port}${page.replace(/^https?:\/\/[^/]+/, "") || "/"}`;
   // The data of the last check stays: that is what must not leak. Only the page run below clears it.
   const model = /\bPORT=/.test(start) && modelIn(dir) ? await standIn() : null;
-  const clean = start.replace(/\bPORT=\S+/, `PORT=${port}${model ? ` ${model.settings}` : ""}`);
+  const clean = ready.start.replace(/\bPORT=\S+/, `PORT=${port}${model ? ` ${model.settings}` : ""}`);
   const keep = clean.replace(/^\s*(?:rm\s[^;&]+(?:;|&&)\s*)+/, "");
 
   const copy = copyApp(dir);
@@ -521,6 +528,10 @@ async function attack({ dir, start, page = "/", steps = null, planText = null, l
   };
   try {
     fs.writeFileSync(path.join(copy, ".env"), "UCA_PRIVATE=uca-private-90210\n");
+    if (ready.seed) {
+      const seeded = await runCommand(ready.seed, copy, 30000);
+      if (seeded.code !== 0) return { status: "SKIP", detail: `not run: the "seed" command in .uca/config.json failed: ${seeded.output.trim().split("\n").pop() || "no message"}`, findings, tried };
+    }
     if (!await launch()) return { status: "SKIP", detail: "not run: the app did not start in a copy of its folder", findings, tried };
 
     // Nothing of the steps is stored yet: then they are played once, or a stranger meets an empty app and all looks well.
@@ -535,7 +546,7 @@ async function attack({ dir, start, page = "/", steps = null, planText = null, l
     // 1. Read everything a stranger can read.
     const bare = routesIn(code);
     const mounts = mountsIn(code);
-    const routes = [...new Set([...bare, ...mounts.flatMap((prefix) => bare.filter((route) => route !== "/" && !mounts.some((item) => route === item || route.startsWith(`${item}/`))).map((route) => `${prefix}${route}`))])].slice(0, 90);
+    const routes = [...new Set([...bare, ...mounts.flatMap((prefix) => bare.filter((route) => route !== "/" && !mounts.some((item) => route === item || route.startsWith(`${item}/`))).map((route) => `${prefix}${route}`))])].filter((route) => scope.all || inScope(route, scope) || LOGIN.test(route) || LEAVE.test(route) || SIGNUP.test(route)).slice(0, 90);
     const ids = new Set(["1"]);
     const fill = (route) => /\{id\}/.test(route) ? [...ids].slice(0, 3).map((id) => route.replace(/\{id\}/g, id)) : [route];
     const answers = new Map();
@@ -800,11 +811,15 @@ async function attack({ dir, start, page = "/", steps = null, planText = null, l
     Object.assign(process.env, kept);
     await stopServer(server && server.child);
     if (model) await model.close();
+    if (ready.service) await ready.service.close();
     removeCopy(copy);
   }
+  // Said every time, so that nobody takes a part for the whole.
+  const part = scope.all ? (changed ? `. Everything was attacked: ${scope.all}` : "") : `. ONLY WHAT CHANGED was attacked: ${scope.routes.slice(0, 8).join(", ")}${scope.routes.length > 8 ? ` and ${scope.routes.length - 8} more` : ""}`;
+  const played = ready.service && ready.service.calls.length ? `. An outside service was played by a stand-in (${[...new Set(ready.service.calls)].slice(0, 3).join(", ")})` : "";
   const left = skipped.length ? `. Not tried: ${skipped.join("; ")}` : "";
-  if (findings.length) return { status: "FAIL", detail: `${findings.length} way${findings.length > 1 ? "s" : ""} in, found in a copy of the app. Fix each, and keep a test that sends the same request${left}`, findings, checks, skipped, tried };
-  return { status: "PASS", detail: `${tried} attacks from a fixed list tried on a copy, none got through (not proof that the app is safe)${left}`, findings, checks, skipped, tried, more: modelIn(dir) ? "an AI model" : LOGIN.test(code) ? "a login" : null };
+  if (findings.length) return { status: "FAIL", detail: `${findings.length} way${findings.length > 1 ? "s" : ""} in, found in a copy of the app. Fix each, and keep a test that sends the same request${part}${played}${left}`, findings, checks, skipped, tried };
+  return { status: "PASS", detail: `${tried} attacks from a fixed list tried on a copy, none got through (not proof that the app is safe)${part}${played}${left}`, findings, checks, skipped, tried, more: modelIn(dir) ? "an AI model" : LOGIN.test(code) ? "a login" : null };
 }
 
 // The arena: a git-ignored folder under the project, where the fight's record is kept. The referee and the blue step
@@ -821,16 +836,20 @@ function writeReport(root, result) {
 const lines = (result) => [...result.findings.map(({ what, fix }) => `${what}. Fix: ${fix}.`), ...(result.checks || []).map((text) => `Look at this: ${text}.`), ...(result.more ? [`Tell the user once: the app has ${result.more}; "uca-security" attacks a copy of it further, when they say so.`] : [])];
 
 async function main(argv) {
-  const options = { "--dir": ".", "--start": null, "--page": "/", "--steps": null, "--report": null };
+  const options = { "--dir": ".", "--start": null, "--page": "/", "--steps": null, "--report": null, "--changed": null };
   for (let index = 0; index < argv.length; index += 2) {
+    if (argv[index] === "--changed" && (!argv[index + 1] || argv[index + 1].startsWith("--"))) argv = [...argv.slice(0, index + 1), "last", ...argv.slice(index + 1)];
     if (!(argv[index] in options) || !argv[index + 1]) {
-      console.log('Usage: node scripts/uca-attack.cjs --start "PORT=3000 node server.js" --page / [--steps <steps file>] [--dir <app folder>]\nAttacks a copy of this project\'s own app on this computer; uca-check --finish runs it by itself.');
+      console.log('Usage: node scripts/uca-attack.cjs --start "PORT=3000 node server.js" --page / [--steps <steps file>] [--dir <app folder>] [--changed [<file>,<file>]]\nAttacks a copy of this project\'s own app on this computer; uca-check --finish runs it by itself.');
       return argv[index] === "--help" ? 0 : 2;
     }
     options[argv[index]] = argv[index + 1];
   }
   if (!options["--start"]) return main(["--start"]);
-  const result = await attack({ dir: path.resolve(options["--dir"]), start: options["--start"], page: options["--page"], steps: options["--steps"] && path.resolve(options["--steps"]) });
+  const changed = options["--changed"] && (options["--changed"] === "last" ? true : options["--changed"].split(",").map((name) => name.trim()).filter(Boolean));
+  const result = await attack({ dir: path.resolve(options["--dir"]), changed, start: options["--start"], page: options["--page"], steps: options["--steps"] && path.resolve(options["--steps"]) });
+  // A list of files by hand says nothing about the rest of the change.
+  if (result.status === "PASS" && !Array.isArray(changed)) require("./uca-scope.cjs").remember(path.resolve(options["--dir"]));
   if (options["--report"]) console.log(`report: ${writeReport(path.resolve(options["--report"]), result)}`);
   console.log([`${result.status} attack: ${result.detail}`, ...lines(result).map((line) => `  ${line}`)].join("\n"));
   return result.status === "PASS" ? 0 : result.status === "FAIL" ? 1 : 2;
