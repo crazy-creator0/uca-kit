@@ -174,6 +174,8 @@ After a round in which everything passed, `uca-check` compares the code and the 
 
 ## The words and the one door
 
+The short version, by what you want to do, is the page [How to use](https://crazy-creator0.github.io/uca-kit/usage/).
+
 The user can say five words, in any chat: `uca-check`, `uca-audit`, `uca-security`, `uca-notes`, `uca-help` (standard and max; lite knows `uca-notes`). They are plain text the rules know, not registered slash commands. In a terminal, `node scripts/uca.cjs <name>` runs the script behind a name (`check`, `page`, `attack`, `security`, `audit`, `plan`, `design`, `look`, `notes`, `discover`, `history`, `read`, `guard`); without a name it lists what is installed. Every script also runs under its own file name, as before.
 
 **uca-security** makes a copy of your app in `.uca-workspace/security/` (kept out of Git), looks for ways in, and counts one only when it really gets in. It closes them in the copy, checks that the app's normal use still works, and changes your app once, at the end. A big fix (login, saved data, many files) waits for your yes, and `node scripts/uca-security.cjs undo` puts the old files back. An app with an AI model is tested against a stand-in that always obeys the attacker, so no key and no cost. With `max`, on a tool that can start agents, a second agent checks big fixes. In our tests on 4 small apps with 24 planted holes the fixed list alone found 9 and this found 23; on 3 AI apps with 16 holes, 0 and 13. It also made about 6 false claims on sound apps, more than we allowed. One model, one run each: `benchmarks/agent-eval/red-blue/RESULTS.md`. Nothing found is not proof that an app is safe.

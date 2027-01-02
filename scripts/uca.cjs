@@ -36,7 +36,7 @@ const WORDS = [
 function help(dir = __dirname) {
   const there = Object.entries(COMMANDS).filter(([, { files }]) => files.every((file) => fs.existsSync(path.join(dir, `${file}.cjs`))));
   return ["Say to your AI assistant, in any chat:", ...WORDS.map(([word, does]) => `  ${word.padEnd(14)}${does}`), "Anything else you ask in your own words, as always.", "",
-    "In a terminal: node scripts/uca.cjs <name>", ...there.map(([name, { does }]) => `  ${name.padEnd(14)}${does}`), "Add --help to a name for its options."].join("\n");
+    "In a terminal, which uses no tokens: node scripts/uca.cjs <name>", ...there.map(([name, { does }]) => `  ${name.padEnd(14)}${does}`), "Add --help to a name for its options."].join("\n");
 }
 
 function main(argv = process.argv.slice(2), { out = console.log, err = console.error } = {}) {

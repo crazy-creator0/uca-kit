@@ -6,7 +6,7 @@
 
 Plain text rules and small scripts that you put into your project folder. They work with Claude Code, Cursor, Copilot, Gemini CLI, Codex, OpenCode, Windsurf and others. No account, no dependencies and no install-time scripts.
 
-**[Watch it make an app](https://crazy-creator0.github.io/uca-kit/#watch)** (a minute and a half, with captions and full text).
+**[Watch it make an app](https://crazy-creator0.github.io/uca-kit/#watch)** (a minute and a half, with captions and full text). **[What to say, what to run, how to spend less](https://crazy-creator0.github.io/uca-kit/usage/)**.
 
 ## Start in one minute
 

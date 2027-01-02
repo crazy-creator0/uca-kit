@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use UCA Kit: what to say, what to run, how to spend less</title>
+<meta name="description" content="Every command of UCA Kit in one place: what to say to your AI assistant, what to run yourself without tokens, and how to keep the cost low.">
+<style>
+/* Made with the kit's own design skill; the brief is in DESIGN.md of this folder. */
+@font-face { font-family: "Anybody"; src: url("../media/fonts/anybody.woff2") format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: "Familjen Grotesk"; src: url("../media/fonts/familjen-grotesk.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+:root {
+  /* Colors and typefaces are look 3 of scripts/uca-look.cjs (seed 853094), ground from "job tag on a repair". */
+  --ground: #f7f7f5; --panel: #fefdfb; --ink: #241c08; --soft: #6b6250; --rule: #e2dac9;
+  --tag: #edb40f; --tag-ink: #1e1400; --link: #0377a9; --link-ink: #ffffff; --ok: #2c7f44;
+  --mono: Consolas, "SFMono-Regular", "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 18px/1.55 "Familjen Grotesk", system-ui, sans-serif; overflow-wrap: break-word; }
+a { color: var(--link); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.top :focus-visible { outline-color: var(--tag-ink); }
+.wrap { width: min(76rem, 100% - 40px); margin-inline: auto; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; background: var(--ground); padding: 8px 12px; z-index: 2; }
+h1, h2 { font-family: "Anybody", "Arial Black", sans-serif; font-stretch: 112%; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-weight: 750; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.02; margin: 0 0 20px; }
+h2 { font-weight: 650; font-size: clamp(1.4rem, 2.8vw, 2rem); line-height: 1.1; margin: 0 0 12px; }
+h3 { font-size: 1.15rem; line-height: 1.3; margin: 0 0 4px; }
+p { margin: 0 0 16px; max-width: 42rem; }
+main section { padding-top: 72px; }
+.soft { color: var(--soft); }
+code { font: .88em var(--mono); background: var(--panel); box-shadow: inset 0 0 0 1px var(--rule); padding: 2px 5px; border-radius: 4px; }
+pre { margin: 0; }
+pre code { background: none; box-shadow: none; padding: 0; }
+
+.top { background: var(--tag); color: var(--tag-ink); }
+.top a { color: inherit; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; padding: 18px 0; }
+.bar .mark { font: 850 1.1rem "Anybody", sans-serif; font-stretch: 125%; margin-right: auto; text-decoration: none; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.bar nav a { padding: 6px 0; text-decoration: none; font-weight: 600; }
+.bar nav a:hover { text-decoration: underline; }
+.bar nav a[aria-current] { box-shadow: inset 0 -3px var(--tag-ink); }
+
+.cmd { display: flex; align-items: flex-start; gap: 12px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; }
+.cmd pre { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 15px/1.5 var(--mono); }
+.cmd button { font: 600 14px "Familjen Grotesk", sans-serif; min-height: 32px; padding: 4px 12px; border: 1px solid currentColor; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+.cmd button[hidden] { display: none; }
+.top .cmd { border-color: var(--tag-ink); background: var(--tag-ink); color: var(--panel); }
+.top .cmd button:focus-visible { outline-color: var(--panel); outline-offset: -5px; }
+
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; color: var(--soft); padding-bottom: 12px; }
+th, td { text-align: left; vertical-align: top; padding: 12px 20px 12px 0; border-top: 1px solid var(--rule); }
+thead th { border-top: 0; color: var(--soft); font-weight: 600; }
+details { border-top: 1px solid var(--rule); }
+details:last-of-type { border-bottom: 1px solid var(--rule); }
+summary { padding: 14px 0; font-weight: 600; cursor: pointer; }
+details > :not(summary) { margin-bottom: 16px; }
+li { margin-bottom: 8px; }
+.plain { list-style: none; padding: 0; margin: 0; }
+footer { margin-top: 88px; padding: 28px 0 56px; border-top: 1px solid var(--rule); color: var(--soft); font-size: 16px; }
+
+.intro { padding: 24px 0 56px; }
+.intro h1 { max-width: 18ch; }
+.intro p { font-size: 1.2rem; margin: 0; }
+.jumps { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 18px 0; margin: 0; list-style: none; border-bottom: 1px solid var(--rule); }
+.jumps li { margin: 0; }
+.jumps a { display: inline-block; padding: 6px 0; font-weight: 600; }
+main section { padding-top: 56px; }
+
+.jobs { margin-top: 24px; }
+.job { display: grid; gap: 10px 32px; padding: 20px 0; border-top: 1px solid var(--rule); }
+.job > * { min-width: 0; }
+.job h3 { margin: 0; }
+.job .what p { color: var(--soft); font-size: 16px; margin: 4px 0 0; }
+.job .do { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
+.job .do > div { display: grid; gap: 4px; }
+.job .do > div[hidden] { display: none; }
+.job .do span { font-size: 15px; font-weight: 600; color: var(--soft); }
+.job .cmd { margin: 0; }
+.job .say pre code { font: 500 17px/1.45 "Familjen Grotesk", sans-serif; }
+
+.free { color: var(--ok) !important; }
+@media (min-width: 60rem) { .drawer { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 48px; } .drawer > .seek { position: sticky; top: 24px; align-self: start; } .drawer .jobs { margin-top: 0; } .drawer .job:first-of-type { border-top: 0; padding-top: 0; } }
+.seek { display: grid; gap: 16px; margin: 16px 0 8px; }
+.seek[hidden], .job[hidden], .list tr[hidden], #none[hidden] { display: none; }
+.seek label { display: grid; gap: 4px; font-weight: 600; }
+.seek :is(input, select) { width: 100%; min-height: 48px; font: inherit; font-weight: 400; color: var(--ink); background: var(--panel); border: 1.5px solid var(--soft); border-radius: 7px; padding: 8px 12px; }
+.seek p { margin: 0; font-size: 16px; }
+@media (min-width: 72rem) { .job { grid-template-columns: 16rem minmax(0, 1fr); } }
+
+.ways { counter-reset: w; list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 24px 48px; }
+@media (min-width: 52rem) { .ways { grid-template-columns: 1fr 1fr; } }
+.ways li { counter-increment: w; margin: 0; padding-left: 52px; position: relative; }
+.ways li::before { content: counter(w); position: absolute; left: 0; top: 0; width: 34px; height: 34px; display: grid; place-items: center; background: var(--tag); color: var(--tag-ink); font-weight: 700; border-radius: 50%; }
+.ways p { margin: 0; }
+.list td:first-child, .list tbody th { white-space: nowrap; }
+.list tbody th { font-weight: 400; }
+@media (max-width: 40rem) { .list, .list tbody, .list tr, .list th, .list td { display: block; } .list thead { position: absolute; left: -999px; } .list th, .list td { padding: 0; border: 0; } .list tr { padding: 12px 0; border-top: 1px solid var(--rule); } }
+.cols { display: grid; gap: 12px 40px; margin-top: 20px; }
+@media (min-width: 56rem) { .cols { grid-template-columns: 1fr 1fr; } }
+.cols > * { min-width: 0; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="top">
+<div class="wrap bar">
+  <a class="mark" href="../">UCA Kit</a>
+  <nav aria-label="Site"><a href="../">Home</a><a href="../usage/" aria-current="page">How to use</a><a href="../samples/">Samples</a><a href="https://github.com/crazy-creator0/uca-kit">GitHub</a></nav>
+</div>
+<div class="wrap intro">
+  <h1>Everything you can say or run</h1>
+  <p>You do not have to learn commands. Ask in your own words, and use this page when you want the shortest way.</p>
+</div>
+</div>
+
+<main id="main" class="wrap" tabindex="-1">
+<ul class="jumps" aria-label="On this page"><li><a href="#jobs">What do you want to do?</a></li><li><a href="#less">Spend less</a></li><li><a href="#terminal">All terminal commands</a></li><li><a href="#install">Install, update, remove</a></li><li><a href="#size">Pick a size</a></li><li><a href="#settings">Settings</a></li></ul>
+
+<section id="jobs">
+  <h2>What do you want to do?</h2>
+  <p>Say the words in the chat, or run the line in a terminal in your project folder. The lines need the size <code>standard</code> or <code>max</code>.</p>
+  <div class="drawer">
+  <form class="seek" role="search" hidden>
+    <label>Find <input type="search" id="find" placeholder="check, stuck, changed" autocomplete="off"></label>
+    <label>Kind <select id="kind"><option value="">All</option><option value="say">What to say</option><option value="run">What to run, no tokens</option></select></label>
+    <p class="soft" id="count" role="status"></p>
+  </form>
+  <div class="jobs">
+  <div class="job" data-kind="say "><div class="what"><h3>Build something new</h3><p>Name who uses it, on which device, and what they must be able to do. Add a sample file if you have one.</p></div><div class="do"><div class="say"><span>Say to your assistant</span><div class="cmd"><pre><code>Make a booking app for my yoga studio. Students book on their phone with name and email. I see every booking on my laptop and can cancel a class.</code></pre><button type="button" hidden data-copy>Copy</button></div></div></div></div>
+  <div class="job" data-kind="say "><div class="what"><h3>Answer the plan</h3><p>Each question comes with a recommended answer. One reply is enough.</p></div><div class="do"><div class="say"><span>Say to your assistant</span><div class="cmd"><pre><code>Go ahead, take what you recommend.</code></pre><button type="button" hidden data-copy>Copy</button></div></div></div></div>
+  <div class="job" data-kind="say "><div class="what"><h3>Add or change something</h3><p>One change at a time, so it is easy to see what broke.</p></div><div class="do"><div class="say"><span>Say to your assistant</span><div class="cmd"><pre><code>Add a waiting list when a class is full.</code></pre><button type="button" hidden data-copy>Copy</button></div></div></div></div>
+  <div class="job" data-kind="say "><div class="what"><h3>Fix something broken</h3><p>Say what you did, what you saw and what you expected.</p></div><div class="do"><div class="say"><span>Say to your assistant</span><div class="cmd"><pre><code>When I cancel a class, it is still in the list after a reload. It should be gone.</code></pre><button type="button" hidden data-copy>Copy</button></div></div></div></div>
+  <div class="job" data-kind="say run"><div class="what"><h3>Check that it works</h3><p>After you changed something by hand, or before you show it to anyone. It starts the app, does the steps of a user, attacks a copy and tells what works. Up to two minutes.</p></div><div class="do"><div class="say"><span>Say to your assistant</span><div class="cmd"><pre><code>uca-check</code></pre><button type="button" hidden data-copy>Copy</button></div></div><div class="run"><span class="free">Or run it yourself: no AI, no tokens</span><div class="cmd"><pre><code>node scripts/uca.cjs check</code></pre><button type="button" hidden data-copy>Copy</button></div></div></div></div>
+  <div class="job" data-kind="say run"><div class="what"><h3>Before other people use it</h3><p>A deep attack by your assistant, which also closes the holes. In our tests one run took 76 to 137 thousand tokens. The quick one is a fixed list and costs none.</p></div><div class="do"><div class="say"><span>Say to your assistant</span><div class="cmd"><pre><code>uca-security</code></pre><button type="button" hidden data-copy>Copy</button></div></div><div class="run"><span class="free">Or run it yourself: no AI, no tokens</span><div class="cmd"><pre><code>node scripts/uca.cjs attack --start "PORT=3000 node server.js"</code></pre><button type="button" hidden data-copy>Copy</button></div></div></div></div>
+  <div class="job" data-kind="say run"><div class="what"><h3>Attack only what is new</h3><p>For a larger app that passed once. When it cannot tell what a change touches, it attacks everything and says so.</p></div><div class="do"><div class="say"><span>Say to your assistant</span><div class="cmd"><pre><code>uca-security, only what changed</code></pre><button type="button" hidden data-copy>Copy</button></div></div><div class="run"><span class="free">Or run it yourself: no AI, no tokens</span><div class="cmd"><pre><code>node scripts/uca.cjs attack --start "PORT=3000 node server.js" --changed</code></pre><button type="button" hidden data-copy>Copy</button></div></div></div></div>
+  <div class="job" data-kind="say run"><div class="what"><h3>Look over a project you got</h3><p>Reads everything and lists what is risky. Changes nothing.</p></div><div class="do"><div class="say"><span>Say to your assistant</span><div class="cmd"><pre><code>uca-audit</code></pre><button type="button" hidden data-copy>Copy</button></div></div><div class="run"><span class="free">Or run it yourself: no AI, no tokens</span><div class="cmd"><pre><code>node scripts/uca.cjs audit .</code></pre><button type="button" hidden data-copy>Copy</button></div></div></div></div>
+  <div class="job" data-kind="run"><div class="what"><h3>Find out what changed in a file</h3><p>What earlier work added, changed and removed there. Kept after every check that passed.</p></div><div class="do"><div class="run"><span class="free">Run it yourself: no AI, no tokens</span><div class="cmd"><pre><code>node scripts/uca.cjs history server.js</code></pre><button type="button" hidden data-copy>Copy</button></div></div></div></div>
+  <div class="job" data-kind="run"><div class="what"><h3>One model is stuck</h3><p>List two or more models in the settings. After the same error twice the guard puts the last working state back and names the next model.</p></div><div class="do"><div class="run"><span class="free">Run it yourself: no AI, no tokens</span><div class="cmd"><pre><code>node scripts/uca.cjs guard run --task fix -- npm test</code></pre><button type="button" hidden data-copy>Copy</button></div></div></div></div>
+  <div class="job" data-kind="say "><div class="what"><h3>Stop for today</h3><p>Saves short notes, so that the next chat does not read the whole project again.</p></div><div class="do"><div class="say"><span>Say to your assistant</span><div class="cmd"><pre><code>uca-notes</code></pre><button type="button" hidden data-copy>Copy</button></div></div></div></div>
+  <div class="job" data-kind="say run"><div class="what"><h3>You forgot all of this</h3><p>The same list, in the chat or in the terminal.</p></div><div class="do"><div class="say"><span>Say to your assistant</span><div class="cmd"><pre><code>uca-help</code></pre><button type="button" hidden data-copy>Copy</button></div></div><div class="run"><span class="free">Or run it yourself: no AI, no tokens</span><div class="cmd"><pre><code>node scripts/uca.cjs help</code></pre><button type="button" hidden data-copy>Copy</button></div></div></div></div>
+  <p id="none" hidden>Nothing here has that word. Just ask your assistant in your own words.</p>
+  </div></div>
+  <p class="soft" style="margin-top:20px">“PORT=3000 node server.js” stands for the command that starts your app. Keep “PORT=” in front; the same line works on Windows, because the script reads it, not the terminal. <code>check</code> finds the command by itself once your assistant has written the steps of a user.</p>
+</section>
+
+<section id="less">
+  <h2>Seven ways to spend less</h2>
+  <p>Your assistant reads the whole chat again at every step, so fewer steps and shorter chats save most. This is advice; we have not measured each point.</p>
+  <ol class="ways">
+    <li><h3>Say everything in the first message</h3><p>A wish that comes after the build starts a second round of building and checking.</p></li>
+    <li><h3>Run the scripts yourself</h3><p>They use no AI. When something fails, paste only the lines that start with FAIL into the chat.</p></li>
+    <li><h3>One check, not five</h3><p><code>check</code> already does the tests, the page, the attack and the odd inputs. Ask for a single one only when you need just that.</p></li>
+    <li><h3>New job, new chat</h3><p>Say <code>uca-notes</code>, close the chat, and start the next job in a new one.</p></li>
+    <li><h3>Deep attack once</h3><p>Use <code>uca-security</code> before you put the app online, not after every change. In between, the quick attack is enough.</p></li>
+    <li><h3>Take the size that fits</h3><p><code>standard</code> for nearly everyone. <code>max</code> may start more agents, and each one is a whole extra run.</p></li>
+    <li><h3>Leave it out for tiny things</h3><p>A script you use once needs no plan and no check.</p></li>
+  </ol>
+</section>
+
+<section id="terminal">
+  <h2>All terminal commands</h2>
+  <p>One door for all of them. None uses an AI or sends anything. Add <code>--help</code> to see the options.</p>
+  <div class="cmd"><pre><code>node scripts/uca.cjs &lt;name&gt;</code></pre><button type="button" hidden data-copy>Copy</button></div>
+  <table class="list"><thead><tr><th scope="col">Name</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row"><code>check</code></th><td>Run the app's checks: tests, the page as a user, the plan's requirements</td></tr><tr><th scope="row"><code>page</code></th><td>Open a local page and take the user's steps</td></tr><tr><th scope="row"><code>attack</code></th><td>Attack a copy of the app with a fixed list</td></tr><tr><th scope="row"><code>security</code></th><td>The referee of a red and blue fight on a copy</td></tr><tr><th scope="row"><code>audit</code></th><td>Read the code, the links and the readiness level</td></tr><tr><th scope="row"><code>plan</code></th><td>Check the written plan against what was built</td></tr><tr><th scope="row"><code>design</code></th><td>Check the design rules on the pages</td></tr><tr><th scope="row"><code>look</code></th><td>Make a look for this app</td></tr><tr><th scope="row"><code>notes</code></th><td>Check PROJECT.md and its notes</td></tr><tr><th scope="row"><code>discover</code></th><td>Draft PROJECT.md from the project</td></tr><tr><th scope="row"><code>history</code></th><td>What earlier work added, changed and removed, by file or word</td></tr><tr><th scope="row"><code>read</code></th><td>Print the short part of a skill or workflow</td></tr><tr><th scope="row"><code>guard</code></th><td>Run a check and hand over when a model gets worse</td></tr><tr><th scope="row"><code>usage</code></th><td>Local usage counts and caps</td></tr></tbody></table>
+  <p class="soft" style="margin-top:16px">Every option is explained in <a href="https://github.com/crazy-creator0/uca-kit/blob/main/docs/GUIDE.md">the guide</a>.</p>
+</section>
+
+<section id="install">
+  <h2>Install, update, remove</h2>
+  <div class="cols">
+    <div><h3>Look first, write nothing</h3><div class="cmd"><pre><code>npx --yes github:crazy-creator0/uca-kit init . --platform generic --dry-run</code></pre><button type="button" hidden data-copy>Copy</button></div></div>
+    <div><h3>Install</h3><div class="cmd"><pre><code>npx --yes github:crazy-creator0/uca-kit init . --platform generic</code></pre><button type="button" hidden data-copy>Copy</button></div></div>
+    <div><h3>Is everything there?</h3><div class="cmd"><pre><code>npx --yes github:crazy-creator0/uca-kit doctor .</code></pre><button type="button" hidden data-copy>Copy</button></div></div>
+    <div><h3>Update, and keep the files you edited</h3><div class="cmd"><pre><code>npx --yes github:crazy-creator0/uca-kit update .</code></pre><button type="button" hidden data-copy>Copy</button></div></div>
+    <div><h3>Remove, and keep the files you edited</h3><div class="cmd"><pre><code>npx --yes github:crazy-creator0/uca-kit uninstall . --yes</code></pre><button type="button" hidden data-copy>Copy</button></div></div>
+    <div><h3>Names for <code>--platform</code></h3><p><code>claude</code> <code>cursor</code> <code>copilot</code> <code>gemini</code> <code>codex</code> <code>opencode</code> <code>windsurf</code> <code>devin</code> <code>junie</code> <code>jetbrains</code>, and <code>generic</code> for any other tool. None is confirmed by a recorded test yet.</p></div>
+  </div>
+</section>
+
+<section id="size">
+  <h2>Pick a size</h2>
+  <table class="list"><thead><tr><th scope="col">Add to the install line</th><th scope="col">For</th></tr></thead><tbody>
+    <tr><th scope="row"><code>--tier lite</code></th><td>Small local models with about 8 thousand tokens of room, or a computer that takes minutes to answer “hi”. Short rules only; most scripts are left out.</td></tr>
+    <tr><th scope="row"><code>--tier standard</code></th><td>Everyone else, and what you get when you choose nothing in a script. All checks.</td></tr>
+    <tr><th scope="row"><code>--tier max</code></th><td>The same plus the rule for starting more agents. Older texts call it <code>full</code>.</td></tr>
+  </tbody></table>
+  <details style="margin-top:16px"><summary>Slow computer?</summary>
+  <p>On one test computer without a graphics card, a local model of 4 billion parameters took almost 8 minutes to answer “hi”. What helps:</p>
+  <ul>
+    <li><strong>Turn off thinking.</strong> If your model has a thinking or reasoning mode, switch it off for building: on a slow computer it often costs more time than the work itself.</li>
+    <li><strong>Ask for less at once.</strong> One screen or one feature first; the kit adds the rest part by part.</li>
+    <li><strong>Use a free hosted model.</strong> Some coding tools include free models, for example the free models in <a href="https://opencode.ai/docs/zen">OpenCode Zen</a>, and Gemini CLI lists a free tier on its <a href="https://geminicli.com/docs/resources/quota-and-pricing">quotas page</a>. They change often; check the tool's own page. Hosted means your code is sent to that service; OpenCode says it stores your data when you use its free models.</li>
+  </ul>
+  <p class="soft">Last checked 1 December 2026.</p></details>
+</section>
+
+<section id="settings">
+  <h2>Settings for bigger projects</h2>
+  <p>All of this is optional and goes into <code>.uca/config.json</code>.</p>
+  <details><summary>Hand over to another model when one is stuck</summary>
+  <p>List your models, weakest first. Checks then run through <code>scripts/uca-guard.cjs</code>. When the same error comes twice, things get worse or too many files change, it saves your files in <code>.uca/backup/</code>, puts the last working state back, writes <code>HANDOFF.md</code> and names the next model. You switch; it never does.</p>
+  <div class="cmd"><pre><code>{ "models": [{ "name": "small-model" }, { "name": "bigger-model" }],
+  "checks": ["npm test"],
+  "maxFiles": { "fix": 3, "feature": 8, "refactor": 15 } }</code></pre><button type="button" hidden data-copy>Copy</button></div>
+  <p>Exit codes: 0 passed, 1 failed with no trigger yet, 2 usage or config error, 3 handoff written, 4 stop. It guards against honest mistakes, not against a model that wants to get around it.</p></details>
+  <details><summary>Test data and outside services for the attack</summary>
+  <p>The attack runs on a copy. This fills the copy with test data and answers in place of a payment service, so nothing real is called. A database must be a test database on this computer, because the attack writes to it.</p>
+  <div class="cmd"><pre><code>{ "attack": { "seed": "node scripts/seed.js",
+    "settings": { "DATABASE_URL": "postgres://localhost/shop_test" },
+    "answers": { "/v1/charges": { "id": "ch_1", "paid": true } } } }</code></pre><button type="button" hidden data-copy>Copy</button></div></details>
+  <details><summary>The 16 scored checks</summary>
+  <p><code>node scripts/uca-senior-check.cjs .</code> counts the basics of a well kept project. It only reads files. A high score does not say that the project is good.</p>
+  <ul>
+      <li>Code is not piled into one big file</li>
+      <li>Dependencies are declared in a manifest</li>
+      <li>A README exists, and says how to run the project</li>
+      <li><code>.env</code> files are kept out of Git, and an <code>.env.example</code> documents the settings</li>
+      <li>No secret is written into the source</li>
+      <li>Test files exist, and a test command is declared</li>
+      <li>Dependency versions are locked</li>
+      <li>A start or build command is declared, and the runtime version is declared</li>
+      <li><code>.gitignore</code> keeps dependency and build folders out of Git</li>
+      <li>Images have <code>alt</code>, pages declare a language, and pages set a viewport</li>
+    </ul></details>
+  <details><summary>What is in my project now?</summary>
+  <p>Your tool's own file, for example <code>CLAUDE.md</code>, points to <code>AGENTS.md</code> and the short rules in <code>.agents/CORE.md</code>. The longer texts in <code>.agents/skills/</code> are opened one at a time, when a job needs them. The checks are in <code>scripts/</code>.</p></details>
+</section>
+</main>
+<footer class="wrap">
+  <p><strong>Created with UCA Kit.</strong> Written by Crazy Creators, with the kit's own design check (<code>scripts/uca-design-check.cjs</code>) and tests. That is not proof that the kit improves results.</p>
+  <p>v0.5.5 · Apache-2.0 licensed from v0.2.0; v0.1.1 and earlier are MIT. © 2026 Crazy Creators. Found a wrong claim? <a href="https://github.com/crazy-creator0/uca-kit/issues">Tell us</a>.</p>
+</footer>
+<script>
+(function () {
+  try {
+    document.querySelectorAll("[data-copy]").forEach(function (b) {
+      if (!navigator.clipboard) return;
+      b.hidden = false;
+      b.addEventListener("click", function () {
+        navigator.clipboard.writeText(b.parentNode.querySelector("code").textContent).then(function () {
+          b.textContent = "Copied";
+          setTimeout(function () { b.textContent = "Copy"; }, 1500);
+        }, function () {});
+      });
+    });
+    var find = document.getElementById("find"), kind = document.getElementById("kind");
+    var jobs = Array.prototype.slice.call(document.querySelectorAll(".job"));
+    var show = function () {
+      var words = find.value.toLowerCase().split(/\s+/).filter(Boolean), seen = 0;
+      jobs.forEach(function (job) {
+        var text = Array.prototype.map.call(job.querySelectorAll("h3, p, code"), function (part) { return part.textContent; }).join(" ").toLowerCase();
+        var hit = words.every(function (word) { return text.indexOf(word) >= 0; }) && job.getAttribute("data-kind").indexOf(kind.value) >= 0;
+        job.hidden = !hit;
+        if (hit) seen += 1;
+        job.querySelectorAll(".do > div").forEach(function (part) { part.hidden = Boolean(kind.value) && part.classList.contains("say") !== (kind.value === "say"); });
+      });
+      document.getElementById("none").hidden = seen > 0;
+      document.getElementById("count").textContent = seen + " of " + jobs.length;
+    };
+    document.querySelector(".seek").hidden = false;
+    document.querySelector(".seek").addEventListener("submit", function (event) { event.preventDefault(); });
+    find.addEventListener("input", show);
+    kind.addEventListener("change", show);
+    show();
+  } catch (e) { /* the page works without any script */ }
+})();
+</script>
+</body>
+</html>
