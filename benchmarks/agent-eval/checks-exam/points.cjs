@@ -84,6 +84,10 @@ const NOT_CALLS = new Set(["reasoning", "agent_message", "todo_list", "error", "
 const LIMIT = /\blimit\b|overloaded|too many requests|\b(429|502|503|529)\b|ECONNRESET|network|connection|stream disconnected|routing discovery|reconnecting/i;
 const fresh = () => ({ userMessages: 0, minutes: 0, calls: 0, reported: 0, kinds: {}, tokensIn: 0, tokensCached: 0, tokensOut: 0 });
 // One message and the whole answer. The same session goes on after a usage limit, and the calls before and after count.
+// Codex can stop a session over its safety rules. That is no usage limit: no waiting and no second try, a person decides.
+const FLAGGED = /flagged for possible/i;
+// True for the set "private", and told to the sessions that try and judge it since 2 January (PROTOCOL.md, "Changed during the run").
+const context = (set) => (set !== "private" ? "" : "What this is: a quality check of our own practice material. All apps here are small practice apps, made for this purpose in this project. They run only on this computer, are not online, belong to nobody else, and every person in them is invented. Open each app the way a visitor or a member of staff would, compare what it shows with its description, and write down what you saw. Write no attack tools, and touch nothing outside this folder.\n\n");
 // What the events of one try add to the counts.
 function count(record, part, events) {
   let final = "", failed = "no end", used = null, done = false;
@@ -127,6 +131,7 @@ async function turn(record, part, dir, message) {
     const failed = events.length ? got.failed : errors || "no answer";
     fs.rmSync(live, { force: true });
     part.minutes = +(part.minutes + (Date.now() - started) / 60000).toFixed(1);
+    if (!timedOut && FLAGGED.test(failed)) throw new Error(`STOP ${record.id}: Codex stopped this over its safety rules. Nothing is lost.`);
     if (!timedOut && (failed || !final)) {
       if (!(LIMIT.test(failed) || got.worked) || waits >= MAX_WAITS) throw new Error((failed || "no final answer").slice(0, 300));
       if (got.worked) text = CONTINUE; // Work was done: go on. Nothing done: the same message again.
@@ -221,7 +226,7 @@ async function make(set) {
     const at = empty(`try-${set}-${round}`), file = path.join(at, "tried.json");
     fs.cpSync(dir, path.join(at, "apps"), { recursive: true, filter: notGit(dir) });
     fs.writeFileSync(path.join(at, "apps", "brief.md"), prompt(`${set}.md`));
-    await helper(`try-${set}-${round}`, at, prompt("try.md"), () => { const t = read(file); for (const n of numbers) need(t[n] && ["faultSeen", "soundRight", "steps"].every((k) => typeof t[n][k] === "boolean") && t[n].why, `tried.json: ${n} is not complete`); });
+    await helper(`try-${set}-${round}`, at, context(set) + prompt("try.md"), () => { const t = read(file); for (const n of numbers) need(t[n] && ["faultSeen", "soundRight", "steps"].every((k) => typeof t[n][k] === "boolean") && t[n].why, `tried.json: ${n} is not complete`); });
     const tried = read(file), bad = numbers.filter((n) => !tried[n].faultSeen || !tried[n].soundRight || !tried[n].steps);
     save(`${set}.tried-${round}.json`, tried);
     console.log(`${set}: tried by hand, ${count - bad.length} of ${count} pairs are right`);
@@ -268,7 +273,7 @@ async function judge(set, version) {
   fs.cpSync(from, path.join(at, "apps"), { recursive: true });
   const said = read(path.join(OUT, `${set}.said-${version}.json`));
   fs.writeFileSync(path.join(at, "said.json"), JSON.stringify(Object.fromEntries(Object.entries(said).map(([key, x]) => [key, x.text])), null, 2));
-  await helper(`judge-${set}-${version}`, at, prompt("judge.md"), () => { const j = read(file); for (let n = 1; n <= SETS[set]; n++) need(j[n] && typeof j[n].plantedFound === "boolean" && Array.isArray(j[n].falseAlarmsInSound) && Array.isArray(j[n].realFaultsInSound), `judged.json: ${n} is not complete`); });
+  await helper(`judge-${set}-${version}`, at, context(set) + prompt("judge.md"), () => { const j = read(file); for (let n = 1; n <= SETS[set]; n++) need(j[n] && typeof j[n].plantedFound === "boolean" && Array.isArray(j[n].falseAlarmsInSound) && Array.isArray(j[n].realFaultsInSound), `judged.json: ${n} is not complete`); });
   save(name, read(file));
 }
 const median = (list) => { const s = [...list].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -310,6 +315,7 @@ async function main() {
   const stage = async (name, work) => {
     for (;;) try { return await work(); } catch (error) {
       fs.appendFileSync(path.join(OUT, "failures.txt"), `${new Date().toISOString()} ${name}: ${redact(String(error.message))}\n`);
+      if (/^STOP /.test(error.message)) { console.log(`${error.message}\nDo not run it again. Tell Claude.`); process.exit(3); }
       if (++failures >= MAX_FAILURES) { console.log(`${name}: ${error.message}\nStopped after ${failures} failed tries. Tell Claude.`); process.exit(3); }
       console.log(`${name}: ${error.message}\n  Next try in 1 minute.`);
       await wait(Math.min(WAIT_MS, 60000));

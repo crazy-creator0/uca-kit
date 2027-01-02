@@ -29,3 +29,5 @@ Written on 2 January 2027, before the test apps and before any change to the scr
 **After.** One try. All met, and the layout picks won (their own rules): version 0.6.0. A bar missed: the part behind it is mended or left out, only proven parts are released as 0.5.6, and the result names the miss.
 
 **Known before.** One model makes, tries and judges the apps. They are very small. 25 pairs are few: 6 of 8 can be luck. The sound twins show that these apps are left alone, not that every sound app is.
+
+**Changed during the run (2 January 2027, before the exam).** Codex stopped the session that tries the set `private` by hand with "flagged for possible cybersecurity risk", and asked to rephrase. Its request did not say whose apps these are. The sessions that try and judge this set now read first, in `points.cjs` (`context`), that the apps are our own practice apps on this computer with invented people, and that they write no attack tools. What they look for, the apps, the checks under test and the bars are the same. If Codex stops a session again, the runner stops too, and the result says so.
