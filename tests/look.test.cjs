@@ -159,6 +159,30 @@ test("every layout arrives built: its starter uses only classes and variables th
   assert.equal(seen.size, Object.values(look.LAYOUTS).flat().length);
 });
 
+// 2 Jan 2027: the user's main task picks among arrangements made for it; chance still picks color, type and making.
+test("the main task decides the arrangement: three for each task, built, mixed by chance, with nothing to press on a screen to watch", () => {
+  const starter = { name: "Shop", rows: [{ title: "One", note: "first" }, { title: "Two", note: "" }, { title: "Three", note: "" }] };
+  for (const [task, layouts] of Object.entries(look.TASKS)) {
+    const seen = new Map(), first = new Set();
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const looks = look.makeLooks(look.parseThings(SUBJECTS.yoga), "page", seed, "calm", task);
+      first.add(`${looks[0].layout} ${looks[0].make} ${looks[0].type}`);
+      for (const one of looks) { seen.set(one.layout, one); assert.ok(!(look.MAKES.find((make) => make.id === one.make).never || []).includes(one.layout)); }
+    }
+    assert.deepEqual([...seen.keys()].sort(), layouts.map(({ id }) => id).sort(), task);
+    assert.ok(first.size >= 20, `${task}: ${first.size} mixes`);
+    for (const one of seen.values()) {
+      const css = look.lookCss(one), body = look.starterBody(one, starter);
+      for (const [, names] of body.matchAll(/class="([^"]+)"/g)) for (const name of names.split(" ")) assert.ok(css.includes(`.${name}`), `${one.layout}: .${name}`);
+      assert.doesNotMatch(css, /undefined|\$\{/);
+      assert.equal(/<button|<input/.test(body), task !== "watch", one.layout);
+      if (task === "enter") assert.match(body, /<form[^>]*>[\s\S]*autofocus[\s\S]*class="rows"/);
+      if (task === "find") assert.match(body, /type="search"[\s\S]*<table>/);
+    }
+  }
+  inFolder((dir, run) => { assert.equal(run("--name", "A", "--things", SUBJECTS.yoga, "--task", "dance"), 2); assert.equal(run("--name", "A", "--things", SUBJECTS.yoga, "--task", "find", "--out", "public"), 0); assert.match(fs.readFileSync(path.join(dir, "public", "look.css"), "utf8"), /Layout "(?:finder|drawer|register)"/); });
+});
+
 test("the look makes the folders and, at the pick, prints the steps file's requirement lines", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uca-look-"));
   const say = [];

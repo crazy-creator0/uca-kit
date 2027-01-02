@@ -55,6 +55,8 @@ test("one command saves the plan as shown in the chat, makes the look and never 
     assert.match(out, /# R1 Add a plant/);
     assert.match(out, /Basil/);
     assert.match(out, /The first glance answers five things/);
+    assert.equal(plan.main(["-"], dir, io, () => PLAN.replace("Look: ", "Task: enter, many a day\nLook: ")), 0);
+    assert.match(fs.readFileSync(path.join(dir, "look.css"), "utf8"), /Layout "(?:entry|till|slip)"/);
     // A gap is something to build, and the plan the user approved stays as it is; the plan before it is kept.
     said.length = 0;
     assert.equal(plan.main(["-"], dir, io, () => "# Other\n- R1 book a class\nStack: `server.js` with node:http instead of Express; switch when it grows\nLook: a #c4582f, b #4f7a3a, c #2f7f93\n"), 0);

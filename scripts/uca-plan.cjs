@@ -38,6 +38,9 @@ function makeLook(root, text, io) {
   const things3 = things.split("|")[0].replace(/\.\s*$/, "");
   const args = ["--name", title.replace(/^(?:plan|title)\s*[:\-–]\s*/i, "").slice(0, 60), "--things", things3, "--rows", line(text, "Rows") || title, "--out", out];
   if (/\bmood bold\b/i.test(text)) args.push("--mood", "bold");
+  // What the user mostly does there decides the arrangement; any other word leaves it to chance, as before.
+  const task = (/\b(queue|enter|find|watch|learn)\b/i.exec(line(text, "Task")) || [])[1];
+  if (task) args.push("--task", task.toLowerCase());
   if (/\bkind board\b/i.test(text)) args.push("--kind", "board");
   if (run(args, root, io) !== 0) io.out("No look made: pick other things for the Look line and run this again without \"-\", or write your own CSS.");
 }

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Which screen would you rather use?</title>
+<meta name="claude:search" content="A two-minute picture survey. It shows eight pairs of screens of small apps, one pair at a time, and asks which of the two the person would rather work with. It ends with a short code to send back; the page itself sends nothing.">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#e9ecef;color:#1b2126;font:1.1rem/1.5 system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:1.25rem 1rem 3rem}h1{font-size:1.5rem;line-height:1.25;margin:0 0 .25rem}p{margin:.25rem 0 1rem;max-width:44rem}
+.two{display:grid;gap:1.25rem}@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+figure{margin:0;display:grid;gap:.6rem}img{width:100%;display:block;border:1px solid #9aa4ad;background:#fff;cursor:zoom-in}
+button{font:600 1.05rem/1.2 inherit;font-family:inherit;min-height:52px;border:2px solid #1b2126;background:#fff;color:#1b2126;cursor:pointer;padding:.6rem 1rem}
+button:hover,button:focus-visible{background:#1b2126;color:#fff}:focus-visible{outline:3px solid #0a66c2;outline-offset:3px}
+.code{font:700 clamp(2rem,9vw,3.5rem)/1.1 ui-monospace,monospace;letter-spacing:.08em;margin:1rem 0}dialog{padding:0;border:0;max-width:none;max-height:none;width:100vw;height:100vh;background:#1b2126;overflow:auto}dialog img{width:max(100%,1200px);border:0;cursor:zoom-out}
+.back{border:0;background:none;text-decoration:underline;padding:.6rem 0}.back:hover,.back:focus-visible{background:none;color:inherit}
+</style></head><body><main id="main" aria-live="polite"></main><dialog id="big" aria-label="Picture, full size"><img alt=""></dialog>
+<script>
+"use strict";
+const PAIRS = /*PAIRS*/[];
+const SIGNS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // no 0 O 1 I L
+const main = document.getElementById("main"), big = document.getElementById("big");
+const el = (tag, text, more = {}) => Object.assign(document.createElement(tag), text === undefined ? {} : { textContent: text }, more);
+const mix = (list) => { const out = [...list]; for (let i = out.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; } return out; };
+const order = mix(PAIRS.map((_, i) => i)), sides = PAIRS.map(() => mix(["a", "b"])), picked = [];
+big.onclick = () => big.close();
+function code() { // one bit for each pair, and two signs that catch a typing slip and tell two people apart
+  let bits = 0;
+  order.forEach((pair, at) => { if (picked[at] === "b") bits |= 1 << pair; });
+  const person = Math.floor(Math.random() * SIGNS.length), n = SIGNS.length;
+  const signs = [Math.floor(bits / n), bits % n, person];
+  signs.push((signs[0] * 3 + signs[1] * 5 + signs[2] * 7) % n);
+  return signs.map((at) => SIGNS[at]).join("");
+}
+function start() {
+  main.replaceChildren(el("h1", "Which screen would you rather use?"), el("p", `${PAIRS.length} times you see two pictures of the same small app. Imagine you have to work with it, and pick the one you would rather have. There is no right answer, and it takes about two minutes.`), el("button", "Start", { onclick: () => show(0) }));
+}
+function show(at) {
+  if (at === order.length) return end();
+  const pair = order[at], two = el("div", undefined, { className: "two" });
+  for (const [place, side] of sides[pair].entries()) {
+    const name = place ? "Second" : "First", figure = el("figure");
+    const picture = el("img", undefined, { src: `data:image/jpeg;base64,${PAIRS[pair][side]}`, alt: `${name} screen`, tabIndex: 0, width: 1200, height: 760 });
+    picture.style.height = "auto";
+    picture.onclick = () => { big.firstElementChild.src = picture.src; big.showModal(); };
+    picture.onkeydown = (event) => { if (event.key === "Enter") picture.onclick(); };
+    figure.append(picture, el("button", place ? "I would take the second" : "I would take the first", { onclick: () => { picked[at] = side; show(at + 1); } }));
+    two.append(figure);
+  }
+  const title = el("h1", PAIRS[pair].ask, { tabIndex: -1 });
+  main.replaceChildren(el("p", `${at + 1} of ${order.length}. Press a picture to see it large.`), title, two, ...(at ? [el("button", "Back", { className: "back", onclick: () => show(at - 1) })] : []));
+  scrollTo(0, 0);
+  title.focus({ preventScroll: true });
+}
+function end() {
+  const text = code();
+  main.replaceChildren(el("h1", "Thank you. Please send this code back:"), el("p", text, { className: "code" }), el("button", "Copy the code", { onclick: async (event) => { try { await navigator.clipboard.writeText(text); event.target.textContent = "Copied"; } catch { event.target.textContent = "Please copy it by hand"; } } }), el("p", "This page sends nothing by itself. Without the code your picks are lost."));
+  scrollTo(0, 0);
+}
+start();
+</script></body></html>

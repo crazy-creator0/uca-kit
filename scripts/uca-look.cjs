@@ -161,6 +161,30 @@ const LAYOUTS = {
   ]
 };
 
+// What the user mostly does on the main screen decides which arrangements fit; chance picks among those only. 2 Jan 2027:
+// seven arrangements were drawn for every page alike, so a list to work through could come as a catalog with numbers.
+const TASKS = {
+  queue: [LAYOUTS.page.find(({ id }) => id === "lead"), LAYOUTS.page.find(({ id }) => id === "agenda"),
+    { id: "turn", idea: "One at a time: a side of full color holds the next one, large, with its one button; who waits stands beside it in order." }],
+  enter: [
+    { id: "entry", idea: "The form stands ready with the cursor in it; the last entries are beside it, newest first, so a slip shows at once." },
+    { id: "till", idea: "The form is one line on top, as at a till; each entry drops in under it, and Enter starts the next." },
+    { id: "slip", idea: "The form is a slip on a side of full color that never moves; the entries fill the page beside it." }],
+  find: [
+    { id: "finder", idea: "The search field is the largest thing on the page; close rows under it get fewer with every letter." },
+    { id: "drawer", idea: "Search and filters stay at the side; the rows beside them are close, with what people compare in columns." },
+    { id: "register", idea: "One table under a thin bar with the search in it: a column for each thing to compare, numbers under each other." }],
+  watch: [
+    { id: "wall", idea: "One number fills the screen and can be read from across the room; two or three smaller ones stand under it. Nothing to press." },
+    { id: "tiles", idea: "Three to six large numbers in equal fields; the one that needs somebody is the only one in full color. Nothing to press." },
+    { id: "meters", idea: "Each thing is one thick bar that fills up, with its name and number on it, longest first. Nothing to press." }],
+  learn: [
+    { id: "reader", idea: "One calm column at reading width, large type, and nothing beside it; the next part is one button at its end." },
+    { id: "stations", idea: "The parts stand on one line down the page, done and still to come; the open one has room, the others are one line each." },
+    { id: "chapter", idea: "The outline stays at the side; the part that is open is beside it, one thought to a screen." }]
+};
+const PAGE_IDS = new Set([...LAYOUTS.page, ...Object.values(TASKS).flat()].map(({ id }) => id));
+
 // How the parts are made: edge, depth, corners, ground, texture. Each is one strong idea on a calm base, and uses only
 // the look's own colors, whose contrast is checked. "never" names layouts it fights with. A page takes its arrangement
 // from the list above and its making from this one, so two builds for one subject seldom meet (7 x 12 x type x ground).
@@ -176,10 +200,10 @@ input, select, textarea { border: 2px solid var(--ink); }` },
 .rows.rows > li { padding-inline: 0; }
 .rows.rows > li + li { border-top: 1px solid var(--ink); }
 input, select, textarea { border-width: 0 0 2px; border-radius: 0; padding-inline: 0; background: none; }` },
-  { id: "raised", idea: "loose sheets lying on the ground, with a soft shadow", round: 16, css: `.rows { background: none; border: 0; display: grid; gap: .8rem; }
+  { id: "raised", idea: "loose sheets lying on the ground, with a soft shadow", round: 16, never: ["finder", "drawer", "register", "stations"], css: `.rows { background: none; border: 0; display: grid; gap: .8rem; }
 .rows.rows > li, .panel, dialog { background: var(--surface); border: 0; border-radius: var(--round); box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 10px 26px rgb(0 0 0 / .09); }
 .rows.rows > li + li { border-top: 0; }` },
-  { id: "ticket", idea: "tickets: each row is a slip with a dashed tear line before the action", round: 8, never: ["cards", "ledger"], css: `.rows { background: none; border: 0; display: grid; gap: .8rem; }
+  { id: "ticket", idea: "tickets: each row is a slip with a dashed tear line before the action", round: 8, never: ["cards", "ledger", "finder", "drawer", "register", "stations"], css: `.rows { background: none; border: 0; display: grid; gap: .8rem; }
 .rows.rows > li { position: relative; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--round); }
 .rows.rows > li + li { border-top: 1.5px solid var(--line); }
 .rows.rows > li > button:last-child { position: relative; margin-left: .75rem; }
@@ -194,7 +218,7 @@ button, .action { text-transform: uppercase; letter-spacing: .05em; font-size: .
   { id: "keys", idea: "keys to press: every button has a thick lower edge and goes down with the finger", round: 12, css: `button:not(.plain, .quiet), .action { box-shadow: 0 4px 0 color-mix(in srgb, currentColor 45%, var(--ground)); }
 button:not(.plain, .quiet):active { translate: 0 3px; box-shadow: 0 1px 0 currentColor; }
 .rows, .panel { border-width: 1px 1px 5px; }` },
-  { id: "pills", idea: "everything a finger touches is fully round, and each row is a pill of its own", round: 26, never: ["ledger"], css: `.rows { background: none; border: 0; display: grid; gap: .6rem; }
+  { id: "pills", idea: "everything a finger touches is fully round, and each row is a pill of its own", round: 26, never: ["ledger", "finder", "drawer", "register", "stations"], css: `.rows { background: none; border: 0; display: grid; gap: .6rem; }
 .rows.rows > li { background: var(--surface); border-radius: var(--round); }
 .rows.rows > li + li { border-top: 0; }
 button, .action { border-radius: 99px; padding-inline: 1.5rem; }
@@ -202,11 +226,11 @@ input, select, textarea { border-radius: 22px; padding-inline: 1.1rem; }` },
   { id: "outlined", idea: "lines only: nothing is filled but the one main action", round: 10, css: `.rows, .panel { background: none; border: 1.5px solid var(--ink); }
 .rows.rows > li + li { border-top: 1.5px solid var(--ink); }
 h1 { text-decoration: underline; text-decoration-thickness: .09em; text-underline-offset: .16em; }` },
-  { id: "striped", idea: "every second row on a tint, no lines, and a striped edge under the name", round: 6, never: ["cards"], css: `.rows { border: 0; }
+  { id: "striped", idea: "every second row on a tint, no lines, and a striped edge under the name", round: 6, never: ["cards", "stations"], css: `.rows { border: 0; }
 .rows.rows > li + li { border-top: 0; }
 .rows.rows > li:nth-child(even) { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
 .head::after { content: ""; display: block; height: 10px; margin-top: 1.1rem; background: repeating-linear-gradient(-45deg, currentColor 0 6px, transparent 6px 14px); }` },
-  { id: "folder", idea: "folders: a colored tab stands on top of each block", round: 8, never: ["cards"], css: `.rows, .panel { position: relative; margin-top: 14px; border: 2px solid var(--brand); border-top-left-radius: 0; }
+  { id: "folder", idea: "folders: a colored tab stands on top of each block", round: 8, never: ["cards", "stations"], css: `.rows, .panel { position: relative; margin-top: 14px; border: 2px solid var(--brand); border-top-left-radius: 0; }
 .rows::before, .panel::before { content: ""; position: absolute; left: -2px; top: -14px; width: 6.5rem; height: 14px; background: var(--brand); border-radius: var(--round) var(--round) 0 0; }` }
 ];
 
@@ -317,12 +341,12 @@ function makePageLook(thing, ground, others, type, layout, mood, make = MAKES[0]
   };
 }
 
-function makePageLooks(things, kind, seed, mood) {
+function makePageLooks(things, kind, seed, mood, task) {
   const random = randomFrom(seed);
   const usable = shuffled(things.filter((thing) => thing.color.C >= 0.045 && !isPurpleBlue(thing.color)), random);
   const cool = usable.filter((thing) => !isYellowish(thing.color));
   const types = shuffled(PAGE_TYPES[mood], random);
-  const layouts = shuffled(LAYOUTS[kind], random);
+  const layouts = shuffled((kind === "page" && TASKS[task]) || LAYOUTS[kind], random);
   const makes = shuffled(MAKES, random);
   const makeFor = (layout) => makes.splice(makes.findIndex((make) => !(make.never || []).includes(layout.id)), 1)[0];
   // The band takes a thing the two tinted grounds leave over: that is where a yellow or a brick is at its best.
@@ -331,8 +355,8 @@ function makePageLooks(things, kind, seed, mood) {
   return shuffled(Object.keys(from), random).map((ground, i) => makePageLook(from[ground], ground, things.filter((item) => item !== from[ground]), types[i], layouts[i], mood, makeFor(layouts[i])));
 }
 
-function makeLooks(things, kind, seed, mood = "calm") {
-  if (kind !== "scene") return makePageLooks(things, kind, seed, mood);
+function makeLooks(things, kind, seed, mood = "calm", task = "") {
+  if (kind !== "scene") return makePageLooks(things, kind, seed, mood, task);
   const random = randomFrom(seed);
   const usable = shuffled(things.filter((thing) => thing.color.C >= 0.045 && !isPurpleBlue(thing.color)), random);
   const types = shuffled(TYPES, random).filter((type, i, all) => all.findIndex((other) => other.file === type.file) === i);
@@ -434,6 +458,15 @@ nav :is([aria-current], [aria-selected=true], [aria-pressed=true]) { border-colo
 // Each layout as working CSS and a starter page with the product's own rows, so it arrives built, not described. The
 // CSS is phone first; the wide arrangement starts at 760px.
 const BIG = (min, vw, max) => `calc(clamp(${min}rem, ${vw}vw, ${max}rem) * var(--type-size))`;
+// A close table that turns into plain rows on a phone: what people compare stands under each other.
+const TABLE = (name) => `.seek { display: grid; gap: 1rem; }
+.${name} table { width: 100%; border-collapse: collapse; background: var(--surface); }
+.${name} th { text-align: left; font-size: .9rem; color: var(--quiet); font-weight: 600; }
+.${name} :is(td, th) { padding: .6rem .9rem; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.${name} td:first-child { font-weight: 600; }
+.${name} td button { background: none; color: var(--action); padding-block: .35rem; }
+.${name} :is(td, th).number { text-align: right; }
+@media (max-width: 759px) { .${name} thead { display: none; } .${name} tr { display: flex; flex-wrap: wrap; gap: 0 1rem; padding: .6rem .9rem; border-bottom: 1px solid var(--line); } .${name} td { padding: 0; border: 0; color: var(--quiet); } .${name} td:first-child { flex: 1 0 100%; color: var(--ink); } }`;
 const LAYOUT_CSS = {
   agenda: `.agenda .when { grid-column: 1 / -1; font-weight: 600; color: var(--quiet); }
 .agenda > .now { padding-block: 1.75rem; }
@@ -472,6 +505,87 @@ const LAYOUT_CSS = {
 .index > li::before { content: counter(row); font: 1rem/1 var(--text); color: var(--quiet); }
 @media (max-width: 759px) { .index > li > :is(.actions, div:has(> button + button)) { grid-column: 2 / -1; } }
 @media (min-width: 760px) { .index > li { grid-template-columns: 5rem minmax(0, 1fr) auto; } .index > li::before { font-size: calc(2.8rem * var(--type-size)); } }`,
+  turn: `.turn > .side { padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 3.5rem); display: grid; gap: 1.25rem; align-content: center; justify-items: start; }
+.turn .side h1 { font: 600 1.1rem/1.3 var(--text); letter-spacing: 0; }
+.turn .side h2 { font-size: ${BIG(2.4, 5, 4.2)}; }
+.turn .side p { font-size: 1.2rem; }
+.turn .side button.main { font-size: 1.25rem; min-height: 60px; padding-inline: 2rem; }
+.turn > .body { align-content: start; }
+.turn > .body > * { width: 100%; }
+@media (min-width: 760px) { .turn { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .turn > .side { position: sticky; top: 0; height: 100svh; overflow: auto; } .turn > .body { padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.25rem, 3vw, 2.5rem); } }`,
+  entry: `.entry { align-items: start; }
+.entry > * { display: grid; gap: 1rem; }
+.entry .panel button.main { min-height: 52px; font-size: 1.1rem; }
+.entry .rows > li, .till .rows > li, .slip .rows > li { padding-block: .7rem; }
+.entry .rows h2, .till .rows h2, .slip .rows h2 { font: 600 1.0625rem/1.4 var(--text); letter-spacing: 0; }
+@media (min-width: 760px) { .entry { grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr); gap: 2rem; } .entry > .panel { position: sticky; top: 1.5rem; } }`,
+  till: `.till > .line { display: grid; gap: .75rem; align-items: end; padding: 1.1rem; }
+.till > .line button { min-height: 52px; }
+.till .rows > li, .slip .rows > li { padding-block: .7rem; }
+.till .rows h2, .slip .rows h2 { font: 600 1.0625rem/1.4 var(--text); letter-spacing: 0; }
+@media (min-width: 760px) { .till > .line { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); position: sticky; top: .75rem; z-index: 2; } .till > .line label:first-child { grid-column: span 2; } }`,
+  slip: `.slip > .side { padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.25rem); display: grid; gap: 1.25rem; align-content: start; }
+.slip .side h1 { font-size: calc(1.9rem * var(--type-size)); }
+.slip .side :is(input, select, textarea) { border-color: transparent; }
+.slip .side button.main { min-height: 52px; font-size: 1.1rem; }
+.slip > .body { align-content: start; padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem) 4rem; }
+.slip > .body > * { width: 100%; max-width: 52rem; }
+.slip .rows > li { padding-block: .7rem; }
+.slip .rows h2 { font: 600 1.0625rem/1.4 var(--text); letter-spacing: 0; }
+@media (min-width: 760px) { .slip { display: grid; grid-template-columns: minmax(19rem, 26rem) minmax(0, 1fr); } .slip > .side { position: sticky; top: 0; height: 100svh; overflow: auto; } }`,
+  finder: `.finder > .seek input { min-height: 66px; font-size: 1.5rem; padding-inline: 1.25rem; border-width: 2px; }
+${TABLE("finder")}`,
+  drawer: `.drawer > .seek { align-content: start; }
+${TABLE("drawer")}
+@media (min-width: 760px) { .drawer { grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; } .drawer > .seek { position: sticky; top: 1.5rem; align-self: start; } }`,
+  register: `.ledger-bar { display: flex; flex-wrap: wrap; gap: .75rem 2rem; align-items: center; padding-block: 1rem; }
+.ledger-bar h1 { margin-right: auto; font-size: calc(1.7rem * var(--type-size)); }
+.ledger-bar input { width: min(22rem, 100%); }
+${TABLE("register")}`,
+  wall: `.wall { min-height: 100svh; padding: clamp(1.25rem, 4vw, 4rem); display: grid; gap: clamp(1.25rem, 4vh, 3rem); grid-template-rows: auto 1fr auto; }
+.wall h1 { font: 600 clamp(1.2rem, 2.2vw, 2rem)/1.2 var(--text); letter-spacing: 0; }
+.wall .huge { align-self: center; margin: 0; font-size: clamp(1.3rem, 3vw, 2.6rem); line-height: 1.25; }
+.wall .huge b { display: block; font-family: var(--display); ${"font-weight: 800;"} line-height: .9; font-size: calc(min(38vw, 46svh) * var(--type-size)); }
+.wall .more, .tiles { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem 4vw; font-size: clamp(1.1rem, 1.8vw, 1.7rem); }
+.wall .more b { font-size: 1.9em; margin-right: .3em; }
+@media (min-width: 760px) { .wall .more { justify-content: space-between; } }`,
+  tiles: `.tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.tiles > li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--round); padding: clamp(1.1rem, 2.5vw, 2.25rem); font-size: clamp(1.1rem, 1.6vw, 1.5rem); display: grid; align-content: space-between; gap: .5rem; }
+.tiles > .now { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.tiles b { font-family: var(--display); font-weight: 800; line-height: 1; font-size: calc(clamp(3.4rem, 8vw, 7rem) * var(--type-size)); }
+@media (min-width: 760px) { .tiles { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); grid-auto-rows: minmax(34svh, auto); } }
+@media (min-width: 1040px) { .tiles > .now { grid-column: span 2; } }`,
+  meters: `.meters { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(.9rem, 2.5vh, 1.75rem); }
+.meters > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem 1rem; align-items: baseline; font-size: clamp(1.15rem, 2vw, 1.9rem); font-weight: 600; }
+.meters b { font-family: var(--display); font-size: 1.5em; line-height: 1; }
+.meters .bar { grid-column: 1 / -1; height: clamp(1.4rem, 4.5vh, 3rem); background: var(--surface); border: 1px solid var(--line); border-radius: var(--round); overflow: clip; }
+.meters .bar i { display: block; height: 100%; width: var(--part); background: var(--quiet); }
+.meters > .now .bar i { background: var(--brand); }
+@media (min-width: 760px) { .meters { padding-block: 1rem; } }`,
+  reader: `.reader { font-size: 1.1875rem; line-height: 1.65; gap: 1.1rem; }
+.reader h1 { font-size: ${BIG(2, 4, 2.9)}; }
+.reader h2 { font-size: calc(1.5rem * var(--type-size)); margin-top: 1rem; }
+.reader p { margin: 0; }
+.reader .where { color: var(--quiet); font-size: 1rem; }
+.reader button { justify-self: start; margin-top: 1rem; }
+@media (min-width: 760px) { .reader { padding-top: 4rem; } }`,
+  stations: `.stations { list-style: none; margin: 0; padding: 0; }
+.stations > li { position: relative; padding: 0 0 1.5rem 3rem; display: grid; gap: .5rem; justify-items: start; }
+.stations > li::before { content: ""; position: absolute; left: .2rem; top: .25rem; width: 1.4rem; height: 1.4rem; border: 2px solid var(--brand); border-radius: 50%; background: var(--ground); z-index: 1; }
+.stations > .done::before { background: var(--brand); }
+.stations > li:not(:last-child)::after { content: ""; position: absolute; left: calc(.9rem - 1px); top: .5rem; bottom: -.3rem; border-left: 2px solid var(--brand); }
+.stations h2 { font: 600 1.15rem/1.6 var(--text); letter-spacing: 0; }
+.stations > .now { font-size: 1.1875rem; line-height: 1.65; padding-bottom: 2.5rem; }
+.stations > .now h2 { font-family: var(--display); font-size: calc(1.9rem * var(--type-size)); line-height: 1.15; }
+@media (min-width: 760px) { .stations > li { padding-left: 4rem; } }`,
+  chapter: `.chapter { align-items: start; }
+.chapter > nav { flex-direction: column; align-items: stretch; gap: 0; }
+.chapter > nav a { border-width: 0 0 0 4px; border-radius: 0; }
+.chapter > article { display: grid; gap: 1.1rem; font-size: 1.1875rem; line-height: 1.65; }
+.chapter > article p { margin: 0; }
+.chapter > article button { justify-self: start; }
+@media (max-width: 759px) { .chapter > nav a:not([aria-current]) { display: none; } }
+@media (min-width: 760px) { .chapter { grid-template-columns: 15rem minmax(0, 42rem); gap: 3.5rem; } .chapter > nav { position: sticky; top: 1.5rem; } }`,
   stage: `.stage { min-height: 100svh; padding: 0 1.25rem 1.5rem; display: grid; gap: 1rem; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; }
 .stage > * { width: min(100%, calc((100svh - 13rem) * var(--ratio))); min-width: min(100%, 20rem); }
 .stage > .bar { justify-self: stretch; width: auto; margin-inline: -1.25rem; padding: .9rem max(1.25rem, calc((100% - var(--page)) / 2)); background: var(--head); color: var(--head-ink); display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; align-items: baseline; }
@@ -498,7 +612,7 @@ main .board.board { display: block; aspect-ratio: var(--ratio); height: auto; ma
 for (const id of ["stage", "desk", "frame"]) LAYOUT_CSS[id] += BOARD_CSS;
 // The class each layout is recognized by; a page without it left the layout.
 // Room for the task: many columns need width, one thing at a time reads better narrow. In rem.
-const WIDTH = { ledger: 76, cards: 72, index: 64, lead: 50, agenda: 56 };
+const WIDTH = { entry: 68, till: 60, slip: 76, finder: 64, drawer: 76, register: 80, tiles: 84, meters: 72, reader: 40, stations: 44, chapter: 68, ledger: 76, cards: 72, index: 64, lead: 50, agenda: 56 };
 const SCENE_CSS = `.scene { position: relative; height: 100svh; overflow: hidden; }
 .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scene > h1 { position: absolute; margin: 0; left: 4vw; right: 4vw; bottom: 5vh; font-size: ${BIG(2.6, 11, 11)}; }`;
@@ -532,6 +646,9 @@ function starterBody(look, state) {
   const head = `<header class="head"><h1>${name}</h1><p>One line that says what to do here.</p>${main}</header>`;
   const figures = '<p class="figure"><b>12</b> Now</p>\n<p class="figure"><b>48</b> Best</p>';
   const tools = (cls = "") => `<div class="tools"><button${cls}>Go</button></div>`;
+  const fields = '<label>What <input name="what" autofocus></label><label>How much <input name="much"></label>';
+  const seek = '<label>Find <input type="search" name="find" autofocus></label>';
+  const table = `<table><thead><tr><th>Name</th><th>What to compare</th><th></th></tr></thead><tbody>\n${rows.map((row) => `<tr><td>${escapeHtml(row.title)}</td><td>${escapeHtml(row.note)}</td><td class="number">${button}</td></tr>`).join("\n")}\n</tbody></table>`;
   switch (look.layout) {
     case "agenda": return `${head}\n<main class="body">\n${list("rows agenda", rows, (row, i) => `<li${i ? "" : ' class="now"'}><span class="when">${escapeHtml(row.note || row.title)}</span><div><h2>${escapeHtml(row.title)}</h2></div>${button}</li>`)}\n</main>`;
     case "split": return `<div class="split">\n<header class="side"><h1>${name}</h1><p>One line that says what to do here.</p><p class="figure"><b>${rows.length}</b> The number that matters</p>${main}</header>\n<main class="body">\n${list("rows", rows, (row) => `<li><div>${words(row)}</div>${button}</li>`)}\n</main>\n</div>`;
@@ -540,6 +657,19 @@ function starterBody(look, state) {
     case "lead": return `<header class="head"><h1>${name}</h1><p>One line that says what to do here.</p></header>\n<main class="body">\n<section class="lead"><div>${words(rows[0])}</div>${main}</section>\n${list("rows", rows.slice(1), (row) => `<li><div>${words(row)}</div>${button}</li>`)}\n</main>`;
     case "cards": return `${head}\n<main class="body">\n${list("rows cards", rows, (row, i) => `<li${i ? "" : ' class="now"'}><div>${words(row)}</div>${button}</li>`)}\n</main>`;
     case "index": return `${head}\n<main class="body">\n${list("rows index", rows, (row) => `<li><div>${words(row)}</div>${button}</li>`)}\n</main>`;
+    case "turn": return `<main class="turn">\n<section class="side"><h1>${name}</h1><div>${words(rows[0])}</div>${main}</section>\n<section class="body"><h2>Then</h2>\n${list("rows", rows.slice(1), (row) => `<li><div>${words(row)}</div></li>`)}\n</section>\n</main>`;
+    case "entry": return `<header class="head"><h1>${name}</h1></header>\n<main class="body entry">\n<form class="panel">${fields}${main}</form>\n<section><h2>Last entries</h2>\n${list("rows", rows, (row) => `<li><div>${words(row)}</div>${button}</li>`)}\n</section>\n</main>`;
+    case "till": return `<header class="head"><h1>${name}</h1></header>\n<main class="body till">\n<form class="panel line">${fields}${main}</form>\n${list("rows", rows, (row) => `<li><div>${words(row)}</div>${button}</li>`)}\n</main>`;
+    case "slip": return `<main class="slip">\n<section class="side"><h1>${name}</h1><form>${fields}${main}</form></section>\n<section class="body"><h2>Last entries</h2>\n${list("rows", rows, (row) => `<li><div>${words(row)}</div>${button}</li>`)}\n</section>\n</main>`;
+    case "finder": return `<header class="head"><h1>${name}</h1></header>\n<main class="body finder">\n<form class="seek" role="search">${seek}</form>\n${table}\n</main>`;
+    case "drawer": return `<header class="head"><h1>${name}</h1></header>\n<main class="body drawer">\n<form class="seek" role="search">${seek}<label>Kind <select name="kind"><option>All</option></select></label></form>\n${table}\n</main>`;
+    case "register": return `<header class="head ledger-bar"><h1>${name}</h1><input type="search" aria-label="Find" placeholder="Find"></header>\n<main class="body register">\n${table}\n</main>`;
+    case "wall": return `<main class="wall">\n<h1>${name}</h1>\n<p class="huge"><b>12</b> what the number counts</p>\n<ul class="more">${rows.slice(0, 3).map((row, i) => `<li><b>${i + 3}</b>${escapeHtml(row.title)}</li>`).join("")}</ul>\n</main>`;
+    case "tiles": return `<header class="head"><h1>${name}</h1></header>\n<main class="body">\n${list("tiles", rows.slice(0, 6), (row, i) => `<li${i ? "" : ' class="now"'}><b>${i * 3 + 4}</b>${escapeHtml(row.title)}</li>`)}\n</main>`;
+    case "meters": return `<header class="head"><h1>${name}</h1></header>\n<main class="body">\n${list("meters", rows, (row, i) => `<li${i ? "" : ' class="now"'}><span>${escapeHtml(row.title)}</span><b>${90 - i * 12}%</b><span class="bar"><i style="--part: ${90 - i * 12}%"></i></span></li>`)}\n</main>`;
+    case "reader": return `<main class="body reader">\n<p class="where">Part 1 of ${rows.length}</p>\n<h1>${escapeHtml(rows[0].title)}</h1>\n<p>The first thought in plain words, then the example that runs through all parts.</p>\n<button class="main">Next part</button>\n</main>`;
+    case "stations": return `<header class="head"><h1>${name}</h1><p>One line that says what you can do at the end.</p></header>\n<main class="body">\n${list("stations", rows, (row, i) => `<li${i > 1 ? "" : ` class="${i ? "now" : "done"}"`}><h2>${escapeHtml(row.title)}</h2>${i === 1 ? "<p>The open part, with room to read.</p>" + main : ""}</li>`)}\n</main>`;
+    case "chapter": return `<header class="head"><h1>${name}</h1></header>\n<main class="body chapter">\n<nav aria-label="Parts">${rows.map((row, i) => `<a href="#${i + 1}"${i ? "" : ' aria-current="true"'}>${escapeHtml(row.title)}</a>`).join("")}</nav>\n<article><h2>${escapeHtml(rows[0].title)}</h2><p>One thought to a screen, with its example.</p>${main}</article>\n</main>`;
     case "stage": return `<main class="stage">\n<header class="bar"><h1>${name}</h1>${figures}</header>\n<canvas class="board"></canvas>\n${tools()}\n</main>`;
     case "desk": return `<main class="desk">\n<div class="side"><h1>${name}</h1>${figures}\n${tools()}</div>\n<div class="body"><canvas class="board"></canvas></div>\n</main>`;
     case "frame": return `<main class="frame side">\n<h1>${name}</h1>\n${figures}\n<canvas class="board"></canvas>\n${tools()}\n</main>`;
@@ -548,7 +678,7 @@ function starterBody(look, state) {
 }
 
 function starterPage(look, state, css) {
-  return `<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(state.name)}</title>\n<link rel="stylesheet" href="${css}"></head>\n<body>\n${starterBody(look, state)}${LAYOUTS.page.some(({ id }) => id === look.layout) ? '\n<p class="notice" role="status"></p>' : ""}\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(state.name)}</title>\n<link rel="stylesheet" href="${css}"></head>\n<body>\n${starterBody(look, state)}${PAGE_IDS.has(look.layout) && !["wall", "tiles", "meters"].includes(look.layout) ? '\n<p class="notice" role="status"></p>' : ""}\n</body>\n</html>\n`;
 }
 
 function previewHtml(state) {
@@ -566,7 +696,7 @@ function copyFonts(files, folder) {
 }
 
 function options(argv) {
-  const known = new Set(["--name", "--things", "--rows", "--kind", "--mood", "--seed", "--pick", "--out"]);
+  const known = new Set(["--name", "--things", "--rows", "--kind", "--mood", "--task", "--seed", "--pick", "--out"]);
   const found = {};
   for (let i = 0; i < argv.length; i += 2) {
     if (!known.has(argv[i]) || argv[i + 1] === undefined) return null;
@@ -575,7 +705,7 @@ function options(argv) {
   return found;
 }
 
-const USAGE = `Usage: node scripts/uca-look.cjs --name "<product>" --things "<thing> #hex, <thing> #hex, <thing> #hex" [--rows "<title>, <when or how much>; ..."] [--kind page|board|scene] [--mood calm|bold] [--out <folder of the page>]
+const USAGE = `Usage: node scripts/uca-look.cjs --name "<product>" --things "<thing> #hex, <thing> #hex, <thing> #hex" [--rows "<title>, <when or how much>; ..."] [--kind page|board|scene] [--mood calm|bold] [--task queue|enter|find|watch|learn] [--out <folder of the page>]
        node scripts/uca-look.cjs --pick <1-3> --out <folder of the page>
 With --out: the first look at once, as look.css and fonts. Without: three looks from the subject's own things, with a
 preview; then --pick writes the picked one.`;
@@ -604,7 +734,7 @@ function pick(found, root, io) {
   const shown = path.relative(root, path.join(out, "look.css")).split(path.sep).join("/");
   io.out(`Wrote ${shown} (colors, type and the "${look.layout}" layout) and fonts/ beside it. Variables: ${Object.keys(look.colors).map((name) => `--${name}`).join(", ")}, --display, --text${look.mood ? ", --round, --page" : ""}; add no other color.${look.mood ? `\nIt also styles forms, messages (.good, .bad, .quiet), .panel, dialog and .rows: write only the CSS that is missing. Full color stays in one place (.side or .head). Change the content width with --page, so titles and lists stay on one edge.${state.kind === "board" ? " Give on-screen direction keys the class touch: they are hidden where there is a mouse and room, and the board keeps the window." : ""}` : ""}
 Layout: ${look.idea}${look.made ? `\nMade: ${look.made}. That is the one strong idea; keep the rest calm.` : ""}
-The first glance answers five things: where am I (the name; the open tab has aria-current), what is this (one line), what matters most (one large number or row), what can I do next (one filled button, the others outlines), what just happened (class "notice").
+The first glance answers five things: where am I (the name; the open tab has aria-current), what is this (one line), what matters most (one large number or row), what can I do next (${look.layout && ["wall", "tiles", "meters"].includes(look.layout) ? "nothing: a screen to look at from afar has no buttons, its settings are on another page" : "one filled button, the others outlines"}), what just happened (class "notice").
 ${found.once ? "Start the main screen from this page, real content in place of the samples." : started ? `Wrote ${path.posix.join(path.posix.dirname(shown), "index.html")}, a working start in this layout: edit it into the main screen, do not replace it.` : "There is an index.html already: move its main screen onto the markup below."} Keep its classes when a script renders the real data, so that look.css reaches it. The layout is a start, not a rule: change it where the task asks for another. If the layout cannot hold the main task, say so and arrange for the task.
 
 ${found.once ? starterPage(look, state, "look.css") : starterBody(look, state)}`);
@@ -632,7 +762,7 @@ function run(argv, root = process.cwd(), io = { out: (text) => console.log(text)
   if (found && found.pick) return pick(found, root, io);
   const kind = (found && found.kind) || "page";
   const mood = (found && found.mood) || "calm";
-  if (!found || !found.name || !found.things || !LAYOUTS[kind] || !MOODS[mood]) {
+  if (!found || !found.name || !found.things || !LAYOUTS[kind] || !MOODS[mood] || (found.task && !TASKS[found.task])) {
     io.err(USAGE);
     return 2;
   }
@@ -651,7 +781,7 @@ function run(argv, root = process.cwd(), io = { out: (text) => console.log(text)
     const [title, ...rest] = text.split(",");
     return { title: title.trim(), note: rest.join(",").trim() };
   });
-  const state = { name: found.name, kind, seed, rows: rows.length ? rows : [{ title: found.name, note: "" }], looks: makeLooks(things, kind, seed, mood) };
+  const state = { name: found.name, kind, seed, rows: rows.length ? rows : [{ title: found.name, note: "" }], looks: makeLooks(things, kind, seed, mood, found.task) };
   const work = path.join(root, WORK);
   if (found.out && kind !== "scene") {
     // The light path (v0.4.1): no choice of three, the first look goes straight to the page's folder.
@@ -674,4 +804,4 @@ function run(argv, root = process.cwd(), io = { out: (text) => console.log(text)
 
 if (require.main === module) process.exitCode = run(process.argv.slice(2));
 
-module.exports = { strengthened, MAKES, GROUNDS, LAYOUTS, PAGE_TYPES, TYPES, contrast, distance, isTrainedGround, lookCss, makeLooks, parseThings, problemWith, run, starterBody, starterPage, toLch };
+module.exports = { strengthened, MAKES, GROUNDS, LAYOUTS, TASKS, PAGE_TYPES, TYPES, contrast, distance, isTrainedGround, lookCss, makeLooks, parseThings, problemWith, run, starterBody, starterPage, toLch };

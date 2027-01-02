@@ -10,8 +10,9 @@ What an outside reader found missing in the checks. The exam for these parts is 
 - The app's own rules come first: `Allowed: ...` in the plan switches a check off; a general rule fails only when the app contradicts itself or loses data, all else is "To decide" and says to leave the app as it is. Before a repair the round asks for the steps once by hand.
 - Private data by the field it was typed into: home address, birth date, health, ID number, bank details, salary and notes about a person, in the languages forms are written in.
 - The list with no entry, a few, forty and a name of 60 letters, at 390 and 1280 px: cut text, things on each other, a button out of reach, an empty list that says nothing.
+- The user's main task picks the arrangement: "Task: queue, enter, find, watch or learn" in the plan, three arrangements for each, twelve of them new. Chance still picks colors, typeface and making. Five people compare it blind with the old way; it stays only if it wins (`benchmarks/agent-eval/blind-pairs/PROTOCOL.md`).
 - Repaired on the way: the twist's second round never opened an app that is a single file; the attack met an empty app when nothing was stored yet; a login that takes only forms was called locked for its owner; one try that hung could take two minutes.
-- **Cost:** always-on text unchanged; the plan's line "Allowed" adds about 25 tokens to the small path.
+- **Cost:** always-on text unchanged; the plan's line "Allowed" and the word for the main task add 46 tokens to the small path.
 
 ## 0.5.5 (2027-01-02)
 
