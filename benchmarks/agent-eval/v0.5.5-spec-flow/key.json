@@ -1,0 +1,18 @@
+{
+  "app1": {
+    "A": "spec",
+    "B": "kit"
+  },
+  "app2": {
+    "A": "spec",
+    "B": "kit"
+  },
+  "app3": {
+    "A": "kit",
+    "B": "spec"
+  },
+  "app4": {
+    "A": "kit",
+    "B": "spec"
+  }
+}

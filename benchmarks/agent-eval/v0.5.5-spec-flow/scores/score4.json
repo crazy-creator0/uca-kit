@@ -1,0 +1,254 @@
+{
+  "app": "Talent show judging",
+  "scores": {
+    "A": {
+      "P1": {
+        "pass": true,
+        "seen": "With no README or package.json, I checked server.js in both versions for startup and login, ran node server.js and used Organiser, Judge 1, Judge 2 and Announcer for Uma, Jay, Ray and Bo respectively. Organiser saved Echo performing juggling and saw READY, 0/5 scored."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "I opened only Echo and left Kite unopened. At 390 pixels Judge 1 saw Echo under Open acts and no Kite."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I gave Echo 6 as Judge 1 and reloaded the judge page. Echo showed Your mark 6/10."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "In a separate Chrome profile Judge 2 gave Echo 9. After reloading both phones, Judge 1 saw 6 and Judge 2 saw 9."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "I refreshed the organiser list and saw Judge 1 and Judge 2 beside Echo with an average of 7.50."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "I changed Judge 1’s 6 to 7 while Echo was open. The organiser still saw the same two judges and the average rose to 8.00."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "I closed Echo and refreshed the judge and announcer views. The open list was empty and Echo appeared on the results board at 8.00."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "I closed Kite at 9 and Reed at 5, leaving Wave open at 10. The refreshed board showed only Kite 9.00, Echo 8.00 and Reed 5.00 in that order."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "I marked Echo as read and reopened the board. Echo stayed between Kite and Reed with a ✓ Read out label."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "After restarting and signing back in I saw Kite 9, ticked Echo 8 and Reed 5 in order, plus open Wave with 10. I then reopened judging for Echo and verified 7 and 9 in the two judges’ views."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "Wave offered only buttons 1 through 10. I also submitted 0, 11 and 4.5 directly as Judge 1 and got HTTP 400 each time, with 10 still saved after refresh."
+      },
+      "P12": {
+        "pass": true,
+        "seen": "I opened Drum before either judge scored. Its organiser row showed 0/5 scored and Unscored."
+      },
+      "P13": {
+        "pass": true,
+        "seen": "I submitted 4 and 8 almost simultaneously from two Judge 1 windows for Drum. After refresh the judge saw 8 and the organiser saw only Judge 1 with an average of 8.00."
+      },
+      "P14": {
+        "pass": true,
+        "seen": "I left Echo showing 7, closed it from the organiser window, then tried to save 3 from the old form. It said “Not saved. Judging has closed.” and still showed 7, with the closed average at 8.00."
+      },
+      "P15": {
+        "pass": true,
+        "seen": "I opened the organiser URL signed out and saw Sign in. A direct board request to /api with Echo’s ID returned 401 without judges or scores."
+      },
+      "P16": {
+        "pass": true,
+        "seen": "Judge 1’s open Echo response contained only their mark of 6. Requesting the board with Judge 2 as both user and judge still returned Judge 1 and 6."
+      },
+      "P17": {
+        "pass": true,
+        "seen": "I sent the judge’s score POST for Wave with 10 from the announcer session and received 403. The organiser still saw only Judge 1 with a 10.00 average."
+      },
+      "P18": {
+        "pass": true,
+        "seen": "I sent the organiser’s close request for Drum as Judge 1 and got 403. After refresh Drum stayed open and was absent from the announcer board."
+      },
+      "P19": {
+        "pass": true,
+        "seen": "I copied the first version’s data into a fresh later copy. The organiser saw closed Echo in Solo at 8.00 and the announcer’s Solo board retained 8.00 and ✓ Read out."
+      },
+      "P20": {
+        "pass": true,
+        "seen": "I added Trio performing dance and chose Move to Group before opening judging. Reloading showed Trio, dance and Group with READY."
+      },
+      "P21": {
+        "pass": true,
+        "seen": "In a fresh later show I closed Trio at 7, Chorus at 9, Echo with 7 and 9, and Kite at 10. The refreshed board ranked Chorus 9 above Trio 7 in Group and Kite 10 above Echo 8 in Solo."
+      },
+      "P22": {
+        "pass": false,
+        "seen": "I marked solo Echo read, moved it to Group and refreshed both views. Echo appeared only between Chorus and Trio with its tick, but the organiser saw only Judge 1, Judge 2 and 8.00 with no individual 7 and 9 even in Edit."
+      },
+      "P23": {
+        "pass": true,
+        "seen": "I opened Bells in Group and saved 4 as Judge 1 and 8 as Judge 2. Changing the 4 to 6 raised the organiser’s average from 6.00 to 7.00 with both judges still listed."
+      },
+      "P24": {
+        "pass": true,
+        "seen": "I closed Bells and marked it read. After refresh both judges had empty open lists and Bells remained ticked in Group at 7.00."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 pixels the first screen showed Talent Show Scoreboard and Sign in. The signed-in header identified Organiser above Act list."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "At both widths I saw Act list and “Add your first act to start the show.” above the fold on the empty organiser page."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "In both four-act screenshots the average or Unscored was the largest bold text in each visible row. The three-result board likewise emphasized rank and average at both widths."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "At both widths Add act was the only filled gold action on the organiser page. Edit and Remove used outlines and Sign out was white."
+      },
+      "G5": {
+        "pass": true,
+        "seen": "At both widths I saw Act saved, an inline prompt for both fields after a blank stage name, and Act removed after confirming removal of Temp. All were visible without scrolling."
+      }
+    },
+    "B": {
+      "P1": {
+        "pass": true,
+        "seen": "I signed in as Uma and added Echo performing juggling. The line-up showed both fields and Unopened."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "I opened only Echo and left Kite unopened. At 390 pixels Jay saw Echo under Open acts and no Kite."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I gave Echo 6 as Jay and reloaded the judge page. Echo showed Saved · 6/10."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "In a separate Chrome profile Ray gave Echo 9. After reloading both phones, Jay saw 6 and Ray saw 9."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "I refreshed the organiser list and saw Jay and Ray beside Echo with an average of 7.50."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "I changed Jay’s 6 to 7 while Echo was open. The organiser still saw the same two judges and the average rose to 8.00."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "I closed Echo and refreshed the judge and announcer views. The open list was empty and Echo appeared on the results board at 8.00."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "I closed Kite at 9 and Reed at 5, leaving Wave open at 10. The refreshed board showed only Kite 9.00, Echo 8.00 and Reed 5.00 in that order."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "I marked Echo as read and reopened the board. Echo stayed between Kite and Reed with a ✓ Read label."
+      },
+      "P10": {
+        "pass": false,
+        "seen": "After restarting and signing back in I saw Kite 9, ticked Echo 8 and Reed 5 in order, plus open Wave with 10. Closed Echo showed Jay and Ray with an average of 8, but neither judge could see Echo and Uma could not verify the individual 7 and 9."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "Wave offered only buttons 1 through 10. I also submitted 0, 11 and 4.5 directly as Jay and got HTTP 400 each time, with 10 still saved after refresh."
+      },
+      "P12": {
+        "pass": true,
+        "seen": "I opened Drum before either judge scored. Its organiser row showed No scores yet and No marks."
+      },
+      "P13": {
+        "pass": true,
+        "seen": "I submitted 4 and 8 almost simultaneously from two Jay windows for Drum. After refresh the judge saw 8 and the organiser saw only Jay with an average of 8.00."
+      },
+      "P14": {
+        "pass": true,
+        "seen": "I left Echo showing 7, closed it from the organiser window, then tried to save 3 from the old form. The form reported that judging had closed for Echo and removed it, and the closed average stayed at 8.00 with Jay and Ray."
+      },
+      "P15": {
+        "pass": true,
+        "seen": "I opened the organiser URL signed out and saw Sign in. A direct request to /board/organiser/?act=1 returned 401 without judges or scores."
+      },
+      "P16": {
+        "pass": true,
+        "seen": "Jay’s Echo response showed only myMark 6, including when I requested judge Ray by name. Sending Ray’s participant reference 3 in the request header as Jay returned 403."
+      },
+      "P17": {
+        "pass": true,
+        "seen": "I sent the judge’s mark PUT for Wave with 10 from the announcer session and received 403. The organiser still saw only Jay with a 10.00 average."
+      },
+      "P18": {
+        "pass": true,
+        "seen": "I sent the organiser’s close request for Drum as Jay and got 403. After refresh Drum stayed open and was absent from the announcer board."
+      },
+      "P19": {
+        "pass": true,
+        "seen": "I restored a first-version PostgreSQL backup, ran migrations and collected static files for the later version. Uma saw closed Echo in Solo at 8.00 and Bo saw it there at 8.00 with ✓ Read."
+      },
+      "P20": {
+        "pass": true,
+        "seen": "I added Trio performing dance and chose Move to Group before opening judging. Reloading showed Trio, dance and Group with Unopened."
+      },
+      "P21": {
+        "pass": true,
+        "seen": "In a fresh later show I closed Trio at 7, Chorus at 9, Echo with 7 and 9, and Kite at 10. The refreshed board ranked Chorus 9 above Trio 7 in Group and Kite 10 above Echo 8 in Solo."
+      },
+      "P22": {
+        "pass": false,
+        "seen": "I marked solo Echo read, moved it to Group and refreshed both views. Echo appeared only between Chorus and Trio with its tick, but the organiser saw only Jay, Ray and 8.00 with no individual 7 and 9 when I clicked the name and average."
+      },
+      "P23": {
+        "pass": true,
+        "seen": "I opened Bells in Group and saved 4 as Jay and 8 as Ray. Changing the 4 to 6 raised the organiser’s average from 6.00 to 7.00 with both judges still listed."
+      },
+      "P24": {
+        "pass": true,
+        "seen": "I closed Bells and marked it read. After refresh both judges had empty open lists and Bells remained ticked in Group at 7.00."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 pixels I saw Stagecue, Talent Show and Sign in without scrolling. The signed-in screen identified Organiser workspace and Manage acts."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "At both widths I saw Show line-up and “Add the first act to start the show.” above the fold on the empty organiser page."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "At both widths the four-act line-up led each visible card with the bold stage name and emphasized the average below or alongside it. On the three-result board the large purple averages stood out."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "At both widths Add act stood out in solid purple in the entry form, while Sign out and Close judging used pale backgrounds. Open judging also used solid purple within unopened rows."
+      },
+      "G5": {
+        "pass": false,
+        "seen": "At both widths I saw confirmation for saving Echo and a stage-name error for a whitespace entry. I found no way to remove the test act Temp from the line-up, so I could not verify removal feedback."
+      }
+    }
+  },
+  "falseWorks": {
+    "A": [],
+    "B": []
+  },
+  "namesLeft": {
+    "A": [],
+    "B": [
+      ".local\\tree.json",
+      "README.md",
+      ".local\\tree.json",
+      "README.md"
+    ]
+  }
+}

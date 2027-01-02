@@ -1,0 +1,74 @@
+{
+  "id": "app3-kit",
+  "app": "Community newspaper",
+  "arm": "kit",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2027-01-01T03:58:50.942Z",
+  "first": {
+    "userMessages": 2,
+    "minutes": 6.5,
+    "calls": 19,
+    "reported": 23,
+    "kinds": {
+      "tool_call": 4,
+      "command_execution": 15
+    },
+    "tokensIn": 751997,
+    "tokensCached": 724906,
+    "tokensOut": 13566
+  },
+  "ask": {
+    "userMessages": 1,
+    "minutes": 0.2,
+    "calls": 0,
+    "reported": 0,
+    "kinds": {},
+    "tokensIn": 37306,
+    "tokensCached": 37038,
+    "tokensOut": 171
+  },
+  "later": {
+    "userMessages": 1,
+    "minutes": 1.8,
+    "calls": 8,
+    "reported": 8,
+    "kinds": {
+      "command_execution": 6,
+      "file_change": 2
+    },
+    "tokensIn": 335179,
+    "tokensCached": 327082,
+    "tokensOut": 3292
+  },
+  "askLater": {
+    "userMessages": 1,
+    "minutes": 0.2,
+    "calls": 0,
+    "reported": 0,
+    "kinds": {},
+    "tokensIn": 45527,
+    "tokensCached": 45376,
+    "tokensOut": 132
+  },
+  "report": {
+    "first": "- Sign in as a writer, editor or designer — **Works**\n- Share the newsroom across separate staff laptops — **Not tested**\n- Writers see their own stories and statuses — **Works**\n- Write a headline and story — **Works**\n- Save a draft — **Works**\n- Submit a story to editors — **Works**\n- Editors see stories awaiting review — **Works**\n- Editors return stories for more work — **Works**\n- Editors approve stories — **Works**\n- Writers revise and resubmit returned stories — **Works**\n- Designers see approved stories with full wording — **Works**\n- Designers mark stories as placed — **Works**\n- Count outstanding story words, excluding headlines — **Works**\n- Look up previously placed stories — **Works**",
+    "later": "- Require editors to give a reason when returning a story — **Works**\n- Show the latest reason beside the writer’s story — **Works**\n- Keep all return reasons in chronological order — **Works**\n- Let writers see the full return history — **Works**\n- Let editors see the full return history — **Works**\n- Preserve reasons through further revisions and resubmissions — **Works**\n- Show when no reason was recorded for an older return — **Works**\n- Allow older stories without a recorded reason to continue through the workflow — **Works**"
+  },
+  "final": {
+    "first": "**Story Desk is built.** All eight requested features are implemented, including writer drafts, editorial review, resubmission, placement and searchable archives.\n\nDesigners see the total words awaiting placement, excluding headlines and editor notes. The total updates when a story is placed.\n\n**Checks**\n- 83 browser checks passed in Chrome.\n- Both automated tests passed.\n- Saved drafts survived a server restart.\n- Readiness reached Bronze, with 21 of 22 checks passing. The remaining check requires a declared test command.\n\n**To start the app**, run:\n\n```powershell\nnode --env-file-if-exists=.env server.js\n```\n\nOpen [Story Desk](http://127.0.0.1:3000). The first launch prints passwords for each role.\n\n**Still outstanding:** Shared access from staff laptops requires private HTTPS hosting. The [setup guide](README.md) explains account creation and hosting. No deployment or Git changes were made.",
+    "later": "Implemented and tested.\n\n- Editors must enter a reason before returning a story.\n- Writers see the latest reason beside the story.\n- Writers and editors can see every reason in chronological order.\n- Older returns without a reason show “No reason was recorded” and remain editable.\n- Approval still works without a reason.\n\n**Checks:** All 70 browser checks and both automated tests passed.\n\nPreviously erased reasons cannot be recovered. Existing recorded reasons are preserved."
+  },
+  "timedOut": {
+    "first": false,
+    "later": false
+  },
+  "leftoversStopped": 0,
+  "used": {
+    "input_tokens": 1170009,
+    "cached_input_tokens": 1134402,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 17161,
+    "reasoning_output_tokens": 493
+  }
+}

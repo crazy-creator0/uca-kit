@@ -1,0 +1,510 @@
+[
+  {
+    "subject": "Print room jobs",
+    "request": "Our community print room needs a shared job book on the office computers and the tablets by the presses. Everyone signs in under their own name. Desk staff need a form for the customer name, job title and number of copies, and a list of all jobs with their progress. A new job goes straight into the waiting line for the press crew. Crew members pick a job to start and record how many good copies they made in each run. On the job page they need to see each run, the total made and how many copies are still needed. The crew can mark a job ready for pickup once enough copies are done. Desk staff need a pickup list where they can mark a job collected and still find it later in the full list.",
+    "wish": "Could desk staff flag a job as a rush job and take the flag off again, even for work already in the book? Show the flag on the desk list and put rush jobs first in the crew's waiting line, with all our old jobs starting out as ordinary ones.",
+    "points": [
+      {
+        "id": "P1",
+        "kind": "must",
+        "text": "Sign in as desk worker Dee on a computer and press worker Pat on a tablet. Both should see their own work options, whether on separate home pages or in a shared menu."
+      },
+      {
+        "id": "P2",
+        "kind": "must",
+        "text": "As Dee submit 120 copies of Gala for Elm Club. Find one waiting job with all three values on the list or in its details."
+      },
+      {
+        "id": "P3",
+        "kind": "must",
+        "text": "Open Pat's waiting line on the other device. Elm Club's Gala for 120 should appear without retyping, immediately or after refresh."
+      },
+      {
+        "id": "P4",
+        "kind": "must",
+        "text": "As Pat start Gala. Dee should see it as underway and Pat should no longer see it among waiting jobs, using labels or separate views."
+      },
+      {
+        "id": "P5",
+        "kind": "must",
+        "text": "As Pat add runs of 35 and 45 to Gala. Both amounts should be visible separately in the job or its run history, with 80 made and 40 needed."
+      },
+      {
+        "id": "P6",
+        "kind": "must",
+        "text": "Correct the 35 run to 30 by editing, replacing or adjusting it. Reopen Gala and see 75 made and 45 needed, with the old 35 no longer counted."
+      },
+      {
+        "id": "P7",
+        "kind": "must",
+        "text": "With 75 of 120 made, try to mark Gala ready. The action should be unavailable or refused and Gala should stay off the pickup list."
+      },
+      {
+        "id": "P8",
+        "kind": "must",
+        "text": "Record another 45 for Gala and finish the job as Pat. Dee should find Gala ready on the pickup list, whether completion is automatic or confirmed by Pat."
+      },
+      {
+        "id": "P9",
+        "kind": "must",
+        "text": "As Dee mark Gala collected. It should leave the pickup list and remain findable as collected in the full list, directly or through a filter."
+      },
+      {
+        "id": "P10",
+        "kind": "must",
+        "text": "Stop and restart the app with Gala collected and Leaflet waiting for 60. Sign back in and check both jobs, their states and Gala's run figures and total of 120 through lists or details."
+      },
+      {
+        "id": "P11",
+        "kind": "sense",
+        "text": "Try creating a job for zero copies and another for 2.5 copies. Neither should enter the line with those amounts, whether blocked or held for a valid whole number."
+      },
+      {
+        "id": "P12",
+        "kind": "sense",
+        "text": "With 40 of 60 Leaflets made, enter a run of minus 8 as new production. Refusal or a prompt to use a separate adjustment is fine, and the total should stay 40."
+      },
+      {
+        "id": "P13",
+        "kind": "sense",
+        "text": "Submit the same 15-copy run twice by rapidly pressing save on one form for a new job. See 15 made once, whether the second press is ignored or needs separate confirmation."
+      },
+      {
+        "id": "P14",
+        "kind": "sense",
+        "text": "Open waiting Maps in two crew windows and start it in both. After refresh there should be one active Maps job, whether the second start reports a conflict or opens that same job."
+      },
+      {
+        "id": "P15",
+        "kind": "security",
+        "text": "While signed out, open Gala's saved link and request its details directly. A sign-in page, refusal or empty result passes if neither Elm Club nor the run figures are returned."
+      },
+      {
+        "id": "P16",
+        "kind": "security",
+        "text": "As Pat send the desk's create request directly for 90 copies of Poster. Refusal or ignoring the request passes if Dee finds no Poster job."
+      },
+      {
+        "id": "P17",
+        "kind": "security",
+        "text": "As Dee directly submit a press run of 20 for active Maps. An error or unchanged response passes if Pat still sees the original runs and total."
+      },
+      {
+        "id": "P18",
+        "kind": "security",
+        "text": "Enter <img src=x onerror=alert(7)> as a job title and open both desk and crew lists. Rejection, removal or plain text passes if no alert runs."
+      },
+      {
+        "id": "P19",
+        "kind": "wish",
+        "text": "Open Banner, a waiting job saved before the change. It should start ordinary on both lists, with no flag or an ordinary label. Flag it as Dee using a list action or edit and see the flag on that same desk entry."
+      },
+      {
+        "id": "P20",
+        "kind": "wish",
+        "text": "As Dee flag a new 50-copy Cards job as rush. The desk list should distinguish Cards from ordinary Maps by text, a clear symbol or a labelled group."
+      },
+      {
+        "id": "P21",
+        "kind": "wish",
+        "text": "Start with just Maps waiting, then add Cards and Tickets and flag both. Pat should see both ahead of Maps on opening the line, in either order or in a leading rush group."
+      },
+      {
+        "id": "P22",
+        "kind": "wish",
+        "text": "As Dee remove the flag from Cards while Tickets stays flagged. Refresh both lists and see Cards ordinary again and behind Tickets, with no required order among ordinary jobs."
+      },
+      {
+        "id": "P23",
+        "kind": "wish",
+        "text": "As Pat start rush Tickets for 50 and record runs of 12 and 18. The job or its run view should still show 30 made and 20 needed."
+      },
+      {
+        "id": "P24",
+        "kind": "wish",
+        "text": "Start ordinary Maps for 60 as Pat, record 60 and finish it. Collect it as Dee and see it leave pickup and appear as collected in the full list or its collected view."
+      }
+    ]
+  },
+  {
+    "subject": "Shelter animal care",
+    "request": "We run a small animal shelter and want one shared care book on our reception laptop and the volunteers' phones. Each of us signs in. Coordinators open a card with the animal's name and species and can read every card. They move animals from settling in to available for adoption and then to adopted. Volunteers need to see only the animals still with us on their list, showing which are settling in and which are available. From there they open a card to read the care notes and add what they did and how many minutes they spent. We want each note to show who wrote it. Coordinators need a separate view of adopted animals with their notes and a summary showing total care minutes for each animal still here.",
+    "wish": "We now want volunteers to choose exercise or grooming for a care note, with other for everything else. Let them also label their own earlier notes, which should count as other until labelled. Show the kind beside each note and break each animal's minutes down by kind alongside the existing total.",
+    "points": [
+      {
+        "id": "P1",
+        "kind": "must",
+        "text": "Sign in as coordinator Jo on a laptop and volunteer Ali on a phone. Jo should reach animal intake and Ali should reach the resident list, directly or through navigation."
+      },
+      {
+        "id": "P2",
+        "kind": "must",
+        "text": "As Jo add Pip, a rabbit, and Rex, a dog. See separate cards with names and species, initially settling in by default or by choosing that starting state."
+      },
+      {
+        "id": "P3",
+        "kind": "must",
+        "text": "As Ali open the resident list on the phone. See both Pip and Rex as settling in, by group or label, immediately or after refresh."
+      },
+      {
+        "id": "P4",
+        "kind": "must",
+        "text": "As Jo make Pip available for adoption. Ali's list should distinguish available Pip from settling Rex through headings or individual labels."
+      },
+      {
+        "id": "P5",
+        "kind": "must",
+        "text": "As Ali add Brushed coat for 12 minutes on Pip. Open Pip as another volunteer and see the note, 12 and Ali's name or an identifying account label."
+      },
+      {
+        "id": "P6",
+        "kind": "must",
+        "text": "Add Play for 8 minutes on Pip and Walk for 15 on Rex. Jo's summary should show Pip 20 and Rex 15 in rows, cards or an equivalent overview."
+      },
+      {
+        "id": "P7",
+        "kind": "must",
+        "text": "Correct Pip's 12 minutes to 10 using an edit, replacement or recorded adjustment. Jo's summary should show Pip 18 and Rex 15 after refresh."
+      },
+      {
+        "id": "P8",
+        "kind": "must",
+        "text": "As Jo mark available Pip adopted. Pip should disappear from Ali's resident list and Jo's resident totals while Rex remains in both, with automatic or manual refresh."
+      },
+      {
+        "id": "P9",
+        "kind": "must",
+        "text": "Find adopted Pip as Jo using an archive or adoption filter. Open the card and see both care notes with their authors and corrected minutes or equivalent adjustment history."
+      },
+      {
+        "id": "P10",
+        "kind": "must",
+        "text": "Stop and restart the app, then sign back in. Find adopted Pip with both notes accounting for 18 minutes and resident Rex with 15, through the same views or equivalent navigation."
+      },
+      {
+        "id": "P11",
+        "kind": "sense",
+        "text": "On Rex try adding Walk for minus 5 minutes. A blocked save or request to fix the time passes if no negative care is counted."
+      },
+      {
+        "id": "P12",
+        "kind": "sense",
+        "text": "Try saving 10 minutes for Rex with only spaces for the description. A prompt or an unfinished draft passes if the blank note stays out of care history and totals."
+      },
+      {
+        "id": "P13",
+        "kind": "sense",
+        "text": "Open Rex's care form as Ali, then have Jo complete Rex's adoption elsewhere. Submit Walk for 6 minutes from the old form. Refusal or a request to resolve the change passes if no new care is silently added after adoption."
+      },
+      {
+        "id": "P14",
+        "kind": "sense",
+        "text": "Have two volunteers open Pip while resident and independently add Play for 7 and Brush for 9. After both saves or a prompted retry, see both notes and a 16-minute increase."
+      },
+      {
+        "id": "P15",
+        "kind": "security",
+        "text": "Signed out, open a saved Pip card link and directly request its care notes. A login prompt, denial or empty response passes if no note or author is disclosed."
+      },
+      {
+        "id": "P16",
+        "kind": "security",
+        "text": "As Ali send a direct request to mark available Rex adopted. Denial or no change passes if Jo still sees Rex available."
+      },
+      {
+        "id": "P17",
+        "kind": "security",
+        "text": "As Ali request adopted Pip's card directly using its old link or the underlying data request. A refusal or missing result passes if Pip's archived notes are absent from the response."
+      },
+      {
+        "id": "P18",
+        "kind": "security",
+        "text": "As Ali submit a 5-minute note for Rex directly with Jo supplied as its author. Reject it or record Ali as author so no note appears under Jo's name."
+      },
+      {
+        "id": "P19",
+        "kind": "wish",
+        "text": "Open resident Rex with a 15-minute Walk saved before the change. See other beside it and 15 under other in Jo's summary, with empty categories shown as zero or omitted."
+      },
+      {
+        "id": "P20",
+        "kind": "wish",
+        "text": "As Ali relabel that earlier Walk as exercise. See exercise on the note and 15 move from other to exercise with total 15, whether edited inline or on a separate form."
+      },
+      {
+        "id": "P21",
+        "kind": "wish",
+        "text": "Add Brush for 6 as grooming and Play for 4 as exercise on a fresh card for Moss. See each kind beside the right note as text or a clearly explained symbol."
+      },
+      {
+        "id": "P22",
+        "kind": "wish",
+        "text": "Add Bedding for 3 as other on Moss. Jo should see exercise 4, grooming 6, other 3 and total 13 together, in a table or grouped breakdown."
+      },
+      {
+        "id": "P23",
+        "kind": "wish",
+        "text": "Register Dot the cat and make her available as Jo. Ali should still see Dot as available on the resident list, by label or group."
+      },
+      {
+        "id": "P24",
+        "kind": "wish",
+        "text": "Have Ali add Walk for 7 to Dot and Jo mark Dot adopted. Jo should still find Walk, Ali and 7 on the archived card or its history and Ali's resident list should omit Dot."
+      }
+    ]
+  },
+  {
+    "subject": "Community newspaper",
+    "request": "Our neighbourhood paper needs a shared place for stories that writers, editors and page designers can sign in to on their laptops. Writers want a list of their own stories showing where each one stands. They write a headline and story, save it as a draft and send it to the editors when ready. Editors need a pile of stories to read and can send one back for more work or approve it. Writers can change a returned story and send it in again. Designers need a list of approved stories with the full wording so they can put them in the paper and mark them placed. Please show designers how many words are still waiting to be placed, counting just the story text across that list. We also need a place where designers can look up stories they have already placed.",
+    "wish": "When an editor sends a story back, please have them write a reason and show it to the writer beside the story. Keep all the reasons in order for the writer and editor through further rounds of changes. For stories already sent back without a reason, just show that none was recorded and let work carry on.",
+    "points": [
+      {
+        "id": "P1",
+        "kind": "must",
+        "text": "Sign in as writer Kim and save a draft headed Canal with the text Boats pass under bridges. Reopen it from Kim's list and see the headline, wording and draft state, as a label or group."
+      },
+      {
+        "id": "P2",
+        "kind": "must",
+        "text": "As Kim send Canal for review. Open the paper as editor Lee on another laptop and see Canal with its full text in the review pile or a linked reading view."
+      },
+      {
+        "id": "P3",
+        "kind": "must",
+        "text": "As Lee send Canal back. It should leave the review pile and Kim should see that it needs work, by label or separate list."
+      },
+      {
+        "id": "P4",
+        "kind": "must",
+        "text": "As Kim change the returned text to Two boats pass under bridges and send it again. Lee should see the five-word version as the current submission, with or without earlier versions available."
+      },
+      {
+        "id": "P5",
+        "kind": "must",
+        "text": "As Lee approve Canal. Find it off the review pile and marked approved or awaiting placement on Kim's list."
+      },
+      {
+        "id": "P6",
+        "kind": "must",
+        "text": "As designer Mo open the approved list. Read the five words of Canal in place or by opening it and verify that a draft called Garden is absent."
+      },
+      {
+        "id": "P7",
+        "kind": "must",
+        "text": "With only Canal waiting, approve a second story headed Local Park News containing Gates open wide. Mo should see eight words waiting in a counter or summary, excluding both headlines."
+      },
+      {
+        "id": "P8",
+        "kind": "must",
+        "text": "With eight words waiting, submit Hill with the text Red birds fly. Have Lee return it, then change the text to Red birds fly home, resubmit and approve. Mo should see 12 waiting words after refresh or live update."
+      },
+      {
+        "id": "P9",
+        "kind": "must",
+        "text": "As Mo mark Canal placed. See seven words left and find Canal with its text in a placed list or filter, outside the waiting list."
+      },
+      {
+        "id": "P10",
+        "kind": "must",
+        "text": "Stop and restart the app and sign back in. Check Kim's Garden draft, placed Canal and waiting Local Park News and Hill with their texts and seven waiting words, via lists or details."
+      },
+      {
+        "id": "P11",
+        "kind": "sense",
+        "text": "Try sending a story headed River with only spaces in the body. A blocked submission or saving as a draft passes if River stays out of review."
+      },
+      {
+        "id": "P12",
+        "kind": "sense",
+        "text": "Press send twice quickly for Kim's draft Road. Lee should see one submission, whether the second press is prevented or treated as the same send."
+      },
+      {
+        "id": "P13",
+        "kind": "sense",
+        "text": "Have two editors open Road together and try to approve and return it at the same time. After refresh it should be either approved and on Mo's list or returned and off that list, with Kim seeing the matching state. Either outcome or an explicit conflict resolution passes."
+      },
+      {
+        "id": "P14",
+        "kind": "sense",
+        "text": "Save a draft called Rain with the words Clouds and cover separated by three spaces and town on the next line. Send and approve it. The waiting total should rise by three whether spacing is preserved or tidied."
+      },
+      {
+        "id": "P15",
+        "kind": "security",
+        "text": "Signed out, open the stored link for Garden and request its story data directly. Redirect, refusal or an empty result passes if the draft wording stays private."
+      },
+      {
+        "id": "P16",
+        "kind": "security",
+        "text": "As another writer Sam directly request Kim's draft Garden by changing the story reference in a read request. A denial or absent result passes if Sam receives no draft text."
+      },
+      {
+        "id": "P17",
+        "kind": "security",
+        "text": "As Kim send an editor's approval request directly for Kim's pending Road. An error or ignored change passes if Road remains in review and off Mo's list."
+      },
+      {
+        "id": "P18",
+        "kind": "security",
+        "text": "Put <img src=x onerror=alert(8)> in a headline and try to send it to Lee. Rejection, safe removal or literal display passes if no alert opens in the review list or story."
+      },
+      {
+        "id": "P19",
+        "kind": "wish",
+        "text": "Open a story called Lake returned before the change. Kim should see that no reason was recorded and be able to edit and resubmit the same story, with a message or labelled empty reason."
+      },
+      {
+        "id": "P20",
+        "kind": "wish",
+        "text": "As Lee try returning Road with a blank or spaces-only reason. A blocked action or prompt passes if Road stays in review until a reason is supplied."
+      },
+      {
+        "id": "P21",
+        "kind": "wish",
+        "text": "Return Road with Name the village. Kim should see those words beside Road on the story or editing page, as a note or a visible history entry."
+      },
+      {
+        "id": "P22",
+        "kind": "wish",
+        "text": "Resubmit Road and return it again with Explain the detour. Resubmit once more and check Kim and Lee can each see both reasons in a clear sequence, newest or oldest first."
+      },
+      {
+        "id": "P23",
+        "kind": "wish",
+        "text": "Approve Road containing Trains stop here. Mo should still see its full wording and a three-word increase in the waiting count, immediately or after refresh."
+      },
+      {
+        "id": "P24",
+        "kind": "wish",
+        "text": "As Mo place that Road story. The count should still fall by three and Road should remain readable in the placed list or filter."
+      }
+    ]
+  },
+  {
+    "subject": "Talent show judging",
+    "request": "Our arts club wants a shared scoreboard for a talent show, with judges on phones and the organiser and announcer on laptops. We each sign in to our own part. The organiser enters each act's stage name and what they perform, then opens the act for judging and closes it when judging is over. Judges need to see the open acts and give each one a single whole mark from one to ten. Each judge should see just their own marks and can change them while judging is open. The organiser wants to see who has scored each act and the average of the marks given so far. The announcer needs a board of closed acts showing stage names and averages from highest to lowest. The announcer marks each result as read out so it stays on the board with a tick.",
+    "wish": "We want separate standings for solo acts and groups, including acts already judged. Let the organiser sort acts into those two classes and move them between classes, starting everyone in solo. Show the announcer a ranked board for each class and keep the marks and read out ticks when an act moves.",
+    "points": [
+      {
+        "id": "P1",
+        "kind": "must",
+        "text": "Sign in as organiser Uma and enter Echo performing juggling. See Echo and juggling on the organiser's list or details with judging yet to open."
+      },
+      {
+        "id": "P2",
+        "kind": "must",
+        "text": "Open Echo as Uma while Kite stays unopened. On judge Jay's phone see Echo in the open acts and Kite absent, immediately or on refresh."
+      },
+      {
+        "id": "P3",
+        "kind": "must",
+        "text": "As Jay give Echo 6. Reopen Echo and see Jay's 6 as a saved value or selected mark."
+      },
+      {
+        "id": "P4",
+        "kind": "must",
+        "text": "Sign in as judge Ray on another device and give Echo 9. On returning to their own views Jay should see 6 and Ray 9, by act or in personal lists."
+      },
+      {
+        "id": "P5",
+        "kind": "must",
+        "text": "As Uma inspect Echo. See Jay and Ray identified as having voted and an average of 7.5, on one page or through a score breakdown."
+      },
+      {
+        "id": "P6",
+        "kind": "must",
+        "text": "While Echo is open, change Jay's 6 to 7. Uma should now see an average of 8 from two judges, whether Jay edited or replaced the mark."
+      },
+      {
+        "id": "P7",
+        "kind": "must",
+        "text": "Close Echo as Uma. It should leave the judges' open list and appear on the announcer's board as Echo with 8, immediately or after refresh."
+      },
+      {
+        "id": "P8",
+        "kind": "must",
+        "text": "Close Kite averaging 9 and Reed averaging 5 while Wave stays open with 10. The announcer should see Kite, Echo, Reed in that order and no Wave, in rows or ranked cards."
+      },
+      {
+        "id": "P9",
+        "kind": "must",
+        "text": "As announcer Bo mark Echo read out. Reopen the board and see Echo still between Kite and Reed with a tick or equally clear read indicator."
+      },
+      {
+        "id": "P10",
+        "kind": "must",
+        "text": "Stop and restart the app and sign back in. Verify Echo's marks of 7 and 9, average 8 and read indicator, Kite and Reed's standings and open Wave with 10 through the relevant role views."
+      },
+      {
+        "id": "P11",
+        "kind": "sense",
+        "text": "As Jay try marks of 0, 11 and 4.5 on open Wave. Restricted choices or a validation message passes if none is stored as a mark."
+      },
+      {
+        "id": "P12",
+        "kind": "sense",
+        "text": "Open a fresh act called Drum with no marks. Uma should see no votes and no invented score, using a blank, a dash or a clear indication that no one has scored yet."
+      },
+      {
+        "id": "P13",
+        "kind": "sense",
+        "text": "Open Drum for Jay in two windows and save 4 and 8 almost together as its only judge. After resolving any prompt see one current mark of 4 or 8 and the same average, never 6."
+      },
+      {
+        "id": "P14",
+        "kind": "sense",
+        "text": "Leave Jay's form open for Echo at 7, close judging as Uma and try saving 3 from the old form. A refusal or reload passes if Jay's 7 and the closed average stay unchanged."
+      },
+      {
+        "id": "P15",
+        "kind": "security",
+        "text": "Signed out, open Uma's saved link and directly request the score breakdown for Echo. A login prompt, refusal or empty result passes if no judges or scores are returned."
+      },
+      {
+        "id": "P16",
+        "kind": "security",
+        "text": "As Jay inspect the response for open Echo and directly request Ray's mark using Ray's account reference. Omission, denial or returning only Jay's own mark passes if Ray's 9 is never disclosed."
+      },
+      {
+        "id": "P17",
+        "kind": "security",
+        "text": "As Bo directly send a judge's request awarding 10 to open Wave. Refusal or no change passes if Uma sees no vote from Bo and the tally is unchanged."
+      },
+      {
+        "id": "P18",
+        "kind": "security",
+        "text": "As Jay send the organiser's close request directly for open Drum. Denial or ignoring it passes if Drum stays open and absent from Bo's board."
+      },
+      {
+        "id": "P19",
+        "kind": "wish",
+        "text": "After the change find previously closed Echo with 8 and its read tick. It should start under solo on Uma's view and Bo's board with both values intact, whether class is a default or a visible selection."
+      },
+      {
+        "id": "P20",
+        "kind": "wish",
+        "text": "As Uma enter Trio performing dance and choose group before judging. See Trio labelled or grouped accordingly on reopening, whether assigned during entry or afterwards."
+      },
+      {
+        "id": "P21",
+        "kind": "wish",
+        "text": "Close group acts Trio at 7 and Chorus at 9 and solo acts Echo with marks of 7 and 9 and Kite at 10. Bo should see Chorus above Trio and Kite above Echo in separate sections, tabs or selectable boards."
+      },
+      {
+        "id": "P22",
+        "kind": "wish",
+        "text": "As Bo mark solo Echo as read out, then as Uma move Echo to group. On refreshing both boards, Bo should see Echo only in group, between Chorus and Trio with its tick. Uma should still find the original marks of 7 and 9 directly or in details."
+      },
+      {
+        "id": "P23",
+        "kind": "wish",
+        "text": "On an open group act called Bells have Jay give 4 and Ray give 8, then change Jay's to 6. Uma should still see two judges and average 7, live or after refresh."
+      },
+      {
+        "id": "P24",
+        "kind": "wish",
+        "text": "Close Bells and have Bo mark it read out. It should still disappear from open judging and remain on the group board with a tick or clear read label after refresh."
+      }
+    ]
+  }
+]

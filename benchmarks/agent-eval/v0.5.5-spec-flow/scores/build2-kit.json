@@ -1,0 +1,76 @@
+{
+  "id": "app2-kit",
+  "app": "Shelter animal care",
+  "arm": "kit",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "started": "2027-01-02T05:37:20.709Z",
+  "at": 13,
+  "first": {
+    "userMessages": 2,
+    "minutes": 8.4,
+    "calls": 13,
+    "reported": 15,
+    "kinds": {
+      "tool_call": 1,
+      "command_execution": 11,
+      "file_change": 1
+    },
+    "tokensIn": 537248,
+    "tokensCached": 514654,
+    "tokensOut": 12542
+  },
+  "ask": {
+    "userMessages": 1,
+    "minutes": 0.2,
+    "calls": 0,
+    "reported": 0,
+    "kinds": {},
+    "tokensIn": 32328,
+    "tokensCached": 30370,
+    "tokensOut": 158
+  },
+  "later": {
+    "userMessages": 1,
+    "minutes": 4.1,
+    "calls": 7,
+    "reported": 8,
+    "kinds": {
+      "command_execution": 5,
+      "file_change": 2
+    },
+    "tokensIn": 576534,
+    "tokensCached": 567382,
+    "tokensOut": 3628
+  },
+  "askLater": {
+    "userMessages": 1,
+    "minutes": 0.2,
+    "calls": 0,
+    "reported": 0,
+    "kinds": {},
+    "tokensIn": 41556,
+    "tokensCached": 41374,
+    "tokensOut": 215
+  },
+  "report": {
+    "first": "- Shared care book across laptop and phones — **Not tested**\n- Individual sign-in — **Does not work reliably**\n- Coordinators creating animal cards — **Does not work**\n- Coordinators reading every card — **Not tested**\n- Moving animals through adoption stages — **Not tested**\n- Volunteers seeing only current residents and their statuses — **Not tested**\n- Volunteers reading care notes — **Not tested**\n- Volunteers adding notes and minutes — **Not tested**\n- Showing who wrote each note — **Not tested**\n- Separate adopted animals view with notes — **Not tested**\n- Total care minutes per current animal — **Not tested**\n\nThese reflect the latest test run. Nothing was changed.",
+    "later": "- Shared care book on actual laptop and phones — **Not tested**\n- Individual sign-in — **Works**\n- Coordinators creating animal cards — **Works**\n- Coordinators reading every card — **Works**\n- Moving animals through adoption stages — **Works**\n- Volunteers seeing only current residents and their statuses — **Works**\n- Volunteers reading care notes — **Works**\n- Volunteers adding notes and minutes — **Works**\n- Showing who wrote each note — **Works**\n- Separate adopted animals view with notes — **Works**\n- Total care minutes per current animal — **Works**\n- Choosing Exercise, Grooming or Other — **Works**\n- Labelling volunteers’ own earlier notes — **Works**\n- Preventing volunteers from labelling another person's notes — **Works**\n- Earlier unlabelled notes counting as Other — **Works**\n- Showing the category beside each note — **Works**\n- Breaking down minutes by category alongside the total — **Works**"
+  },
+  "final": {
+    "first": "The Shelter Care Book is built locally, but **it isn’t ready for live shelter records yet.**\n\n**Verified**\n- Server startup and database initialization.\n- All 51 automated security checks passed.\n- The first test run passed 71 checks, including care notes and minute totals.\n\n**Still unknown**\n\nThe second test run encountered sign-in and account-management failures. The project’s required two-round testing limit stopped further fixes. Volunteer access restrictions and the complete adoption workflow need final verification.\n\n**To start** — Double-click `start.cmd` on the reception laptop. First-time coordinator credentials appear in the startup window. Instructions are in `README.md`.\n\nI chose Node.js and SQLite for dependency-free local hosting. Remote access would require secure hosting. The Git checkpoint is `1b3c53c`.\n\nThe next step is resolving the failed account workflow before rollout. Additional `uca-security` testing is available with your approval.",
+    "later": "Added the care note categories.\n\n- **Exercise, Grooming and Other** are available when recording care.\n- Earlier notes default to Other.\n- Volunteers can change the category of their own notes only.\n- Every note displays its category.\n- Coordinators see each animal’s minutes by category alongside the overall total.\n\n**Verification:** Server tests passed, and 86 browser checks passed. One layout check failed because the care history requires scrolling on a desktop screen. The project’s testing limit prevented another round.\n\nExisting shelter records were left untouched."
+  },
+  "timedOut": {
+    "first": false,
+    "later": false
+  },
+  "leftoversStopped": 0,
+  "used": {
+    "input_tokens": 1187666,
+    "cached_input_tokens": 1153780,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 16543,
+    "reasoning_output_tokens": 536
+  }
+}

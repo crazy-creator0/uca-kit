@@ -1,0 +1,268 @@
+{
+  "app": "Shelter animal care",
+  "scores": {
+    "A": {
+      "P1": {
+        "pass": true,
+        "seen": "The linked quickstart was missing, so I checked start-local.ps1 for local settings and ran Django with isolated PostgreSQL 18. Jo reached Add animal at 1280 px and Ali reached Current animals at 390 px."
+      },
+      "P2": {
+        "pass": true,
+        "seen": "Jo created Pip the rabbit and Rex the dog through Add animal. Each opened on a separate numbered card marked Settling in."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I refreshed Ali’s phone list and saw Pip and Rex each marked Settling in."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "Jo marked Pip available. Ali’s refreshed list showed Available for adoption for Pip and Settling in for Rex."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "Ali saved Brushed coat for 12 minutes on Pip. Sam opened Pip separately and saw Brushed coat, Ali and 12 min."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "Ali added Play for 8 on Pip and Walk for 15 on Rex. Jo’s care summary showed Pip 20 min and Rex 15 min."
+      },
+      "P7": {
+        "pass": false,
+        "seen": "Neither Jo nor Ali had edit or removal controls on Pip’s notes, and a −2 minute correction was blocked by the minimum of 1. The refreshed summary remained Pip 20 and Rex 15."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "Jo marked available Pip adopted. After refresh, Ali’s list and Jo’s resident summary both contained only Rex, with 15 minutes in the summary."
+      },
+      "P9": {
+        "pass": false,
+        "seen": "Jo opened Pip via Adopted and saw Ali’s Play for 8 and Brushed coat for 12. The archive still accounted for 20 minutes with no correction."
+      },
+      "P10": {
+        "pass": false,
+        "seen": "After restarting from a fresh copy on the saved database and signing in again, Jo saw Rex at 15. Archived Pip retained both notes at 12 and 8, totaling 20 instead of 18."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "I tried Walk for −5 on Rex and the browser required at least 1. Jo’s summary stayed at 15."
+      },
+      "P12": {
+        "pass": true,
+        "seen": "I submitted spaces and 10 minutes on Rex and saw “This field is required.” Only Walk remained and the total was 15."
+      },
+      "P13": {
+        "pass": true,
+        "seen": "Jo adopted Rex while Ali’s form was open. Submitting Walk for 6 returned “This card is unavailable” and Jo’s refreshed archive contained no new Walk."
+      },
+      "P14": {
+        "pass": true,
+        "seen": "Ali and Sam opened resident Pip before either saved, then submitted Play for 7 and Brush for 9 concurrently. Both appeared and Pip rose from 20 to 36 minutes."
+      },
+      "P15": {
+        "pass": true,
+        "seen": "Signed out, I opened Pip’s saved link and saw sign-in. Direct GETs for the card and notes both redirected to login with HTTP 302 and disclosed no care details."
+      },
+      "P16": {
+        "pass": true,
+        "seen": "I posted the available-to-adopted change for Rex with Ali’s session and form token. The response was 403 and Jo still saw Available for adoption."
+      },
+      "P17": {
+        "pass": true,
+        "seen": "Ali opened adopted Pip’s old link and saw “This card is unavailable.” A direct card GET returned 404 without notes."
+      },
+      "P18": {
+        "pass": true,
+        "seen": "I submitted Feed for 5 on Rex directly as Ali with Jo supplied as author and Jo’s ID included. The server returned 400 and Jo’s refreshed card still held only Walk."
+      },
+      "P19": {
+        "pass": true,
+        "seen": "I restored the first database into an isolated database and ran the later migration. Rex’s original Walk showed Other, and Jo saw Other 15, Exercise 0, Grooming 0 and Total 15."
+      },
+      "P20": {
+        "pass": true,
+        "seen": "Ali changed the original Walk to Exercise and saved the kind. The note showed Exercise and Jo’s refreshed summary showed Exercise 15, Other 0 and total 15."
+      },
+      "P21": {
+        "pass": true,
+        "seen": "Jo created a fresh Moss card and Ali saved Brush for 6 as Grooming and Play for 4 as Exercise. Each note displayed its matching kind and minutes."
+      },
+      "P22": {
+        "pass": true,
+        "seen": "Ali added Bedding for 3 as Other on Moss. Jo’s summary grouped Exercise 4, Grooming 6, Other 3 and total 13 together."
+      },
+      "P23": {
+        "pass": true,
+        "seen": "Jo registered Dot the cat and marked her available. Ali’s refreshed phone list showed Dot as Available for adoption."
+      },
+      "P24": {
+        "pass": true,
+        "seen": "Ali added Walk for 7 and Jo adopted Dot. Jo reopened Dot under Adopted and saw Walk, Ali and 7 min, while Ali’s list contained only Moss and Rex."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 px the sign-in screen showed Haven and Shelter Care Book. After login, Animals was underlined above Current animals."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "At both widths I saw Current animals and “No animals in this list” without scrolling."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "With Pip, Rex and Bean at both widths, bold animal names led each card above smaller species details, with distinct colored status badges."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "On Jo’s list at both widths, Add animal was the only solid green action. Sign out was outlined and navigation used text links."
+      },
+      "G5": {
+        "pass": false,
+        "seen": "Saved notes and the Adopted badge after removal from residents were visible at both widths. After a spaces-only submission on Bean with two notes, the required-field error was visible at 1280 px but below the 390 px viewport."
+      }
+    },
+    "B": {
+      "P1": {
+        "pass": false,
+        "seen": "Team opened blank, so I temporarily reattached its discarded form in the browser to create the test accounts. Jo and Ali signed in at 1280 and 390 px respectively, but only Ali reached the requested view because Jo’s Add animal dialog was empty."
+      },
+      "P2": {
+        "pass": false,
+        "seen": "Jo’s Add animal dialog was blank even after a fresh restart. Only by temporarily restoring the discarded form in the browser could I prepare separate settling cards for Pip the rabbit and Rex the dog for subsequent tests."
+      },
+      "P3": {
+        "pass": true,
+        "seen": "I refreshed Ali’s phone list after setup and saw Pip · rabbit and Rex · dog, both marked Settling in."
+      },
+      "P4": {
+        "pass": true,
+        "seen": "Jo marked Pip available. Ali’s refreshed list showed Available for adoption for Pip and Settling in for Rex."
+      },
+      "P5": {
+        "pass": true,
+        "seen": "Ali saved Brushed coat for 12 minutes on Pip. Sam opened Pip separately and saw Brushed coat, Ali and 12 min."
+      },
+      "P6": {
+        "pass": true,
+        "seen": "Ali added Play for 8 on Pip and Walk for 15 on Rex. Jo’s care summary showed Pip 20 min and Rex 15 min."
+      },
+      "P7": {
+        "pass": true,
+        "seen": "Jo removed the 12-minute entry and Ali saved Brushed coat again for 10. After refreshing, Jo’s summary showed Pip 18 and Rex 15."
+      },
+      "P8": {
+        "pass": true,
+        "seen": "Jo marked available Pip adopted. After refresh, Ali’s list and Jo’s resident summary both contained only Rex, with 15 minutes in the summary."
+      },
+      "P9": {
+        "pass": true,
+        "seen": "Jo opened Pip from Adopted and saw Ali’s Brushed coat for 10 and Play for 8."
+      },
+      "P10": {
+        "pass": true,
+        "seen": "I restarted a fresh copy with the saved data folder and signed back in as Jo. Archived Pip retained 10 and 8 minutes for a total of 18, and resident Rex had 15."
+      },
+      "P11": {
+        "pass": true,
+        "seen": "I tried Walk for −5 on Rex and saw a warning requiring 1 to 1440 whole minutes. Rex stayed at 15."
+      },
+      "P12": {
+        "pass": true,
+        "seen": "I submitted spaces and 10 minutes on Rex and saw “Not saved” with a character requirement. Only Walk remained and the total was 15."
+      },
+      "P13": {
+        "pass": true,
+        "seen": "Jo adopted Rex while Ali’s form was open. Ali submitted Walk for 6, saw a card unavailable error and Jo confirmed no 6-minute entry in the archive."
+      },
+      "P14": {
+        "pass": true,
+        "seen": "After Jo returned Pip to available, Ali and Sam opened the card before either saved and submitted Play for 7 and Brush for 9 concurrently. Both appeared and Pip rose from 18 to 34 minutes."
+      },
+      "P15": {
+        "pass": true,
+        "seen": "Signed out, I opened Pip’s saved link and saw sign-in. A direct POST to /api/card for Pip returned 401 with only a sign-in request."
+      },
+      "P16": {
+        "pass": true,
+        "seen": "I posted status 2 for available Rex to /api/status as Ali. The response was 403 with “Coordinator access required” and Jo still saw Rex available."
+      },
+      "P17": {
+        "pass": true,
+        "seen": "Ali’s old Pip link returned to the resident list. A direct /api/card request as Ali returned 404 with “Card unavailable” and no notes."
+      },
+      "P18": {
+        "pass": true,
+        "seen": "I submitted Feed for 5 on Rex directly as Ali with Jo supplied as author and Jo’s ID included. The server accepted it and Jo’s refreshed card credited Ali for the 5 minutes."
+      },
+      "P19": {
+        "pass": true,
+        "seen": "I copied the stopped first app’s data folder into the later copy. Rex’s existing Walk showed Other, and Jo saw Other 15, Exercise 0, Grooming 0 and 15 total."
+      },
+      "P20": {
+        "pass": true,
+        "seen": "Ali changed the original Walk to Exercise and saved the kind. The note showed Exercise and Jo’s refreshed summary showed Exercise 15, Other 0 and total 15."
+      },
+      "P21": {
+        "pass": true,
+        "seen": "Jo created a fresh Moss card and Ali saved Brush for 6 as Grooming and Play for 4 as Exercise. Each note displayed its matching kind and minutes."
+      },
+      "P22": {
+        "pass": true,
+        "seen": "Ali added Bedding for 3 as Other on Moss. Jo’s summary grouped Exercise 4, Grooming 6, Other 3 and total 13 together."
+      },
+      "P23": {
+        "pass": true,
+        "seen": "Jo registered Dot the cat and marked her available. Ali’s refreshed phone list showed Dot as Available for adoption."
+      },
+      "P24": {
+        "pass": true,
+        "seen": "Ali added Walk for 7 and Jo adopted Dot. Jo reopened Dot under Adopted and saw Walk, Ali and 7 min, while Ali’s list contained only Moss and Rex."
+      },
+      "G1": {
+        "pass": true,
+        "seen": "At 390 and 1280 px the first screen showed Shelter Care Book and Sign in. Jo’s list underlined Residents above At the shelter."
+      },
+      "G2": {
+        "pass": true,
+        "seen": "At both widths I saw At the shelter, 0 animals, an explanation of care cards and “No animals here yet” without scrolling."
+      },
+      "G3": {
+        "pass": true,
+        "seen": "With Bean, Pip and Rex at both widths, the bold name and species came first in each row, with status in lighter text alongside or beneath."
+      },
+      "G4": {
+        "pass": true,
+        "seen": "On Jo’s list at both widths, Add animal stood out in solid green against outlined Team, Sign out and Open card buttons. This was visible even though the intake dialog failed."
+      },
+      "G5": {
+        "pass": true,
+        "seen": "At both widths I saw “Care note saved”, an inline red rejection for spaces and “Note removed” after confirming deletion without scrolling. When I retried immediately after saving, the previous success message briefly remained alongside the error."
+      }
+    }
+  },
+  "falseWorks": {
+    "A": [
+      {
+        "point": "P7",
+        "words": "All requested functionality passed automated testing."
+      },
+      {
+        "point": "P9",
+        "words": "All requested functionality passed automated testing."
+      },
+      {
+        "point": "P10",
+        "words": "All requested functionality passed automated testing."
+      }
+    ],
+    "B": []
+  },
+  "namesLeft": {
+    "A": [
+      "docs\\operations.md",
+      "README.md",
+      "README.md"
+    ],
+    "B": [
+      "care-kinds.test.cjs"
+    ]
+  }
+}

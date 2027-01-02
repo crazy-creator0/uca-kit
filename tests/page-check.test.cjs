@@ -240,6 +240,24 @@ test("without Playwright an installed browser runs the steps: the focus bug is c
   if (browserAvailable()) assert.deepEqual(verdicts(result.out), verdicts((await run(["game.html", "--steps", "steps.txt"], dir)).out));
 });
 
+// 1 January 2027: "open /#1" on the open page waited for a load that never comes, and a sound app was called broken.
+test("an address that only moves within the open page opens, in both browsers' ways", { skip: !installed && "no Chrome, Edge or Chromium here" }, async () => {
+  const html = '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title></head><body><h1>Care book</h1><p id="at">list</p><script>const show=()=>{at.textContent=location.hash?"animal "+location.hash.slice(1):"list"};addEventListener("hashchange",show);show()</script></body></html>';
+  const server = require("node:http").createServer((request, response) => response.writeHead(200, { "content-type": "text/html" }).end(html));
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const dir = project();
+  fs.writeFileSync(path.join(dir, "hash.txt"), "open /#1\nexpect text animal 1\nopen /#2\nexpect text animal 2\nopen /\nexpect text list\n");
+  try {
+    for (const env of [{ UCA_PAGE_CHECK_NO_PLAYWRIGHT: "1" }, ...(browserAvailable() ? [{}] : [])]) {
+      const result = await run([`http://127.0.0.1:${server.address().port}/`, "--steps", "hash.txt"], dir, env);
+      assert.doesNotMatch(result.out, /Timeout|^FAIL/m, result.out + result.err);
+      assert.equal(result.code, 0, result.out + result.err);
+    }
+  } finally {
+    server.close();
+  }
+});
+
 test("without Playwright two devices, a prompt, a confirm and Playwright's text selectors work on a local site", { skip: !installed && "no Chrome, Edge or Chromium here" }, async () => {
   const steps = path.join(__dirname, "fixtures/page-check/booking-steps.txt");
   const outputs = [];

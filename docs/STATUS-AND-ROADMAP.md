@@ -38,9 +38,9 @@ These rules have held for every release and are worth keeping:
 
 ## Where it stands (29 Dec 2026)
 
-- **Released:** v0.5.4 (31 Dec 2026). One agent works the plan, build and test cards in one context; separate subagents were measured and lost.
+- **Released:** v0.5.5 (2 Jan 2027). One agent works the plan, build and test cards in one context; separate subagents were measured and lost.
 
-### What works today (v0.5.4)
+### What works today (v0.5.5)
 
 - **Plan before code.** Every new-build path shows a plan and waits for "go ahead". The plan lists the requirements as R1, R2… in the user's words, who uses it on which devices, the main task steps, the stack with what it beat and when to switch, the files, and how each requirement will be checked.
 - **The plan is saved and checked.** It goes to `.uca/chain/plan.md` word for word, and `scripts/uca-chain-check.cjs` checks it before the user sees it.
@@ -64,6 +64,7 @@ All numbers come from the CHANGELOG contracts and `benchmarks/agent-eval/`.
 
 | Release | Result |
 | --- | --- |
+| 0.5.5, against a common spec-first flow | GPT-6.3 Astra, 4 medium apps per side with a later wish, blind: 4 of 96 points failed against 6, security 0 and 0, a false "works" in 0 apps against 1, calls 21 against 202.5. **But** the bar of 3 points fewer was **missed**, and the kit's own page check began the failure that cost two of its four points; mended after, with no builds behind the repair. |
 | 0.5.4 | GPT-6.3 Astra, 6 apps per side, blind: 1 of 66 points failed against 2 for the plain assistant, security 0 against 2, calls 11.0 against 11.5. **But** 1 against 2 can be chance. `uca-twist` first missed both its bars (5 of 10 planted faults, false alarms in 5 of 10 sound apps); mended, on ten new apps: 8 of 10, and none. |
 | 0.5.3 | Phones and mail addresses open to anyone: 8 of 9 leaks in apps the script was not tuned on (0.5.2: 3 of 9), none of 9 sound apps failed. **But** private things without a phone or mail beside them are only asked about, or missed. |
 | 0.5.3, benchmark | 27 Haiku builds on Windows, three apps not picked by us, rules public before the first build, blind. Kit, spec-first flow, plain assistant: every point at the first try 1, 0, 0 of 9; points 82, 83, 82 of 102; security points failed 1, 3, 5; tool calls 32.1, 234.8, 6.8. **But** the kit failed the most requirements (19, 16, 15) and called a failing wish "works" in 4 apps (3, 0; **bar missed**). |

@@ -498,3 +498,13 @@ test("the stack line the plan asks for passes the plan check; a service the plan
   assert.deepEqual(checkPlan("plan.md", plan("Runs on the home network, not hosted on the internet. No API key.")).problems, []);
   assert.match(checkPlan("plan.md", plan("No packages, data in Supabase.")).problems.join(), /outside service/);
 });
+
+// 1 January 2027: a wrong number of copies could not be put right, and every total after it stayed wrong.
+test("a plan whose numbers add up says how a wrong one is put right", () => {
+  const { checkPlan } = require("../scripts/uca-chain-check.cjs");
+  const plan = (wants, extra = "") => `## Decided\n- R1 ${wants}\n- Users: staff, on a phone\n- Stack: Node http over Express; switch at two servers\n- Check: page check\n- Build order: 1. all (R1)\n${extra}## Open\n## Evidence\n- user\n## Next\n`;
+  const asked = (text) => checkPlan("plan.md", text).problems.filter((problem) => /wrong one is put right/.test(problem)).length;
+  for (const wants of ["Each run is written down with the copies still to go", "Show the total hours per helper", "See how much money is left"]) assert.equal(asked(plan(wants)), 1, wants);
+  for (const line of ["Wrong entry: the printer removes the run, and the rest follows", "Staff can edit a run", "Undo takes back the last run"]) assert.equal(asked(plan("Show the total hours per helper", `- ${line}\n`)), 0, line);
+  for (const wants of ["A timetable for students", "Keep notes about each animal", "A page about our bakery"]) assert.equal(asked(plan(wants)), 0, wants);
+});

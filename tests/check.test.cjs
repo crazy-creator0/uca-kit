@@ -421,3 +421,47 @@ test("a plan with a big screen needs a step that looks at it at that size, befor
     assert.doesNotMatch(round(plan, steps), /names a big screen/, `${plan} / ${steps}`);
   }
 });
+
+// 1 January 2027: one needless repair turned 1 failed step into 35, and "failed in two rounds" ended the build there.
+test("a round far worse than the one before asks for the last edit back, once, instead of a stop", () => {
+  const root = folder({});
+  const page = (failures) => [{ name: "page", status: "FAIL", detail: "x", lines: [], failures }];
+  recordRound(root, page(1));
+  const broke = page(35);
+  const stopped = recordRound(root, broke);
+  assert.deepEqual(stopped, []);
+  assert.match(render(broke, stopped, 2), /WORSE THAN THE ROUND BEFORE: 1 failed then, 35 now/);
+  assert.deepEqual(recordRound(root, page(1)), ["page"], "back at the first failure: that one did not move");
+  const again = folder({});
+  for (const count of [1, 35]) recordRound(again, page(count));
+  assert.deepEqual(recordRound(again, page(40)), ["page"], "only once");
+  const close = folder({});
+  recordRound(close, page(3));
+  assert.deepEqual(recordRound(close, page(4)), ["page"], "one more failed step is the same trouble");
+});
+
+test("a changed or added wish anywhere in the plan starts the count of failed rounds again", () => {
+  const { countRound, roundsFailed } = require(SCRIPT);
+  const plan = (more) => `## Decided\n- R1 notes\n- R2 a list of notes\n${more}`;
+  for (const more of ["\n## Part 2 - R2 (changed)\n- notes get a kind\n", "\n## Part 2\n- R3 notes get a kind\n"]) {
+    const root = folder({ ".uca/chain/plan.md": plan("") });
+    const fail = [{ name: "page", status: "FAIL", detail: "", lines: [], failures: 1 }];
+    for (let round = 0; round < 3; round += 1) countRound(root, fail);
+    assert.equal(roundsFailed(root), 3);
+    fs.writeFileSync(path.join(root, ".uca/chain/plan.md"), plan("- Check: the phone too\n"));
+    assert.equal(roundsFailed(root), 3, "another sentence is not a new wish");
+    fs.writeFileSync(path.join(root, ".uca/chain/plan.md"), plan(more));
+    assert.equal(roundsFailed(root), 0, more);
+  }
+});
+
+test("Node's own test files run without a package.json; other files and a package.json without a test do not", () => {
+  const own = 'require("node:test")("a", () => {});\n';
+  assert.match(run([], folder({ "test/a.test.js": own })).stdout, /PASS tests: node --test/);
+  // Inside a test run Node skips a second one and calls it passed, so this one runs as if started by hand.
+  const { NODE_TEST_CONTEXT: _inside, ...env } = process.env;
+  const broken = folder({ "a.test.cjs": 'require("node:test")("a", () => { throw new Error("no"); });\n' });
+  assert.match(spawnSync(process.execPath, [SCRIPT], { cwd: broken, encoding: "utf8", env }).stdout, /FAIL tests/);
+  assert.doesNotMatch(run([], folder({ "test/a.test.js": "describe('a', () => {});\n" })).stdout, /(PASS|FAIL) tests/);
+  assert.doesNotMatch(run([], folder({ "package.json": "{}", "test/a.test.js": own })).stdout, /(PASS|FAIL) tests/);
+});
