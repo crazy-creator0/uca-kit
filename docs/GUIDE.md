@@ -194,7 +194,7 @@ The **page check** (standard and full) opens a local page the way its user would
 node scripts/uca-attack.cjs --start "PORT=3000 OWNER_PASSWORD=test-1 node server.js" --page / [--steps steps.txt]
 ```
 
-The **attack check** (standard and full) copies your app and its test data to a temporary folder, starts the copy on this computer and tries a fixed list on it: odd requests that stop the server, private files, people's phones and mail addresses at any address and owner actions without a login, made-up login cookies, cookie settings, wrong passwords in a row, and code typed into a text field. It names what got through and how to close it. It never touches your project's data or any other address, and it does not run an app whose data lives outside its folder. `uca-check --finish` runs it by itself. Nothing found means nothing on this list got through; it is not proof that an app is safe.
+The **attack check** (standard and full) copies your app and its test data to a temporary folder, starts the copy on this computer and tries a fixed list on it: odd requests that stop the server, private files, people's phones, mail addresses, homes, birth dates, health, ID numbers, bank details, salaries and notes at any address (it goes by the name of the field they were typed into) and owner actions without a login, made-up login cookies, cookie settings, wrong passwords in a row, and code typed into a text field. It names what got through and how to close it. It never touches your project's data or any other address, and it does not run an app whose data lives outside its folder. `uca-check --finish` runs it by itself. Nothing found means nothing on this list got through; it is not proof that an app is safe.
 
 ```
 node scripts/uca-check.cjs
@@ -206,7 +206,9 @@ node scripts/uca-check.cjs
 node scripts/uca-twist.cjs [--start "node server.js"] --page index.html --steps steps.txt
 ```
 
-The **twist check** does the steps with what nobody means: spaces as a name, a date in the year 0202 or long past, a number below zero, the same name in other capitals, a double click, a save that fails, the app started again, a "New race" button that throws the last one away. It takes 20 to 50 seconds, sees only what the steps reach, and names what it did and saw.
+The **twist check** does the steps with what nobody means: spaces as a name, a date in the year 0202 or long past, a number below zero, the same name in other capitals, a double click, a save that fails, the app started again, a "New race" button that throws the last one away. It also makes a few entries, presses a button on one of them and looks whether that one changed and no other (after a search, in another order, with two of the same name), and looks at the list with no entry, a few, forty and a very long name, at phone and laptop width. It takes up to 50 seconds, sees only what the steps reach, and names what it did and saw.
+
+Your app's own rules come first. A line `Allowed: dates from the year 200; the same name twice` in the plan switches those checks off. Without one, a general rule is a failure only when the app contradicts itself (it refuses an empty name and takes one of spaces) or loses data; the rest is listed as "To decide", and the app stays as it is.
 
 ```
 node scripts/uca-plan.cjs - <<'PLAN' ... PLAN

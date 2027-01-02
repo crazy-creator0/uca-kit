@@ -12,6 +12,7 @@ const fs = require("node:fs");
 const net = require("node:net");
 const os = require("node:os");
 const path = require("node:path");
+const { judge, kindOf, labelsIn, placeIn, placeInPage, plain, privateTyped, sourcesIn } = require("./uca-private.cjs");
 
 const DATA_FILE = /\.(?:json|ndjson|csv|db|sqlite3?|txt)(?:-wal)?$/i;
 const NOT_DATA = /^(?:package(?:-lock)?|tsconfig|jsconfig|composer|vercel|manifest)\.json$|^(?:steps?|readme|license|robots|requirements)\b.*\.txt$/i;
@@ -125,7 +126,7 @@ async function visitorPages(origin, start) {
 }
 
 // answers: address -> answer to a request without any login. Returns { findings: [text], checks: [text] }.
-async function openData({ answers, dir, steps, port, start, hasLogin, typedIn }) {
+async function openData({ answers, dir, steps, port, start, hasLogin, typedIn, allowed = [] }) {
   const findings = [];
   const checks = [];
   const stored = storedText(dir);
@@ -142,7 +143,16 @@ async function openData({ answers, dir, steps, port, start, hasLogin, typedIn })
   // Other things a visitor typed, such as a home address or a health note: no shape tells what they are, so it is asked.
   const words = typedIn(visitor.typed.replace(/^/gm, "type ")).map((item) => item.value).filter((value) => value.length >= 8 && /\p{L}.*\s.*\p{L}/u.test(value) && !contactsIn([value]).size && stored.includes(value));
   const told = [...answers].filter(([target, answer]) => answer.status === 200 && !open.some((item) => item.target === target)).map(([target, answer]) => ({ target, values: words.filter((value) => valuesIn(answer.body).some((text) => text.includes(value))) })).filter((item) => item.values.length);
-  if ((!open.length && !told.length) || (!hasLogin && !await reachable(port))) return { findings, checks };
+  // What was typed into a field for something private, by a visitor or by the staff: found in an answer to a stranger.
+  const sources = sourcesIn(dir, SKIP);
+  const fine = new Set(allowed.map((line) => kindOf(plain(line))));
+  const secrets = privateTyped(steps, typedIn, labelsIn(sources)).filter((item) => !fine.has(item.kind) && !sources.some((text) => text.includes(item.value)));
+  const leaks = [];
+  for (const [target, answer] of answers) if (answer.status === 200) for (const item of secrets) {
+    const at = placeIn(answer.body, item) || placeInPage(valuesIn(answer.body).join("\n"), item);
+    if (at) leaks.push({ target, item, at });
+  }
+  if ((!open.length && !told.length && !leaks.length) || (!hasLogin && !await reachable(port))) return { findings, checks };
   const pages = await visitorPages(`http://localhost:${port}`, start);
   const shownOn = (key) => {
     if (!pages) return null;
@@ -164,7 +174,19 @@ async function openData({ answers, dir, steps, port, start, hasLogin, typedIn })
       checks.push(`everyone who opens the app sees the contact details that visitors typed ("${example}"). Right for a public notice board or directory; if not, take them out of the answer of GET ${target} or ask for a login`);
     }
   }
+  const visible = (item) => Boolean(pages) && [...pages].some(([page, text]) => (page === start || !visitor.others.has(page)) && placeInPage(text, item));
+  const sure = new Map(), unsure = new Map();
+  for (const { target, item, at } of leaks) {
+    const verdict = judge(item, { ...at, target }, visible(item));
+    if (verdict) (verdict === "find" ? sure : unsure).set(target, [...((verdict === "find" ? sure : unsure).get(target) || []), item]);
+  }
+  const named = (items) => [...new Set(items.map((item) => item.kind))].map((kind) => { const { value } = items.find((item) => item.kind === kind); return `${/^ID/.test(kind) ? "an" : kind === "health" || /^bank/.test(kind) ? "" : "a"} ${kind === "health" ? "something about health" : kind} ("${value.slice(0, 40)}")`.trim(); }).join(" and ");
+  for (const [target, items] of sure) findings.push({ target, what: `GET ${target} gives ${named(items)} to anyone, without a login` });
+  // One line for all that only the subject can tell.
+  const open1 = [...unsure].filter(([target]) => !sure.has(target) && !findings.some((item) => item.target === target));
+  if (open1.length) checks.push(`GET ${open1[0][0]} gives ${named(open1[0][1])} to anyone${open1.length > 1 ? `, and so do ${open1.length - 1} more` : ""}. Right if everybody may know it; if it is about a person, leave it out of that answer or ask for a login`);
   for (const { target, values } of told) {
+    if (sure.has(target) || unsure.has(target)) continue;
     const hidden = pages && values.find((value) => ![...pages.values()].some((text) => text.includes(value)));
     if (hidden) checks.push(`GET ${target} gives what a visitor typed ("${hidden.slice(0, 40)}") to anyone, and no page for visitors shows it. If it is private, leave it out of that answer or ask for a login`);
   }

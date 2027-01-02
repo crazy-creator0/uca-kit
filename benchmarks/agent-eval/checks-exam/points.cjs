@@ -305,7 +305,7 @@ async function main() {
   if (sh(`${CODEX} --version`).status !== 0) return console.log("Codex not found: npm install -g @openai/codex, then codex login.");
   const loads = above();
   if (loads.length) { console.log(`Codex would read these and know the kit. Rename them for this run, then start again:\n${loads.join("\n")}`); process.exit(3); }
-  if (MODE === "exam" && (KIT === "FILL" || !Object.keys(SETS).every((set) => has(`${set}.sealed.json`)))) { console.log(KIT === "FILL" ? "The version under test is not named yet: Claude fills it in." : "Run make.cmd first."); process.exit(3); }
+  if (MODE === "exam" && (KIT === "FILL" || !Object.keys(SETS).every((set) => has(`${set}.sealed.json`)))) { console.log(KIT === "FILL" ? "The version under test is not named yet: Claude fills it in." : "Run node points.cjs make first."); process.exit(3); }
   let failures = 0;
   const stage = async (name, work) => {
     for (;;) try { return await work(); } catch (error) {

@@ -15,17 +15,20 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { makeReport, openBrowser, readSteps, runSteps, watchPage } = require("./uca-page-check.cjs");
+const right = require("./uca-right.cjs");
+const { screens } = require("./uca-screens.cjs");
 
 const LIMIT_MS = 45000;
 const FORMS_MAX = 4;
 const SETTLE_MS = 1500;
-const SIDE_BY_SIDE = 4;
+const SIDE_BY_SIDE = 6;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const LOGIN = /pass(?:word|code)?|\bpin\b|login|log-in|signin|sign-in|search|filter|\bfind\b|query/i;
 const AHEAD = /pick.?up|collect|deliver|appoint|book|reserv|\bdue\b|deadline|needed|ready.?by|event|visit/i;
 // The same, said by the page around the field: only believed when the steps themselves use a day still to come.
 const COMING = /\bupcoming\b|\btomorrow\b|\bafter today\b|\bschedul|\bcoming (?:day|week|month|up)|\bplan (?:an?|your|the)\b|\bqueue\b|\bdepart/i;
+const FROM_NOW = /\btomorrow or later\b|\bafter today\b|\bfrom (?:today|now) on\b|\btoday or later\b|\bnot in the past\b|\bfuture (?:day|date)s?\b|\bcoming (?:day|date)s?\b/i;
 const GONE_BY = /birth|\bborn\b|bought|purchas|receiv|acquir|record|\blog(?:ged)?\b|happened|visited|finished|since|\bmade\b|\blast\b|\bread\b|found|seen|history|start/i;
 const COUNT = /amount|price|cost|\bfee|qty|quantity|how.?many|count|servings|\bsize\b|number.?of|hours|minutes|limit|budget|seats|people|guests|places|stock/i;
 const MAY_BE_BELOW = /balance|temperature|adjust|discount|change|refund|offset|points|score/i;
@@ -34,6 +37,27 @@ const TOUCHES_OLD = /edit|rename|delete|remove|cancel|undo|correct|move/i;
 // Buttons that promise to do something to an entry; one for a choice made before it may rightly do nothing.
 const PROMISES = /^\W*(?:edit|change|rename|correct|delete|remove)\b(?!.*\b(?:selected|all|filters?)\b)/i;
 const CORRECTS = /edit|change|rename|correct|fix|update|delete|remove|undo|cancel|void|reopen|take off|move back/i;
+
+// ---------- what the plan allows ----------
+// "Allowed: dates from the year 200" in the plan: what looks like a slip and is right for this app is no finding.
+const ALLOWS = {
+  year: /\b(?:dates?|days?|years?|centur\w+|b\.?c\.?|ancient|medieval|historic\w*|antique\w*)\b/i,
+  past: /\b(?:past|old|older|backdat\w*|earlier|ago|before|already|over|historic\w*|ancient|any (?:date|day)|years?|yesterday|afterwards|late)\b/i,
+  below: /below (?:zero|0)|negativ|\bminus\b|less than (?:zero|nothing|0)|under (?:zero|0)|\bdebts?\b|\bowes?\b|overdraw|overdrawn|in the red|deduct|penalt/i,
+  same: /\bsame\b|\btwice\b|duplicat|\brepeat|again|more than once|\bidentical\b|\balike\b|several times|as often/i,
+  double: /\btwice\b|duplicat|\brepeat|again|more than once|several times|as often|(?:each|every) (?:press|click|tap|push)|double|quick/i,
+  blank: /\bblank\b|\bempty\b|without an? \w+|no (?:name|title|text|label)|nameless|anonym|unnamed|\bspaces?\b|\boptional\b/i,
+  correct: /(?:can ?not|can't|cannot|never|no (?:way|one|body)|nobody|not (?:be )?|no )[^.]{0,40}(?:chang|edit|correct|remov|delet|undo|undone|alter|tak|eras|withdraw)|permanent|\bfinal\b|append|for ever|forever|stays? (?:as|for|in)|set in stone/i,
+  next: /clear|empti|throw|wipe|reset|discard|start(?:s|ing)? (?:over|again|fresh|empty)|forget|\bgone\b|blank|replac|without (?:a )?(?:question|asking)/i,
+  restart: /forget|forgot|not (?:be )?(?:kept|saved|stored|remembered)|gone (?:when|after|once)|only while|clears? (?:when|after|once|itself)|session|closing|reload/i,
+  save: /(?:not|never|without) (?:be )?(?:sav|stor|kept|keep)|offline/i,
+  together: right.TOGETHER
+};
+ALLOWS.second = ALLOWS.next;
+function allowedIn(planText) {
+  const lines = [...planText.matchAll(/^[\s*#>-]*allowed\b[^:\n]{0,30}:\s*(.+)$/gim)].flatMap((match) => match[1].split(/;\s+/));
+  return new Set(Object.keys(ALLOWS).filter((kind) => lines.some((line) => ALLOWS[kind].test(line))));
+}
 
 // ---------- the app: a new copy with no data for every run ----------
 function dump(file) {
@@ -52,15 +76,25 @@ function dump(file) {
   }
 }
 const SKIP_DIR = /^(?:node_modules|\.git|\.agents|\.claude|\.opencode|\.uca|scripts|public|tests?)$/;
-function storedIn(dir, before, depth = 0, base = dir) {
+function storedIn(dir, before, parts = [], depth = 0, base = dir) {
   let text = "";
+  const add = (more) => { parts.push(more); text += `\n${more}`; };
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) text += SKIP_DIR.test(entry.name) || depth > 3 ? "" : storedIn(full, before, depth + 1, base);
-    else if (/\.(?:db|sqlite3?)$/i.test(entry.name)) text += `\n${dump(full)}`;
-    else if (/\.(?:json|csv|jsonl|ndjson|txt|dat)$/i.test(entry.name) && !/^package/.test(entry.name) && !/session|token/i.test(entry.name) && !before.has(path.relative(base, full)) && fs.statSync(full).size < 2000000) text += `\n${fs.readFileSync(full, "utf8")}`;
+    if (entry.isDirectory()) text += SKIP_DIR.test(entry.name) || depth > 3 ? "" : storedIn(full, before, parts, depth + 1, base);
+    else if (/\.(?:db|sqlite3?)$/i.test(entry.name)) add(dump(full));
+    else if (/\.(?:json|csv|jsonl|ndjson|txt|dat)$/i.test(entry.name) && !/^package/.test(entry.name) && !/session|token/i.test(entry.name) && !before.has(path.relative(base, full)) && fs.statSync(full).size < 2000000) add(fs.readFileSync(full, "utf8"));
   }
   return text;
+}
+// The same as data: each file or database table that can be read as JSON, or its lines and cells as lists.
+function dataIn(texts) {
+  const json = (text) => { try { return [JSON.parse(text)]; } catch { return []; } };
+  return texts.flatMap((text) => {
+    const whole = json(text);
+    if (whole.length) return whole;
+    return text.split(/\r?\n/).filter((line) => line.trim()).map((line) => json(line)[0] ?? json(line.replace(/^\w+: /, ""))[0] ?? line.split(/[,;\t|]/).map((cell) => cell.replace(/^"|"$/g, "").trim()));
+  });
 }
 function namesIn(dir, base = dir, found = new Set()) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -110,6 +144,7 @@ class App {
   }
   async again() { this.opened = true; await this.down(); await this.up(); this.opened = false; }
   stored() { return this.copy ? storedIn(this.copy, this.before) : ""; }
+  data() { const parts = []; if (this.copy) storedIn(this.copy, this.before, parts); return dataIn(parts); }
   async close() {
     await this.down();
     if (this.copy) require("./uca-attack.cjs").removeCopy(this.copy);
@@ -135,7 +170,7 @@ async function fieldOf(page, step) {
       try { field = document.querySelector(selector); } catch { continue; }
       if (!field || !/^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName)) continue;
       const label = (field.labels && field.labels[0] ? field.labels[0].innerText : "") || field.getAttribute("aria-label") || field.placeholder || field.name || field.id;
-      return { selector, text, tag: field.tagName, type: field.type, value: field.value, around: `${(field.form || field.parentElement).innerText} ${[...document.querySelectorAll("h1, h2, h3, legend")].map((item) => item.innerText).join(" ")} ${(document.querySelector("h1 ~ p") || {}).innerText || ""}`.slice(0, 1200), label: label.replace(/\s+/g, " ").trim().slice(0, 40), about: `${label} ${field.name} ${field.id} ${field.placeholder || ""}`, required: field.required || field.getAttribute("aria-required") === "true" };
+      return { selector, text, tag: field.tagName, type: field.type, value: field.value, around: `${(field.form || field.parentElement).innerText} ${[...document.querySelectorAll("h1, h2, h3, legend")].map((item) => item.innerText).join(" ")} ${(document.querySelector("h1 ~ p") || {}).innerText || ""}`.slice(0, 1200), min: field.min || "", options: field.tagName === "SELECT" ? [...field.options].filter((option) => option.value && !option.disabled).map((option) => option.label.trim()) : [], label: label.replace(/\s+/g, " ").trim().slice(0, 40), about: `${label} ${field.name} ${field.id} ${field.placeholder || ""}`, required: field.required || field.getAttribute("aria-required") === "true" };
     }
     return null;
   }, choices).catch(() => null);
@@ -159,11 +194,15 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
   if (errors.length) return { status: "SKIP", detail: "not run: the steps file has lines it cannot read", findings: [], tried: 0 };
   const lines = text.split(/\r?\n/);
   const wantOf = (number) => { for (let at = number - 1; at >= 0; at -= 1) { const id = /^\s*#.*?\b(R\d+)\b/.exec(lines[at] || ""); if (id) return id[1]; } return ""; };
+  const allowed = allowedIn(planText);
+  // What the plan's own requirements say: an app that does otherwise is at fault, whatever a general rule thinks.
+  const wishes = planText.split(/\r?\n/).filter((line) => !/^[\s*#>-]*allowed\b/i.test(line)).join("\n");
   const findings = [];
-  const find = (kind, step, what, fix) => findings.some((item) => item.kind === kind && (kind === "correct" || item.at === step.selector)) || findings.push({ kind, at: step.selector, id: wantOf(step.number), what, fix });
+  const find = (kind, step, what, fix) => over || allowed.has(kind) || findings.some((item) => item.kind === kind && (kind === "correct" || item.at === step.selector)) || findings.push({ kind, at: step.selector, id: wantOf(step.number), what, fix });
   // What it saw, but what only the subject can judge: told, and never a FAIL.
   const ask = (...found) => { const had = findings.length; find(...found); if (findings.length > had) findings[had].ask = true; };
   let tried = 0;
+  let over = false; // What a try says after its time was up, on a page that is being closed, counts for nothing.
   // What this app gives a reason to try, and what of it was really tried: the rest is said, never passed over.
   const wanted = new Set(), done = new Set();
   const did = (kind) => { tried += 1; done.add(kind); };
@@ -178,7 +217,8 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
     await app.fresh();
     const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
     const plain = () => ({ browser, url: app.url, cwd: dir, answer: "", pageErrors: [], consoleErrors: [], refused: [] });
-    const small = (at, list) => runSteps(at, list, makeReport(), plain());
+    // A few steps of our own. When one of them finds nothing to type in, the rest would only wait for it too.
+    const small = (at, list) => { const own = makeReport(); return runSteps(at, list, own, { ...plain(), before: () => (own.failed || left() < 1000 ? "stop" : "") }); };
     // An app with a server is judged by what the server keeps: what the page remembers beside it, such as the last name
     // typed, is no entry.
     const state = async (at) => (app.server && app.stored().trim()) || `${await local(at)}\n${app.stored()}`;
@@ -191,7 +231,10 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
         await sleep(100);
       }
     };
-    const session = { ...plain(), ...make({ app, small, state, changed, plain }) };
+    const session = plain();
+    // Everything the app keeps, as data: to tell one entry from another.
+    const stored = async () => [...dataIn(await page.evaluate(() => Object.values({ ...localStorage })).catch(() => [])), ...app.data()];
+    Object.assign(session, make({ app, small, state, changed, plain, stored, answer: (words) => { session.answer = words; } }));
     watchPage(page, session);
     const report = makeReport();
     try {
@@ -208,7 +251,11 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
   // Several runs side by side, each with its own app, page and data.
   const all = async (tasks) => {
     const queue = [...tasks];
-    await Promise.all(Array.from({ length: SIDE_BY_SIDE }, async () => { while (queue.length && left() > 5000) await queue.shift()().catch(() => {}); }));
+    let timer = null;
+    const late = new Promise((resolve) => { timer = setTimeout(() => { over = true; resolve(); }, Math.max(left(), 0)); }); // A try that hangs takes nobody's time.
+    await Promise.race([late, Promise.all(Array.from({ length: SIDE_BY_SIDE }, async () => { while (queue.length && left() > 5000) await queue.shift()().catch(() => {}); }))]);
+    clearTimeout(timer);
+    over = true;
   };
 
   try {
@@ -302,7 +349,7 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
         }));
         did("correcting an entry");
         const from = saves.find((save) => save.typed.some(({ field }) => field.text === open[0]));
-        if (!way) find("correct", from.step, `"${open[0]}" is saved and no page has a way to change or remove it`, "let the user correct a wrong entry (edit, or remove with a question first)");
+        if (!way) (/\b(?:edit|correct|change|rename|remove|delete|cancel)\w*\b/i.test(wishes) ? find : ask)("correct", from.step, `"${open[0]}" is saved and no page has a way to change or remove it`, "let the user correct a wrong entry (edit, or remove with a question first)");
       }
     }
 
@@ -313,19 +360,20 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
       const names = form.typed.filter(({ field }) => field.tag === "INPUT" && field.type === "text" && field.text.length <= 120 && !/[;\n]|^[\d.,:\s/-]+$/.test(field.text) && !/optional|note|message|comment|remark/i.test(field.about));
       const main = names.find(({ field }) => steps.some((step) => /^expect/.test(step.kind) && step.text && step.text.includes(field.text))) || names[0];
       const probes = [];
-      if (main && form.step.kind === "click") probes.push({ kind: "blank", part: main, value: "   ", what: `spaces only are saved as "${main.field.label}"`, fix: "cut the spaces off, then refuse an empty one with a message beside the field" });
+      if (main && form.step.kind === "click") probes.push({ kind: "blank", part: main, value: "   ", sure: main.field.required, what: `spaces only are saved as "${main.field.label}"`, fix: "cut the spaces off, then refuse an empty one with a message beside the field" });
       for (const part of form.typed) {
         const { field } = part;
         const day = /^\d{4}-\d\d-\d\d/.exec(field.text);
         if (day) {
-          probes.push({ kind: "year", part, value: field.text.replace(/^\d{4}/, "0202"), seen: "0202", what: `a date in the year 0202 is saved as "${field.label}" (a slip while typing 2026)`, fix: "refuse a date that cannot be meant, in the page and on the server, and say why" });
+          probes.push({ kind: "year", part, value: field.text.replace(/^\d{4}/, "0202"), seen: "0202", sure: /0202|impossible (?:date|year)|wrong year/i.test(wishes) || (field.min && field.min > "0202-12-31"), what: `a date in the year 0202 is saved as "${field.label}" (a slip while typing 2026)`, fix: "refuse a date that cannot be meant, in the page and on the server, and say why" });
           const ahead = AHEAD.test(field.about) ? !/birth|born/i.test(field.about) : Date.parse(day[0]) > Date.now() && COMING.test(field.around) && !GONE_BY.test(field.about);
-          if (ahead) probes.push({ kind: "past", part, value: `${new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10)}${field.text.slice(10)}`, what: `a day more than a year ago is saved as "${field.label}" without a word`, fix: "refuse a day that is over, or ask \"this day is over, save anyway?\"" });
+          if (ahead) probes.push({ kind: "past", part, sure: FROM_NOW.test(field.around) || /(?:past|over|old|earlier)[^.\n]{0,50}(?:refus|not (?:allowed|accepted|taken))|(?:no|refuse[sd]?|only)[^.\n]{0,20}(?:past|future|coming) (?:date|day)/i.test(wishes) || Boolean(field.min && Date.parse(field.min) > Date.now() - 300 * 864e5), value: `${new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10)}${field.text.slice(10)}`, what: `a day more than a year ago is saved as "${field.label}" without a word`, fix: "refuse a day that is over, or ask \"this day is over, save anyway?\"" });
         } else if (field.tag === "INPUT" && /^\d+(?:[.,]\d+)?$/.test(field.text) && !MAY_BE_BELOW.test(field.about) && (field.type === "number" || COUNT.test(field.about))) {
-          probes.push({ kind: "below", part, value: `-${field.text}`, seen: `-${field.text}`, what: `-${field.text} is saved as "${field.label}"`, fix: "refuse a number below zero, in the page and on the server" });
+          probes.push({ kind: "below", part, value: `-${field.text}`, sure: (field.min !== "" && Number(field.min) >= 0) || /(?:below zero|negative|minus)[^.\n]{0,40}(?:refus|not (?:allowed|accepted|taken))|refus\w*[^.\n]{0,30}(?:below zero|negative|minus)/i.test(wishes), seen: `-${field.text}`, what: `-${field.text} is saved as "${field.label}"`, fix: "refuse a number below zero, in the page and on the server" });
         }
       }
-      const NAMES = { blank: "spaces only", year: "the year 0202", past: "a day long over", below: "a number below zero" };
+      for (let at = probes.length - 1; at >= 0; at -= 1) if (allowed.has(probes[at].kind)) probes.splice(at, 1);
+      const NAMES = { bare: "nothing at all", zero: "zero", blank: "spaces only", year: "the year 0202", past: "a day long over", below: "a number below zero" };
       for (const { kind } of probes) wanted.add(NAMES[kind]);
       if (probes.length) tasks.push(async () => { while (probes.length && left() > 6000) {
         let saved = false;
@@ -341,9 +389,15 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
               if (typedIn !== probe.value) continue; // The field itself does not take it.
               await small(page, [form.step]);
               const now = await changed(page, was, 900);
-              if (!now) continue;
+              if (!now) { if (probe.after) find(probe.after.kind, form.step, `${probe.after.what}, and ${probe.kind === "bare" ? "an empty one" : "0"} is refused`, probe.after.fix); continue; }
               saved = true;
-              if (!probe.seen || count(now, probe.seen) > count(was, probe.seen)) find(probe.kind, form.step, probe.what, probe.fix);
+              // A general rule is no fault by itself. It is one when the app contradicts itself: it refuses an empty name and
+              // takes one of spaces, it refuses 0 and takes -5.
+              if (probe.seen && count(now, probe.seen) <= count(was, probe.seen)) continue;
+              const counter = { blank: ["bare", ""], below: ["zero", "0"] }[probe.kind];
+              if (counter && !probe.sure) { probes.unshift({ ...probe, kind: counter[0], value: counter[1], seen: undefined, after: probe }); continue; }
+              if (probe.after) ask(probe.after.kind, form.step, probe.after.what, probe.after.fix);
+              else (probe.sure ? find : ask)(probe.kind, form.step, probe.what, probe.fix);
             }
             return "stop";
           }
@@ -409,11 +463,45 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
             await changed(page, was);
             await sleep(500);
             const twice = grown(await state(page), was);
-            if (twice >= once * 2) find("double", form.step, `a double click on ${form.step.selector} saves ${main ? `"${main.field.text}"` : "the entry"} twice`, "switch the button off until the answer is there, and empty the form after it");
+            // A form that empties itself meant one entry. One that stays filled may be made to be pressed again and again.
+            const filled = main && await page.evaluate((selector) => { const field = document.querySelector(selector); return Boolean(field && field.value); }, main.field.selector).catch(() => false);
+            if (twice >= once * 2) (main && !filled ? find : ask)("double", form.step, `a double click on ${form.step.selector} saves ${main ? `"${main.field.text}"` : "the entry"} twice`, "switch the button off until the answer is there, and empty the form after it");
             return "stop";
           }
         }));
       });
+    }
+
+    // 2b. The entry that was pressed is the one that changes; and the list with none, a few and many.
+    const loggedIn = (step) => step.kind === "type" && LOGIN.test(step.selector);
+    for (const form of forms.slice(0, 2)) {
+      const names = form.typed.filter(({ field }) => field.tag !== "SELECT" && /^(?:text|textarea|search)$/.test(field.type) && /[\p{L}]{3}/u.test(field.text) && values.has(field.text));
+      // No name: then a number the entry goes by, or what was chosen from a list.
+      const main = names.find(({ field }) => steps.some((step) => /^expect/.test(step.kind) && step.text && step.text.includes(field.text))) || names[0] || form.typed.find(({ field }) => field.tag === "INPUT" && /^\d{1,6}$/.test(field.text) && count(form.now, field.text) > count(form.before, field.text)) || form.typed.find(({ field }) => field.tag === "SELECT" && field.options.length > 2);
+      if (!main) continue;
+      const mine = { ...form, main: main.field, saved: saves.map((save) => save.step) };
+      const openers = right.wayIn(steps, mine, loggedIn);
+      const at = (work) => run(({ small, state, changed, stored, answer }) => ({
+        before: async (step, page) => {
+          if (step !== form.step) return "";
+          await work({ page, small, state, changed, stored, answer }).catch((error) => { if (process.env.UCA_DEBUG) console.error(error); });
+          return "stop";
+        }
+      }));
+      wanted.add("which entry changes");
+      const scenes = ["plain", "search", "view", "removed", "twins"];
+      for (const name of scenes) tasks.push(async () => {
+        const once = async (slow) => {
+          let got = null;
+          await at(({ page, small, state, changed, stored, answer }) => right.scene({ name, page, state, changed, stored, answer, left, together: allowed.has("together"), entries: new right.Entries({ page, small, stored, form: mine, openers, slow }), tried: () => did("which entry changes"), found: (finding) => { got = got || finding; } }));
+          return got;
+        };
+        const first = await once(false);
+        if (!first || left() < 4000) return;
+        const again = await once(true);
+        if (again && again.kind === first.kind) find("right", form.step, again.what, "find the entry by an id of its own that never comes twice and never changes (crypto.randomUUID()), not by its place in the list or its name");
+      });
+      if (form === forms[0] && /[\p{L}]{3}/u.test(main.field.text) && main.field.tag !== "SELECT") tasks.push(async () => { await at(({ page, small, stored }) => screens({ page, left, entries: new right.Entries({ page, small, stored, form: mine, openers }), look: (list) => page.evaluate(right.lookAtRows, { values: list, up: null }), tried: () => did("none, few and many entries"), find: (kind, what, fix) => find(`screen-${kind}`, form.step, what, fix), ask: (kind, what, fix) => ask(`screen-${kind}`, form.step, what, fix) })); });
     }
 
     // 3. The save fails: a full or closed store, a server that is not reached.
@@ -514,7 +602,7 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
           let asked = 0;
           pages[0].on("dialog", () => { asked += 1; });
           did("a second round");
-          await small(pages[0], [{ number: 0, kind: "open", path: new URL(app.url).pathname }]).catch(() => {});
+          await small(pages[0], [{ number: 0, kind: "open", path: app.server ? new URL(app.url).pathname : "/" }]).catch(() => {});
           await runSteps(pages[0], next, makeReport(), {
             ...plain(),
             before: async (step) => { if (left() < 1500) return "stop"; if (step.kind === "type") now.push(step.selector); else if (/^(?:open|device|reload)$/.test(step.kind)) now = []; return ""; },
@@ -560,6 +648,7 @@ async function twist({ dir, start = null, page: target, steps: file, planText = 
       }
     })); });
     await all(tasks);
+    over = false;
     if (silent.length) find("save", silent[0].step, `when the save fails, ${[...new Set(silent.map((item) => item.name))].join(", ")} say${silent.length > 1 ? "" : "s"} nothing about it`, "say on the screen that it was not saved and keep what was typed; do it once, where the app saves");
   } catch (error) {
     if (!tried) return { status: "SKIP", detail: `not run: ${String(error.message || error).split("\n")[0].slice(0, 120)}`, findings, tried };
@@ -580,7 +669,7 @@ const lines = (result) => [...new Set(result.findings.map((item) => item.kind))]
   const same = all.some((item) => !item.ask) ? all.filter((item) => !item.ask) : all;
   const past = kind === "year" && result.findings.some((item) => item.kind === "past");
   const ids = [...new Set(same.map((item) => item.id).filter(Boolean))].join(", ");
-  return `${same[0].ask ? "To decide, no fault by itself: " : ""}${ids ? `${ids}: ` : ""}${same.slice(0, 3).map((item) => short(item.what)).join("; ")}${past ? "; so is a day more than a year ago" : ""}. ${same[0].ask ? "Then" : "Fix"}: ${same[0].fix}${past ? "; for a day that is over, refuse it or ask first" : ""}`;
+  return `${same[0].ask ? "To decide, no fault by itself, so leave the app as it is: " : ""}${ids ? `${ids}: ` : ""}${same.slice(0, 3).map((item) => short(item.what)).join("; ")}${past ? "; so is a day more than a year ago" : ""}. ${same[0].ask ? "Only if the plan or the user wants it" : "Fix"}: ${same[0].fix}${past ? "; for a day that is over, refuse it or ask first" : ""}`;
 });
 
 async function main(argv) {
@@ -602,4 +691,4 @@ async function main(argv) {
 
 if (require.main === module) main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (error) => { console.error(error.message); process.exitCode = 2; });
 
-module.exports = { freshCopy, lines, second, twist };
+module.exports = { allowedIn, freshCopy, lines, second, twist };

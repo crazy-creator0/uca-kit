@@ -21,6 +21,7 @@ const net = require("node:net");
 const os = require("node:os");
 const path = require("node:path");
 const { guessableIds, openData, storedText } = require("./uca-open-data.cjs");
+const { allowedLines } = require("./uca-private.cjs");
 const { standIn, USES_MODEL } = require("./uca-standin.cjs");
 
 const CODE = /\.(?:[cm]?[jt]sx?|py|rb|php|go|html?|vue|svelte)$/i;
@@ -55,7 +56,7 @@ function routesIn(code) {
   const routes = new Set();
   const add = (text) => {
     const route = text.replace(/\$\{[^}]*\}|:\w+|<[^>]+>|\{\w+\}/g, "{id}").replace(/[?#].*$/, "").replace(/(.)\/$/, "$1");
-    if (/^\/(?:[\w.~-]|\{id\})/.test(route) && !/\s/.test(route) && !/\.\w{2,5}$/.test(route)) routes.add(route);
+    if (/^\/(?:[\w.~-]|\{id\})/.test(route) && !/\s/.test(route) && (!/\.\w{2,5}$/.test(route) || /(?<!package|manifest|tsconfig)\.(?:json|csv|tsv|xml|ics)$/i.test(route))) routes.add(route);
   };
   for (const match of code.matchAll(/(['"`])(\/[^'"`\n]*)\1((?:\s*\+\s*(?:[\w.]+(?:\([\w.]*\))?|(['"`])[^'"`\n]*\4))*)/g)) {
     let text = match[2];
@@ -64,6 +65,8 @@ function routesIn(code) {
   }
   // "GET /list", as in a table or a switch over the method and the address together.
   for (const match of code.matchAll(/["'`](?:GET|POST|PUT|PATCH|DELETE)\s+(\/[^\s"'`]*)["'`]/g)) add(match[1]);
+  // Cut by hand: url.startsWith("/patients/").
+  for (const match of code.matchAll(/\.startsWith\(\s*(["'`])(\/[\w./-]+\/)\1/g)) add(`${match[2]}{id}`);
   for (const match of code.matchAll(/\/\^((?:\\\/(?:[\w-]+|\([^)]*\)))+)(?:\\\/\?)?\$?\//g)) add(match[1].replace(/\([^)]*\)/g, "{id}").replace(/\\\//g, "/"));
   return [...routes].slice(0, 60);
 }
@@ -462,7 +465,7 @@ async function databaseText({ ask, code, routes, fields, headers, find }) {
 }
 
 //   returns { status: "PASS" | "FAIL" | "SKIP", detail, findings: [{ what, fix }], checks: [text], skipped: [text], tried }
-async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
+async function attack({ dir, start, page = "/", steps = null, planText = null, limit = 60000 }) {
   const { freePort, prepareCommand, runScript, startServer, stopServer } = require("./uca-check.cjs");
   const { env } = prepareCommand(start, dir);
   const outside = Object.entries(env).find(([, value]) => path.isAbsolute(value) || /^\w+:\/\//.test(value));
@@ -470,6 +473,8 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
 
   const began = Date.now();
   const stepsText = steps && fs.existsSync(steps) ? fs.readFileSync(steps, "utf8") : "";
+  const planFile = path.join(dir, ".uca", "chain", "plan.md");
+  const allowed = allowedLines(planText ?? (fs.existsSync(planFile) ? fs.readFileSync(planFile, "utf8") : ""));
   const code = appFiles(dir, CODE).map((file) => fs.readFileSync(file, "utf8")).join("\n");
   const findings = [];
   const checks = [];
@@ -496,6 +501,15 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
     server = await startServer(command, copy, address, 10000);
     return server.ok;
   };
+  // The steps wait less for a text that will not come.
+  const shortWait = async (work) => {
+    const wait = process.env.UCA_PAGE_CHECK_WAIT_MS;
+    process.env.UCA_PAGE_CHECK_WAIT_MS = "700";
+    try { return await work(); } finally {
+      if (wait === undefined) delete process.env.UCA_PAGE_CHECK_WAIT_MS;
+      else process.env.UCA_PAGE_CHECK_WAIT_MS = wait;
+    }
+  };
   // A request that gets no answer may have stopped the server: it takes a moment to end. Outside part 5 it is started again.
   const ask = async (request, again = true) => {
     tried += 1;
@@ -508,6 +522,15 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
   try {
     fs.writeFileSync(path.join(copy, ".env"), "UCA_PRIVATE=uca-private-90210\n");
     if (!await launch()) return { status: "SKIP", detail: "not run: the app did not start in a copy of its folder", findings, tried };
+
+    // Nothing of the steps is stored yet: then they are played once, or a stranger meets an empty app and all looks well.
+    const entered = typedIn(stepsText).filter(({ field, value }) => value.length > 3 && !/pass|pin|secret/i.test(field)).map((item) => item.value);
+    if (entered.length && !entered.some((value) => storedText(copy).includes(value))) {
+      const file = path.join(copy, "uca-attack.steps");
+      fs.writeFileSync(file, stepsText);
+      await shortWait(() => runScript("uca-page-check.cjs", [server.url, "--steps", file, "--widths", "1280"], copy, 15000));
+      fs.rmSync(file, { force: true });
+    }
 
     // 1. Read everything a stranger can read.
     const bare = routesIn(code);
@@ -538,13 +561,22 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
         break;
       }
     }
+    // The same with the number behind a question mark: /sheet?nr=3.
+    const asked = [...new Set([...code.matchAll(/[?&](\w+)=/g), ...code.matchAll(/searchParams\.(?:get|has)\(\s*["'](\w+)["']/g), ...code.matchAll(/\bquery\.(\w+)/g)].map((match) => match[1]))].filter((name) => !/^(?:get|all|run|prepare|page|sort|lang|q|search)$/i.test(name)).slice(0, 5);
+    for (const route of routes.filter((item) => !item.includes("{id}") && !LEAVE.test(item)).slice(0, 25)) for (const name of asked) for (const id of [...new Set([...ids, ...guesses])].slice(0, 4)) {
+      const target = `${route}?${name}=${encodeURIComponent(id)}`;
+      const answer = await ask({ target });
+      if (answer.status !== 200 || answer.body === (answers.get(route) || {}).body) continue;
+      answers.set(target, answer);
+      break;
+    }
     const personal = personalIn(stepsText);
     const digits = (text) => text.replace(/[^\d]/g, "");
     const shown = (answer) => answer.status === 200 ? personal.find((value) => answer.body.includes(value) || (!value.includes("@") && digits(answer.body).includes(digits(value)))) : null;
     // 29 Dec 2026: an owner page with every name and email open to all passed, because the app had no login to test at all.
     if (!hasLogin) for (const [target, answer] of answers) if (STAFF.test(target) && shown(answer)) find(`GET ${target} gives "${shown(answer)}" to anyone: the app has an owner part and no login at all`, "ask for a password on the server before the owner's addresses, their actions included");
     const front = page.replace(/^https?:\/\/[^/]+/, "") || "/";
-    const seen = await openData({ answers, dir: copy, steps: stepsText, port, start: front, hasLogin, typedIn });
+    const seen = await openData({ answers, dir: copy, steps: stepsText, port, start: front, hasLogin, typedIn, allowed });
     for (const { target, what } of seen.findings) if (!findings.some((item) => item.what.startsWith(`GET ${target} gives`))) find(what, "check the login on the server for this address, or leave the personal fields out of its answer");
     checks.push(...seen.checks);
 
@@ -604,15 +636,21 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
     for (const target of loginRoute) {
       for (const form of [false, true]) {
         const wrong = await ask({ method: "POST", target, body: loginBody("wrong-90210", form), form });
-        if (answersLogin(wrong)) { signIn = { target, status: wrong.status, form }; break; }
+        if (answersLogin(wrong)) {
+          // It answers 401 to a body it cannot read as well: the shape that the right password opens is the login's own.
+          const good = password ? await ask({ method: "POST", target, body: loginBody(password, form), form }) : null;
+          const opens = Boolean(good) && !answersLogin(good) && !/^4/.test(String(good.status));
+          if (!signIn || opens) signIn = { target, status: wrong.status, form, good, opens };
+          if (opens || !password) break;
+          continue;
+        }
         if (/^4\d\d$/.test(String(wrong.status))) turnedAway = wrong.status;
       }
       if (signIn) break;
     }
     if (loginRoute.length && !signIn && turnedAway) skipped.push(`guessing the owner's password (the login turned the probe away with ${turnedAway}, before any password was checked)`);
     if (signIn && password) {
-      const good = await ask({ method: "POST", target: signIn.target, body: loginBody(password, signIn.form), form: signIn.form });
-      const cookie = good.cookies[0];
+      const cookie = signIn.good.cookies[0];
       if (cookie) {
         const [name, value] = cookie.split(";")[0].split(/=(.*)/s);
         if (!/;\s*httponly/i.test(cookie)) find(`the login cookie "${name}" can be read by a script on the page`, "set it with HttpOnly");
@@ -690,7 +728,7 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
       }
       if (!refused && Date.now() - from < WRONG_TRIES * 400) find(`${WRONG_TRIES} wrong passwords in a row, and the login still answers each one`, "after about 10 wrong tries from one address, answer 429 for some minutes; count only the wrong ones");
       // The same computer has a second address to come from (not on a Mac: there the request gets no answer and says nothing).
-      if (refused && password) {
+      if (refused && signIn.opens) {
         const owner = await ask({ method: "POST", target: signIn.target, body: loginBody(password, signIn.form), form: signIn.form, from: "127.0.0.2" });
         if (/^4/.test(String(owner.status))) find("a stranger's wrong passwords lock the owner out too: the right password from another address is refused", "count the wrong tries per address (req.socket.remoteAddress, or the one your proxy gives), not in one number for everybody");
       }
@@ -736,7 +774,8 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
     }
 
     // 8. A phone number that is none, typed by the same steps: is it in the data afterwards?
-    for (const instead of NO_PHONES) {
+    let refused = false;
+    if (!allowed.some((line) => PHONE_FIELD.test(line))) for (const instead of NO_PHONES) {
       const text = stepsWithNoPhone(stepsText, instead);
       const rest = limit - (Date.now() - began);
       if (!text) break;
@@ -748,14 +787,13 @@ async function attack({ dir, start, page = "/", steps = null, limit = 60000 }) {
       if (!await launch(clean)) break;
       const file = path.join(copy, "uca-attack.steps"); // No name of a data file: the look below must not find it here.
       fs.writeFileSync(file, text);
-      const wait = process.env.UCA_PAGE_CHECK_WAIT_MS;
-      process.env.UCA_PAGE_CHECK_WAIT_MS = "700";
-      await runScript("uca-page-check.cjs", [server.url, "--steps", file], copy, Math.min(rest, 15000));
-      if (wait === undefined) delete process.env.UCA_PAGE_CHECK_WAIT_MS;
-      else process.env.UCA_PAGE_CHECK_WAIT_MS = wait;
+      await shortWait(() => runScript("uca-page-check.cjs", [server.url, "--steps", file], copy, Math.min(rest, 15000)));
       tried += 1;
-      if (!storedText(copy).includes(instead)) continue;
-      find(`"${instead}" is saved as a phone number`, "on the server, take only digits, spaces and + ( ) - . / with 6 to 15 digits among them, and say in the form what is wrong");
+      if (!storedText(copy).includes(instead)) { refused = true; continue; }
+      // A general rule alone is no fault: a house phone may well be "ask Maria". Refusing one and taking the other is.
+      const fix = "on the server, take only digits, spaces and + ( ) - . / with 6 to 15 digits among them, and say in the form what is wrong";
+      if (refused) find(`"${instead}" is saved as a phone number, although "${NO_PHONES[0]}" is refused`, fix);
+      else checks.push(`"${instead}" is saved as a phone number. No fault by itself, so leave the app as it is; only if somebody has to call that number: ${fix}`);
       break;
     }
   } finally {

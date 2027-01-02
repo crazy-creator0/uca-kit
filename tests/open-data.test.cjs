@@ -76,7 +76,7 @@ test("a note that a visitor typed and no page shows is asked about", { skip: !br
   fs.writeFileSync(path.join(it.dir, "tavle.json"), JSON.stringify([{ nr: 41, note: "takes pills for the heart" }]));
   fs.writeFileSync(it.steps, "open /\ntype #note takes pills for the heart\n");
   const result = await attack(it);
-  assert.match(result.checks.join("\n"), /GET \/raekker gives what a visitor typed \("takes pills for the heart"\)/);
+  assert.match(result.checks.join("\n"), /GET \/raekker gives a note about a person \("takes pills for the heart"\) to anyone\. Right if everybody may know it/);
 });
 
 test("a stranger who removes stored data is a finding, whatever the address is called", async () => {

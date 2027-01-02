@@ -756,11 +756,13 @@ async function round(options, root) {
   const everything = page && page.status === "PASS" && wanted.length > 0 && wanted.every((id) => proved.has(id));
   const last = options.finish || everything || options.auto;
   const jobs = [];
+  const chain = chainRoot(root);
+  const planText = chain ? fs.readFileSync(path.join(chain, ".uca", "chain", "plan.md"), "utf8") : "";
   if (last && options.start && server && server.ok) {
     if (fs.existsSync(path.join(__dirname, "uca-attack.cjs"))) {
       const { attack, lines } = require("./uca-attack.cjs");
       jobs.push(async () => {
-        const result = await attack({ dir: trial || dir, start: command, page: options.page, steps: options.steps && path.resolve(root, options.steps), limit: Math.min(45000, left()) });
+        const result = await attack({ dir: trial || dir, planText, start: command, page: options.page, steps: options.steps && path.resolve(root, options.steps), limit: Math.min(45000, left()) });
         return ["attack", result.status, result.detail, lines(result)];
       });
     }
@@ -772,8 +774,6 @@ async function round(options, root) {
   // The steps once more with what nobody means. Steps that miss a lot say little about the app, so they are mended first.
   if (last && page && options.steps && page.run.result !== "LAYOUT ONLY" && (page.status === "PASS" || results.find((result) => result.name === "page").failures <= 5) && fs.existsSync(path.join(__dirname, "uca-twist.cjs"))) {
     const { twist, lines } = require("./uca-twist.cjs");
-    const chain = chainRoot(root);
-    const planText = chain ? fs.readFileSync(path.join(chain, ".uca", "chain", "plan.md"), "utf8") : "";
     if (!options.start || (server && server.ok)) jobs.push(async () => {
       const result = await twist({ dir, start: options.start && command, page: options.start ? options.page : pageOption, steps: path.resolve(root, options.steps), planText, limit: Math.min(50000, left()) });
       return ["twist", result.status, result.detail, lines(result)];
@@ -813,7 +813,11 @@ function render(results, stopped, failedRounds = 0) {
     const worse = failed.find((result) => result.worse);
     if (worse) lines.push(`WORSE THAN THE ROUND BEFORE: ${worse.worse} failed then, ${worse.failures} now. Your last edit broke what worked. Take that edit back first, then mend the ${worse.worse} in another way. Never end with this version.`);
     if (failedRounds >= ROUND_CAP) lines.push(CAP_TEXT);
-    else if (again.length) lines.push(`Next: fix every FAIL above (${again.map((result) => result.name).join(", ")}), then run this command once more.`);
+    else if (again.length) {
+      // A general check can be wrong about this app, and a needless repair breaks what worked.
+      if (again.some((result) => result.name === "twist")) lines.push('Before you mend a twist line: do its steps once by hand. When the app does there what the plan wants, leave the code, add "Allowed: <what is right here>" to the plan and tell the user.');
+      lines.push(`Next: fix every FAIL above (${again.map((result) => result.name).join(", ")}), then run this command once more.`);
+    }
     if (stopped.length && failedRounds < ROUND_CAP) lines.push(`Stop: ${stopped.join(", ")} failed in two rounds and is in .uca/private/next.md. Do not fix it a third time or re-check it with a script of your own: move on and report it under Still unknown.`);
   }
   return lines.join("\n");

@@ -2,6 +2,17 @@
 
 All notable changes are listed here. The project is early-stage, and each entry states what was measured, on which models, and what was not.
 
+## Unreleased
+
+What an outside reader found missing in the checks. The exam for these parts is still to come; its rules were written down before any of them (`benchmarks/agent-eval/checks-exam/PROTOCOL.md`).
+
+- The entry that was pressed is the one that changes: `uca-twist` makes entries, presses on one and compares all of them before and after; also after a search, in another order, after a removal and with two of the same name.
+- The app's own rules come first: `Allowed: ...` in the plan switches a check off; a general rule fails only when the app contradicts itself or loses data, all else is "To decide" and says to leave the app as it is. Before a repair the round asks for the steps once by hand.
+- Private data by the field it was typed into: home address, birth date, health, ID number, bank details, salary and notes about a person, in the languages forms are written in.
+- The list with no entry, a few, forty and a name of 60 letters, at 390 and 1280 px: cut text, things on each other, a button out of reach, an empty list that says nothing.
+- Repaired on the way: the twist's second round never opened an app that is a single file; the attack met an empty app when nothing was stored yet; a login that takes only forms was called locked for its owner; one try that hung could take two minutes.
+- **Cost:** always-on text unchanged; the plan's line "Allowed" adds about 25 tokens to the small path.
+
 ## 0.5.5 (2027-01-02)
 
 The checks no longer break a sound app. Four medium apps against a common spec-first flow: about the same apps for about a tenth of the calls, and one of six bars missed.

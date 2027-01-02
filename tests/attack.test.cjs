@@ -111,11 +111,11 @@ test("a login lock that looks before it waits and counts after it is a finding",
   assert.deepEqual(result.findings.map((item) => /lock counts too late: of 40 .* 40 were checked/.test(item.what)), [true], JSON.stringify(result));
 });
 
-test("a phone number that is none is a finding only when the app keeps it", { skip: !browser && "no browser here" }, async () => {
+test("a phone number that is none is a finding only when the app takes one sort and refuses the other", { skip: !browser && "no browser here" }, async () => {
   const keeps = (rule) => SAFE.replace('if (url.pathname === "/api/book") return send(201, {});', `if (url.pathname === "/api/book") { const file = path.join(__dirname, "data/bookings.json"), item = JSON.parse(body); if (!(${rule}).test(item.phone)) return send(400, {}); fs.writeFileSync(file, JSON.stringify([...JSON.parse(fs.readFileSync(file)), item])); return send(201, {}); }`);
-  const phones = async (rule) => (await attack(app(keeps(rule), "textContent"))).findings.map((item) => item.what).filter((what) => /phone number/.test(what));
+  const phones = async (rule) => { const { findings, checks } = await attack(app(keeps(rule), "textContent")); return [...findings.map((item) => `FAIL ${item.what}`), ...checks].filter((what) => /phone number/.test(what)).map((what) => what.replace(/(No fault by itself).*/, "$1")); };
   const [anything, signs, digits] = await Promise.all([phones("/./"), phones("/^[-+() 0-9]{6,30}$/"), phones("/^\\+?(?:[ ()-]*[0-9]){6,15}$/")]);
-  assert.deepEqual([anything, signs, digits], [['"hello90210world" is saved as a phone number'], ['"(--) --- --" is saved as a phone number'], []]);
+  assert.deepEqual([anything, signs, digits], [['"hello90210world" is saved as a phone number. No fault by itself'], ['FAIL "(--) --- --" is saved as a phone number, although "hello90210world" is refused'], []]);
 });
 
 test("the numbers typed into a phone field, whatever it is called, become text that is none", () => {
