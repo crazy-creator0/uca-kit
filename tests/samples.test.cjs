@@ -42,6 +42,19 @@ test("each sample page has the three tabs, both results framed, and the tile lab
   }
 });
 
+test("the list shows both pictures of every sample, and a sample opens with both results", () => {
+  for (const slug of slugs) {
+    for (const side of ["without-kit", "with-kit"]) {
+      assert.ok(gallery.includes(`src="../media/samples/${slug}-${side}.jpg"`), `${slug}: picture ${side} missing in the list`);
+      assert.ok(fs.existsSync(path.join(root, "demo", "media", "samples", `${slug}-${side}.jpg`)), `${slug}-${side}.jpg is missing`);
+    }
+    const page = read(samples, slug, "index.html");
+    const ids = [...page.matchAll(/<button role="tab" id="tab-(\w+)" aria-controls="(\w+)" aria-selected="(\w+)"/g)];
+    assert.deepEqual(ids.filter((tab) => tab[3] === "true").map((tab) => tab[2]), ["compare"]);
+    for (const [, id] of ids) assert.match(page, new RegExp(`<section role="tabpanel" id="${id}" aria-labelledby="tab-${id}"${id === "compare" ? "" : " hidden"}>`), `${slug}: ${id}`);
+  }
+});
+
 test("the prompt on each page is the prompt in its PROMPT.md, word for word", () => {
   for (const slug of slugs) {
     const fromFile = read(samples, slug, "PROMPT.md").match(/```\n([\s\S]*?)\n```/)[1].trim();

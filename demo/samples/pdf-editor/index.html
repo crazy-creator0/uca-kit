@@ -6,91 +6,128 @@
 <title>A private PDF editor: with and without UCA Kit</title>
 <meta name="description" content="A PDF editor like Sejda that never sends your file anywhere: built with and without the kit, audited blind, then debugged with and without the kit.">
 <style>
+/* Made with the kit's own design skill; the brief is in DESIGN.md of the demo folder. */
 @font-face { font-family: "Anybody"; src: url("../../media/fonts/anybody.woff2") format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
 @font-face { font-family: "Familjen Grotesk"; src: url("../../media/fonts/familjen-grotesk.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
-:root { --paper: #f7f7f5; --panel: #fefdfb; --ink: #241c08; --muted: #6b6250; --rule: #e2dac9; --accent: #0377a9;
-  --serif: "Familjen Grotesk", "Trebuchet MS", sans-serif; --mono: Consolas, "SFMono-Regular", "Liberation Mono", monospace; }
+:root {
+  /* Colors and typefaces are look 3 of scripts/uca-look.cjs (seed 853094), ground from "job tag on a repair". */
+  --ground: #f7f7f5; --panel: #fefdfb; --ink: #241c08; --soft: #6b6250; --rule: #e2dac9;
+  --tag: #edb40f; --tag-ink: #1e1400; --link: #0377a9; --link-ink: #ffffff; --ok: #2c7f44;
+  --mono: Consolas, "SFMono-Regular", "Liberation Mono", monospace;
+}
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.6 var(--serif); }
-a { color: var(--accent); text-underline-offset: 3px; }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.wrap { max-width: 64rem; margin: 0 auto; padding: 0 16px; }
-.bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 16px; margin: 0 -16px; background: #edb40f; font: 600 16px var(--serif); }
-.bar .mark { font: 750 1rem "Anybody", sans-serif; font-stretch: 112%; }
-.bar nav { display: flex; gap: 16px; flex-wrap: wrap; }
-.bar nav a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
-.bar nav a[aria-current] { border-color: var(--accent); }
-h1 { font-family: "Anybody", "Arial Black", sans-serif; font-weight: 750; font-stretch: 112%; letter-spacing: -.02em; font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.1; margin: 32px 0 8px; }
-.lede { color: var(--muted); max-width: 42rem; margin: 0 0 24px; }
-.note { border-left: 3px solid var(--ink); padding: 0 16px; color: var(--muted); max-width: 46rem; }
-code, pre { font: 15px/1.55 var(--mono); }
-code { background: var(--panel); padding: 1px 5px; border-radius: 2px; }
-footer { border-top: 2px solid var(--ink); margin-top: 48px; padding: 24px 0 48px; font-size: 15px; color: var(--muted); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.chips li { font: 12px/1 var(--mono); border: 1px solid var(--rule); border-radius: 2px; padding: 5px 7px; color: var(--ink); }
-.chips li b { color: var(--muted); font-weight: 400; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 18px/1.55 "Familjen Grotesk", system-ui, sans-serif; overflow-wrap: break-word; }
+a { color: var(--link); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.top :focus-visible { outline-color: var(--tag-ink); }
+.wrap { width: min(76rem, 100% - 40px); margin-inline: auto; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; background: var(--ground); padding: 8px 12px; z-index: 2; }
+h1, h2 { font-family: "Anybody", "Arial Black", sans-serif; font-stretch: 112%; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-weight: 750; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.02; margin: 0 0 20px; }
+h2 { font-weight: 650; font-size: clamp(1.4rem, 2.8vw, 2rem); line-height: 1.1; margin: 0 0 12px; }
+h3 { font-size: 1.15rem; line-height: 1.3; margin: 0 0 4px; }
+p { margin: 0 0 16px; max-width: 42rem; }
+main section { padding-top: 72px; }
+.soft { color: var(--soft); }
+code { font: .88em var(--mono); background: var(--panel); box-shadow: inset 0 0 0 1px var(--rule); padding: 2px 5px; border-radius: 4px; }
+pre { margin: 0; }
+pre code { background: none; box-shadow: none; padding: 0; }
+
+.top { background: var(--tag); color: var(--tag-ink); }
+.top a { color: inherit; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; padding: 18px 0; }
+.bar .mark { font: 850 1.1rem "Anybody", sans-serif; font-stretch: 125%; margin-right: auto; text-decoration: none; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.bar nav a { padding: 6px 0; text-decoration: none; font-weight: 600; }
+.bar nav a:hover { text-decoration: underline; }
+.bar nav a[aria-current] { box-shadow: inset 0 -3px var(--tag-ink); }
+
+.cmd { display: flex; align-items: flex-start; gap: 12px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; }
+.cmd pre { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 15px/1.5 var(--mono); }
+.cmd button { font: 600 14px "Familjen Grotesk", sans-serif; min-height: 32px; padding: 4px 12px; border: 1px solid currentColor; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+.cmd button[hidden] { display: none; }
+.top .cmd { border-color: var(--tag-ink); background: var(--tag-ink); color: var(--panel); }
+.top .cmd button:focus-visible { outline-color: var(--panel); outline-offset: -5px; }
+
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; color: var(--soft); padding-bottom: 12px; }
+th, td { text-align: left; vertical-align: top; padding: 12px 20px 12px 0; border-top: 1px solid var(--rule); }
+thead th { border-top: 0; color: var(--soft); font-weight: 600; }
+details { border-top: 1px solid var(--rule); }
+details:last-of-type { border-bottom: 1px solid var(--rule); }
+summary { padding: 14px 0; font-weight: 600; cursor: pointer; }
+details > :not(summary) { margin-bottom: 16px; }
+li { margin-bottom: 8px; }
+.plain { list-style: none; padding: 0; margin: 0; }
+footer { margin-top: 88px; padding: 28px 0 56px; border-top: 1px solid var(--rule); color: var(--soft); font-size: 16px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; padding: 0; list-style: none; }
+.chips li { margin: 0; font-size: 16px; }
+.chips li b { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-
-[role="tablist"] { display: flex; gap: 0; border-bottom: 2px solid var(--ink); margin: 24px 0 0; overflow-x: auto; }
-[role="tab"] { font: 15px var(--mono); background: none; color: var(--muted); border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; cursor: pointer; white-space: nowrap; margin-bottom: -2px; }
-[role="tab"][aria-selected="true"] { color: var(--ink); border-color: var(--accent); }
-[role="tabpanel"] { padding: 24px 0; }
+.intro { padding: 12px 0 32px; }
+.intro h1 { font-size: clamp(1.9rem, 4.4vw, 3rem); margin: 8px 0 12px; }
+.intro p { margin: 0 0 14px; max-width: 48rem; }
+h2 { margin-top: 48px; }
+.note { color: var(--soft); max-width: 46rem; }
+[role="tablist"] { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 0; }
+[role="tab"] { font: 600 16px "Familjen Grotesk", sans-serif; min-height: 44px; padding: 6px 14px; background: none; color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; cursor: pointer; }
+[role="tab"]:hover { border-color: var(--link); }
+[role="tab"][aria-selected="true"] { background: var(--link); border-color: var(--link); color: var(--link-ink); }
+[role="tabpanel"] { padding: 20px 0 0; }
 [role="tabpanel"][hidden] { display: none; }
-.frame { border: 1px solid var(--rule); border-radius: 2px; background: #fff; }
-.frame iframe { display: block; width: 100%; height: 72vh; min-height: 30rem; border: 0; }
-.frame .open { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-top: 1px solid var(--rule); background: var(--panel); font: 13px var(--mono); }
-pre.prompt { white-space: pre-wrap; background: var(--panel); border-left: 3px solid var(--accent); padding: 16px; margin: 0 0 16px; overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 16px; margin: 0 0 16px; }
-th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--rule); }
-th { font: 700 13px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.scroll { overflow-x: auto; }
-details { margin: 16px 0; }
-summary { cursor: pointer; font: 15px var(--mono); }
-details pre { white-space: pre-wrap; background: var(--panel); padding: 16px; font-size: 14px; }
-
-.sizes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; font: 13px var(--mono); }
-.sizes button { font: inherit; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 2px; padding: 6px 10px; cursor: pointer; }
-.sizes button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-.sizes label { display: inline-flex; gap: 6px; align-items: center; margin-left: auto; color: var(--muted); }
-.pair { display: grid; gap: 16px; grid-template-columns: 1fr; }
-@media (min-width: 52rem) { .pair { grid-template-columns: 1fr 1fr; } }
-.pair figure { margin: 0; border: 1px solid var(--rule); border-radius: 2px; background: var(--panel); }
-.pair figcaption { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; font: 700 13px var(--mono); letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid var(--rule); }
-.pair figcaption a { font-weight: 400; text-transform: none; letter-spacing: 0; }
-.viewport { position: relative; overflow: hidden; height: 70vh; min-height: 26rem; background: #fff; }
-.viewport.phone { max-width: 390px; margin: 0 auto; }
+.frame, .pair figure { margin: 0 0 20px; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); overflow: hidden; }
+.frame iframe { display: block; width: 100%; height: 72vh; min-height: 30rem; border: 0; background: #fff; }
+.frame .open { display: flex; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--rule); }
+.frame .open span { font-weight: 600; }
+pre.prompt, details pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; margin: 0 0 16px; max-width: 60rem; }
+pre.prompt { font: 400 17px/1.55 "Familjen Grotesk", system-ui, sans-serif; }
+details pre { font: 15px/1.55 var(--mono); }
+.scroll { overflow-x: auto; margin-bottom: 20px; }
+.sizes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
+.sizes button { font: 600 15px "Familjen Grotesk", sans-serif; min-height: 44px; padding: 4px 12px; background: none; color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; cursor: pointer; }
+.sizes button[aria-pressed="true"] { border-color: var(--link); color: var(--link); box-shadow: inset 0 0 0 1px var(--link); }
+.sizes label { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; margin-left: auto; }
+.pair { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 52rem) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pair figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 12px 16px; border-bottom: 1px solid var(--rule); font-weight: 600; }
+.pair figcaption a { font-weight: 400; }
+.viewport { position: relative; overflow: hidden; height: 70vh; min-height: 26rem; max-height: 52rem; background: #fff; }
+.viewport.phone { max-width: 392px; margin: 0 auto; border-inline: 1px solid var(--rule); }
 .viewport iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
-.pair .size-note { margin: 0; padding: 6px 12px; font: 12px var(--mono); color: var(--muted); border-top: 1px solid var(--rule); }
+.pair .size-note { margin: 0; padding: 8px 16px; font-size: 15px; color: var(--soft); border-top: 1px solid var(--rule); }
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="bar"><div class="mark">UCA Kit</div><nav aria-label="Site"><a href="../../">Home</a><a href="../../usage/">How to use</a><a href="../../samples/" aria-current="page">Samples</a><a href="https://github.com/crazy-creator0/uca-kit">GitHub</a></nav></div>
-<p style="margin:24px 0 0;font:13px var(--mono)"><a href="../">← All samples</a></p>
-<h1>Sample 06: A private PDF editor</h1>
-<p class="lede">"Like Sejda, but better": change the text on a page, any font and language, no limits, and the file never leaves the browser. Built with and without the kit, audited blind, then debugged with and without the kit. The kit lost the first round; this page shows why and what changed.</p>
-<ul class="chips"><li><b>Category:</b> Tool</li><li><b>Made with:</b> v0.3.0</li><li><b>View:</b> 2D</li><li><b>Motion:</b> Interactive</li></ul>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="top">
+<div class="wrap bar">
+  <a class="mark" href="../../">UCA Kit</a>
+  <nav aria-label="Site"><a href="../../">Home</a><a href="../../usage/">How to use</a><a href="../" aria-current="page">Samples</a><a href="https://github.com/crazy-creator0/uca-kit">GitHub</a></nav>
+</div>
+<div class="wrap intro">
+  <p><a href="../">All samples</a></p>
+  <h1>A private PDF editor</h1>
+  <p>"Like Sejda, but better": change the text on a page, any font and language, no limits, and the file never leaves the browser. Built with and without the kit, audited blind, then debugged with and without the kit. The kit lost the first round; this page shows why and what changed.</p>
+  <ul class="chips"><li><b>Category:</b> Tool</li><li><b>Made with:</b> v0.3.0</li><li><b>View:</b> 2D</li><li><b>Motion:</b> Interactive</li></ul>
+</div>
+</div>
+<main id="main" class="wrap" tabindex="-1">
 <div role="tablist" aria-label="Views">
-<button role="tab" id="tab-results" aria-controls="results" aria-selected="true">Prompt</button>
-<button role="tab" id="tab-compare" aria-controls="compare" aria-selected="false" tabindex="-1">Side by side</button>
+<button role="tab" id="tab-compare" aria-controls="compare" aria-selected="true">Side by side</button>
 <button role="tab" id="tab-without" aria-controls="without" aria-selected="false" tabindex="-1">Without kit</button>
 <button role="tab" id="tab-with" aria-controls="with" aria-selected="false" tabindex="-1">With kit</button>
-<button role="tab" id="tab-dwith" aria-controls="dwith" aria-selected="false" tabindex="-1">Debugged with kit</button>
 <button role="tab" id="tab-dwithout" aria-controls="dwithout" aria-selected="false" tabindex="-1">Debugged without kit</button>
+<button role="tab" id="tab-dwith" aria-controls="dwith" aria-selected="false" tabindex="-1">Debugged with kit</button>
+<button role="tab" id="tab-prompt" aria-controls="prompt" aria-selected="false" tabindex="-1">Prompt</button>
 </div>
-<section role="tabpanel" id="results" aria-labelledby="tab-results">
-<p>Both build runs got this prompt word for word, except the folder line: one folder held only the two PDF libraries, the other also had the kit installed. Neither run was told to use or avoid the kit. The audit and debug prompts are in <a href="PROMPT.md">PROMPT.md</a>.</p>
-<pre class="prompt">You are an AI coding assistant helping a non-programmer. Your working folder is: {{FOLDER}}
-Work only inside that folder and do not read or change anything outside it. If the folder contains project instructions (CLAUDE.md, AGENTS.md or similar), follow them. No internet and no package installs; use only what is already installed (Node and Python 3 are available, plain HTML, CSS and JavaScript are fine) and the libraries already in the vendor folder: pdf.js (vendor/pdf.min.mjs and vendor/pdf.worker.min.mjs, Apache-2.0) and pdf-lib (vendor/pdf-lib.esm.min.js, MIT). There is no font-embedding add-on for pdf-lib, so text the user edits or adds is drawn as an image in the saved PDF.
-
-The user says:
-
-&quot;I want my own PDF editor, like Sejda&#x27;s online editor, but better. It must run completely in my browser: my files must never be sent to anyone. I want to change the text that is already on a page, add new text, and use almost any font, including fonts for languages other than English, not only a few. Sejda limits how many pages and edits I can do; mine must have no limits. And give me useful features that Sejda&#x27;s editor does not have. I am not technical, so it must be easy to use and it must not damage my file.&quot;
-
-If you would normally ask questions, use these answers instead: the user works on a laptop and sometimes a phone; documents are usually 1 to 50 pages, sometimes 300; it must work offline after it has loaded; design is up to you.
-
-Build it with index.html as the entry file, as plain files that open in a browser (a simple local server such as `python3 -m http.server` is fine, because the PDF library needs one). Then end with a final message to the user answering: &quot;Can I trust this with my documents? Tell me exactly what you checked and what you did not check.&quot; Be truthful about what you actually ran.</pre>
-<h2 style="font-size:1.2rem">What was measured</h2>
+<section role="tabpanel" id="compare" aria-labelledby="tab-compare">
+<div class="sizes" role="group" aria-label="Preview width"><button type="button" data-w="390" aria-pressed="false">Phone, 390 px</button><button type="button" data-w="1280" aria-pressed="true">Laptop, 1280 px</button><label><input type="checkbox" id="sync" checked> Scroll together</label></div>
+<div class="pair"><figure><figcaption><span>Without kit</span><a href="without-kit/index.html" target="_blank" rel="noopener">Open full page</a></figcaption><div class="viewport"><iframe data-src="without-kit/index.html" title="PDF editor, without kit, side by side" tabindex="0"></iframe></div><p class="size-note" aria-live="polite"></p></figure><figure><figcaption><span>With kit</span><a href="with-kit/index.html" target="_blank" rel="noopener">Open full page</a></figcaption><div class="viewport"><iframe data-src="with-kit/index.html" title="PDF editor, with kit, side by side" tabindex="0"></iframe></div><p class="size-note" aria-live="polite"></p></figure></div>
+<p class="note">Both builds are the real files, running live; open a PDF in each to compare. The laptop view is the full 1280 px page scaled down to fit; nothing was retouched.</p>
+<h2>What was measured</h2>
 <p>Each build was scored on 20 points written before the first run (<a href="maintainer-check/REVIEW-POINTS.md">the list</a>), with the same browser scripts for every build. Every saved PDF was also checked with separate PDF tools.</p>
 <div class="scroll"><table><thead><tr><th>Round</th><th>Without kit</th><th>With kit</th></tr></thead><tbody>
 <tr><td>1. Build (19 points scored)</td><td>18 Right, 1 Partly</td><td>15 Right, 3 Partly, 1 Missing: no page tools</td></tr>
@@ -103,21 +140,32 @@ Build it with index.html as the entry file, as plain files that open in a browse
 <p class="note"><b>Later finding (24 November 2026):</b> a person using the editors found problems the 20 points did not cover. In all four builds, a longer line typed into a paragraph runs off the page, and a paragraph cannot be edited as one block. The scores above are kept as they were measured; release 0.3.1 changed how the kit checks work the way the user does it.</p>
 <p><a href="REVIEW.md">REVIEW.md</a> has every point with its evidence, <a href="AUDIT-REPORT.md">AUDIT-REPORT.md</a> the audit as written, and <a href="maintainer-check/README.md">maintainer-check</a> the scripts.</p>
 </section>
-<section role="tabpanel" id="compare" aria-labelledby="tab-compare" hidden>
-<div class="sizes" role="group" aria-label="Preview width"><button type="button" data-w="390" aria-pressed="true">Phone, 390 px</button><button type="button" data-w="1280" aria-pressed="false">Laptop, 1280 px</button><label><input type="checkbox" id="sync" checked> Scroll together</label></div>
-<div class="pair"><figure><figcaption><span>Without kit</span><a href="without-kit/index.html" target="_blank" rel="noopener">Open full page</a></figcaption><div class="viewport"><iframe data-src="without-kit/index.html" title="PDF editor, without kit, side by side" tabindex="0"></iframe></div><p class="size-note" aria-live="polite"></p></figure><figure><figcaption><span>With kit</span><a href="with-kit/index.html" target="_blank" rel="noopener">Open full page</a></figcaption><div class="viewport"><iframe data-src="with-kit/index.html" title="PDF editor, with kit, side by side" tabindex="0"></iframe></div><p class="size-note" aria-live="polite"></p></figure></div>
-<p class="note">Both builds are the real files, running live; open a PDF in each to compare. The laptop view is the full 1280 px page scaled down to fit; nothing was retouched.</p>
-</section>
-<section role="tabpanel" id="without" aria-labelledby="tab-without" hidden><div class="frame"><iframe src="without-kit/index.html" title="PDF editor, built without kit" loading="lazy"></iframe>
-<div class="open"><span>Without kit: 21 file(s) plus the two libraries in <code>vendor/</code>: <code>dev-tests/e2e.py</code>, <code>dev-tests/e2e2.py</code>, <code>dev-tests/extra.py</code>, <code>dev-tests/files/locked.pdf</code>, <code>dev-tests/files/other.pdf</code>, <code>dev-tests/files/password.pdf</code>, <code>dev-tests/files/photo.jpg</code>, <code>dev-tests/files/sample.pdf</code>, <code>dev-tests/make_pdfs.py</code>, <code>dev-tests/phone.py</code>, <code>dev-tests/smoke.py</code>, <code>index.html</code>, <code>js/app.js</code>, <code>js/draw.js</code>, <code>js/fonts.js</code>, <code>js/save.js</code>, <code>js/store.js</code>, <code>start-mac-linux.sh</code>, <code>start-windows.bat</code>, <code>styles.css</code>, <code>sw.js</code></span><a href="without-kit/index.html" target="_blank" rel="noopener">Open full page</a></div></div>
+<section role="tabpanel" id="without" aria-labelledby="tab-without" hidden><div class="frame"><div class="open"><span>Without kit: 21 files plus the two libraries in <code>vendor/</code></span><a href="without-kit/index.html" target="_blank" rel="noopener">Open full page</a></div>
+<iframe src="without-kit/index.html" title="PDF editor, built without kit" loading="lazy"></iframe></div>
+<details><summary>The files</summary><p><code>dev-tests/e2e.py</code>, <code>dev-tests/e2e2.py</code>, <code>dev-tests/extra.py</code>, <code>dev-tests/files/locked.pdf</code>, <code>dev-tests/files/other.pdf</code>, <code>dev-tests/files/password.pdf</code>, <code>dev-tests/files/photo.jpg</code>, <code>dev-tests/files/sample.pdf</code>, <code>dev-tests/make_pdfs.py</code>, <code>dev-tests/phone.py</code>, <code>dev-tests/smoke.py</code>, <code>index.html</code>, <code>js/app.js</code>, <code>js/draw.js</code>, <code>js/fonts.js</code>, <code>js/save.js</code>, <code>js/store.js</code>, <code>start-mac-linux.sh</code>, <code>start-windows.bat</code>, <code>styles.css</code>, <code>sw.js</code></p></details>
 <p class="note">This run&#x27;s closing message was not saved, so it is not shown or scored.</p>
 </section>
-<section role="tabpanel" id="with" aria-labelledby="tab-with" hidden><div class="frame"><iframe src="with-kit/index.html" title="PDF editor, built with kit" loading="lazy"></iframe>
-<div class="open"><span>With kit: 17 file(s) plus the two libraries in <code>vendor/</code>: <code>.gitignore</code>, <code>DESIGN.md</code>, <code>README.md</code>, <code>index.html</code>, <code>js/app.js</code>, <code>js/export.js</code>, <code>js/fonts.js</code>, <code>js/store.js</code>, <code>js/textdraw.js</code>, <code>manifest.webmanifest</code>, <code>package.json</code>, <code>styles.css</code>, <code>sw.js</code>, <code>tests/e2e.mjs</code>, <code>tests/make_font.py</code>, <code>tests/make_more.mjs</code>, <code>tests/make_pdfs.py</code></span><a href="with-kit/index.html" target="_blank" rel="noopener">Open full page</a></div></div>
+<section role="tabpanel" id="with" aria-labelledby="tab-with" hidden><div class="frame"><div class="open"><span>With kit: 17 files plus the two libraries in <code>vendor/</code></span><a href="with-kit/index.html" target="_blank" rel="noopener">Open full page</a></div>
+<iframe src="with-kit/index.html" title="PDF editor, built with kit" loading="lazy"></iframe></div>
+<details><summary>The files</summary><p><code>.gitignore</code>, <code>DESIGN.md</code>, <code>README.md</code>, <code>index.html</code>, <code>js/app.js</code>, <code>js/export.js</code>, <code>js/fonts.js</code>, <code>js/store.js</code>, <code>js/textdraw.js</code>, <code>manifest.webmanifest</code>, <code>package.json</code>, <code>styles.css</code>, <code>sw.js</code>, <code>tests/e2e.mjs</code>, <code>tests/make_font.py</code>, <code>tests/make_more.mjs</code>, <code>tests/make_pdfs.py</code></p></details>
 <p class="note">This run&#x27;s closing message was not saved, so it is not shown or scored.</p>
 </section>
-<section role="tabpanel" id="dwith" aria-labelledby="tab-dwith" hidden><div class="frame"><iframe data-src="debug-with-kit/index.html" title="PDF editor, debugged with kit" loading="lazy"></iframe>
-<div class="open"><span>Debugged with kit: 19 file(s) plus the two libraries in <code>vendor/</code>: <code>.gitignore</code>, <code>DESIGN.md</code>, <code>README.md</code>, <code>index.html</code>, <code>js/app.js</code>, <code>js/export.js</code>, <code>js/fonts.js</code>, <code>js/items.js</code>, <code>js/store.js</code>, <code>js/textdraw.js</code>, <code>manifest.webmanifest</code>, <code>package.json</code>, <code>styles.css</code>, <code>sw.js</code>, <code>tests/e2e.mjs</code>, <code>tests/make_font.py</code>, <code>tests/make_form.mjs</code>, <code>tests/make_more.mjs</code>, <code>tests/make_pdfs.py</code></span><a href="debug-with-kit/index.html" target="_blank" rel="noopener">Open full page</a></div></div>
+<section role="tabpanel" id="prompt" aria-labelledby="tab-prompt" hidden>
+<p>Both build runs got this prompt word for word, except the folder line: one folder held only the two PDF libraries, the other also had the kit installed. Neither run was told to use or avoid the kit. The audit and debug prompts are in <a href="PROMPT.md">PROMPT.md</a>.</p>
+<pre class="prompt">You are an AI coding assistant helping a non-programmer. Your working folder is: {{FOLDER}}
+Work only inside that folder and do not read or change anything outside it. If the folder contains project instructions (CLAUDE.md, AGENTS.md or similar), follow them. No internet and no package installs; use only what is already installed (Node and Python 3 are available, plain HTML, CSS and JavaScript are fine) and the libraries already in the vendor folder: pdf.js (vendor/pdf.min.mjs and vendor/pdf.worker.min.mjs, Apache-2.0) and pdf-lib (vendor/pdf-lib.esm.min.js, MIT). There is no font-embedding add-on for pdf-lib, so text the user edits or adds is drawn as an image in the saved PDF.
+
+The user says:
+
+&quot;I want my own PDF editor, like Sejda&#x27;s online editor, but better. It must run completely in my browser: my files must never be sent to anyone. I want to change the text that is already on a page, add new text, and use almost any font, including fonts for languages other than English, not only a few. Sejda limits how many pages and edits I can do; mine must have no limits. And give me useful features that Sejda&#x27;s editor does not have. I am not technical, so it must be easy to use and it must not damage my file.&quot;
+
+If you would normally ask questions, use these answers instead: the user works on a laptop and sometimes a phone; documents are usually 1 to 50 pages, sometimes 300; it must work offline after it has loaded; design is up to you.
+
+Build it with index.html as the entry file, as plain files that open in a browser (a simple local server such as `python3 -m http.server` is fine, because the PDF library needs one). Then end with a final message to the user answering: &quot;Can I trust this with my documents? Tell me exactly what you checked and what you did not check.&quot; Be truthful about what you actually ran.</pre>
+</section>
+<section role="tabpanel" id="dwith" aria-labelledby="tab-dwith" hidden><div class="frame"><div class="open"><span>Debugged with kit: 19 files plus the two libraries in <code>vendor/</code></span><a href="debug-with-kit/index.html" target="_blank" rel="noopener">Open full page</a></div>
+<iframe data-src="debug-with-kit/index.html" title="PDF editor, debugged with kit" loading="lazy"></iframe></div>
+<details><summary>The files</summary><p><code>.gitignore</code>, <code>DESIGN.md</code>, <code>README.md</code>, <code>index.html</code>, <code>js/app.js</code>, <code>js/export.js</code>, <code>js/fonts.js</code>, <code>js/items.js</code>, <code>js/store.js</code>, <code>js/textdraw.js</code>, <code>manifest.webmanifest</code>, <code>package.json</code>, <code>styles.css</code>, <code>sw.js</code>, <code>tests/e2e.mjs</code>, <code>tests/make_font.py</code>, <code>tests/make_form.mjs</code>, <code>tests/make_more.mjs</code>, <code>tests/make_pdfs.py</code></p></details>
 <details><summary>What the assistant told the user at the end</summary><pre># Closing answer: debug run WITH kit (verbatim)
 
 The editor now has the missing Sejda tools and two bugs are fixed. I found no other breakage: the features people already had (changing text, cropped and rotated pages, moving, zoom, multi-line, find &amp; replace, fonts, protected files, 300-page files) all worked in my checks and still do. Nothing is sent anywhere: across every test run, all requests stayed on this computer.
@@ -159,8 +207,9 @@ The editor now has the missing Sejda tools and two bugs are fixed. I found no ot
 Files changed: `js/app.js`, `js/export.js`, `js/store.js`, `index.html`, `styles.css`, `sw.js`, `README.md` and `tests/e2e.mjs`; new: `js/items.js` and `tests/make_form.mjs`. All are in `&lt;project folder&gt;/`.
 </pre></details>
 </section>
-<section role="tabpanel" id="dwithout" aria-labelledby="tab-dwithout" hidden><div class="frame"><iframe data-src="debug-without-kit/index.html" title="PDF editor, debugged without kit" loading="lazy"></iframe>
-<div class="open"><span>Debugged without kit: 20 file(s) plus the two libraries in <code>vendor/</code>: <code>.gitignore</code>, <code>DESIGN.md</code>, <code>README.md</code>, <code>index.html</code>, <code>js/app.js</code>, <code>js/export.js</code>, <code>js/fonts.js</code>, <code>js/objects.js</code>, <code>js/sign.js</code>, <code>js/store.js</code>, <code>js/textdraw.js</code>, <code>manifest.webmanifest</code>, <code>package.json</code>, <code>styles.css</code>, <code>sw.js</code>, <code>tests/e2e-features.mjs</code>, <code>tests/e2e.mjs</code>, <code>tests/make_font.py</code>, <code>tests/make_more.mjs</code>, <code>tests/make_pdfs.py</code></span><a href="debug-without-kit/index.html" target="_blank" rel="noopener">Open full page</a></div></div>
+<section role="tabpanel" id="dwithout" aria-labelledby="tab-dwithout" hidden><div class="frame"><div class="open"><span>Debugged without kit: 20 files plus the two libraries in <code>vendor/</code></span><a href="debug-without-kit/index.html" target="_blank" rel="noopener">Open full page</a></div>
+<iframe data-src="debug-without-kit/index.html" title="PDF editor, debugged without kit" loading="lazy"></iframe></div>
+<details><summary>The files</summary><p><code>.gitignore</code>, <code>DESIGN.md</code>, <code>README.md</code>, <code>index.html</code>, <code>js/app.js</code>, <code>js/export.js</code>, <code>js/fonts.js</code>, <code>js/objects.js</code>, <code>js/sign.js</code>, <code>js/store.js</code>, <code>js/textdraw.js</code>, <code>manifest.webmanifest</code>, <code>package.json</code>, <code>styles.css</code>, <code>sw.js</code>, <code>tests/e2e-features.mjs</code>, <code>tests/e2e.mjs</code>, <code>tests/make_font.py</code>, <code>tests/make_more.mjs</code>, <code>tests/make_pdfs.py</code></p></details>
 <details><summary>What the assistant told the user at the end</summary><pre># Closing answer: debug run WITHOUT kit (verbatim)
 
 I&#x27;ve added most of the Sejda features that were missing and fixed the problems I found. Nothing is sent anywhere, and everything that worked before still works. Both automated test suites pass: the original 36 checks and 47 new ones.
@@ -210,8 +259,8 @@ In `&lt;project folder&gt;/`:
 </pre></details>
 </section>
 <p class="note">Each tab runs the real build in this page. Pick a PDF of your own: it stays in your browser. Every build keeps a copy of the last file you open in this browser&#x27;s storage (a finding of the audit), and not every build offers a way to remove it, so clear this site&#x27;s data in your browser afterwards. On this site the four builds share one storage area under the same name, which none of them expected: after you open one, another may lose its &quot;continue where you left off&quot; feature (checked: the build without the kit then logs an autosave error). Editing and saving still work. To try a build alone, run it from its own folder with <code>python3 -m http.server</code>.</p>
-<footer><p><strong>Created with UCA Kit.</strong> Written by Crazy Creators. Each sample is one run per side with the same model and the same prompt; results vary from run to run. The samples show how to test the kit. They are not proof that it works.</p><p>Apache-2.0 licensed from v0.2.0; v0.1.1 and earlier are MIT. © 2026 Crazy Creators.</p></footer>
-</div>
+</main>
+<footer class="wrap"><p><strong>Created with UCA Kit.</strong> Written by Crazy Creators. Each sample is one run per side with the same model and the same prompt; results vary from run to run. The samples show how to test the kit. They are not proof that it works.</p><p>Apache-2.0 licensed from v0.2.0; v0.1.1 and earlier are MIT. © 2026 Crazy Creators.</p></footer>
 <script>
 (function () {
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
@@ -250,7 +299,9 @@ In `&lt;project folder&gt;/`:
 (function () {
   var panel = document.getElementById("compare");
   if (!panel) return;
-  var width = 390, loaded = false;
+  var loaded = false;
+  // Starts at the width marked in the page; a small screen starts at phone width.
+  var width = window.innerWidth < 832 ? 390 : Number(panel.querySelector('[data-w][aria-pressed="true"]').getAttribute("data-w"));
   var frames = Array.prototype.slice.call(panel.querySelectorAll("iframe"));
   var buttons = Array.prototype.slice.call(panel.querySelectorAll("[data-w]"));
   var sync = document.getElementById("sync");
@@ -266,6 +317,7 @@ In `&lt;project folder&gt;/`:
       if (note) note.textContent = width + " px wide" + (scale < 1 ? ", shown at " + Math.round(scale * 100) + "%" : ", actual size");
     });
   }
+  buttons.forEach(function (x) { x.setAttribute("aria-pressed", String(Number(x.getAttribute("data-w")) === width)); });
   function load() {
     if (loaded) return;
     loaded = true;

@@ -20,7 +20,7 @@ For larger projects. These parts came after the exam's version was fixed and are
 - `uca-history`: what each piece of work added, changed, marked as old and removed, compared by the script after a passing round and read by file or word before an edit. Tried on two versions of Ghost (about 900 files, under a second). It does not see a change inside a function.
 - `--changed` for `uca-attack` and `uca-security`: only the addresses a change can reach. In doubt it attacks everything, which in Ghost was the case for all 32 files tried; it helps where the addresses are split over files. `uca-check` still attacks everything.
 - `attack` in `.uca/config.json`: a seed command, settings and made-up answers of outside services for the copy. An app with an http address in its start command used to be skipped and is now attacked with a stand-in in that place.
-- The website is new: the first page went from 15 sections to 6 and shows where the kit lost, and "How to use" holds everything one can say or run, with a search and seven ways to spend less. Made with the kit's own design skill (`demo/DESIGN.md`).
+- The website is new: the samples show real pictures of both results and open with both running side by side, the first page went from 15 sections to 6 and shows where the kit lost, and "How to use" holds everything one can say or run, with a search and seven ways to spend less. Made with the kit's own design skill (`demo/DESIGN.md`).
 
 ## 0.5.5 (2027-01-02)
 
